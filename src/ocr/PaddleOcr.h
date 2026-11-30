@@ -85,8 +85,9 @@ public:
     explicit PaddleOcr(Settings *settings = nullptr, QObject *parent = nullptr);
     ~PaddleOcr() override;
 
-    // Linux only, like background removal: Windows has no ORT provisioning and
-    // an app-local model download would be a second packaging story.
+    // Offered everywhere: Linux loads a system, Flatpak or downloaded runtime,
+    // and the Windows zip and installer ship onnxruntime.dll beside the exe.
+    // runtimeFound() says whether the runtime actually loaded.
     static bool available();
 
     QString tier() const;

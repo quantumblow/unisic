@@ -10,13 +10,15 @@
 #
 # Layout of <out-dir>, the same shape as the AppImage's usr/ so OcrEngine finds
 # the language data at <exe dir>/../share/tessdata without a Windows branch:
-#   bin/    unisic.exe, ffmpeg.exe, ffprobe.exe, DLLs, Qt plugins, qml/, qt.conf
+#   bin/    unisic.exe, ffmpeg.exe, ffprobe.exe, onnxruntime.dll, DLLs, Qt
+#           plugins, qml/, qt.conf
 #   share/tessdata/{eng,pol,osd}.traineddata
+#   share/licenses/onnxruntime/{LICENSE,ThirdPartyNotices.txt}
 #
 # windeployqt only knows Qt. Everything else (zxing, tesseract, leptonica and
-# their image codecs, ffmpeg's codec libraries, the gcc runtime) is collected
-# by walking ldd until no new /ucrt64 DLL turns up, because plugins pull in
-# libraries the exe does not.
+# their image codecs, ffmpeg's codec libraries, ONNX Runtime's protobuf/re2/
+# abseil/onnx DLLs, the gcc runtime) is collected by walking ldd until no new
+# /ucrt64 DLL turns up, because plugins pull in libraries the exe does not.
 set -euo pipefail
 
 build_dir="${1:?usage: deploy.sh <build-dir> <out-dir> [<zip-dir>]}"
@@ -56,6 +58,21 @@ EOF
 # configured with --enable-gpl, which GPLv3 Unisic may ship.
 cp "$prefix/bin/ffmpeg.exe" "$prefix/bin/ffprobe.exe" "$out_dir/bin/"
 
+# ONNX Runtime, for PP-OCRv6 (Settings > General > Text recognition). It is
+# dlopen()ed, never linked, so ldd cannot discover it and it has to be copied
+# by hand - exactly like the AppImage bundles it. MSYS2's 1.29.0 is above the
+# 1.17 PP-OCRv6 needs and built with the same MinGW runtime as the rest of the
+# bundle; PaddleOcr::probe() finds it beside the exe (bin/ is also first on
+# PATH). Copied before the ldd walk so its protobuf, re2, abseil and onnx DLLs
+# come along.
+cp "$prefix/bin/onnxruntime.dll" "$out_dir/bin/"
+# Its MIT notice travels with the DLL, at the same share/licenses/onnxruntime/
+# path the AppImage uses (scripts/build-appimage.sh).
+mkdir -p "$out_dir/share/licenses/onnxruntime"
+cp "$prefix/share/licenses/onnxruntime/LICENSE" \
+   "$prefix/share/licenses/onnxruntime/ThirdPartyNotices.txt" \
+   "$out_dir/share/licenses/onnxruntime/"
+
 declare -A seen=()
 while :; do
     added=0
@@ -86,7 +103,8 @@ cp "$repo_dir/LICENSE" "$out_dir/"
 
 # Runtime-loaded pieces the linker cannot vouch for.
 for f in bin/platforms/qwindows.dll bin/qml/QtQuick/Controls bin/tls bin/ffmpeg.exe bin/ffprobe.exe \
-         share/tessdata/eng.traineddata; do
+         bin/onnxruntime.dll share/licenses/onnxruntime/LICENSE \
+         share/licenses/onnxruntime/ThirdPartyNotices.txt share/tessdata/eng.traineddata; do
     [ -e "$out_dir/$f" ] || { echo "error: $f went missing from the bundle" >&2; exit 1; }
 done
 

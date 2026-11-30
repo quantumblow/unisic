@@ -375,8 +375,9 @@ qt_add_resources(unisic "changelog" PREFIX "/" FILES resources/CHANGELOG.md)
 # docs/dev/ocr-translation-plan.md): fetching them at build time would put a
 # network step in configure, a URL plus hash in six packaging recipes and a
 # hole in every offline tarball build. The cost is these 6.3 MB here and in
-# every Linux binary; Windows embeds nothing, because PaddleOcr::available() is
-# false there and the bytes would be dead weight.
+# every binary, the Windows preview included: its zip and installer carry
+# onnxruntime.dll (packaging/windows/deploy.sh), so the same files make
+# PaddleOCR read Chinese out of the box there too.
 #
 # Both the three files and their pins are checked HERE as well as in
 # src/ocr/PaddleOcr.cpp (which is what validates the runtime downloads): a
@@ -417,10 +418,8 @@ unisic_paddleocr_pin(PP-OCRv6_rec_tiny.onnx 4489813
     e16e242de5937ad92609223f19bc2aff3727ee40b095f996907c24749bad251b)
 unisic_paddleocr_pin(ppocrv6_tiny_dict.txt 27156
     c5cbe34ef40c29c4df07ed012bf96569cb69a2d2a01a07027e9f13cb832bd9cd)
-if(NOT WIN32)
-    qt_add_resources(unisic "paddleocr_tiny" PREFIX "/paddleocr/tiny"
-        BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
-endif()
+qt_add_resources(unisic "paddleocr_tiny" PREFIX "/paddleocr/tiny"
+    BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
 
 # Bundled color themes: the non-core palettes ship as the SAME JSON format the
 # user themes folder takes (one parser, one schema); core system/unisic/dark/
@@ -738,10 +737,9 @@ if(BUILD_TESTING)
     # The bundled tiny tier and the tier-aware language routing. The qrc goes
     # into this binary too, so the test proves the model is really embedded and
     # effectiveTier() really falls back to it on an empty data dir; without the
-    # resource it would pass for the wrong reason ("no model at all").
-    # Linux only, like the feature: the model is embedded only there, and on
-    # Windows every effective-tier assertion would be about absence.
-    if(NOT WIN32)
+    # resource it would pass for the wrong reason ("no model at all"). Runs on
+    # Windows too, where the same model is embedded and the zip carries the
+    # runtime, so "works out of the box" is checked on both platforms.
     qt_add_executable(unisic_paddleocr_test
         tests/PaddleOcrTest.cpp
         src/ocr/PaddleOcr.cpp src/ocr/PaddleOcr.h
@@ -757,7 +755,6 @@ if(BUILD_TESTING)
         BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
     add_test(NAME unisic_paddleocr_test COMMAND unisic_paddleocr_test)
     set_tests_properties(unisic_paddleocr_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    endif()
 
     qt_add_executable(unisic_shortcut_format_test
         tests/ShortcutFormatTest.cpp

@@ -148,8 +148,8 @@ expected. Confirm each channel (AppImage, deb, rpm, Arch, Flatpak, Nix) still
 builds and reports the same gates, and record the new binary size.
 
 **T1.7 (done)** Docs and strings: `README.md` (OCR works out of the box; Small is worth
-downloading), `docs/dev/packaging.md` (bundled tier, sizes, license, why not
-bundled on Windows), `docs/dev/architecture.md`, `resources/CHANGELOG.md` (EN/PL,
+downloading), `docs/dev/packaging.md` (bundled tier, sizes, license, and the Windows bundle
+carrying it too), `docs/dev/architecture.md`, `resources/CHANGELOG.md` (EN/PL,
 current beta heading), all eight catalogs, and the F8 step text, which currently
 says "SKIP (models not downloaded)" and will now PASS everywhere.
 
@@ -160,7 +160,7 @@ says "SKIP (models not downloaded)" and will now PASS everywhere.
 **Done in this round (2026-11-13):**
 
 - Bytes: `third_party/paddleocr/tiny/` plus `LICENSE` (Apache-2.0) and `NOTICE`; sizes and SHA-256 checked by
-  `CMakeLists.txt` at configure time, embedded for Linux through `qt_add_resources` and not for Windows.
+  `CMakeLists.txt` at configure time, embedded through `qt_add_resources` on every platform (Windows included since 0.9.1).
 - `PaddleOcr::effectiveTier()` is the one rule (selected when installed, else bundled tiny, else none). Routing, the
   `MemAvailable` guard and the loader follow it; `detPath`/`recPath`/`dictPath` read the qrc copy first.
 - `supportsLanguages()` is now `effectiveTier()` + `tierSupportsLanguages()`, a pure per-tier table: tiny says no to
@@ -859,8 +859,12 @@ container test covers).
 `unisic-deb-build` attempt exited 1 and was never re-run). The `Debian build check` job runs
 exactly that on every PR now, and it passed on #5 (7m35s) and #6 (7m47s).
 
-**T6.3** Windows: one real-machine pass (Tesseract path, translation window,
-`PaddleOcr::available()` false). CI compiles it; nobody has run it.
+**T6.3** Windows: one real-machine pass. Since 0.9.1 the port runs the same
+PaddleOCR as Linux - the tiny model is embedded in the binary and the bundle
+carries `onnxruntime.dll` - so the pass covers Settings > General > Text
+recognition (engine picker, tiers, script models), a Small download, a Chinese
+capture and the translation window, not just the Tesseract path. CI compiles,
+tests and packages it; nobody has run that pass yet.
 
 **T6.4 (done 2026-11-13)** Download resume: HTTP Range plus a `.part` file, so an
 interrupted small or medium download does not start over. Downloads are written to
@@ -1091,8 +1095,9 @@ the compositor or OS named next to it: "verified in a container" is not a tick h
       crashing in ORT.
 - [ ] 100%, 125% and 150% scale plus a 1060x700 window: the script rows, their
       buttons and the delete confirmation are not clipped.
-- [ ] Windows 11: Settings > General > Text recognition shows no script rows
-      and Tesseract still reads OCR (`PaddleOcr::available()` false).
+- [ ] Windows 11: Settings > General > Text recognition shows the engine picker,
+      the three tiers and the PP-OCRv5 rows, and a Chinese capture reads through
+      PaddleOCR without a model download.
 
 ### Desktop, X11 session (best-effort second target)
 
@@ -1103,11 +1108,16 @@ the compositor or OS named next to it: "verified in a container" is not a tick h
 ### Windows 11, real machine (T6.3, nobody has run it yet)
 
 - [ ] Build with MSYS2 UCRT64 (commands in PR #6); `ctest` runs the 28 tests.
-- [ ] Screenshots, editor, OCR result window and translation work on Tesseract.
-- [ ] Settings > General > Text recognition: the OCR rows are greyed out with the
-      Linux-only explanation (`PaddleOcr::available()` false).
-- [ ] `bin\unisic.exe` did not grow by 6.3 MB and `strings` finds no
-      `PP-OCRv6_det_tiny` (Windows embeds neither the model nor ONNX Runtime).
+- [ ] Screenshots, editor, OCR result window and translation work.
+- [ ] Settings > General > Text recognition: the engine picker, the three tiers
+      and the eight PP-OCRv5 rows are all there, Tiny says `Included`, and a
+      Chinese capture reads through PaddleOCR with no model download.
+- [ ] Download Small (31 MB) and OCR a Japanese page; download one PP-OCRv5
+      script model and OCR that script.
+- [ ] `bin\unisic.exe` grew by about 6.3 MB and `strings` finds
+      `PP-OCRv6_det_tiny` (the model is embedded on Windows too).
+- [ ] `deploy.sh` staged `bin\onnxruntime.dll` with its protobuf/re2/abseil/onnx
+      DLLs, and the version line in Settings names the runtime.
 - [ ] Remove background is absent from the editor's More menu.
 
 ### Flatpak sandbox (T6.1)

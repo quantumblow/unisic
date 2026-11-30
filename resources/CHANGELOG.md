@@ -6,6 +6,28 @@ within it, the `### English` / `### Polski` block for the toggled language is
 displayed. Keep the newest version at the top; each version is translated as a
 whole per release (not per individual change).
 
+## 0.9.1
+
+### English
+**Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
+
+**Added**
+- **The Windows installer speaks Simplified Chinese**: the setup wizard offers 简体中文 beside English, Polish, Spanish, Italian, French, Russian and German, and follows the Windows display language automatically, so a Chinese Windows shows a Chinese wizard without choosing anything. It uses the Simplified Chinese wizard translation maintained in Inno Setup's own source tree, so nothing is added to the app's language files.
+- **PaddleOCR on Windows**: Settings > General > Text recognition on Windows now has what the Linux builds have - the OCR engine picker (Auto, Tesseract, PaddleOCR), the Tiny/Small/Medium model list with its Included, Downloaded and Not downloaded states, the Download and Delete buttons, and the eight PP-OCRv5 script models. PP-OCRv6's Tiny model (6 MB) ships inside the binary, so a fresh install reads Chinese and Latin-script text straight away; Small (31 MB) adds Japanese and better accuracy, Medium (139 MB) is the most accurate, and the script models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. Downloads go to the same per-user data folder as on Linux, are checked against their pinned SHA-256, resume from a partial file and run offline. ONNX Runtime is bundled in both Windows files, so nothing is fetched at startup and there is no separate runtime download to make.
+
+**Fixed**
+- **Chinese OCR and translation on Windows**: the Windows bundle carried only English and Polish Tesseract data and PaddleOCR was switched off on the port, so Chinese text came back empty or garbled and translating it had nothing to send. PaddleOCR now reads Chinese on Windows straight after installation, and the OCR result window translates it like any other language.
+
+### Polski
+**Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
+
+**Dodane**
+- **Instalator Windows mówi po chińsku (uproszczonym)**: kreator oferuje 简体中文 obok angielskiego, polskiego, hiszpańskiego, włoskiego, francuskiego, rosyjskiego i niemieckiego i sam podąża za językiem systemu Windows, więc chiński Windows pokazuje chiński kreator bez wybierania czegokolwiek. Korzysta z tłumaczenia kreatora Inno Setup utrzymywanego w jego własnym drzewie źródeł, więc pliki językowe aplikacji się nie zmieniają.
+- **PaddleOCR w systemie Windows**: Ustawienia > Ogólne > Rozpoznawanie tekstu mają teraz to samo co wersje linuksowe - wybór silnika (Auto, Tesseract, PaddleOCR), listę modeli Malutki/Mały/Średni ze stanami wbudowany, pobrany i niepobrany, przyciski Pobierz i Usuń oraz osiem modeli pism PP-OCRv5. Model malutki PP-OCRv6 (6 MB) jest wbudowany w plik wykonywalny, więc świeża instalacja od razu czyta chiński i tekst łaciński; Mały (31 MB) dodaje japoński i lepszą dokładność, Średni (139 MB) jest najdokładniejszy, a modele pism dodają koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Pobrania trafiają do tego samego folderu danych użytkownika co na Linuksie, są sprawdzane względem przypiętego SHA-256, wznawiają się z pliku częściowego i działają offline. ONNX Runtime jest dołączony do obu plików dla systemu Windows, więc przy starcie nic nie jest pobierane i nie ma osobnego pobierania środowiska.
+
+**Naprawione**
+- **Rozpoznawanie i tłumaczenie chińskiego w systemie Windows**: pakiet dla systemu Windows zawierał tylko angielskie i polskie dane Tesseracta, a PaddleOCR był na tej platformie wyłączony, więc chiński tekst wychodził pusty albo zniekształcony, a tłumaczenie nie miało czego wysłać. PaddleOCR czyta teraz chiński w systemie Windows od razu po instalacji, a okno wyniku tłumaczy go jak każdy inny język.
+
 ## 0.9.0
 
 ### English

@@ -23,9 +23,10 @@ Non-goals for this change:
   installed `chi_sim` / `chi_tra` pack, so Chinese text recognition works as
   soon as the user installs the pack; bundling it is a packaging decision with
   a 40 MB+ size cost.
-- Translating the Windows installer wizard. Inno Setup has no official
-  Simplified Chinese `.isl`, so the wizard stays in the shipped Inno languages
-  while the app itself is Chinese.
+- ~~Translating the Windows installer wizard.~~ Done in 0.9.1:
+  `packaging/windows/ChineseSimplified.isl`, vendored from Inno Setup's own
+  source tree, backs `zh_CN` beside the other seven languages
+  (`packaging/windows/unisic.iss`).
 
 ## 2. Baseline
 

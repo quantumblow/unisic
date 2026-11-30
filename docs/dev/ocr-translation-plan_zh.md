@@ -91,17 +91,21 @@ Ubuntu X11 过；Wayland 仍未跑。
 
 Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机功能。
 
-1. MSYS2 UCRT64 构建并跑 `ctest`。CI 的 Windows job 目前 configure、gates 已过，
-   build/test 仍在跑；本地命令见 [AGENTS.md](../../AGENTS.md) 的 Windows port。
-2. 截图（全屏/区域/窗口）、overlay、编辑器、OCR 结果窗口、翻译全部走 Tesseract。
+1. MSYS2 UCRT64 构建并跑 `ctest`。CI 的 Windows job 会跑 configure、gates、
+   build、`ctest`、打包和安装/卸载；本地命令见 [AGENTS.md](../../AGENTS.md) 的
+   Windows port。自 0.9.1 起 `unisic_paddleocr_test` 也在 Windows 上跑。
+2. 截图（全屏/区域/窗口）、overlay、编辑器、OCR 结果窗口、翻译全部正常；OCR
+   走 PaddleOCR（tiny 已内嵌，bundle 带 `onnxruntime.dll`），不再只走 Tesseract。
 3. 新入口点：Shot/Measure 的 OCR/Translate chip、OCR 药丸只显示 Translate、
    点击不保存、Translate 未配置时禁用、结果窗口常驻提示行、Ctrl+Enter、
    编辑器 Translate 按钮、托盘 `OCR region` / `OCR 区域`、Settings 的 OCR/翻译分组、
    `translate.svg` 图标。
-4. Settings > General > Text recognition：PaddleOCR 相关行灰掉，显示 Linux-only
-   说明（`PaddleOcr::available()` 为 false），不提供 runtime/model 下载。
-5. `bin\unisic.exe` 不应因为 6.3 MB 模型变大；`strings` 不应找到
-   `PP-OCRv6_det_tiny`；不嵌入 ONNX Runtime。
+4. Settings > General > Text recognition：引擎选择、Tiny/Small/Medium 三档和
+   八个 PP-OCRv5 行都在，Tiny 显示为内置；不下载模型也能识别中文；Small/Medium
+   和脚本模型可以下载并生效。
+5. `bin\unisic.exe` 应因为 6.3 MB 模型变大；`strings` 应找到
+   `PP-OCRv6_det_tiny`；`deploy.sh` 应把 `onnxruntime.dll` 及其 protobuf/re2/
+   abseil/onnx 依赖放进 `bin\`。
 6. Remove background 不在编辑器 More 菜单里。
 7. 安装版和 portable zip 的安装/卸载/自更新路径不受这次改动影响。CI 会跑
    安装/卸载和截图，但真机仍建议走一遍。

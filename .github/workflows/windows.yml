@@ -58,13 +58,16 @@ jobs:
           # carries osd.traineddata, the data packages add eng and pol. ffmpeg
           # backs no gate: deploy.sh bundles it for GIF export and recording,
           # and with it on PATH the StillGif test runs instead of skipping.
+          # onnxruntime backs no gate either, because PaddleOcr dlopen()s it:
+          # deploy.sh bundles it so Settings > General > Text recognition can
+          # offer PaddleOCR (and Chinese OCR) on Windows, as everywhere else.
           # libarchive writes ZIP exports; the configure stops without it.
           pacboy: >-
             cmake:p ninja:p gcc:p pkgconf:p
             qt6-base:p qt6-declarative:p qt6-svg:p qt6-imageformats:p
             qt6-tools:p qt6-translations:p
             tesseract-ocr:p tesseract-data-eng:p tesseract-data-pol:p
-            leptonica:p zxing-cpp:p ffmpeg:p libarchive:p
+            leptonica:p zxing-cpp:p ffmpeg:p libarchive:p onnxruntime:p
 
       - name: Configure
         run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNISIC_DEV_BUILD=OFF
@@ -129,6 +132,12 @@ jobs:
           $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found (looked on PATH and at $iscc)" }
+          # zh_CN reads a vendored translation file beside the script (the
+          # compiler itself does not carry one until Inno Setup 7.0.1), so a
+          # checkout that lost it fails here by name instead of inside iscc.
+          if (-not (Test-Path packaging\windows\ChineseSimplified.isl)) {
+            throw 'packaging\windows\ChineseSimplified.isl is missing; the Simplified Chinese wizard language needs it'
+          }
           & $iscc /Q "/DAppVersion=$version" "/DBundleDir=$PWD\dist-win" "/DOutputDir=$PWD\installer" packaging\windows\unisic.iss
           if ($LASTEXITCODE -ne 0) { throw "iscc exited with $LASTEXITCODE" }
           Get-ChildItem installer | Format-Table Name, Length

@@ -5,6 +5,7 @@
 
 #include <onnxruntime/onnxruntime_c_api.h>
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDebug>
 #include <QDir>
@@ -250,7 +251,9 @@ QString modelsBase()
 }
 
 // ONNX Runtime: the same pinned release and destination "Remove background"
-// uses, so one download serves both features.
+// uses, so one download serves both features. This tarball is the Linux
+// x86_64 build; Windows never downloads a runtime (its onnxruntime.dll is in
+// the zip and the installer, and canDownloadRuntime() says no there).
 constexpr const char *kRuntimeUrl =
     "https://github.com/unisic/unisic-models/releases/download/onnxruntime-1.31.1/"
     "onnxruntime-linux-x64-1.31.1.tgz";
@@ -1030,9 +1033,12 @@ PaddleOcr::~PaddleOcr()
 
 bool PaddleOcr::available()
 {
-    // The download/extract path uses tar and an x86_64 ONNX Runtime tarball;
-    // Windows keeps Tesseract only, like background removal.
-    return QSysInfo::kernelType() == QLatin1String("linux");
+    // Both platforms have a provisioning path: Linux loads the system,
+    // Flatpak or downloaded runtime, and the Windows zip and installer carry
+    // onnxruntime.dll beside the exe (packaging/windows/deploy.sh). The tiny
+    // model is inside every binary now, so PaddleOCR is offered wherever
+    // Unisic runs; runtimeFound() is what says whether the runtime is there.
+    return true;
 }
 
 QString PaddleOcr::tier() const
@@ -1044,9 +1050,10 @@ QString PaddleOcr::tier() const
 
 QString PaddleOcr::bundledTier()
 {
-    // Read the qrc, not a constant: on Windows nothing is embedded (the bytes
-    // would be dead weight, PaddleOcr::available() is false there) and this
-    // has to come back empty rather than promise files that are not there.
+    // Read the qrc, not a constant: a build that did not embed the models (the
+    // PaddleOCR unit test before the qrc is added to it, a tree without
+    // third_party/paddleocr/tiny) has to come back empty rather than promise
+    // files that are not there.
     const QString id = QString::fromLatin1(kBundledTier);
     return bundledComplete(id) ? id : QString();
 }
@@ -1416,7 +1423,11 @@ QString PaddleOcr::runtimeInfo()
 
 bool PaddleOcr::canDownloadRuntime() const
 {
-    return available() && QSysInfo::currentCpuArchitecture() == QLatin1String("x86_64")
+    // The pinned tarball is an x86_64 Linux build, so only Linux downloads a
+    // runtime - and never inside the Flatpak, which bundles one. Windows has
+    // nothing to fetch: its onnxruntime.dll comes with the zip and installer.
+    return QSysInfo::kernelType() == QLatin1String("linux")
+           && QSysInfo::currentCpuArchitecture() == QLatin1String("x86_64")
            && !QFile::exists(QStringLiteral("/.flatpak-info"));
 }
 
@@ -1604,7 +1615,15 @@ void PaddleOcr::probe()
     m_probed = true;
     if (m_impl->api)
         return;
-    QList<std::pair<QString, int>> candidates{{QStringLiteral("onnxruntime"), 1}};
+    QList<std::pair<QString, int>> candidates;
+    // The Windows zip and installer put onnxruntime.dll beside the exe, so that
+    // copy is asked for FIRST by its full name: a same-named DLL somewhere else
+    // on PATH (or in a dev build's MSYS2 install) can then never win over the
+    // one the bundle was tested with. The path does not exist on Linux, so the
+    // attempt fails and the list moves on.
+    candidates.append({QCoreApplication::applicationDirPath()
+                           + QStringLiteral("/onnxruntime.dll"), -1});
+    candidates.append({QStringLiteral("onnxruntime"), 1});
     const QDir qtLibs(QLibraryInfo::path(QLibraryInfo::LibrariesPath));
     for (const QFileInfo &fi : qtLibs.entryInfoList({QStringLiteral("libonnxruntime.so.1.*")},
                                                     QDir::Files, QDir::Name | QDir::Reversed))

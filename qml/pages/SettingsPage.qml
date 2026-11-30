@@ -1355,11 +1355,12 @@ Item {
                         Text {
                             width: parent.width
                             wrapMode: Text.WordWrap
-                            text: App.paddleOcr.runtimeFound
+                            // Windows carries the runtime in its bundle and
+                            // never downloads one, so a missing one is just
+                            // named instead of pointing at a Linux package.
+                            text: App.paddleOcr.runtimeFound || !App.paddleOcr.canDownloadRuntime
                                   ? App.paddleOcr.runtimeInfo
-                                  : App.paddleOcr.canDownloadRuntime
-                                    ? qsTr("ONNX Runtime: not installed, it is downloaded with the models")
-                                    : qsTr("ONNX Runtime: not installed - install the onnxruntime package from your distribution")
+                                  : qsTr("ONNX Runtime: not installed, it is downloaded with the models")
                             color: Theme.textSecondary
                             font.pixelSize: Theme.fontS
                         }
