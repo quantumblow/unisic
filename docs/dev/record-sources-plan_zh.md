@@ -432,6 +432,7 @@ R1-R6 合计 5.5-7 pd。加上测试、F8、开发者按钮、i18n 和文档，�
 - 已交付：`RecordingTarget` 与统一解析（屏幕按连接器名记住、窗口按标题匹配、失效回退带提示）；屏幕与窗口两个分裂按钮；倒计时跟随目标屏；门户按显示器、按分辨率的 token 与几何校验；X11 EWMH 枚举与 `X11WindowGrabber`（XComposite 顶层 frame，标题栏在内，缩放/最小化/关闭处理，兜底根矩形）；KWin 脚本枚举与 `createWindowStream(uuid)`；GNOME Wayland 只保留“选择窗口...”；首帧 3 秒看门狗；`libXcomposite` 已进 kit 探针与全部打包配方；F8 两步、开发者面板两个按钮、八语言、CHANGELOG 与文档。
 - 已实机验证（Xvfb + openbox）：642x427 的窗口抓取包含 openbox 标题栏与 1 px 边框；窗口缩放到 400x300 后按固定画布加黑边；最小化给出警告并保持末帧，关闭触发 `sourceClosed`；录制页选择窗口后实际录到 `QSize(642, 426)`，从 ffmpeg 中间文件抽帧可见标题栏；屏幕/窗口下拉、筛选、勾选与“最近一次选择”均按预期工作。
 - 仍需在真实合成器上确认：Plasma 6 的 `uuid` 属性与 `stackingOrder` 行为，以及 SSD 窗口的装饰是否包含在 `createWindowStream` 的流里；GNOME Wayland 的按屏 token 复用，以及 SSD 窗口流是否包含装饰。这两项是平台行为验证，代码路径已就绪，未验证结论见第 2.4.4、2.4.5 节。
+- 实机反馈修复（20:12）：副屏 HDMI-0（2560x1600，位于主屏下方 +558+2160，系统大号文本使 Xft.dpi=120）录出 2560x1060。Qt 在 X11 分数缩放下 `QScreen::geometry()` 的左上角是原生坐标、尺寸是逻辑坐标，`X11ShmGrabber::screenRect` 把位置也乘了 DPR，y 从 2160 变成 2700，再被 3760 高的 root 裁掉 540 行。现在只缩放尺寸（kit `X11ScreenRect.h`），`tests/X11ScreenRectTest` 用这组数字锁定回归；同一矩形还用于光标映射和"窗口在哪个屏"，一并修正。
 - 未做（按约定）：GIF 窗口源、多源/画布、`FrameComposer` 摄像头接缝、Windows 窗口源。
 
 ### M3：未来摄像头两层（后续）
