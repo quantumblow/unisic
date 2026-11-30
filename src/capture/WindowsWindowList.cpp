@@ -26,7 +26,7 @@ bool WindowsWindowList::isAlive(quintptr)
 
 QString WindowsWindowList::idString(quintptr id)
 {
-    return QStringLiteral("win:0x%1").arg(id, 0, 16);
+    return QStringLiteral("win:0x%1").arg(qulonglong(id), 0, 16);
 }
 
 quintptr WindowsWindowList::idFromString(const QString &id, bool *ok)

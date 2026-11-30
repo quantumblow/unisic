@@ -316,6 +316,7 @@ bool WindowsWindowGrabber::isAvailable()
 
 bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMeta)
 {
+    qInfo() << "WindowsWindowGrabber: start" << window << maxFps << wantCursorMeta;
     stop();
     const HWND hwnd = reinterpret_cast<HWND>(window);
     if (!window || !IsWindow(hwnd) || IsIconic(hwnd))
@@ -377,6 +378,7 @@ QVector<CursorSample> WindowsWindowGrabber::takeCursorSamples()
 
 void WindowsWindowGrabber::captureLoop()
 {
+    qInfo() << "WindowsWindowGrabber: capture loop entered";
     const auto impl = m_impl;
     try {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
@@ -455,6 +457,7 @@ void WindowsWindowGrabber::captureLoop()
     }
 
     const auto itemSize = item.Size();
+    qInfo() << "WindowsWindowGrabber: item created" << int(itemSize.Width) << int(itemSize.Height);
     impl->outW = itemSize.Width;
     impl->outH = itemSize.Height;
     impl->frameW = impl->outW;
@@ -515,6 +518,7 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
+    qInfo() << "WindowsWindowGrabber: session started";
     winrt::com_ptr<ID3D11Texture2D> staging;
     int stagingW = 0;
     int stagingH = 0;
@@ -573,6 +577,7 @@ void WindowsWindowGrabber::captureLoop()
 
         bool fresh = false;
         if (frame) {
+            qInfo() << "WindowsWindowGrabber: frame" << int(frame.ContentSize().Width) << int(frame.ContentSize().Height);
             bool needRecreate = false;
             int contentW = 0;
             int contentH = 0;

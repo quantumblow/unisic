@@ -1396,6 +1396,7 @@ void AppContext::recordSmoke()
 // 7 the recorded frame is client-only.
 void AppContext::recordWindowSmoke()
 {
+    qInfo() << "record-window-smoke: entry";
     if (!WindowsWindowGrabber::isAvailable() || !capRecordWindowSource()) {
         qWarning() << "record-window-smoke: Windows window recording is unavailable";
         QCoreApplication::exit(2);
@@ -1411,8 +1412,10 @@ void AppContext::recordWindowSmoke()
     QThread::msleep(200);
     QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
 
+    qInfo() << "record-window-smoke: widget shown";
     const quintptr id = reinterpret_cast<quintptr>(probe->winId());
     const WindowsWindowInfo info = WindowsWindowList::window(id);
+    qInfo() << "record-window-smoke: window info" << id << info.title << info.frameGeometry;
     if (!id || info.window == 0) {
         qWarning() << "record-window-smoke: the test window has no enumerable HWND";
         delete probe;
@@ -1471,6 +1474,7 @@ void AppContext::recordWindowSmoke()
         QCoreApplication::exit(5);
     });
 
+    qInfo() << "record-window-smoke: starting recorder";
     RecordingTarget target;
     target.source = RecordSource::Window;
     target.windowId = WindowsWindowList::idString(id);
