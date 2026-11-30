@@ -1,5 +1,9 @@
 <div align="center">
 
+<p>
+  <b>English</b> · <a href="README_CN.md">简体中文</a>
+</p>
+
 <img src="resources/icons/unisic.svg" width="160" height="160" alt="Unisic" />
 
 # Unisic
@@ -64,7 +68,8 @@ Every hotkey is rebindable in Settings → Hotkeys. The same actions run from th
 - **Annotate before the shot** - the selection overlay is already a canvas: arrows, shapes, text, blur and numbered steps, burned into the crop on <kbd>Enter</kbd>.
 - **Edit after it** - highlight, pixelate, eraser, magnifier, spotlight, callout, crop, cut out a strip, stickers (a mouse pointer, emoji or a picture from a file), rotate, flip, resize, remove the background (on your computer, with a model downloaded once from Settings), undo/redo and zoom, then print it.
 - **Record** - region, full screen or window to GIF, MP4 or WebM, with optional system and microphone audio.
-- **Read pixels** - OCR any region or scan a QR/barcode, and copy the result. PP-OCRv6's Tiny model is included, so a fresh install reads Chinese and Latin-script text with PaddleOCR straight away; Small (31 MB) in Settings adds Japanese and better accuracy, and eight 8-13 MB PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. Tesseract stays built in for everything else and for the Windows preview. OCR runs on the bundled model on every channel; the 11 MB ONNX Runtime it needs is bundled in the Flatpak, the AppImage and the portable tarball, and downloaded once from Settings where the system has none. The result opens with the untouched screenshot beside selectable text, a Copy all button, and clickable line boxes; the picture itself can be saved, copied or opened in the editor at the capture's own resolution, with zoom, pan and a split that stays where you put it. The same window can translate the text with any OpenAI-compatible endpoint, including a local Ollama, switch the target language without leaving the window, and put the translation back over the picture line by line, so a translated screenshot reads like the original page.
+- **Read pixels** - OCR any region or scan a QR/barcode, and copy the result. The same OCR sits on the capture overlay's toolbar (Copy text) and in the editor's labelled OCR button, so you can read without taking a shot first. PP-OCRv6's Tiny model is included, so a fresh install reads Chinese and Latin-script text with PaddleOCR straight away; Small (31 MB) in Settings adds Japanese and better accuracy, and eight 8-13 MB PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. Tesseract stays built in for everything else and for the Windows preview. OCR runs on the bundled model on every channel; the 11 MB ONNX Runtime it needs is bundled in the Flatpak, the AppImage and the portable tarball, and downloaded once from Settings where the system has none. The result opens with the untouched screenshot beside selectable text, a Copy all button, and clickable line boxes; the picture itself can be saved, copied or opened in the editor at the capture's own resolution, with zoom, pan and a split that stays where you put it.
+- **Translate it** - the OCR result window translates the text with any OpenAI-compatible endpoint, including a local Ollama, and switches the target language without leaving the window. The translation can cover the picture line by line, in the colour sampled from each line, or stay in the text pane when the service did not answer line by line; the original picture is untouched. The first request to a non-local service names the host and asks once.
 - **Share** - captures, any file or the clipboard to custom HTTP destinations, ShareX `.sxcu` import, FTP/SFTP, Amazon S3 and S3-compatible storage and built-in hosts, plus every new file in a watched folder; the link auto-copies (the local file can go to the trash after it), and copied text turns into a QR code.
 - **Remember** - thumbnail history of every capture; deleting moves the file to the trash.
 - **Count** - screenshots per day in a small `unisic.stats` file; drop it on [unisic.app/stats](https://unisic.app/stats/) for an activity chart and a review of your year, drawn in your browser.
@@ -78,6 +83,8 @@ Built for **Linux Wayland** on legitimate APIs only - xdg-desktop-portal, KWin S
 <br />
 
 Screenshots, the overlay, the editor, OCR, history and uploads work the same as on Wayland. Screen recording grabs frames from the X server (XShm), so it works even on desktops with no portal backend, and global hotkeys use `XGrabKey` where KGlobalAccel is absent. Recording a single **window** stays Wayland-only (it needs the portal's window picker); record the full screen or a region instead.
+
+Fractional scaling is handled in native pixels: at 125%, 150% and other ratios, with one monitor or several, full-screen, one-monitor and region captures (including the region overlay) keep the whole screen, and large-text setups follow the same path. Some fractional ratios can round a monitor edge by one pixel.
 
 Daily use happens on Wayland, so X11 was verified by walking through the features once, on one desktop. If something breaks, [file an issue](https://github.com/unisic/unisic/issues) with your desktop and window manager.
 

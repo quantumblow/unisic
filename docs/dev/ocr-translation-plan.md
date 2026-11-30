@@ -922,10 +922,11 @@ move together with `nix flake update unisic-kit`; the Nix job is red until they 
 because the three-pin check still sees `0ebe87b`. The AUR README's note that the kit
 commit must exist on `unisic/unisic-kit` moves to the fork too.
 
-**T6.9 (open)** README: add the capture overlay's OCR/Translate chips and the
-editor's labelled Translate button to the OCR feature paragraph, and add a
-Simplified Chinese README next to the English one (`README.zh_CN.md`, linked from
-the English README). The site copy stays T6.7.
+**T6.9 (done 2026-11-30)** README: the OCR feature paragraph now names the
+capture overlay's Copy text chip and the editor's labelled OCR button, the
+translation is its own bullet, and the X11 section records fractional scaling.
+`README_CN.md` is the full Simplified Chinese README, linked both ways from
+`README.md`. The site copy stays T6.7.
 
 ## Order and dependencies
 
@@ -946,9 +947,9 @@ the English README). The site copy stays T6.7.
    implemented 2026-11-13: the two capture-toolbar chips, the editor Translate
    button, the result-window fixes, the tray rename and the Settings tidy-up
    landed before the T6.x release chores; the desktop acceptance pass is open.
-8. T6.x release chores before 0.9.0: T6.1 and T6.3 need a real machine, T6.7 waits
-   for every string to freeze, T6.8 is the Nix fork pin and T6.9 the README plus
-   Chinese README. T6.2, T6.4, T6.5 and T6.6 are done (2026-11-13).
+8. T6.x release chores before 0.9.0: T6.1 and T6.3 need a real machine and T6.7
+   waits for every string to freeze. T6.2, T6.4, T6.5, T6.6 and T6.8 are done
+   (2026-11-13), and T6.9 (README plus Chinese README) is done (2026-11-30).
 9. M5 (landed 2026-11-13) on its own; the real desktop pass and the AppImage
    are still open, then M6 is next.
 

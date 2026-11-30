@@ -130,11 +130,11 @@ Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机
 
 ### 6. README 与中文 README
 
-- 英文 README 的 OCR 功能段还没提 overlay 的两个 chip 和编辑器 Translate 按钮，
-  发布前补一句。
-- 顺便增加一版中文 README（建议根目录 `README.zh_CN.md`，从英文 README 链接）。
+- 英文 README 的 OCR 功能段已补上截图遮罩的 Copy text chip 和编辑器 OCR 按钮，
+  翻译拆成独立一条，X11 小节记录小数缩放。
+- 已增加完整中文 README `README_CN.md`，首页 `README.md` 与中文版双向链接。
 - 中文 README 和网站中文文案都按当前中文命名：`OCR（文字识别）`、`文本翻译`、
-  `OCR 区域`。
+  `OCR 区域`。网站同步仍待 T6.7。
 
 ## 其它本机/渠道验收 P1
 
