@@ -921,6 +921,16 @@ if(BUILD_TESTING)
     target_include_directories(unisic_stream_geometry_test PRIVATE src)
     add_test(NAME unisic_stream_geometry_test COMMAND unisic_stream_geometry_test)
 
+    # X11 screen rect: native top-left + logical size at a fractional scale.
+    # Added after a 2560x1600 monitor below the primary was recorded 2560x1060.
+    qt_add_executable(unisic_x11_screen_rect_test
+        tests/X11ScreenRectTest.cpp
+        external/unisic-kit/src/record/X11ScreenRect.h
+    )
+    target_link_libraries(unisic_x11_screen_rect_test PRIVATE Qt6::Core Qt6::Test)
+    target_include_directories(unisic_x11_screen_rect_test PRIVATE src external/unisic-kit/src)
+    add_test(NAME unisic_x11_screen_rect_test COMMAND unisic_x11_screen_rect_test)
+
     # The recorder's stdin framing, read back by the real ffmpeg when present.
     qt_add_executable(unisic_matroska_raw_stream_test
         tests/MatroskaRawStreamTest.cpp
