@@ -130,10 +130,8 @@ bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *resul
     WindowsDeleteString(className);
     if (result)
         *result = hr;
-    qInfo() << "createCaptureItem: factory" << quint32(hr) << (void *)interop;
     if (FAILED(hr) || !interop)
         return false;
-    qInfo() << "createCaptureItem: calling CreateForWindow" << (void *)hwnd;
     // Call the interface slot explicitly. A virtual call through this
     // locally-declared WinRT interop interface miscompiled under the MinGW
     // release build (the generated call landed on a bogus address), while the
@@ -141,7 +139,6 @@ bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *resul
     // IUnknown vtable: QueryInterface, AddRef, Release, CreateForWindow.
     using CreateForWindowFn = HRESULT (STDMETHODCALLTYPE *)(void *, HWND, REFIID, void **);
     void **vtable = *reinterpret_cast<void ***>(interop);
-    qInfo() << "createCaptureItem: vtable" << vtable << (vtable ? vtable[3] : nullptr);
     auto createForWindow = reinterpret_cast<CreateForWindowFn>(vtable ? vtable[3] : nullptr);
     if (!createForWindow) {
         interop->Release();
@@ -151,7 +148,6 @@ bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *resul
     }
     hr = createForWindow(interop, hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(),
                          winrt::put_abi(item));
-    qInfo() << "createCaptureItem: CreateForWindow returned" << quint32(hr) << bool(item);
     interop->Release();
     if (result)
         *result = hr;
@@ -359,7 +355,6 @@ bool WindowsWindowGrabber::isAvailable()
 
 bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMeta)
 {
-    qInfo() << "WindowsWindowGrabber: start" << window << maxFps << wantCursorMeta;
     stop();
     const HWND hwnd = reinterpret_cast<HWND>(window);
     if (!window || !IsWindow(hwnd) || IsIconic(hwnd))
@@ -378,9 +373,7 @@ bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMet
         m_impl.reset();
         return false;
     }
-    qInfo() << "WindowsWindowGrabber: item object ready, reading size";
     const auto itemSize = m_impl->item.Size();
-    qInfo() << "WindowsWindowGrabber: item created on gui" << int(itemSize.Width) << int(itemSize.Height);
     if (itemSize.Width < 2 || itemSize.Height < 2) {
         m_impl->item = nullptr;
         m_impl.reset();
@@ -391,7 +384,6 @@ bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMet
     m_impl->frameW = itemSize.Width;
     m_impl->frameH = itemSize.Height;
 
-    qInfo() << "WindowsWindowGrabber: subscribing Closed";
     const auto impl = m_impl;
     impl->item.Closed([impl](wgc::GraphicsCaptureItem const &,
                              winrt::Windows::Foundation::IInspectable const &) {
@@ -448,11 +440,9 @@ QVector<CursorSample> WindowsWindowGrabber::takeCursorSamples()
 
 void WindowsWindowGrabber::captureLoop()
 {
-    qInfo() << "WindowsWindowGrabber: capture loop entered";
     const auto impl = m_impl;
     try {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
-        qInfo() << "WindowsWindowGrabber: apartment initialized";
     } catch (const winrt::hresult_error &e) {
         emit streamError(tr("Windows Graphics Capture could not start: %1")
                              .arg(QString::fromWCharArray(e.message().c_str())));
@@ -460,7 +450,6 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
-    qInfo() << "WindowsWindowGrabber: wgc supported" << wgcSupported();
     if (!wgcSupported()) {
         emit streamError(tr("Windows Graphics Capture is not available on this version of Windows"));
         impl->running.store(false, std::memory_order_release);
@@ -482,7 +471,6 @@ void WindowsWindowGrabber::captureLoop()
         impl->running.store(false, std::memory_order_release);
         return;
     }
-    qInfo() << "WindowsWindowGrabber: d3d device" << quint32(hr);
     d3d->GetImmediateContext(context.put());
     if (!context) {
         emit streamError(tr("Windows Graphics Capture could not create a Direct3D context"));
@@ -490,7 +478,6 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
-    qInfo() << "WindowsWindowGrabber: context acquired";
     auto dxgiDevice = d3d.as<IDXGIDevice>();
     void *rawInspectable = nullptr;
     if (!dxgiDevice) {
@@ -506,7 +493,6 @@ void WindowsWindowGrabber::captureLoop()
     }
     winrt::Windows::Foundation::IInspectable inspectable{rawInspectable, winrt::take_ownership_from_abi};
     const wd3d::IDirect3DDevice device = inspectable.as<wd3d::IDirect3DDevice>();
-    qInfo() << "WindowsWindowGrabber: WinRT D3D device ready";
 
     const auto item = impl->item;
     if (!item) {
@@ -561,7 +547,6 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
-    qInfo() << "WindowsWindowGrabber: session started";
     winrt::com_ptr<ID3D11Texture2D> staging;
     int stagingW = 0;
     int stagingH = 0;
@@ -620,7 +605,6 @@ void WindowsWindowGrabber::captureLoop()
 
         bool fresh = false;
         if (frame) {
-            qInfo() << "WindowsWindowGrabber: frame" << int(frame.ContentSize().Width) << int(frame.ContentSize().Height);
             bool needRecreate = false;
             int contentW = 0;
             int contentH = 0;

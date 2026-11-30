@@ -1397,7 +1397,6 @@ static WindowsWindowInfo launchNotepadWindow();
 // 7 the recorded frame is client-only.
 void AppContext::recordWindowSmoke()
 {
-    qInfo() << "record-window-smoke: entry";
     if (!WindowsWindowGrabber::isAvailable() || !capRecordWindowSource()) {
         qWarning() << "record-window-smoke: Windows window recording is unavailable";
         QCoreApplication::exit(2);
@@ -1462,7 +1461,7 @@ void AppContext::recordWindowSmoke()
                 QCoreApplication::exit(5);
             });
 
-    qInfo() << "record-window-smoke: starting recorder" << info.title << info.frameGeometry;
+    qInfo() << "record-window-smoke: starting" << info.title << info.frameGeometry;
     RecordingTarget target;
     target.source = RecordSource::Window;
     target.windowId = WindowsWindowList::idString(info.window);

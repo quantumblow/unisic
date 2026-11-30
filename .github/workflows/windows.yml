@@ -179,27 +179,6 @@ jobs:
       # The per-user setup wizard around the same folder. pwsh, not msys2: MSYS2
       # would rewrite iscc's /D switches as paths. The runner image ships Inno
       # Setup 6.
-      - name: Upload the debug binary after a failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unisic-debug
-          path: build-win/unisic.exe
-          if-no-files-found: warn
-
-      - name: Dump Unisic logs after a failure
-        if: failure()
-        shell: pwsh
-        run: |
-          foreach ($root in @("$env:APPDATA\Unisic\unisic\logs", "$env:LOCALAPPDATA\Unisic\unisic\logs")) {
-            if (Test-Path $root) {
-              Get-ChildItem $root | ForEach-Object {
-                "===== $($_.FullName) ====="
-                Get-Content $_.FullName -Tail 200
-              }
-            }
-          }
-
       - name: Build the installer
         shell: pwsh
         run: |

@@ -763,6 +763,7 @@ void GifRecorder::openWindowsWindowSession()
     wireGrabber(grabber);
     const int targetFps = qBound(1, m_output == Gif ? m_settings->gifFps()
                                                     : m_settings->videoFps(), 60);
+    qInfo() << "GifRecorder: starting Windows window grabber" << id << targetFps << m_cursorOverlayActive;
     if (!grabber->start(id, targetFps, m_cursorOverlayActive))
         fail(tr("Failed to start the Windows window capture"));
 }
