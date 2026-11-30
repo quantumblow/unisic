@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(unisic VERSION 0.8.9 LANGUAGES CXX)
+project(unisic VERSION 0.9.0 LANGUAGES CXX)
 # Human-facing version. project(VERSION) only takes numeric tuples, so
 # pre-release suffixes live here (a letter suffix like "0.3b" -> the
 # workflow marks the GitHub release pre-release); this string
 # drives the binary footer, package versions and the GitHub release tag.
-set(UNISIC_VERSION_STRING "0.8.9")
+set(UNISIC_VERSION_STRING "0.9.0")
 
 include(GNUInstallDirs)
 
@@ -785,6 +785,17 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_pwdump_test PRIVATE Qt6::Core Qt6::Test)
     target_include_directories(unisic_pwdump_test PRIVATE src/record)
     add_test(NAME unisic_pwdump_test COMMAND unisic_pwdump_test)
+
+    # The monitor-out-of-workspace crop. Qt's X11 fractional-DPI geometry mixes
+    # native origins with logical sizes; scaling the portal image by the ratio
+    # of those cut the bottom off a 4K screen above a second monitor.
+    qt_add_executable(unisic_screen_crop_test
+        tests/ScreenCropTest.cpp
+        src/capture/ScreenCrop.h
+    )
+    target_link_libraries(unisic_screen_crop_test PRIVATE Qt6::Core Qt6::Test)
+    target_include_directories(unisic_screen_crop_test PRIVATE src/capture)
+    add_test(NAME unisic_screen_crop_test COMMAND unisic_screen_crop_test)
 
     qt_add_executable(unisic_version_compare_test
         tests/VersionCompareTest.cpp

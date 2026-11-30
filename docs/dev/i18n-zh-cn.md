@@ -293,7 +293,7 @@ set, Qt 6.10.3, CMake 3.31.11, Ninja, 20-way build.
 | `QTranslator` load of `unisic_zh_CN.qm` | `Quit -> 退出`, `Language -> 语言`, `Today -> 今天`, and five more |
 
 The initial catalog was translated against `main`. The feature branch was then
-rebased onto `dev` (`82d70b8`), which added 125 messages for the 0.8.10 features
+rebased onto `dev` (`82d70b8`), which added 125 messages for the 0.9.0 features
 (share sources, print, short links, watched folder, S3, spotlight, stickers,
 cut out, background removal). Those 125 were translated after the rebase, so the
 catalog on `dev` is complete, not just the `main` subset.

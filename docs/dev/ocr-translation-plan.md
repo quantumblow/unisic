@@ -183,7 +183,7 @@ says "SKIP (models not downloaded)" and will now PASS everywhere.
   `notes/ocr-paddle-translation.md`). The `unisic-website` repo is cloned beside this one now (`unisic/unisic-website`,
   checked 2026-11-13), but it is pinned to the released version (`src/lib/release.ts` `VERSION`, bumped by
   `.github/workflows/follow-release.yml`) and its OCR text describes Tesseract only, so the PaddleOCR/tiny wording
-  belongs to the 0.8.10 release rather than this PR. T6.7 has the file list.
+  belongs to the 0.9.0 release rather than this PR. T6.7 has the file list.
 
 **Follow-up (2026-11-13, user's decision): the AppImage and the tarball carry ONNX Runtime.** D1 decided where
 the model bytes live, but the runtime was still a Settings download on this channel, so "works out of the box"
@@ -512,7 +512,7 @@ its cover). The controller half
 callout are in; `ctest` is green, and the AppImage was rebuilt from the refined
 tip. The user accepted the behaviour on the real desktop on 2026-11-13 with the
 175,245,816-byte AppImage (sha256 `30827cdd...`). The manual line below stays
-open for the 0.8.10 release run, where the compositor is named; it is not a
+open for the 0.9.0 release run, where the compositor is named; it is not a
 feature gap.
 
 Goal: after M4.5 a double-clicked word (or any partial-line selection) translates
@@ -604,7 +604,7 @@ Exact wording at implementation, translated in all eight catalogs.
   fixed answer without a network. Check the cover and callout decisions.
 - Developer button opens the window with a short answer (cover) and a long answer
   (callout), so the two presentations can be checked by eye.
-- Eight catalogs, CHANGELOG EN/PL under 0.8.10, and the `src/ocr/` architecture
+- Eight catalogs, CHANGELOG EN/PL under 0.9.0, and the `src/ocr/` architecture
   note.
 
 ### Files
@@ -646,7 +646,7 @@ F8/Developer/strings/docs.
   partial answer.
 - `ctest` 28/28 binaries; `OcrResultTest` 33 cases (10 new M4.6 cases), F8
   `translation partial overlay` and `devTestTranslationPartialOverlay` wired,
-  eight catalogs filled, CHANGELOG EN/PL under 0.8.10 and the `src/ocr/`
+  eight catalogs filled, CHANGELOG EN/PL under 0.9.0 and the `src/ocr/`
   architecture note updated.
 - Acceptance refinements after the desktop pass: the partial note is ONE
   elided line (two stacked notes under the controls were easy to miss); a CJK
@@ -722,7 +722,7 @@ and Translate live in the session that followed. The decisions, in one place:
   the chooser and a second menu row would save one click at the cost of a
   second purpose, a label set and a hotkey. The capture card gains no Translate
   action: its OCR action opens the same window, where Translate is one click.
-- **No new global hotkey** in 0.8.10; keyboard users go OCR hotkey then the
+- **No new global hotkey** in 0.9.0; keyboard users go OCR hotkey then the
   Translate chip.
 - **Settings.** No new category. Tesseract moves under Text recognition (OCR) so
   the OCR sections are contiguous and Translation follows. "Editor tools"
@@ -905,7 +905,7 @@ review is still open. The site repo is cloned beside this tree and
 its layout is confirmed; it is release-scoped on purpose (`src/lib/release.ts` holds
 `VERSION` and `RELEASED`, `.github/workflows/follow-release.yml` bumps them, and its last
 commit before this round was "describe only what v0.8.9 ships"), so the OCR/PP-OCRv6 text
-ships WITH 0.8.10 as one edit, version bump included. The files that need it then:
+ships WITH 0.9.0 as one edit, version bump included. The files that need it then:
 
 - `src/lib/i18n/*.ts` (nine catalogs: en, pl, de, es, fr, it, nl, zh-Hans, zh-Hant): the
   comparison row `{ feature: 'OCR', notes: ['Tesseract', ...] }` and the OCR lede name
@@ -946,7 +946,7 @@ the English README). The site copy stays T6.7.
    implemented 2026-11-13: the two capture-toolbar chips, the editor Translate
    button, the result-window fixes, the tray rename and the Settings tidy-up
    landed before the T6.x release chores; the desktop acceptance pass is open.
-8. T6.x release chores before 0.8.10: T6.1 and T6.3 need a real machine, T6.7 waits
+8. T6.x release chores before 0.9.0: T6.1 and T6.3 need a real machine, T6.7 waits
    for every string to freeze, T6.8 is the Nix fork pin and T6.9 the README plus
    Chinese README. T6.2, T6.4, T6.5 and T6.6 are done (2026-11-13).
 9. M5 (landed 2026-11-13) on its own; the real desktop pass and the AppImage
@@ -992,7 +992,7 @@ F8 baseline with models present: the four OCR/translation steps PASS; with M1 th
 drops by one. Treat the other FAILs as the known container gaps
 (`notes/ocr-paddle-translation.md` section 8) unless they change.
 
-## Manual verification pass (before the 0.8.10 release)
+## Manual verification pass (before the 0.9.0 release)
 
 Everything below needs a real desktop or the real machine; the container covers the
 logic and the windows only. Run it once M2/M3/M4/M4.5/M5 have landed, and add their

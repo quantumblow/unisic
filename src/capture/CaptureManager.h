@@ -27,6 +27,15 @@ public:
     struct ScreenGeom {
         QRect geometry;
         QRect virtualGeometry;
+        // Native-pixel copies, filled on xcb only. Qt's X11 plugin reports
+        // QScreen::geometry() with a NATIVE top-left but a LOGICAL size once
+        // Xft.dpi scales the UI (120 dpi -> dpr 1.25). Scaling a portal
+        // screenshot by workspace/virtualGeometry in that mixed space is what
+        // cut the bottom off a 4K screen above a second monitor, so the crop
+        // uses these rects instead. Empty on every other platform, where the
+        // logical pair above stays authoritative.
+        QRect physicalGeometry;
+        QRect physicalVirtualGeometry;
         qreal dpr = 1.0;
         QString name;
     };

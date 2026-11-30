@@ -16,7 +16,7 @@
 - AppImage 已从 `e8637c3` 构建：175,258,104 字节，sha256
   `23b6b2a6888be99893c89db8c59803b7daf8bffa6b52c6918cac28ac8fb4fdfc`，
   10 gates ON，`--version` 0.8.9，中文标签已确认在包内。这是 0.8.9 的预发布
-  检查包，发布 0.8.10 前要重新构建。
+  检查包；0.9.0 发布包见第 5 节。
 - 完整 CI 矩阵 [43419341901](https://github.com/quantumblow/unisic/actions/runs/43419341901)：
   Debian、Arch、RPM 绿；Nix 红（kit pin，见下）；Windows、AppImage、Flatpak
   以该 run 的最终结果为准。
@@ -114,11 +114,11 @@ Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机
 
 ### 5. 发布机制与网站
 
-- `UNISIC_VERSION_STRING` 目前还是 0.8.9，CHANGELOG 已经是 0.8.10；发布前 bump 到
-  0.8.10，并在 [metainfo](../../resources/app.unisic.Unisic.metainfo.xml) 加
-  `<release version="0.8.10">`。
-- 当前 AppImage 是 0.8.9 的预发布检查包；版本 bump 后重打发布用 AppImage，
-  重新生成 `dist/SHA256SUMS`。
+- `UNISIC_VERSION_STRING` 已 bump 到 0.9.0，CHANGELOG 标题已是 `## 0.9.0`，
+  [metainfo](../../resources/app.unisic.Unisic.metainfo.xml) 已加
+  `<release version="0.9.0" date="2026-11-30">`。
+- 0.9.0 发布用 AppImage 从本提交重新构建，产物与 SHA-256 记录在 `dist/`
+  和发布说明里；`dist/SHA256SUMS` 随发布重新生成。
 - T6.7 网站同步：`../unisic-website` 还停在 `VERSION = '0.8.9'`。需要更新九个
   `src/lib/i18n/*.ts`、`content/docs/{capture,dependencies,editor,installation}.md`、
   `Read.svelte`，把 OCR 从 Tesseract-only 改成 PP-OCRv6 + 翻译。
@@ -158,7 +158,7 @@ Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机
   `effectiveTier()` 和内存守卫继续适用。
 - 每条路径补 F8 + Developer，catalog、CHANGELOG EN/PL、计数同步。
 
-M5 不阻塞 0.8.10，按既定顺序放在发布之后。
+M5 不阻塞 0.9.0，按既定顺序放在发布之后。
 
 ## 验证命令
 
