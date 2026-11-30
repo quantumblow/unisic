@@ -1,6 +1,7 @@
 #pragma once
 #include <QImage>
 #include <QRect>
+#include <QSize>
 #include <QString>
 #include <QVector>
 
@@ -20,6 +21,10 @@ struct WindowsWindowInfo {
     // which include the title bar and exclude the invisible resize/shadow
     // margin that GetWindowRect also counts.
     QRect frameGeometry;
+    // Client-area size in physical pixels. frameGeometry - clientSize is the
+    // non-client area (the title bar and border); the smoke test asserts it is
+    // non-zero so a client-only capture cannot pass as a window recording.
+    QSize clientSize;
     bool active = false;
     QImage icon;
 };
@@ -50,4 +55,10 @@ public:
     // mistaken for an X11 id ("0x...") or a KWin uuid (anything else).
     static QString idString(quintptr id);
     static quintptr idFromString(const QString &id, bool *ok = nullptr);
+
+    // A disposable native test window with a system title bar, used by the
+    // Windows smoke/F8 checks. Returning 0 (or doing nothing) off Windows lets
+    // the callers stay free of #ifdef.
+    static quintptr createTestWindow();
+    static void destroyTestWindow(quintptr id);
 };
