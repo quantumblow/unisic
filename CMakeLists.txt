@@ -353,6 +353,7 @@ qt_add_qml_module(unisic
         qml/components/UUpdatePrompt.qml
         qml/components/ToolPropsBar.qml
         qml/components/USplitMenuButton.qml
+        qml/components/USourcePicker.qml
 )
 
 # qmltyperegistrations includes QML_ELEMENT headers by basename

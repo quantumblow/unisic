@@ -105,6 +105,11 @@ class AppContext : public QObject
     // the X11 backend grabs a monitor rect and has no window source, so the
     // Window button must stay disabled on an X11-only desktop.
     Q_PROPERTY(bool capRecordWindowSource READ capRecordWindowSource NOTIFY recordingAvailableChanged)
+    // The monitor list the record page's source picker shows: one map per
+    // screen with name, PHYSICAL width/height, scale percent, and primary /
+    // current flags. Rebuilt when a screen is added, removed or the primary
+    // changes, and again whenever the picker opens.
+    Q_PROPERTY(QVariantList recordScreens READ recordScreens NOTIFY recordScreensChanged)
     // No StatusNotifier host (GNOME without the AppIndicator extension, bare
     // wlroots): close must actually close, not hide into a tray that isn't there.
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
@@ -249,6 +254,7 @@ public:
     bool capScreenCastPortal() const;
     bool capX11Capture() const;
     bool capRecordWindowSource() const;
+    QVariantList recordScreens() const { return m_recordScreens; }
     bool trayAvailable() const { return m_tray != nullptr; }
     bool shortcutRecording() const { return m_shortcutRecording; }
     bool layerShellActive() const { return m_layerNotifier != nullptr; }
@@ -656,6 +662,9 @@ public:
     Q_INVOKABLE void startGifScreenOn(const QString &screenName);
     Q_INVOKABLE void startVideoScreenOn(const QString &screenName);
     Q_INVOKABLE void startVideoWindowOn(const QString &windowId, const QString &windowLabel);
+    // Re-query the screens now (the picker calls this when it opens, so a
+    // monitor plugged in after startup shows up without a restart).
+    Q_INVOKABLE void refreshRecordScreens();
     Q_INVOKABLE void stopRecording();
     Q_INVOKABLE void togglePauseRecording();
     Q_INVOKABLE void startInstantReplay();
@@ -885,6 +894,7 @@ signals:
     void audioInputDevicesReady(const QVariantList &devices);
     void recordingChanged();
     void recordSecondsChanged();
+    void recordScreensChanged();
     void toastChanged();
     // A fresh OCR result is in `ocrResult`; Main.qml shows the result window.
     void ocrResultReady();
@@ -1384,6 +1394,7 @@ private:
     // an X11 window id or a KWin uuid names a window only until it closes, so
     // it is never written to Settings.
     QString m_windowTargetId;
+    QVariantList m_recordScreens;
     // The remembered monitor was gone once; say so once, not on every start.
     bool m_recordScreenFallbackWarned = false;
     QMenu *m_trayMenu = nullptr; // setContextMenu does not take ownership

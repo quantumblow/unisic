@@ -20,6 +20,7 @@
 #include "notify/NativeSound.h"
 
 #include <csignal>
+#include <algorithm>
 #include <QTemporaryFile>
 #include "update/UpdateChecker.h"
 #include "update/VersionCompare.h"
@@ -303,6 +304,20 @@ AppContext::AppContext(QObject *parent)
         showToast(w);
     });
 
+    // The record page's source picker: keep the monitor list current for the
+    // whole session. refreshRecordScreens() is also callable from the picker, so
+    // a resolution change or a hot-plugged monitor shows up when it matters
+    // without a poll on the idle path.
+    refreshRecordScreens();
+    if (qGuiApp) {
+        connect(qGuiApp, &QGuiApplication::screenAdded, this,
+                &AppContext::refreshRecordScreens);
+        connect(qGuiApp, &QGuiApplication::screenRemoved, this,
+                &AppContext::refreshRecordScreens);
+        connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this,
+                &AppContext::refreshRecordScreens);
+    }
+
     // A history file that could not be trashed still gets its entry removed;
     // let the user know the file is still on disk.
     connect(m_history, &HistoryStore::fileTrashFailed, this, [this](const QString &path) {
@@ -530,6 +545,42 @@ AppContext::CaptureTask AppContext::taskFromId(const QString &id)
     if (id == QLatin1String("all"))
         return {true, true, true, true, true};
     return {};
+}
+
+void AppContext::refreshRecordScreens()
+{
+    // "Current" is the screen recording would actually use right now, which is
+    // the remembered one when it still exists and the primary otherwise - the
+    // same rule RecordingTargets applies, so the checkmark can never disagree
+    // with where the recorder starts.
+    const QScreen *current = RecordingTargets::rememberedScreen(m_settings);
+    QScreen *primary = QGuiApplication::primaryScreen();
+    QList<QScreen *> screens = QGuiApplication::screens();
+    // Primary first: it is the default, and the list must not reshuffle when a
+    // monitor is plugged in (std::stable_sort keeps Qt's own order).
+    std::stable_sort(screens.begin(), screens.end(), [primary](QScreen *a, QScreen *b) {
+        return (a == primary) > (b == primary);
+    });
+    QVariantList out;
+    for (QScreen *s : screens) {
+        if (!s)
+            continue;
+        const qreal dpr = s->devicePixelRatio() > 0 ? s->devicePixelRatio() : 1.0;
+        QVariantMap m;
+        m.insert(QStringLiteral("name"), s->name());
+        // PHYSICAL pixels: that is what the recording contains. Qt reports a
+        // logical size on a scaled display, so multiply by the DPR.
+        m.insert(QStringLiteral("width"), qRound(s->geometry().width() * dpr));
+        m.insert(QStringLiteral("height"), qRound(s->geometry().height() * dpr));
+        m.insert(QStringLiteral("scalePercent"), qRound(dpr * 100));
+        m.insert(QStringLiteral("primary"), s == primary);
+        m.insert(QStringLiteral("current"), s == current);
+        out.append(m);
+    }
+    if (out == m_recordScreens)
+        return;
+    m_recordScreens = out;
+    emit recordScreensChanged();
 }
 
 bool AppContext::recording() const { return m_recorder->recording(); }
