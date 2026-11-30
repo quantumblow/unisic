@@ -1,0 +1,17 @@
+name: Windows branch run
+
+# Temporary: workflow_dispatch cannot reach a workflow that does not exist on
+# the default branch, so this push-triggered caller runs the real windows.yml
+# on the feature branch. Removed before merge.
+on:
+  push:
+    branches: [feat/windows-window-record]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (feature branch)
+    uses: ./.github/workflows/windows.yml
