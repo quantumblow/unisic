@@ -166,11 +166,11 @@ jobs:
           if ($rec.ExitCode -ne 0) { throw "record smoke failed with $($rec.ExitCode)" }
           'record smoke: GIF produced'
 
-          # Windows single-window recording: the app opens its own native test
-          # window with a title bar, records two seconds of it through WGC, and
-          # exits 0 only when the GIF is non-empty and its height is larger than
-          # the client area. That is the title-bar assertion, not just "a file
-          # appeared".
+          # Windows single-window recording: the app opens Notepad (a real
+          # external window with a system title bar), records two seconds of it
+          # through WGC, and exits 0 only when the GIF is non-empty and its
+          # height is larger than the client area. That is the title-bar
+          # assertion, not just "a file appeared".
           $win = Start-Process -FilePath (Join-Path $dir 'bin\unisic.exe') -ArgumentList '--record-window-smoke' -PassThru
           if (-not $win.WaitForExit(90000)) { $win.Kill(); throw 'window record smoke did not exit within 90 s' }
           if ($win.ExitCode -ne 0) { throw "window record smoke failed with $($win.ExitCode)" }
