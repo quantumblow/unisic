@@ -117,8 +117,10 @@ Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机
 - `UNISIC_VERSION_STRING` 已 bump 到 0.9.0，CHANGELOG 标题已是 `## 0.9.0`，
   [metainfo](../../resources/app.unisic.Unisic.metainfo.xml) 已加
   `<release version="0.9.0" date="2026-11-30">`。
-- 0.9.0 发布用 AppImage 从本提交重新构建，产物与 SHA-256 记录在 `dist/`
-  和发布说明里；`dist/SHA256SUMS` 随发布重新生成。
+- 0.9.0 发布用 AppImage 已从本提交重新构建：`dist/Unisic-0.9.0-x86_64.AppImage`，
+  175,299,064 字节，sha256 `65f94f2c509f1317acf33aec8f52167b3b7d31409aa48e56c8998009595e0739`；
+  `--version` 返回 0.9.0，DP-2 单屏截图实测 3840x2160（旧版为 3840x1889）。
+  `dist/SHA256SUMS` 随发布重新生成。
 - T6.7 网站同步：`../unisic-website` 还停在 `VERSION = '0.8.9'`。需要更新九个
   `src/lib/i18n/*.ts`、`content/docs/{capture,dependencies,editor,installation}.md`、
   `Read.svelte`，把 OCR 从 Tesseract-only 改成 PP-OCRv6 + 翻译。
