@@ -51,6 +51,10 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          # deploy.sh unpacks the pinned abseil 2026-05 package with zstd (the
+          # 2605 DLLs the bundled ONNX Runtime links); tar --zstd is the
+          # fallback when this is unavailable.
+          install: zstd
           # Unisic has no optional dependencies on Windows either: every package
           # here backs a gate the configure refuses to run without, and the
           # assert-gates step below checks the result. qt6-translations is what
@@ -91,6 +95,39 @@ jobs:
 
       - name: Stage the portable bundle and pack the zip
         run: packaging/windows/deploy.sh build-win dist-win release-win
+
+      # The bundle must LOAD the ONNX Runtime it carries, not merely contain
+      # the DLL. MSYS2's onnxruntime links abseil 2026-05 while the current
+      # abseil package ships 2026-08, so a missing 2605 DLL makes the runtime
+      # silently unusable (PaddleOCR falls back to Tesseract and model
+      # downloads fail their runtime check). Loading it and resolving its entry
+      # point here fails the job instead of shipping that.
+      - name: Load the bundled ONNX Runtime
+        shell: pwsh
+        run: |
+          $bin = Join-Path $PWD 'dist-win\bin'
+          # LoadLibraryEx with LOAD_WITH_ALTERED_SEARCH_PATH makes the loader
+          # resolve the runtime's dependencies from its own directory, which is
+          # exactly the layout of the bundle. A missing abseil generation fails
+          # here with error 126 instead of at the user's first OCR.
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class OrtLoadCheck {
+            [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+            public static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
+            [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Ansi)]
+            public static extern IntPtr GetProcAddress(IntPtr module, string name);
+          }
+          "@
+          $handle = [OrtLoadCheck]::LoadLibraryEx((Join-Path $bin 'onnxruntime.dll'), [IntPtr]::Zero, 0x8)
+          if ($handle -eq [IntPtr]::Zero) {
+            throw "onnxruntime.dll did not load (Win32 error $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))"
+          }
+          if ([OrtLoadCheck]::GetProcAddress($handle, 'OrtGetApiBase') -eq [IntPtr]::Zero) {
+            throw 'onnxruntime.dll loaded but does not export OrtGetApiBase'
+          }
+          'onnxruntime.dll loads with its dependencies and exports OrtGetApiBase'
 
       # The bundle must start on a machine with no MSYS2: unpack the zip with
       # System32\tar.exe, exactly as an update does, run it with only the

@@ -1423,7 +1423,11 @@ Item {
                                 visible: App.paddleOcr.downloading
                                          || (!App.paddleOcr.tierBundled && !App.paddleOcr.tierDownloaded)
                                          || (!App.paddleOcr.runtimeFound && App.paddleOcr.canDownloadRuntime)
+                                // With no runtime and no way to fetch one (the
+                                // Windows bundle carries it), a click would only
+                                // fail; the line above says what is missing.
                                 enabled: !App.paddleOcr.downloading
+                                         && (App.paddleOcr.runtimeFound || App.paddleOcr.canDownloadRuntime)
                                 text: App.paddleOcr.downloading
                                       ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
                                       : qsTr("Download (%1)").arg(App.paddleOcr.downloadSizeText)
@@ -1505,6 +1509,7 @@ Item {
                                         iconName: "folder-cloud"
                                         visible: modelData.state !== "downloaded"
                                         enabled: !App.paddleOcr.downloading
+                                                 && (App.paddleOcr.runtimeFound || App.paddleOcr.canDownloadRuntime)
                                         text: App.paddleOcr.downloadingScript === modelData.id
                                               ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
                                               : qsTr("Download (%1)").arg(App.paddleOcr.scriptDownloadSizeText(modelData.id))
