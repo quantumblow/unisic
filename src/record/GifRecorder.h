@@ -254,6 +254,10 @@ private:
     QPointer<QScreen> m_targetScreen;
     qreal m_streamScale = 0; // the overlay's real output scale, 0 = unknown
     bool m_monitorRetryDone = false; // one wrong-monitor self-heal per start()
+    // A full-screen portal stream must be verified against the target monitor
+    // only when the user named that monitor; with no explicit choice the share
+    // dialog is the selector and its answer is authoritative.
+    bool m_screenTokenVerified = false;
     // KWin-native screencast (zkde_screencast). m_kwinCast binds the global
     // once and is reused across recordings; m_kwinStream is per-recording.
     // m_nativeStream marks the active recording as native: Region streams

@@ -87,12 +87,22 @@ static QString restoreTokenKey(GifRecorder::SourceType source, QScreen *screen)
 {
     if (source == RecordSource::Window)
         return QStringLiteral("record/portalRestoreTokenWindow");
-    // Region: per-monitor token. A restore token silently replays the monitor
-    // it was created with - reusing one recorded on another screen streams the
-    // WRONG monitor and the region crop lands elsewhere (dual-monitor bug).
+    // Per-monitor tokens. A restore token silently replays the monitor it was
+    // created with, so reusing one recorded on another screen streams the WRONG
+    // monitor (the dual-monitor bug) - and for a region the crop then lands
+    // elsewhere. The screen name alone is not enough for a full-screen token: a
+    // token also remembers the SIZE it was created with, so a resolution change
+    // would replay the old geometry. The size is part of the key, which orphans
+    // the stale token instead of validating it.
+    if (source == RecordSource::Screen && screen && !screen->name().isEmpty()) {
+        const QSize logical = screen->geometry().size();
+        return QStringLiteral("record/portalRestoreTokenScreen@") + screen->name()
+               + QStringLiteral("@%1x%2").arg(logical.width()).arg(logical.height());
+    }
     if (source == RecordSource::Region && screen && !screen->name().isEmpty())
         return QStringLiteral("record/portalRestoreTokenMonitor@") + screen->name();
-    return QStringLiteral("record/portalRestoreTokenMonitor");
+    return source == RecordSource::Screen ? QStringLiteral("record/portalRestoreTokenScreen")
+                                          : QStringLiteral("record/portalRestoreTokenMonitor");
 }
 
 int GifRecorder::elapsedSeconds() const
@@ -202,6 +212,7 @@ void GifRecorder::start(Output output, const RecordingTarget &target, bool holdF
     m_lastSampledSeq = 0;
     m_monitorRetryDone = false;
     m_nativeStream = false;
+    m_screenTokenVerified = false;
 
     // BOTH grabbers are compiled in; which one runs is a per-SESSION choice, not
     // a build one. X11 session: the ScreenCast portal has no working path there,
@@ -558,18 +569,24 @@ void GifRecorder::openPortalSession()
 
 
     // Window source → portal WINDOW picker; otherwise a monitor.
-    // Full-screen recording on a multi-monitor setup: do NOT send the stored
-    // restore token. The system share dialog is the screen selector, and a
+    // Multi-monitor full-screen recording: send the stored token only when the
+    // user actually picked a monitor (Settings knows the connector name). With
+    // no explicit choice the system share dialog stays the selector, because a
     // token suppresses it while silently replaying whatever was picked when it
     // was created - including an "entire workspace" share, which recorded BOTH
-    // screens with no dialog to say otherwise (dual-monitor bug). With one
-    // monitor there is nothing to choose, so the token keeps its silent-start
-    // convenience; Region keeps its per-monitor tokens (the overlay already
-    // names the target screen and onStreamReady verifies the stream).
+    // screens with no dialog to say otherwise (dual-monitor bug). An explicit
+    // choice may reuse its per-screen token; onStreamReady verifies the stream
+    // that comes back is that monitor and heals a stale token, exactly as the
+    // region path already did.
     QString restoreToken =
         m_settings->raw()->value(restoreTokenKey(m_source, m_targetScreen)).toString();
-    if (m_source == RecordSource::Screen && QGuiApplication::screens().size() > 1)
+    m_screenTokenVerified = m_source == RecordSource::Screen
+                            && m_targetScreen
+                            && !m_settings->recordScreenName().isEmpty();
+    if (m_source == RecordSource::Screen && !m_screenTokenVerified
+        && QGuiApplication::screens().size() > 1) {
         restoreToken.clear();
+    }
     m_session->start(cursorMode, m_source == RecordSource::Window ? 2u : 1u, restoreToken);
 }
 
@@ -592,7 +609,14 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
     // wrong entry in the portal dialog. StreamGeometry::streamMatchesScreen
     // tells a workspace/other-monitor stream apart from the one legitimate
     // mismatch, a fractional-scaling rescale of the right monitor.
-    if (m_source == RecordSource::Region && m_targetScreen
+    //
+    // Screen recordings verify too, but only when the user named a monitor: with
+    // no explicit choice the portal dialog is the selector and whatever the user
+    // picks there is authoritative, including a workspace share.
+    const bool verifyGeometry = m_targetScreen
+                                && (m_source == RecordSource::Region
+                                    || (m_source == RecordSource::Screen && m_screenTokenVerified));
+    if (verifyGeometry
         && !StreamGeometry::streamMatchesScreen(
                pos, portalSize, m_targetScreen->geometry(),
                m_targetScreen->devicePixelRatio(),
@@ -610,8 +634,11 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
             openPortalSession();
             return;
         }
-        fail(tr("The shared screen doesn't match the one the region was selected on - pick \"%1\" in the sharing dialog")
-                 .arg(m_targetScreen->name()));
+        fail(m_source == RecordSource::Screen
+                 ? tr("The shared stream doesn't match the screen you picked - pick \"%1\" in the sharing dialog")
+                       .arg(m_targetScreen->name())
+                 : tr("The shared screen doesn't match the one the region was selected on - pick \"%1\" in the sharing dialog")
+                       .arg(m_targetScreen->name()));
         return;
     }
     attachStream(fd, nodeId);
