@@ -19,6 +19,7 @@
   libx11,
   libxext,
   libxfixes,
+  libxcomposite,
   libxcb,
   ffmpeg,
   wl-clipboard,
@@ -130,15 +131,17 @@ stdenv.mkDerivation (finalAttrs: {
     libinput # HAVE_LIBINPUT - click/keystroke capture (needs the `input` group)
     udev # libudev.pc, the second half of the HAVE_LIBINPUT check
     wayland # wayland-client
-    # HAVE_X11 (x11 + xext + xfixes, XShm/XFixes frame grabbing on an X11
-    # session) and HAVE_X11_HOTKEYS (x11 + xcb, XGrabKey where KGlobalAccel is
-    # absent). qtbase propagates libX11, libXext and libxcb, but NOT libXfixes,
-    # and pkg_check_modules takes all three modules in one call - so the single
-    # missing .pc used to report the whole gate as not found. All four are
+    # HAVE_X11 (x11 + xext + xfixes + xcomposite, XShm monitor grabbing and
+    # XComposite window grabbing on an X11 session) and HAVE_X11_HOTKEYS
+    # (x11 + xcb, XGrabKey where KGlobalAccel is absent). qtbase propagates
+    # libX11, libXext and libxcb, but NOT libxfixes or libxcomposite, and
+    # pkg_check_modules takes all four modules in one call - so the single
+    # missing .pc used to report the whole gate as not found. All of them are
     # listed explicitly rather than left to Qt's closure.
     libx11
     libxext
     libxfixes
+    libxcomposite
     libxcb
   ];
 

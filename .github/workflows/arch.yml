@@ -42,7 +42,7 @@ jobs:
             pipewire pipewire-audio ffmpeg grim wl-clipboard \
             xdg-desktop-portal xdg-desktop-portal-gtk \
             tesseract leptonica layer-shell-qt wayland zxing-cpp \
-            kguiaddons libx11 libxext libxfixes libxcb libinput \
+            kguiaddons libx11 libxext libxfixes libxcomposite libxcb libinput \
             curl zip tesseract-data-eng tesseract-data-pol tesseract-data-osd
 
       - uses: actions/checkout@v4

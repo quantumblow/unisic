@@ -91,12 +91,14 @@ BuildRequires:  pkgconfig(wayland-protocols)
 # group was.
 BuildRequires:  pkgconfig(libinput)
 BuildRequires:  pkgconfig(libudev)
-# HAVE_X11 (XShm recording) and HAVE_X11_HOTKEYS (XGrabKey) in the kit: the
-# X11 session support shipped in 0.8. Missing here, an rpm built from this
-# spec records nothing and grabs no shortcut on an xcb session.
+# HAVE_X11 (XShm + XComposite recording) and HAVE_X11_HOTKEYS (XGrabKey) in the
+# kit: the X11 session support shipped in 0.8, single-window recording on it in
+# 0.9.1. Missing here, an rpm built from this spec records nothing and grabs no
+# shortcut on an xcb session.
 BuildRequires:  pkgconfig(x11)
 BuildRequires:  pkgconfig(xext)
 BuildRequires:  pkgconfig(xfixes)
+BuildRequires:  pkgconfig(xcomposite)
 BuildRequires:  pkgconfig(xcb)
 BuildRequires:  desktop-file-utils
 

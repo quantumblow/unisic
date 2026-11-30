@@ -711,6 +711,7 @@ void GifRecorder::attachStream(int fd, uint nodeId)
 
 void GifRecorder::openX11WindowSession()
 {
+    qInfo() << "GifRecorder: X11 window capture" << m_windowId;
     bool ok = false;
     const unsigned long id = X11WindowList::idFromString(m_windowId, &ok);
     if (!ok || id == 0) {
@@ -745,6 +746,7 @@ void GifRecorder::openX11WindowSession()
 
 void GifRecorder::openX11Session()
 {
+    qInfo() << "GifRecorder: X11 screen capture";
     // Pick the target monitor: the explicit target, else the screen under the
     // cursor - matching the single-monitor stream the Wayland path records.
     QScreen *scr = m_targetScreen ? m_targetScreen.data() : nullptr;
