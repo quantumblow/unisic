@@ -39,10 +39,11 @@
 
 ## 发布前 P0
 
-### 1. Nix kit pin（当前唯一已知的红）
+### 1. Nix kit pin（已修复 2026-11-30）
 
-子模块已经指到 fork 的 `4b70707`，但 `flake.nix` 和 `flake.lock` 仍指 `0ebe87b`，
-Nix job 卡在 "The kit commit must be the same in all THREE pins"。
+子模块、`flake.nix` 和 `flake.lock` 现在都指 fork 的 `4b70707`；`nix flake update
+unisic-kit` 已重写 lock 的 rev、owner 和 narHash，Nix job 不再卡在 "The kit commit
+must be the same in all THREE pins"。
 
 1. 把 [flake.nix](../../flake.nix) 的 `unisic-kit` URL 改成
    `github:quantumblow/unisic-kit/4b70707af154f19dc10027cc31a96097d909632f`。
