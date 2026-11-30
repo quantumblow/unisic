@@ -56,9 +56,6 @@ public:
     static QString idString(quintptr id);
     static quintptr idFromString(const QString &id, bool *ok = nullptr);
 
-    // A disposable native test window with a system title bar, used by the
-    // Windows smoke/F8 checks. Returning 0 (or doing nothing) off Windows lets
-    // the callers stay free of #ifdef.
-    static quintptr createTestWindow();
-    static void destroyTestWindow(quintptr id);
+    // Close a window the smoke check opened, without ending the whole process.
+    static void closeWindow(quintptr id);
 };

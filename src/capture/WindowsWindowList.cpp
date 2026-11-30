@@ -24,12 +24,7 @@ bool WindowsWindowList::isAlive(quintptr)
     return false;
 }
 
-quintptr WindowsWindowList::createTestWindow()
-{
-    return 0;
-}
-
-void WindowsWindowList::destroyTestWindow(quintptr) {}
+void WindowsWindowList::closeWindow(quintptr) {}
 
 QString WindowsWindowList::idString(quintptr id)
 {

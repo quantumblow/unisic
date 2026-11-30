@@ -1402,20 +1402,9 @@ void AppContext::recordWindowSmoke()
         return;
     }
 
-    const quintptr id = WindowsWindowList::createTestWindow();
-    if (!id) {
-        qWarning() << "record-window-smoke: could not create the test window";
-        QCoreApplication::exit(6);
-        return;
-    }
-    QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-    QThread::msleep(200);
-    QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-
-    const WindowsWindowInfo info = WindowsWindowList::window(id);
+    const WindowsWindowInfo info = launchNotepadWindow();
     if (info.window == 0) {
-        qWarning() << "record-window-smoke: the test window has no enumerable HWND";
-        WindowsWindowList::destroyTestWindow(id);
+        qWarning() << "record-window-smoke: could not open Notepad";
         QCoreApplication::exit(6);
         return;
     }
@@ -1424,10 +1413,10 @@ void AppContext::recordWindowSmoke()
     auto *deadline = new QTimer(this);
     deadline->setSingleShot(true);
     deadline->setInterval(30000);
-    connect(deadline, &QTimer::timeout, this, [this, deadline, id] {
+    connect(deadline, &QTimer::timeout, this, [this, deadline, hwnd = info.window] {
         qWarning() << "record-window-smoke: timed out";
         deadline->deleteLater();
-        WindowsWindowList::destroyTestWindow(id);
+        WindowsWindowList::closeWindow(hwnd);
         if (recording())
             m_recorder->abort();
         QCoreApplication::exit(3);
@@ -1441,7 +1430,7 @@ void AppContext::recordWindowSmoke()
         });
     });
     connect(m_recorder, &GifRecorder::finished, this,
-            [this, deadline, id, clientHeight](const QString &path, bool) {
+            [this, deadline, hwnd = info.window, clientHeight](const QString &path, bool) {
                 deadline->stop();
                 deadline->deleteLater();
                 const qint64 bytes = QFileInfo(path).size();
@@ -1450,7 +1439,7 @@ void AppContext::recordWindowSmoke()
                 qInfo() << "record-window-smoke: finished" << path << bytes
                         << "frame" << frame << "clientHeight" << clientHeight;
                 QFile::remove(path);
-                WindowsWindowList::destroyTestWindow(id);
+                WindowsWindowList::closeWindow(hwnd);
                 if (bytes <= 0) {
                     QCoreApplication::exit(4);
                     return;
@@ -1462,18 +1451,19 @@ void AppContext::recordWindowSmoke()
                 }
                 QCoreApplication::exit(0);
             });
-    connect(m_recorder, &GifRecorder::failed, this, [this, deadline, id](const QString &e) {
-        deadline->stop();
-        deadline->deleteLater();
-        WindowsWindowList::destroyTestWindow(id);
-        qWarning() << "record-window-smoke: failed" << e;
-        QCoreApplication::exit(5);
-    });
+    connect(m_recorder, &GifRecorder::failed, this,
+            [this, deadline, hwnd = info.window](const QString &e) {
+                deadline->stop();
+                deadline->deleteLater();
+                WindowsWindowList::closeWindow(hwnd);
+                qWarning() << "record-window-smoke: failed" << e;
+                QCoreApplication::exit(5);
+            });
 
-    qInfo() << "record-window-smoke: starting recorder";
+    qInfo() << "record-window-smoke: starting recorder" << info.title << info.frameGeometry;
     RecordingTarget target;
     target.source = RecordSource::Window;
-    target.windowId = WindowsWindowList::idString(id);
+    target.windowId = WindowsWindowList::idString(info.window);
     target.windowLabel = info.title;
     target.screen = QGuiApplication::screenAt(info.frameGeometry.center());
     if (!target.screen)
@@ -6678,27 +6668,41 @@ static QString x11HotkeysCheck(const QString &backend)
 // Dev/smoke: grab ONE window through Windows Graphics Capture and check both
 // halves of the promise: the frame is the window's DWM frame size, and it is
 // taller than the client area because the title bar is included. A temporary
-// WindowsWindowList::createTestWindow gives the check a real native window with a
-// system title bar, without depending on whatever other applications are open.
+// Notepad gives the check a real external window with a system title bar,
+// without depending on whatever other applications are open.
+static WindowsWindowInfo launchNotepadWindow()
+{
+    QString notepad = qEnvironmentVariable("SystemRoot");
+    if (notepad.isEmpty())
+        notepad = QStringLiteral("C:\\Windows");
+    notepad += QStringLiteral("\\System32\\notepad.exe");
+    if (!QFileInfo::exists(notepad))
+        notepad = QStringLiteral("notepad.exe");
+    QProcess::startDetached(notepad, {});
+    for (int i = 0; i < 80; ++i) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+        QThread::msleep(100);
+        const QVector<WindowsWindowInfo> windows = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &info : windows) {
+            if (info.application.compare(QLatin1String("notepad.exe"), Qt::CaseInsensitive) == 0
+                && !info.title.isEmpty())
+                return info;
+        }
+    }
+    return {};
+}
+
 static QString windowsWindowRecordCheck()
 {
     if (!WindowsWindowGrabber::isAvailable())
         return QStringLiteral("SKIP (not a Windows session, or no Windows Graphics Capture)");
-    const quintptr id = WindowsWindowList::createTestWindow();
-    if (!id)
-        return QStringLiteral("FAIL (could not create the native test window)");
-    QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-    QThread::msleep(150);
-    QCoreApplication::processEvents(QEventLoop::AllEvents, 100);
-    const WindowsWindowInfo info = WindowsWindowList::window(id);
-    if (info.window == 0) {
-        WindowsWindowList::destroyTestWindow(id);
-        return QStringLiteral("FAIL (the test window is not visible/enumerable)");
-    }
+    const WindowsWindowInfo info = launchNotepadWindow();
+    if (info.window == 0)
+        return QStringLiteral("FAIL (could not open Notepad)");
 
     WindowsWindowGrabber grabber;
-    if (!grabber.start(id, 10, false)) {
-        WindowsWindowList::destroyTestWindow(id);
+    if (!grabber.start(info.window, 10, false)) {
+        WindowsWindowList::closeWindow(info.window);
         return QStringLiteral("FAIL (grabber start)");
     }
     QByteArray frame;
@@ -6709,7 +6713,7 @@ static QString windowsWindowRecordCheck()
     grabber.stop();
     const QSize frameGeometry = info.frameGeometry.size();
     const QSize clientSize = info.clientSize;
-    WindowsWindowList::destroyTestWindow(id);
+    WindowsWindowList::closeWindow(info.window);
 
     if (frame.isEmpty())
         return QStringLiteral("FAIL (no frame in 1.5s)");
