@@ -382,6 +382,7 @@ void WindowsWindowGrabber::captureLoop()
     const auto impl = m_impl;
     try {
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
+        qInfo() << "WindowsWindowGrabber: apartment initialized";
     } catch (const winrt::hresult_error &e) {
         emit streamError(tr("Windows Graphics Capture could not start: %1")
                              .arg(QString::fromWCharArray(e.message().c_str())));
@@ -389,6 +390,7 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
+    qInfo() << "WindowsWindowGrabber: wgc supported" << wgcSupported();
     if (!wgcSupported()) {
         emit streamError(tr("Windows Graphics Capture is not available on this version of Windows"));
         impl->running.store(false, std::memory_order_release);
@@ -410,6 +412,7 @@ void WindowsWindowGrabber::captureLoop()
         impl->running.store(false, std::memory_order_release);
         return;
     }
+    qInfo() << "WindowsWindowGrabber: d3d device" << quint32(hr);
     d3d->GetImmediateContext(context.put());
     if (!context) {
         emit streamError(tr("Windows Graphics Capture could not create a Direct3D context"));
@@ -417,6 +420,7 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
+    qInfo() << "WindowsWindowGrabber: context acquired";
     auto dxgiDevice = d3d.as<IDXGIDevice>();
     void *rawInspectable = nullptr;
     if (!dxgiDevice) {
@@ -432,6 +436,7 @@ void WindowsWindowGrabber::captureLoop()
     }
     winrt::Windows::Foundation::IInspectable inspectable{rawInspectable, winrt::take_ownership_from_abi};
     const wd3d::IDirect3DDevice device = inspectable.as<wd3d::IDirect3DDevice>();
+    qInfo() << "WindowsWindowGrabber: WinRT D3D device ready";
 
     HSTRING className{};
     const wchar_t *itemClass = L"Windows.Graphics.Capture.GraphicsCaptureItem";
@@ -440,6 +445,7 @@ void WindowsWindowGrabber::captureLoop()
     hr = RoGetActivationFactory(className, IID_IGraphicsCaptureItemInterop_L,
                                 reinterpret_cast<void **>(&interop));
     WindowsDeleteString(className);
+    qInfo() << "WindowsWindowGrabber: activation factory" << quint32(hr);
     if (FAILED(hr) || !interop) {
         emit streamError(tr("Windows Graphics Capture could not be opened"));
         impl->running.store(false, std::memory_order_release);
@@ -450,6 +456,7 @@ void WindowsWindowGrabber::captureLoop()
     hr = interop->CreateForWindow(reinterpret_cast<HWND>(impl->window),
                                   winrt::guid_of<wgc::GraphicsCaptureItem>(), winrt::put_abi(item));
     interop->Release();
+    qInfo() << "WindowsWindowGrabber: CreateForWindow" << quint32(hr);
     if (FAILED(hr) || !item) {
         emit streamError(tr("Windows Graphics Capture cannot record this window"));
         impl->running.store(false, std::memory_order_release);
