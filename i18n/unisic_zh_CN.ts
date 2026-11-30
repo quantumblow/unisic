@@ -4,7 +4,7 @@
 <context>
     <name>AppContext</name>
     <message>
-        <location filename="../src/AppContext.cpp" line="+285"/>
+        <location filename="../src/AppContext.cpp" line="+288"/>
         <source>Encoding…</source>
         <translation>正在编码…</translation>
     </message>
@@ -19,25 +19,25 @@
         <translation>无法将 %1 移到回收站，文件仍在磁盘上</translation>
     </message>
     <message>
-        <location line="+3494"/>
+        <location line="+3572"/>
         <location line="+1950"/>
         <location line="+20"/>
         <source>Copied to clipboard</source>
         <translation>已复制到剪贴板</translation>
     </message>
     <message>
-        <location line="-4807"/>
+        <location line="-4842"/>
         <location line="+59"/>
         <source>Nothing to recognize</source>
         <translation>没有可识别的内容</translation>
     </message>
     <message>
-        <location line="-821"/>
+        <location line="-864"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 已安装，下次启动时将使用新版本</translation>
     </message>
     <message>
-        <location line="+765"/>
+        <location line="+808"/>
         <source>Recognizing text…</source>
         <translation>正在识别文本…</translation>
     </message>
@@ -67,7 +67,7 @@
         <translation>。安装 “grim”（适用于 sway/niri/Hyprland 风格的合成器），或为你的桌面安装一个 xdg-desktop-portal 后端。</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+727"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+731"/>
         <source>Dev: text render: %1</source>
         <translation>Dev: 文本渲染：%1</translation>
     </message>
@@ -77,12 +77,12 @@
         <translation>Dev: 按键提示：%1；输入访问权限：%2</translation>
     </message>
     <message>
-        <location line="+1294"/>
+        <location line="+1385"/>
         <source>Dev: shape edit: %1</source>
         <translation>Dev: 形状编辑：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+5499"/>
+        <location filename="../src/AppContext.cpp" line="+5534"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+810"/>
         <location line="+3442"/>
         <source>Quit</source>
@@ -114,7 +114,7 @@
         <translation>Dev: 释放时截图：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-6520"/>
+        <location filename="../src/AppContext.cpp" line="-6598"/>
         <source>Opened a terminal to install the update.</source>
         <translation>已打开终端以安装更新。</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>无法启动更新：%1</translation>
     </message>
     <message>
-        <location line="+1084"/>
+        <location line="+1127"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>读取按键需要访问输入设备。运行 “%1”，然后注销并重新登录。</translation>
     </message>
@@ -163,8 +163,8 @@
         <translation>保存的区域已不适合该屏幕</translation>
     </message>
     <message>
-        <location line="-1082"/>
-        <location line="+1226"/>
+        <location line="-1087"/>
+        <location line="+1231"/>
         <location line="+55"/>
         <source>Recording a single window needs a window picker this desktop does not provide - record the screen or a region instead.</source>
         <translation>录制单个窗口需要窗口选择器，而此桌面不提供该功能，请改为录制屏幕或区域。</translation>
@@ -175,7 +175,7 @@
         <translation>无屏幕</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+469"/>
+        <location filename="../src/AppContext.cpp" line="+504"/>
         <source>No log file was opened for this run</source>
         <translation>本次运行没有打开日志文件</translation>
     </message>
@@ -205,7 +205,7 @@
         <translation>已找到，OCR 会自动识别每张截图的文字体系。</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-3564"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-3655"/>
         <source>Dev: custom theme: %1</source>
         <translation>Dev: 自定义主题：%1</translation>
     </message>
@@ -215,7 +215,7 @@
         <translation>Dev: 诊断信息已复制（%1 个字符）</translation>
     </message>
     <message>
-        <location line="+2908"/>
+        <location line="+2999"/>
         <source>Dev: OCR auto language: %1 (installed: %2; %3; map: %4)</source>
         <translation>Dev: OCR 自动语言：%1（已安装：%2；%3；映射：%4）</translation>
     </message>
@@ -461,7 +461,7 @@
         <translation>已上传，链接已复制</translation>
     </message>
     <message>
-        <location line="-3661"/>
+        <location line="-3739"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 已发布，正在自动更新</translation>
     </message>
@@ -476,7 +476,7 @@
         <translation>即时回放失败：%1</translation>
     </message>
     <message>
-        <location line="+905"/>
+        <location line="+948"/>
         <location line="+5"/>
         <source>Capture in %1…</source>
         <translation>将在 %1 秒后截图…</translation>
@@ -504,7 +504,7 @@
         <location line="+44"/>
         <location line="+59"/>
         <location line="+11"/>
-        <location filename="../src/main.cpp" line="+360"/>
+        <location filename="../src/main.cpp" line="+361"/>
         <source>Another capture is already active</source>
         <translation>已有一个截图正在进行</translation>
     </message>
@@ -517,7 +517,7 @@
         <translation>截图已取消</translation>
     </message>
     <message>
-        <location line="+478"/>
+        <location line="+513"/>
         <source>Start instant replay first</source>
         <translation>请先启动即时回放</translation>
     </message>
@@ -533,7 +533,7 @@
         <translation>将在 %1 秒后开始录制…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-5614"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-5705"/>
         <source>Dev: clipboard paste: %1</source>
         <translation>Dev: 剪贴板粘贴：%1</translation>
     </message>
@@ -643,7 +643,13 @@
         <translation>Dev: 测量工具：%1</translation>
     </message>
     <message>
-        <location line="+88"/>
+        <location line="+87"/>
+        <location line="+5280"/>
+        <source>Unisic window recording smoke</source>
+        <translation>Unisic 窗口录制测试</translation>
+    </message>
+    <message>
+        <location line="-5188"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: 按应用音频：%1</translation>
     </message>
@@ -828,12 +834,17 @@
         <translation>Dev: 托盘菜单：%1</translation>
     </message>
     <message>
-        <location line="+292"/>
+        <location line="+348"/>
         <source>Dev: record targets: %1</source>
         <translation>开发：录制目标：%1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
+        <source>Dev: Windows window grab: %1</source>
+        <translation>开发者：Windows 窗口抓取：%1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Dev: X11 window grab: %1</source>
         <translation>开发：X11 窗口抓取：%1</translation>
     </message>
@@ -843,7 +854,7 @@
         <translation>Dev: 原生快捷键：%1</translation>
     </message>
     <message>
-        <location line="+1646"/>
+        <location line="+1649"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -878,7 +889,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-5318"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-5382"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1081,7 +1092,7 @@
         <translation>无法保存到 %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-4563"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-4654"/>
         <source>Dev: hide while capturing: %1</source>
         <translation>Dev: 截图时隐藏：%1</translation>
     </message>
@@ -1210,13 +1221,13 @@
         <translation>无法编码截图</translation>
     </message>
     <message>
-        <location line="-2269"/>
+        <location line="-2304"/>
         <location line="+1"/>
         <source>Selection is too small for scrolling capture</source>
         <translation>选区太小，无法进行滚动截图</translation>
     </message>
     <message>
-        <location line="+943"/>
+        <location line="+978"/>
         <location line="+11"/>
         <source>Found.</source>
         <translation>已找到。</translation>
@@ -1292,7 +1303,7 @@
         <translation>Dev: 硬件编码器：%1（自动→%2，nvenc=%3，vaapi=%4，av1-nvenc=%5）</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+157"/>
         <source>Dev: recording encoder frozen (SIGSTOP) - press Stop to exercise the watchdog</source>
         <translation>Dev: 录制编码器已冻结（SIGSTOP），按停止以测试看门狗</translation>
     </message>
@@ -1554,7 +1565,7 @@
         <translation>Dev: 录制页面模式：%1</translation>
     </message>
     <message>
-        <location line="+276"/>
+        <location line="+332"/>
         <source>Dev: X11 record grab: %1</source>
         <translation>Dev: X11 录制抓帧：%1</translation>
     </message>
@@ -1823,7 +1834,7 @@
     <message>
         <location line="+13"/>
         <location line="+543"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-301"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-357"/>
         <source>Capture full screen</source>
         <translation>截取全屏</translation>
     </message>
@@ -1883,7 +1894,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+1821"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+1885"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -1925,7 +1936,13 @@
         <translation>开始/保存即时回放</translation>
     </message>
     <message>
-        <location line="-4489"/>
+        <location line="-5539"/>
+        <location line="+1412"/>
+        <source>Pick a window from the Window menu.</source>
+        <translation>请从“窗口”菜单中选择一个窗口。</translation>
+    </message>
+    <message>
+        <location line="-397"/>
         <source>No monitor named %1. Connected: %2</source>
         <translation>没有名为 %1 的显示器。已连接的显示器：%2</translation>
     </message>
@@ -1941,12 +1958,12 @@
         <translation>%1 已不再打开 - 请选择其他窗口。</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+96"/>
         <source>The screen you recorded before is no longer connected - recording the primary screen.</source>
         <translation>之前录制的屏幕已断开连接 - 改为录制主屏幕。</translation>
     </message>
     <message>
-        <location line="+450"/>
+        <location line="+457"/>
         <source>Missing from this install. The Tesseract &quot;osd&quot; pack is required for OCR script detection.</source>
         <translation>当前安装缺少该组件。OCR 书写系统检测需要 Tesseract 的 “osd” 语言包。</translation>
     </message>
@@ -1998,7 +2015,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-1850"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-1914"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -3567,7 +3584,7 @@
 <context>
     <name>GifRecorder</name>
     <message>
-        <location filename="../src/record/GifRecorder.cpp" line="+529"/>
+        <location filename="../src/record/GifRecorder.cpp" line="+534"/>
         <location line="+53"/>
         <source>Screen sharing was stopped</source>
         <translation>屏幕共享已停止</translation>
@@ -3605,11 +3622,18 @@
     <message>
         <location line="+9"/>
         <location line="+5"/>
+        <location line="+32"/>
+        <location line="+5"/>
         <source>That window is no longer open</source>
         <translation>该窗口已不再打开</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="-14"/>
+        <source>Failed to start the Windows window capture</source>
+        <translation>无法启动 Windows 窗口捕获</translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>Failed to start the X11 window capture</source>
         <translation>无法启动 X11 窗口抓取</translation>
     </message>
@@ -3688,12 +3712,12 @@
         <translation>一个音频输入不可用，将在没有它的情况下继续录制</translation>
     </message>
     <message>
-        <location line="-884"/>
+        <location line="-924"/>
         <source>The capture produced no frames - nothing was recorded. Check that the source is still visible and try again.</source>
         <translation>抓屏没有产生任何帧 - 未录制任何内容。请确认目标仍然可见后重试。</translation>
     </message>
     <message>
-        <location line="+1403"/>
+        <location line="+1443"/>
         <source>Recording encoder is not running</source>
         <translation>录制编码器未运行</translation>
     </message>
@@ -10710,7 +10734,7 @@ Applies to the next capture.</source>
         <translation>将整个屏幕录制为视频</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+65"/>
         <source>Choose window...</source>
         <translation>选择窗口...</translation>
     </message>
@@ -10728,7 +10752,7 @@ Applies to the next capture.</source>
         <translation>筛选</translation>
     </message>
     <message>
-        <location line="+216"/>
+        <location line="+217"/>
         <location line="+11"/>
         <source>More save options</source>
         <translation>更多保存选项</translation>
@@ -11574,9 +11598,76 @@ Applies to the next capture.</source>
     </message>
 </context>
 <context>
+    <name>WindowsWindowGrabber</name>
+    <message>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="+384"/>
+        <location line="+96"/>
+        <location line="+29"/>
+        <source>Windows Graphics Capture could not start: %1</source>
+        <translation>Windows Graphics Capture 无法启动：%1</translation>
+    </message>
+    <message>
+        <location line="-118"/>
+        <source>Windows Graphics Capture is not available on this version of Windows</source>
+        <translation>此 Windows 版本不支持 Windows Graphics Capture</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <location line="+14"/>
+        <location line="+6"/>
+        <source>Windows Graphics Capture could not create a Direct3D device</source>
+        <translation>Windows Graphics Capture 无法创建 Direct3D 设备</translation>
+    </message>
+    <message>
+        <location line="-14"/>
+        <source>Windows Graphics Capture could not create a Direct3D context</source>
+        <translation>Windows Graphics Capture 无法创建 Direct3D 上下文</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Windows Graphics Capture could not be opened</source>
+        <translation>无法打开 Windows Graphics Capture</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Windows Graphics Capture cannot record this window</source>
+        <translation>Windows Graphics Capture 无法录制此窗口</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The window is too small to record</source>
+        <translation>窗口太小，无法录制</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>The window was minimized - the recording holds its last frame until it comes back</source>
+        <translation>窗口已最小化 - 录制会保持最后一帧，直到窗口恢复</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>Windows Graphics Capture lost the window frame</source>
+        <translation>Windows Graphics Capture 丢失了窗口画面</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Windows Graphics Capture could not copy the frame</source>
+        <translation>Windows Graphics Capture 无法复制画面</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Windows Graphics Capture could not read the frame</source>
+        <translation>Windows Graphics Capture 无法读取画面</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Windows Graphics Capture lost the window: %1</source>
+        <translation>Windows Graphics Capture 丢失了窗口：%1</translation>
+    </message>
+</context>
+<context>
     <name>X11ShmGrabber</name>
     <message>
-        <location filename="../external/unisic-kit/src/record/X11ShmGrabber.cpp" line="+150"/>
+        <location filename="../external/unisic-kit/src/record/X11ShmGrabber.cpp" line="+149"/>
         <source>Could not open the X11 display for recording</source>
         <translation>无法打开 X11 显示以进行录制</translation>
     </message>

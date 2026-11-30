@@ -28,8 +28,11 @@
 #include "hotkeys/X11Hotkeys.h"
 #include "record/X11ShmGrabber.h"
 #include "record/X11WindowGrabber.h"
+#include "record/WindowsWindowGrabber.h"
 #include "capture/X11WindowList.h"
 #include "capture/KWinWindowList.h"
+#include "capture/WindowsWindowList.h"
+#include <QBuffer>
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
@@ -590,8 +593,40 @@ void AppContext::refreshRecordScreens()
     emit recordScreensChanged();
 }
 
+// A QImage for a window icon as a data URL. The picker is a plain QML menu,
+// so a 32 px icon travels in the same QVariantMap as the title instead of
+// needing an image provider and a second lookup path.
+static QString windowIconUrl(const QImage &icon)
+{
+    if (icon.isNull())
+        return {};
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    if (!icon.save(&buffer, "PNG"))
+        return {};
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
+}
+
 void AppContext::refreshRecordWindows()
 {
+    if (WindowsWindowList::isAvailable()) {
+        QVariantList out;
+        const QVector<WindowsWindowInfo> windows = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &w : windows) {
+            QVariantMap m;
+            m.insert(QStringLiteral("id"), WindowsWindowList::idString(w.window));
+            m.insert(QStringLiteral("label"), w.title);
+            m.insert(QStringLiteral("application"), w.application);
+            m.insert(QStringLiteral("width"), w.frameGeometry.width());
+            m.insert(QStringLiteral("height"), w.frameGeometry.height());
+            m.insert(QStringLiteral("active"), w.active);
+            m.insert(QStringLiteral("iconSource"), windowIconUrl(w.icon));
+            out.append(m);
+        }
+        applyRecordWindows(out);
+        return;
+    }
     if (X11WindowList::isAvailable()) {
         QVariantList out;
         const QVector<X11WindowInfo> windows = X11WindowList::windows();
@@ -679,6 +714,12 @@ void AppContext::applyRecordWindows(const QVariantList &windows)
 void AppContext::startVideoWindowPicker()
 {
     if (recording()) return;
+    // Windows has a local list, not a system picker. The "Choose window..."
+    // row is not offered there; this is the guard for a tray/hotkey/dev call.
+    if (WindowsWindowGrabber::isAvailable()) {
+        showToast(tr("Pick a window from the Window menu."), true);
+        return;
+    }
     if (!capRecordWindowSource()) {
         showToast(tr("Recording a single window needs a window picker this desktop "
                      "does not provide - record the screen or a region instead."), true);
@@ -717,13 +758,17 @@ bool AppContext::capX11Capture() const
 
 bool AppContext::capRecordWindowSource() const
 {
+    // Windows: our own EnumWindows list plus Windows Graphics Capture, so a
+    // window is a real source there with no portal and no system picker.
+    if (WindowsWindowGrabber::isAvailable())
+        return true;
     // X11 session: our own EWMH list plus XComposite capture, so a window is a
     // real source there now - no portal, no picker.
     if (X11WindowGrabber::isAvailable())
         return true;
-    // Windows has no single-window source (and no portal). X11ShmGrabber is the
-    // name that is also compiled for the port's DXGI grabber, so this test
-    // catches it without a platform #ifdef.
+    // Windows without WGC (pre-1903) has no single-window source either. The
+    // DXGI screen grabber is also named X11ShmGrabber, so this catches it
+    // without a platform #ifdef.
     if (X11ShmGrabber::isAvailable())
         return false;
     // Wayland: the portal's window picker, or KWin's interactive pick.
@@ -732,12 +777,13 @@ bool AppContext::capRecordWindowSource() const
 
 bool AppContext::capWindowPicker() const
 {
-    // Away from X11 a window can only be chosen by the compositor or the portal:
-    // KWin's interactive pick, or the portal's WINDOW dialog. Both arrive
-    // through the portal probe here (KWin always has one). On X11 the list the
-    // app built IS the picker, so the extra row would open a portal that is not
-    // running and fail in the user's face.
-    if (X11WindowGrabber::isAvailable() || X11ShmGrabber::isAvailable())
+    // Away from X11 and Windows a window can only be chosen by the compositor
+    // or the portal: KWin's interactive pick, or the portal's WINDOW dialog.
+    // Both arrive through the portal probe here (KWin always has one). On X11
+    // and Windows the list the app built IS the picker, so the extra row would
+    // open a portal that is not running and fail in the user's face.
+    if (X11WindowGrabber::isAvailable() || WindowsWindowList::isAvailable()
+        || X11ShmGrabber::isAvailable())
         return false;
     return m_screenCastPortalPresent;
 }
@@ -1969,7 +2015,7 @@ void AppContext::startVideoWindowOn(const QString &windowId, const QString &wind
     target.windowId = windowId;
     target.windowLabel = windowLabel;
     if (!resolveWindowTarget(target)) {
-        if (isX11WindowId(windowId)) {
+        if (isX11WindowId(windowId) || WindowsWindowList::isAvailable()) {
             showToast(tr("%1 is no longer open - pick another window.").arg(target.displayName()), true);
             m_windowTargetId.clear();
             return;
@@ -1990,6 +2036,34 @@ void AppContext::startVideoWindowOn(const QString &windowId, const QString &wind
 // recorder's own stream request reports the refusal.
 bool AppContext::resolveWindowTarget(RecordingTarget &target) const
 {
+    if (WindowsWindowList::isAvailable()) {
+        if (!target.windowId.isEmpty()) {
+            bool ok = false;
+            const quintptr id = WindowsWindowList::idFromString(target.windowId, &ok);
+            if (ok) {
+                const WindowsWindowInfo info = WindowsWindowList::window(id);
+                if (info.window != 0) {
+                    if (target.windowLabel.isEmpty())
+                        target.windowLabel = info.title;
+                    target.screen = screenContainingPhysical(info.frameGeometry);
+                    return true;
+                }
+            }
+        }
+        // The id is gone; a remembered exact title may still match a live
+        // window. Fuzzy matching would record a stranger.
+        if (target.windowLabel.isEmpty())
+            return false;
+        const QVector<WindowsWindowInfo> all = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &candidate : all) {
+            if (candidate.title == target.windowLabel) {
+                target.windowId = WindowsWindowList::idString(candidate.window);
+                target.screen = screenContainingPhysical(candidate.frameGeometry);
+                return true;
+            }
+        }
+        return false;
+    }
     const bool haveX11List = X11WindowList::isAvailable();
     if (!target.windowId.isEmpty() && !isX11WindowId(target.windowId)) {
         // A KWin uuid: only the compositor can say whether it still exists, and
@@ -2051,6 +2125,13 @@ void AppContext::beginWindowRecording(const RecordingTarget &target)
 {
     const QString error = RecordingTargets::validate(target);
     if (!error.isEmpty()) { showToast(error, true); return; }
+    // On Windows an empty id means "nobody picked a window" (there is no
+    // platform picker to fall back to). Say that instead of opening a portal
+    // that does not exist there.
+    if (target.windowId.isEmpty() && WindowsWindowGrabber::isAvailable()) {
+        showToast(tr("Pick a window from the Window menu."), true);
+        return;
+    }
     beginRecording(target, videoOutput());
 }
 

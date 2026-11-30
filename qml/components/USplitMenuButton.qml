@@ -107,7 +107,8 @@ Rectangle {
             var lw = _tmLabel.width
             var hw = 0
             if (a.hint) { _tmHint.text = a.hint; hw = _tmHint.width + 24 }
-            var iconw = (a.iconName !== undefined && a.iconName !== "") ? 27 : 0
+            var iconw = ((a.iconName !== undefined && a.iconName !== "")
+                         || (a.iconSource !== undefined && a.iconSource !== "")) ? 27 : 0
             // A checked row carries a trailing checkmark; reserve it, or the
             // label elides exactly on the row that matters most.
             const checkw = a.checked === true ? 21 : 0
@@ -462,12 +463,34 @@ Rectangle {
 
                             UFocusRing { inset: 1 }
 
-                            UIcon {
-                                id: rowIcon
-                                visible: modelData.iconName !== undefined && modelData.iconName !== ""
-                                name: modelData.iconName || ""; size: 17; color: Theme.textPrimary
+                            // A dynamic row can carry the target's own icon (a
+                            // window's HICON, as a data URL) instead of a
+                            // symbolic glyph. The two share one 17 px slot so
+                            // the label starts at the same x either way.
+                            Item {
+                                id: rowLead
+                                readonly property bool hasImage: modelData.iconSource !== undefined
+                                                                 && modelData.iconSource !== ""
+                                readonly property bool hasGlyph: modelData.iconName !== undefined
+                                                                 && modelData.iconName !== ""
+                                visible: hasImage || hasGlyph
+                                width: 17; height: 17
                                 anchors.left: parent.left; anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
+                                Image {
+                                    anchors.fill: parent
+                                    source: rowLead.hasImage ? modelData.iconSource : ""
+                                    visible: rowLead.hasImage
+                                    sourceSize.width: 17; sourceSize.height: 17
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                }
+                                UIcon {
+                                    anchors.fill: parent
+                                    visible: !rowLead.hasImage && rowLead.hasGlyph
+                                    name: rowLead.hasImage ? "" : (modelData.iconName || "")
+                                    size: 17; color: Theme.textPrimary
+                                }
                             }
                             // Hint and checkmark in ONE right-anchored row: the
                             // two used to anchor to each other, which is an
@@ -500,7 +523,7 @@ Rectangle {
                                 text: modelData.label; color: Theme.textPrimary
                                 font.pixelSize: Theme.fontM
                                 elide: Text.ElideRight
-                                anchors.left: rowIcon.visible ? rowIcon.right : parent.left
+                                anchors.left: rowLead.visible ? rowLead.right : parent.left
                                 anchors.leftMargin: 10
                                 anchors.right: rowTrail.left
                                 anchors.rightMargin: 12

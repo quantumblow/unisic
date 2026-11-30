@@ -133,6 +133,7 @@ USplitMenuButton {
                     hint: (w.application !== "" ? w.application + "   " : "")
                           + w.width + "x" + w.height,
                     iconName: "window",
+                    iconSource: w.iconSource || "",
                     checked: App.recordWindowId !== "" && w.id === App.recordWindowId,
                     trigger: (function(id, name) {
                         return function() { App.startVideoWindowOn(id, name) }

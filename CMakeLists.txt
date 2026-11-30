@@ -156,6 +156,7 @@ qt_add_executable(unisic
     src/capture/KWinScreenShot2.h src/capture/KWinScreenShot2.cpp
     src/capture/KWinWindowGeometry.h src/capture/KWinWindowGeometry.cpp
     src/capture/KWinWindowList.h src/capture/KWinWindowList.cpp
+    src/capture/WindowsWindowList.h src/capture/WindowsWindowList.cpp
     src/capture/KWinForceBlur.h src/capture/KWinForceBlur.cpp
     src/capture/GnomeScreenshot.h src/capture/GnomeScreenshot.cpp
     src/capture/GrimScreenshot.h src/capture/GrimScreenshot.cpp
@@ -164,6 +165,7 @@ qt_add_executable(unisic
     src/capture/ScrollCaptureController.h src/capture/ScrollCaptureController.cpp
     src/capture/ScrollPreviewProvider.h src/capture/ScrollPreviewProvider.cpp
     src/record/GifRecorder.h src/record/GifRecorder.cpp
+    src/record/WindowsWindowGrabber.h src/record/WindowsWindowGrabber.cpp
     src/record/RecordingTarget.h src/record/RecordingTarget.cpp
     src/record/RecordingTargetResolver.h src/record/RecordingTargetResolver.cpp
     src/record/PwDump.h src/record/PwDump.cpp

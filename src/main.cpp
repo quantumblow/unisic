@@ -91,6 +91,7 @@ static bool isKnownOption(const char *argument)
            || option == "--export-settings" || option == "--import-settings"
            || option == "--include-secrets"
            || option == "--hotkey" || option == "--tray-only" || option == "--record-smoke"
+           || option == "--record-window-smoke"
            || option == "--help" || option == "--version";
 }
 
@@ -1094,6 +1095,8 @@ int main(int argc, char *argv[])
             context.runHotkeyAction(cliValue(args, QStringLiteral("--hotkey")));
         else if (args.contains(QLatin1String("--record-smoke")))
             context.recordSmoke();
+        else if (args.contains(QLatin1String("--record-window-smoke")))
+            context.recordWindowSmoke();
     });
 
     // Safety net for --tray-only: if this desktop has no system-tray host AT ALL

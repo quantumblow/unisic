@@ -511,6 +511,10 @@ public:
     // through the real grabber and encoder, then exit with 0 when a non-empty
     // file came out. Not a user feature, so it has no UI entry.
     void recordSmoke();
+    // Hidden CLI smoke for the Windows single-window path (--record-window-smoke):
+    // open a native test window with a title bar, record two seconds of it and
+    // exit 0 only when the file contains more than the client area.
+    void recordWindowSmoke();
     Q_INVOKABLE void devTestPerAppAudio();
     Q_INVOKABLE void devTestInstantReplay();
     Q_INVOKABLE void devTestTrimRecording();
