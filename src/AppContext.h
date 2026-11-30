@@ -649,6 +649,13 @@ public:
     Q_INVOKABLE void startVideoScreen();
     Q_INVOKABLE void startVideoRegion();
     Q_INVOKABLE void startVideoWindow();
+    // Start on ONE named target, instead of whatever the defaults resolve to.
+    // The name/key is what the picker showed; a target that disappeared since
+    // then is reported to the user, never silently replaced by another screen
+    // or a different window.
+    Q_INVOKABLE void startGifScreenOn(const QString &screenName);
+    Q_INVOKABLE void startVideoScreenOn(const QString &screenName);
+    Q_INVOKABLE void startVideoWindowOn(const QString &windowId, const QString &windowLabel);
     Q_INVOKABLE void stopRecording();
     Q_INVOKABLE void togglePauseRecording();
     Q_INVOKABLE void startInstantReplay();
@@ -1135,6 +1142,13 @@ private:
     void startRecorderCountdown(std::function<void(bool)> begin);
     // Ticks the visible countdown (region frame number or toast), then commits.
     void runRecordCountdownVisuals(int secs);
+    // Target plumbing shared by every entry point (page, tray, hotkeys, CLI):
+    // one resolved RecordingTarget travels to the recorder, and the pending
+    // screen/region the border and countdown follow come from it.
+    void beginScreenRecording(GifRecorder::Output output);
+    void beginWindowRecording(const RecordingTarget &target);
+    void beginRecording(const RecordingTarget &target, GifRecorder::Output output,
+                        qreal streamScale = 0);
     // Clears the number, plays the start cue, then commit()s encoding after a
     // short tail (repaint settled + cue played out, so neither is recorded).
     void commitRecordingAfterCue();
@@ -1366,6 +1380,12 @@ private:
     QList<QProcess *> m_notifHelpers; // current + asynchronously retiring GNOME cards
     QRect m_pendingRecordRegion;   // physical px; set on a region record, else empty
     QPointer<QScreen> m_pendingRecordScreen;
+    // The window id last picked from the window list. Session-scoped on purpose:
+    // an X11 window id or a KWin uuid names a window only until it closes, so
+    // it is never written to Settings.
+    QString m_windowTargetId;
+    // The remembered monitor was gone once; say so once, not on every start.
+    bool m_recordScreenFallbackWarned = false;
     QMenu *m_trayMenu = nullptr; // setContextMenu does not take ownership
     QString m_toast;
     bool m_screenCastPortalPresent = true; // optimistic until the async probe answers

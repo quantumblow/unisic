@@ -85,12 +85,12 @@ GifRecorder::~GifRecorder()
 
 static QString restoreTokenKey(GifRecorder::SourceType source, QScreen *screen)
 {
-    if (source == GifRecorder::Window)
+    if (source == RecordSource::Window)
         return QStringLiteral("record/portalRestoreTokenWindow");
     // Region: per-monitor token. A restore token silently replays the monitor
     // it was created with - reusing one recorded on another screen streams the
     // WRONG monitor and the region crop lands elsewhere (dual-monitor bug).
-    if (source == GifRecorder::Region && screen && !screen->name().isEmpty())
+    if (source == RecordSource::Region && screen && !screen->name().isEmpty())
         return QStringLiteral("record/portalRestoreTokenMonitor@") + screen->name();
     return QStringLiteral("record/portalRestoreTokenMonitor");
 }
@@ -142,8 +142,8 @@ void GifRecorder::togglePause()
     }
 }
 
-void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysical, QScreen *screen,
-                        bool holdForCommit, qreal streamScale)
+void GifRecorder::start(Output output, const RecordingTarget &target, bool holdForCommit,
+                        qreal streamScale)
 {
     if (m_state != Idle)
         return;
@@ -190,12 +190,14 @@ void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysi
     m_committed = false;
     m_heldStreamSize = QSize();
     m_output = output;
-    m_source = source;
-    m_crop = (source == Region) ? cropPhysical : QRect();
+    m_source = target.source;
+    m_crop = target.isRegion() ? target.region : QRect();
     m_streamScale = streamScale;
     m_encodeCrop = {};
     m_encodeSize = {};
-    m_targetScreen = screen;
+    m_targetScreen = target.screen;
+    m_windowId = target.windowId;
+    m_windowLabel = target.windowLabel;
     m_lastFrame.clear();
     m_lastSampledSeq = 0;
     m_monitorRetryDone = false;
@@ -207,7 +209,7 @@ void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysi
     // grabs the same way (DXGI, X11ShmGrabber_win.cpp). Window source is not
     // offered on either, so it still falls through to the portal (which will
     // just fail there).
-    if (m_source != Window && X11ShmGrabber::isAvailable()) {
+    if (m_source != RecordSource::Window && X11ShmGrabber::isAvailable()) {
         openX11Session();
         return;
     }
@@ -409,14 +411,14 @@ bool GifRecorder::tryOpenKWinStream()
         m_kwinCast = new KWinScreencasting(this);
     if (!m_kwinCast->isAvailable())
         return false;
-    if (m_source == Region && !m_kwinCast->regionStreamsSupported())
+    if (m_source == RecordSource::Region && !m_kwinCast->regionStreamsSupported())
         return false; // pre-Plasma-6 protocol: portal + ffmpeg crop still works
 
     m_nativeStream = true;
     const auto mode = KWinScreencasting::CursorMode(resolveCursorMode());
 
     KWinScreencastStream *stream = nullptr;
-    if (m_source == Region && m_targetScreen) {
+    if (m_source == RecordSource::Region && m_targetScreen) {
         // The overlay's crop is PHYSICAL pixels local to its screen; the
         // protocol wants GLOBAL logical coordinates. toAlignedRect rounds
         // OUTWARD so a fractional-scale edge can never shave the selection.
@@ -429,10 +431,17 @@ bool GifRecorder::tryOpenKWinStream()
                              m_crop.width() / dpr, m_crop.height() / dpr);
         stream = m_kwinCast->createRegionStream(logical.toAlignedRect(),
                                                 m_streamScale > 0 ? m_streamScale : dpr, mode);
-    } else if (m_source == Window) {
-        // Interactive pick: KWin's own click-a-window mode resolves the uuid.
-        openKWinWindowStream(mode);
-        return true;
+    } else if (m_source == RecordSource::Window) {
+        // A window the user picked from OUR list: name it directly, so there is
+        // no compositor picker in between. An empty id keeps the interactive
+        // pick (the "Choose window..." entry), which is the only path on a
+        // desktop that does not let the app enumerate windows.
+        if (!m_windowId.isEmpty())
+            stream = m_kwinCast->createWindowStream(m_windowId, mode);
+        else {
+            openKWinWindowStream(mode);
+            return true;
+        }
     } else {
         // Full screen: the explicit target, else the monitor under the
         // cursor - with one monitor that is simply the only one, with more it
@@ -559,9 +568,9 @@ void GifRecorder::openPortalSession()
     // names the target screen and onStreamReady verifies the stream).
     QString restoreToken =
         m_settings->raw()->value(restoreTokenKey(m_source, m_targetScreen)).toString();
-    if (m_source == Screen && QGuiApplication::screens().size() > 1)
+    if (m_source == RecordSource::Screen && QGuiApplication::screens().size() > 1)
         restoreToken.clear();
-    m_session->start(cursorMode, m_source == Window ? 2u : 1u, restoreToken);
+    m_session->start(cursorMode, m_source == RecordSource::Window ? 2u : 1u, restoreToken);
 }
 
 void GifRecorder::commit()
@@ -583,7 +592,7 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
     // wrong entry in the portal dialog. StreamGeometry::streamMatchesScreen
     // tells a workspace/other-monitor stream apart from the one legitimate
     // mismatch, a fractional-scaling rescale of the right monitor.
-    if (m_source == Region && m_targetScreen
+    if (m_source == RecordSource::Region && m_targetScreen
         && !StreamGeometry::streamMatchesScreen(
                pos, portalSize, m_targetScreen->geometry(),
                m_targetScreen->devicePixelRatio(),
@@ -720,7 +729,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     // KWin-native region streams arrive PRE-CROPPED by the compositor - the
     // stream IS the selection, so the ffmpeg crop (and the fractional-scale
     // rescale below, which compares against full-monitor sizes) must not run.
-    if (m_source == Region && !m_nativeStream) {
+    if (m_source == RecordSource::Region && !m_nativeStream) {
         QRect crop = m_crop.normalized();
         if (m_targetScreen) {
             const qreal dpr = m_targetScreen->devicePixelRatio();
@@ -747,7 +756,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     c.setWidth(c.width() & ~1);
     c.setHeight(c.height() & ~1);
     if (c.width() < 2 || c.height() < 2) {
-        fail(m_source == Region
+        fail(m_source == RecordSource::Region
                  ? tr("Selected recording region is outside the chosen screen stream")
                  : tr("Recording stream is too small"));
         return;

@@ -1375,7 +1375,10 @@ void AppContext::recordSmoke()
         qWarning() << "record-smoke: failed" << e;
         QCoreApplication::exit(5);
     });
-    m_recorder->start(GifRecorder::Gif, GifRecorder::Screen, {}, nullptr, false);
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = QGuiApplication::primaryScreen();
+    m_recorder->start(GifRecorder::Gif, target, false);
 }
 
 void AppContext::devTestFreezeRecorder()

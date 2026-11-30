@@ -163,6 +163,8 @@ qt_add_executable(unisic
     src/capture/ScrollCaptureController.h src/capture/ScrollCaptureController.cpp
     src/capture/ScrollPreviewProvider.h src/capture/ScrollPreviewProvider.cpp
     src/record/GifRecorder.h src/record/GifRecorder.cpp
+    src/record/RecordingTarget.h src/record/RecordingTarget.cpp
+    src/record/RecordingTargetResolver.h src/record/RecordingTargetResolver.cpp
     src/record/PwDump.h src/record/PwDump.cpp
     src/record/AudioCapture.h src/record/AudioCapture.cpp
     src/record/VideoQuality.h

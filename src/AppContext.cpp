@@ -29,6 +29,8 @@
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
+#include "record/RecordingTarget.h"
+#include "record/RecordingTargetResolver.h"
 #include "record/VideoQuality.h"
 #include "media/FfmpegUtil.h"
 #include "record/InputPermission.h"
@@ -257,7 +259,7 @@ AppContext::AppContext(QObject *parent)
         // callback whose start() no-op'd because another recording had already
         // begun) must never frame a full-screen/window recording - that frame
         // would be baked into the output.
-        if (m_recorder->sourceType() == GifRecorder::Region && !m_pendingRecordRegion.isEmpty())
+        if (m_recorder->sourceType() == RecordSource::Region && !m_pendingRecordRegion.isEmpty())
             showRecordBorder(m_pendingRecordRegion, m_pendingRecordScreen);
         // Our own window is in frame exactly like anything else: a recording
         // started from the Record page otherwise films the page that started it.
@@ -1654,22 +1656,20 @@ void AppContext::startGifRegion()
     if (recording()) return;
     m_overlay->pickRegion([this](const QRect &phys, QScreen *screen, qreal scale) {
         if (phys.isEmpty()) return;
-        m_pendingRecordRegion = phys;
-        m_pendingRecordScreen = screen;
-        startRecorderCountdown([this, phys, screen, scale](bool hold) {
-            m_recorder->start(GifRecorder::Gif, GifRecorder::Region, phys, screen, hold, scale);
-        });
+        const RecordingTarget target = RecordingTargets::regionTarget(phys, screen);
+        const QString error = RecordingTargets::validate(target);
+        if (!error.isEmpty()) { showToast(error, true); return; }
+        // The overlay named the monitor explicitly, so this IS the user's
+        // choice: remember it for the next plain screen recording too.
+        RecordingTargets::remember(target, m_settings);
+        beginRecording(target, GifRecorder::Gif, scale);
     }, OverlayController::Purpose::Gif);
 }
 
 void AppContext::startGifFullScreen()
 {
     if (recording()) return;
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr; // stale region target would misplace the countdown
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(GifRecorder::Gif, GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(GifRecorder::Gif);
 }
 
 GifRecorder::Output AppContext::videoOutput() const
@@ -1681,11 +1681,7 @@ GifRecorder::Output AppContext::videoOutput() const
 void AppContext::startVideoScreen()
 {
     if (recording()) return;
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr;
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(videoOutput(), GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(videoOutput());
 }
 
 void AppContext::startVideoRegion()
@@ -1693,29 +1689,118 @@ void AppContext::startVideoRegion()
     if (recording()) return;
     m_overlay->pickRegion([this](const QRect &phys, QScreen *screen, qreal scale) {
         if (phys.isEmpty()) return;
-        m_pendingRecordRegion = phys;
-        m_pendingRecordScreen = screen;
-        startRecorderCountdown([this, phys, screen, scale](bool hold) {
-            m_recorder->start(videoOutput(), GifRecorder::Region, phys, screen, hold, scale);
-        });
+        const RecordingTarget target = RecordingTargets::regionTarget(phys, screen);
+        const QString error = RecordingTargets::validate(target);
+        if (!error.isEmpty()) { showToast(error, true); return; }
+        RecordingTargets::remember(target, m_settings);
+        beginRecording(target, videoOutput(), scale);
     }, OverlayController::Purpose::Video);
 }
 
 void AppContext::startVideoWindow()
 {
     if (recording()) return;
-    // Reachable from the tray menu and the dev pane too, not just the (disabled)
-    // Window button: on an X11-only desktop there is no window picker, so say so
-    // instead of opening a portal session that fails with a raw D-Bus error.
+    // Reachable from the tray menu and the dev pane too, not just the Window
+    // button: on a desktop with no window picker, say so instead of opening a
+    // portal session that fails with a raw D-Bus error.
     if (!capRecordWindowSource()) {
         showToast(tr("Recording a single window needs a window picker this desktop "
                      "does not provide - record the screen or a region instead."), true);
         return;
     }
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr; // stale target would misplace the countdown
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(videoOutput(), GifRecorder::Window, {}, nullptr, hold);
+    RecordingTarget target = RecordingTargets::windowTarget(m_settings);
+    // The id is session-scoped and lives here, never in Settings. A stale id
+    // (the window closed since it was picked) falls back to the picker instead
+    // of failing the recording the user asked for.
+    if (!m_windowTargetId.isEmpty())
+        target.windowId = m_windowTargetId;
+    beginWindowRecording(target);
+}
+
+void AppContext::startVideoScreenOn(const QString &screenName)
+{
+    if (recording()) return;
+    QScreen *screen = RecordingTargets::screenByName(screenName);
+    if (!screen) {
+        showToast(tr("That screen is no longer connected - pick another one."), true);
+        return;
+    }
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = screen;
+    RecordingTargets::remember(target, m_settings);
+    beginRecording(target, videoOutput());
+}
+
+void AppContext::startGifScreenOn(const QString &screenName)
+{
+    if (recording()) return;
+    QScreen *screen = RecordingTargets::screenByName(screenName);
+    if (!screen) {
+        showToast(tr("That screen is no longer connected - pick another one."), true);
+        return;
+    }
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = screen;
+    RecordingTargets::remember(target, m_settings);
+    beginRecording(target, GifRecorder::Gif);
+}
+
+void AppContext::startVideoWindowOn(const QString &windowId, const QString &windowLabel)
+{
+    if (recording()) return;
+    if (!capRecordWindowSource()) {
+        showToast(tr("Recording a single window needs a window picker this desktop "
+                     "does not provide - record the screen or a region instead."), true);
+        return;
+    }
+    RecordingTarget target = RecordingTargets::windowTarget(m_settings);
+    target.windowId = windowId;
+    target.windowLabel = windowLabel;
+    m_windowTargetId = target.windowId;
+    RecordingTargets::remember(target, m_settings);
+    beginWindowRecording(target);
+}
+
+// One place that turns a resolved screen target into a recorder start: the
+// pending screen, the countdown and the "remembered monitor is gone" notice.
+void AppContext::beginScreenRecording(GifRecorder::Output output)
+{
+    bool fellBack = false;
+    const RecordingTarget target = RecordingTargets::screenTarget(m_settings, &fellBack);
+    if (!RecordingTargets::validate(target).isEmpty()) {
+        showToast(RecordingTargets::validate(target), true);
+        return;
+    }
+    if (fellBack && !m_recordScreenFallbackWarned) {
+        m_recordScreenFallbackWarned = true;
+        showToast(tr("The screen you recorded before is no longer connected - recording the primary screen."), true);
+    }
+    beginRecording(target, output);
+}
+
+// A window target with an empty id means "the platform's picker"; both paths
+// run the same countdown. The window's position is not knowable on Wayland, so
+// the pending screen stays empty and the countdown disc centers on the screen
+// under the cursor (see runRecordCountdownVisuals).
+void AppContext::beginWindowRecording(const RecordingTarget &target)
+{
+    const QString error = RecordingTargets::validate(target);
+    if (!error.isEmpty()) { showToast(error, true); return; }
+    beginRecording(target, videoOutput());
+}
+
+void AppContext::beginRecording(const RecordingTarget &target, GifRecorder::Output output,
+                                qreal streamScale)
+{
+    // The pending region/screen are what the border and the countdown follow.
+    // Set them from the TARGET, not from the cursor: the pointer moves during
+    // the countdown and must not drag the frame to another monitor.
+    m_pendingRecordRegion = target.isRegion() ? target.region : QRect();
+    m_pendingRecordScreen = target.screen;
+    startRecorderCountdown([this, target, output, streamScale](bool hold) {
+        m_recorder->start(output, target, hold, streamScale);
     });
 }
 
@@ -1738,11 +1823,7 @@ void AppContext::togglePauseRecording()
 void AppContext::startInstantReplay()
 {
     if (recording()) return;
-    m_pendingRecordRegion = {};
-    m_pendingRecordScreen = nullptr;
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(GifRecorder::Replay, GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(GifRecorder::Replay);
 }
 
 void AppContext::saveInstantReplay()
@@ -1810,7 +1891,7 @@ void AppContext::runRecordCountdownVisuals(int secs)
             // window's POSITION is not knowable on Wayland, so the disc stays
             // centered on the screen; only its size tracks the target.
             QSize cdRef;
-            if (m_recorder->sourceType() == GifRecorder::Window) {
+            if (m_recorder->sourceType() == RecordSource::Window) {
                 const QSize ss = m_recorder->armedStreamSize();
                 if (!ss.isEmpty())
                     cdRef = QSize(qRound(ss.width() / dpr), qRound(ss.height() / dpr));

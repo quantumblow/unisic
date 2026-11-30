@@ -195,6 +195,14 @@ class Settings : public QObject
     Q_PROPERTY(bool autoCheckUpdates READ autoCheckUpdates WRITE setAutoCheckUpdates NOTIFY autoCheckUpdatesChanged)
     Q_PROPERTY(QString updateChannel READ updateChannel WRITE setUpdateChannel NOTIFY updateChannelChanged)
     Q_PROPERTY(int recordCountdownSec READ recordCountdownSec WRITE setRecordCountdownSec NOTIFY recordCountdownSecChanged)
+    // The monitor recording starts on, by connector name (DP-1, eDP-1, HDMI-A-1).
+    // Names survive a restart; pointers and indices do not. Empty = the primary
+    // screen, which is also the fallback when the remembered name is gone.
+    Q_PROPERTY(QString recordScreenName READ recordScreenName WRITE setRecordScreenName NOTIFY recordScreenNameChanged)
+    // The label of the last window the user recorded, shown while it is the
+    // default and used to re-match it after a restart. NEVER an identity: X11
+    // window ids and KWin uuids are session-scoped, so only the label is stored.
+    Q_PROPERTY(QString recordWindowLabel READ recordWindowLabel WRITE setRecordWindowLabel NOTIFY recordWindowLabelChanged)
     Q_PROPERTY(int soundVolume READ soundVolume WRITE setSoundVolume NOTIFY soundVolumeChanged)
     Q_PROPERTY(bool askWhereToSave READ askWhereToSave WRITE setAskWhereToSave NOTIFY askWhereToSaveChanged)
     Q_PROPERTY(bool stripMetadata READ stripMetadata WRITE setStripMetadata NOTIFY stripMetadataChanged)
@@ -801,6 +809,10 @@ public:
     // Countdown (seconds) shown before a recording actually starts, giving you
     // time to arrange windows. 0 = start immediately. Screenshots are unaffected.
     U_SETTING(int, recordCountdownSec, setRecordCountdownSec, "record/countdownSec", 0)
+    // Remembered recording source (see the Q_PROPERTY comments above). Both keys
+    // are in the "record" group, never "general".
+    U_SETTING(QString, recordScreenName, setRecordScreenName, "record/screenName", QString())
+    U_SETTING(QString, recordWindowLabel, setRecordWindowLabel, "record/windowLabel", QString())
     // Playback volume (0-100) for the capture/recording sound cues. 100 = the
     // sample's own level; 0 skips playback entirely.
     U_SETTING(int, soundVolume, setSoundVolume, "soundVolume", 75)
@@ -888,6 +900,7 @@ public:
         emit recordPageModeChanged();
         emit autoCheckUpdatesChanged();
         emit updateChannelChanged(); emit recordCountdownSecChanged(); emit soundVolumeChanged();
+        emit recordScreenNameChanged(); emit recordWindowLabelChanged();
         emit askWhereToSaveChanged(); emit stripMetadataChanged(); emit dateSubfoldersChanged();
         emit filenameCounterChanged();
     }
@@ -1037,6 +1050,8 @@ signals:
     void autoCheckUpdatesChanged();
     void updateChannelChanged();
     void recordCountdownSecChanged();
+    void recordScreenNameChanged();
+    void recordWindowLabelChanged();
     void soundVolumeChanged();
     void askWhereToSaveChanged();
     void stripMetadataChanged();

@@ -15,6 +15,7 @@
 #include "CursorOverlayPainter.h"
 #include "CursorSmoother.h"
 #include "KeystrokeOverlayPainter.h"
+#include "RecordingTarget.h"
 
 class ScreenCastSession;
 class IScreenGrabber;
@@ -44,7 +45,10 @@ class GifRecorder : public QObject
     Q_OBJECT
 public:
     enum Output { Gif, Mp4, WebM, Replay };
-    enum SourceType { Screen, Region, Window };
+    // The source kind itself lives in RecordingTarget.h, because a target is
+    // resolved before a recorder exists (the picker, the tray, the hotkeys all
+    // name a source). The alias keeps GifRecorder::SourceType reading the same.
+    using SourceType = RecordSource;
 
     explicit GifRecorder(Settings *settings, QObject *parent = nullptr);
     ~GifRecorder() override;
@@ -92,15 +96,15 @@ public:
     static int replaySegmentCount(int seconds)
     { return qBound(3, qBound(10, seconds, 600) / 2 + 2, 302); }
 
-    // cropPhysical: region in stream (physical) pixels; empty = full stream.
-    // For Window source the portal picks the window; crop is ignored.
-    // holdForCommit: negotiate the portal immediately (so the GNOME share dialog
+    // target: the ONE source this recording captures - a monitor, a region on
+    // one, or a window (with a live id, or an empty id for the platform picker).
+    // holdForCommit: negotiate the source immediately (so the GNOME share dialog
     // is resolved first), then emit armed() when the stream is live and WAIT -
     // encoding does not begin until commit() is called. The caller runs the
     // countdown / start cue in between, so nothing (no countdown number, no start
     // sound) lands in the recording.
-    void start(Output output, SourceType source = Screen, const QRect &cropPhysical = {},
-               QScreen *screen = nullptr, bool holdForCommit = false, qreal streamScale = 0);
+    void start(Output output, const RecordingTarget &target, bool holdForCommit = false,
+               qreal streamScale = 0);
     // Keystroke-badge colors (bg, text) resolved from the ACTIVE theme when key
     // capture starts. The Theme singleton lives in QML and the recorder cannot
     // reach it; a provider dodges the engine-vs-recorder construction order -
@@ -225,7 +229,7 @@ private:
 
     State m_state = Idle;
     Output m_output = Gif;
-    SourceType m_source = Screen;
+    SourceType m_source = RecordSource::Screen;
     bool m_hasAudio = false; // audio captured into the temp (video only)
     // One name per recorded audio track, in stream order; empty when the
     // sources were mixed into one stream (which no single name describes).
@@ -240,6 +244,10 @@ private:
     qint64 m_videoOriginMs = -1; // m_elapsed of the first frame: t=0 of the file
     qint64 m_lastPtsMs = -1;     // last frame timestamp written (kept strictly rising)
     QRect m_crop;
+    // Window source: the live id from the target (X11 window id / KWin uuid) and
+    // the label it was shown under. Both are session-scoped; empty id = picker.
+    QString m_windowId;
+    QString m_windowLabel;
     QRect m_encodeCrop;
     QSize m_streamSize;
     QSize m_encodeSize;
