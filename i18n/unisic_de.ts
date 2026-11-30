@@ -67,49 +67,49 @@
         <translation>. Installieren Sie „grim“ (für Compositors wie sway/niri/Hyprland) oder das xdg-desktop-portal-Backend Ihrer Arbeitsumgebung.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="731"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="732"/>
         <source>Dev: text render: %1</source>
         <translation>Dev: Textwiedergabe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="743"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="744"/>
         <source>Dev: keystroke badge: %1; input access: %2</source>
         <translation>Dev: Tastenanzeige: %1; Eingabezugriff: %2</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2128"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2129"/>
         <source>Dev: shape edit: %1</source>
         <translation>Dev: Form bearbeiten: %1</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6816"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="2938"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6380"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2939"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6381"/>
         <source>Quit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2950"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2951"/>
         <source>Dev: language: %1</source>
         <translation>Dev: Sprache: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3026"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3027"/>
         <source>Dev: OCR boxes: FAIL (%1)</source>
         <translation>Dev: OCR-Rahmen: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3028"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3029"/>
         <source>Dev: OCR boxes: %1 (%2 glyphs)</source>
         <translation>Dev: OCR-Rahmen: %1 (%2 Zeichen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4260"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4261"/>
         <source>Dev: played capture sound &apos;%1&apos;</source>
         <translation>Dev: Aufnahmeklang „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2171"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2172"/>
         <source>Dev: capture on release: %1</source>
         <translation>Dev: Aufnahme beim Loslassen: %1</translation>
     </message>
@@ -182,7 +182,7 @@
         <translation type="vanished">kein Fenster ist fokussiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4409"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4410"/>
         <source>no screen</source>
         <translation>kein Bildschirm</translation>
     </message>
@@ -253,12 +253,12 @@
         <translation type="vanished">Dev: Tastenanzeige: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="754"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="755"/>
         <source>Dev: custom theme: %1</source>
         <translation>Dev: Eigenes Farbschema: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1221"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1222"/>
         <source>Dev: diagnostics copied (%1 chars)</source>
         <translation>Dev: Diagnose kopiert (%1 Zeichen)</translation>
     </message>
@@ -267,32 +267,32 @@
         <translation type="vanished">Dev: Systemprüfung: %1 Prüfungen, %2 fehlen (davon %3 wesentlich)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4220"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4221"/>
         <source>Dev: OCR auto language: %1 (installed: %2; %3; map: %4)</source>
         <translation>Dev: OCR-Sprachautomatik: %1 (installiert: %2; %3; Zuordnung: %4)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4268"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4269"/>
         <source>Dev: played recording sound &apos;%1&apos;</source>
         <translation>Dev: Aufnahmeklang „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4340"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4341"/>
         <source>Dev: full-screen countdown finished - recording would start now</source>
         <translation>Dev: Vollbild-Countdown beendet - die Aufnahme würde jetzt starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4341"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4342"/>
         <source>Dev: full-screen countdown fell back to a toast (no record-border support)</source>
         <translation>Dev: Vollbild-Countdown durch eine Kurzmeldung ersetzt (kein Aufnahmerahmen verfügbar)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4387"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4388"/>
         <source>Dev: active-window geometry needs KWin on the session bus</source>
         <translation>Dev: Geometrie des aktiven Fensters benötigt KWin auf dem Sitzungsbus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4397"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4398"/>
         <source>Dev: active-window geometry FAILED - %1</source>
         <translation>Dev: Geometrie des aktiven Fensters FEHLGESCHLAGEN - %1</translation>
     </message>
@@ -301,99 +301,99 @@
         <translation type="vanished">Dev: aktives Fenster %1x%2 bei %3,%4 (logisch) auf %5, DPR %6</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4442"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4443"/>
         <source>Dev: ALL notifications are disabled in Settings (Preferences → Show notifications)</source>
         <translation>Dev: ALLE Benachrichtigungen sind in den Einstellungen abgeschaltet (Einstellungen → Benachrichtigungen anzeigen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4447"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4448"/>
         <source>Dev: stylized cards are off - falling back to a native desktop notification</source>
         <translation>Dev: gestaltete Karten sind aus - es wird die Benachrichtigung der Arbeitsumgebung verwendet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4451"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4452"/>
         <source>Dev: cards are currently muted (fullscreen / Do Not Disturb inhibition is active)</source>
         <translation>Dev: Karten sind gerade stummgeschaltet (Vollbild- oder Nicht-stören-Sperre aktiv)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4786"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4787"/>
         <source>Dev: added a test history entry</source>
         <translation>Dev: Testeintrag zum Verlauf hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4795"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4796"/>
         <source>Dev: added a STARRED history entry; try Clear all / delete on it</source>
         <translation>Dev: FAVORISIERTEN Eintrag zum Verlauf hinzugefügt; probieren Sie daran „Alles löschen“ und das Löschen aus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4806"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="5039"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4807"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5040"/>
         <source>Dev: couldn&apos;t save the test image</source>
         <translation>Dev: das Testbild konnte nicht gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5766"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5767"/>
         <source>Dev: template variables: %1</source>
         <translation>Dev: Vorlagenvariablen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5928"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5929"/>
         <source>Dev: vgy.me support: %1</source>
         <translation>Dev: vgy.me-Unterstützung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5951"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5952"/>
         <source>Dev: settings round-trip: %1</source>
         <translation>Dev: Einstellungen exportieren und importieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5992"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5993"/>
         <source>Dev: uploading a test image to &apos;%1&apos;…</source>
         <translation>Dev: Testbild wird zu „%1“ hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5995"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5996"/>
         <source>Dev: upload OK: %1</source>
         <translation>Dev: Hochladen erfolgreich: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5997"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5998"/>
         <source>Dev: upload failed: %1</source>
         <translation>Dev: Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6417"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6418"/>
         <source>Alternate hotkey test</source>
         <translation>Test der Ersatz-Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6443"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6444"/>
         <source>Dev: alternate hotkeys - %1</source>
         <translation>Dev: Ersatz-Tastenkürzel - %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6451"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6452"/>
         <source>Dev: KGlobalAccel not available (backend: %1)</source>
         <translation>Dev: KGlobalAccel nicht verfügbar (Backend: %1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6452"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6453"/>
         <source>none</source>
         <translation>keines</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6577"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6460"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6461"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys, or free it in System Settings → Shortcuts.</source>
         <translation>Das Tastenkürzel ist von einer anderen Anwendung belegt: %1. Wählen Sie in „Einstellungen → Tastenkürzel“ eine andere Taste oder geben Sie sie in den „Systemeinstellungen → Kurzbefehle“ frei.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6464"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6465"/>
         <source>Hotkeys: all %1 bound in the daemon</source>
         <translation>Tastenkürzel: alle %1 beim Dienst registriert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6466"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6467"/>
         <source>Hotkeys: %1 of %2 were unbound and have been re-asserted (details in the log)</source>
         <translation>Tastenkürzel: %1 von %2 waren verloren und wurden neu registriert (Einzelheiten im Protokoll)</translation>
     </message>
@@ -589,184 +589,184 @@
         <translation>Aufnahme in %1…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="761"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="762"/>
         <source>Dev: clipboard paste: %1</source>
         <translation>Dev: Einfügen aus Zwischenablage: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="772"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="773"/>
         <source>Dev: capture delay: %1</source>
         <translation>Dev: Aufnahmeverzögerung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="791"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="792"/>
         <source>Dev: copy as: %1</source>
         <translation>Dev: Kopieren als: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="800"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="801"/>
         <source>Dev: watermark: %1</source>
         <translation>Dev: Wasserzeichen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="844"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="845"/>
         <source>Dev: watermark preview: %1</source>
         <translation>Dev: Wasserzeichen-Vorschau: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="851"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="852"/>
         <source>Dev: callout: %1</source>
         <translation>Dev: Sprechblase: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="858"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="859"/>
         <source>Dev: Shift snap: %1</source>
         <translation>Dev: Shift-Einrasten: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="866"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="867"/>
         <source>Dev: pen line click: %1</source>
         <translation>Dev: Stiftlinie per Klick: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1234"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1235"/>
         <source>Dev: system check: %1 checks, %2 missing</source>
         <translation>Dev: Systemprüfung: %1 Prüfungen, %2 fehlen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1250"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1251"/>
         <source>Dev: do not disturb: unsupported on this desktop</source>
         <translation>Dev: Nicht stören: von dieser Arbeitsumgebung nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1257"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1258"/>
         <source>Dev: do not disturb: %1</source>
         <translation>Dev: Nicht stören: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1274"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1275"/>
         <source>Dev: external action: %1</source>
         <translation>Dev: Externe Aktion: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1282"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1283"/>
         <source>Dev: external action timeout: %1</source>
         <translation>Dev: Zeitlimit der externen Aktion: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1293"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1294"/>
         <source>Dev: task preset: %1</source>
         <translation>Dev: Aufgabenvorlage: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1310"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1311"/>
         <source>Dev: CLI output: %1</source>
         <translation>Dev: Ausgabe der Befehlszeile: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1318"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1319"/>
         <source>Dev: measure tools: %1</source>
         <translation>Dev: Messwerkzeuge: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1405"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6685"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1406"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6686"/>
         <source>Unisic window recording smoke</source>
         <translation>Testaufnahme eines Unisic-Fensters</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1497"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1498"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: Ton je Anwendung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1506"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1507"/>
         <source>Dev: instant replay: recording unavailable</source>
         <translation>Dev: Sofortwiedergabe: Aufnahme nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1539"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1540"/>
         <source>Dev: trim recording: ffmpeg unavailable</source>
         <translation>Dev: Aufnahme zuschneiden: ffmpeg nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1550"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1558"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1551"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1559"/>
         <source>Dev: trim recording: FAIL</source>
         <translation>Dev: Aufnahme zuschneiden: FAIL</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1575"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1576"/>
         <source>Dev: trim cut: %1</source>
         <translation>Dev: Schnitt beim Zuschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1657"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1658"/>
         <source>Dev: pause excise: %1</source>
         <translation>Dev: Pausen herausschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1858"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1859"/>
         <source>Dev: audio capture: %1</source>
         <translation>Dev: Tonaufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2059"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2060"/>
         <source>Dev: screenshot cursor: %1</source>
         <translation>Dev: Mauszeiger im Bildschirmfoto: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2213"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2214"/>
         <source>Dev: overlay mode badge: %1</source>
         <translation>Dev: Modus-Badge im Overlay: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2384"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2385"/>
         <source>Dev: overlay preview: %1</source>
         <translation>Dev: Vorschau der Ebene: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2433"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2434"/>
         <source>Dev: magnifier: %1</source>
         <translation>Dev: Lupe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2665"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2666"/>
         <source>Dev: eyedropper: %1</source>
         <translation>Dev: Pipette: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2733"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2734"/>
         <source>Dev: pixel loupe: %1</source>
         <translation>Dev: Pixellupe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2959"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2960"/>
         <source>Dev: update check: %1</source>
         <translation>Dev: Aktualisierungsprüfung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2986"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2987"/>
         <source>Dev: auto-restart gate: idle - an installed update would restart now</source>
         <translation>Dev: Sperre für Neustart: untätig - eine installierte Aktualisierung würde jetzt neu starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2987"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2988"/>
         <source>Dev: auto-restart gate: deferred (%1)</source>
         <translation>Dev: Sperre für Neustart: aufgeschoben (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3014"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3015"/>
         <source>Dev: staged update: PASS (%1)</source>
         <translation>Dev: vorbereitete Aktualisierung: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3015"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3016"/>
         <source>Dev: staged update: FAIL (%1)</source>
         <translation>Dev: vorbereitete Aktualisierung: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3183"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3184"/>
         <source>Dev: translation overlay: %1</source>
         <translation>Entwickler: Übersetzungsebene: %1</translation>
     </message>
@@ -775,92 +775,92 @@
         <translation type="vanished">Entwickler: PaddleOCR: ÜBERSPRUNGEN (Modelle nicht heruntergeladen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4080"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4081"/>
         <source>Dev: PaddleOCR: FAIL (%1)</source>
         <translation>Entwickler: PaddleOCR: FEHLGESCHLAGEN (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4082"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4083"/>
         <source>Dev: PaddleOCR: %1 (%2 glyphs)</source>
         <translation>Entwickler: PaddleOCR: %1 (%2 Glyphen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4160"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4161"/>
         <source>Dev: OCR result: FAIL (%1)</source>
         <translation>Entwickler: OCR-Ergebnis: FEHLGESCHLAGEN (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4161"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4162"/>
         <source>no text found</source>
         <translation>kein Text gefunden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4167"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4168"/>
         <source>Dev: OCR result: PASS (%1 lines)</source>
         <translation>Entwickler: OCR-Ergebnis: OK (%1 Zeilen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4177"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4178"/>
         <source>Dev: translation: %1</source>
         <translation>Entwickler: Übersetzung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4892"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4893"/>
         <source>Dev: copy recording file: %1</source>
         <translation>Dev: Aufnahmedatei kopieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5078"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5079"/>
         <source>Dev: preview screen hop: %1</source>
         <translation>Dev: Vorschau auf anderen Bildschirm verschieben: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5914"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5915"/>
         <source>Dev: screenshot statistics: %1</source>
         <translation>Dev: Screenshot-Statistik: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5936"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5937"/>
         <source>Dev: GitHub Pages support: %1</source>
         <translation>Dev: GitHub-Pages-Unterstützung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5944"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5945"/>
         <source>Dev: Failure Chain: %1</source>
         <translation>Dev: Fehlerkette: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6396"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6397"/>
         <source>Dev: tray menu: %1</source>
         <translation>Dev: Menü im Systembereich: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6744"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6745"/>
         <source>Dev: record targets: %1</source>
         <translation>Dev: Aufnahmeziele: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6753"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6754"/>
         <source>Dev: Windows window grab: %1</source>
         <translation>Dev: Windows-Fensteraufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6757"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6758"/>
         <source>Dev: X11 window grab: %1</source>
         <translation>Dev: X11-Fensteraufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6765"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6766"/>
         <source>Dev: native hotkeys: %1</source>
         <translation>Dev: native Tastenkürzel: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8414"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8415"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: Bildlauf-Übergabe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8421"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8422"/>
         <source>Dev: scrolling stitch: %1</source>
         <translation>Dev: Scroll-Zusammenfügung: %1</translation>
     </message>
@@ -890,192 +890,192 @@
         <translation>Hauptfenster sichtbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3039"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3040"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR-Hervorhebung und -Schwärzung: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3040"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3041"/>
         <source>Dev: OCR highlight + redact: %1</source>
         <translation>Dev: OCR-Hervorhebung und -Schwärzung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3049"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3050"/>
         <source>Dev: cursor overlay: %1</source>
         <translation>Dev: Mauszeigerebene: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3056"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3057"/>
         <source>Dev: style presets: %1</source>
         <translation>Dev: Stilvorlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4185"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4186"/>
         <source>Dev: auto-redact pattern: FAIL (%1)</source>
         <translation>Dev: Muster für automatisches Schwärzen: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4186"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4187"/>
         <source>Dev: auto-redact pattern: %1</source>
         <translation>Dev: Muster für automatisches Schwärzen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4232"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4233"/>
         <source>Dev: ZIP export: SKIP (zip not installed)</source>
         <translation>Dev: ZIP-Export: SKIP (zip nicht installiert)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4246"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4247"/>
         <source>Dev: ZIP export: %1</source>
         <translation>Dev: ZIP-Export: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4247"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4248"/>
         <source>PASS (%1)</source>
         <translation>PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4247"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4248"/>
         <source>FAIL (%1)</source>
         <translation>FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4276"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4277"/>
         <source>Dev: played record-start sound &apos;%1&apos;</source>
         <translation>Dev: Startton der Aufnahme „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4284"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4285"/>
         <source>Dev: played the fixed trash sound</source>
         <translation>Dev: fester Papierkorbklang abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4292"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4324"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4293"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4325"/>
         <source>Dev: countdown is 0s (off) - set it in Recording settings</source>
         <translation>Dev: Countdown steht auf 0 s (aus) - stellen Sie ihn in den Aufnahmeeinstellungen ein</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4315"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4316"/>
         <source>Dev: countdown finished - recording would start now</source>
         <translation>Dev: Countdown beendet - die Aufnahme würde jetzt starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4353"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4354"/>
         <source>Save capture (dev test)</source>
         <translation>Aufnahme speichern (Entwicklertest)</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="3782"/>
         <location filename="../src/AppContext.cpp" line="4895"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4355"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4356"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation>Bilder (*.png *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4357"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4358"/>
         <source>Dev: save dialog cancelled</source>
         <translation>Dev: Speicherdialog abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4362"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4363"/>
         <source>Dev: save FAILED</source>
         <translation>Dev: Speichern FEHLGESCHLAGEN</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4363"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4364"/>
         <source>Dev: saved to %1</source>
         <translation>Dev: gespeichert unter %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4375"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4376"/>
         <source>Dev: next file = %1/%2 (counter=%3, subfolders=%4, stripMeta=%5)</source>
         <translation>Dev: nächste Datei = %1/%2 (Zähler=%3, Unterordner=%4, stripMeta=%5)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4378"/>
         <location filename="../src/diag/SmokeTests.cpp" line="4379"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4380"/>
         <source>on</source>
         <translation>an</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4378"/>
         <location filename="../src/diag/SmokeTests.cpp" line="4379"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4380"/>
         <source>off</source>
         <translation>aus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4407"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4408"/>
         <source>Dev: active window %1x%2 at %3,%4 (logical) on %5, DPR %6; overlay selects %7x%8 at %9,%10</source>
         <translation>Dev: aktives Fenster %1x%2 bei %3,%4 (logisch) auf %5, DPR %6; die Überlagerung wählt %7x%8 bei %9,%10</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4421"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4422"/>
         <source>Dev: card preview needs the stylized card enabled (Preferences → Show notifications / capture card)</source>
         <translation>Dev: die Kartenvorschau benötigt die eingeschaltete gestaltete Karte (Einstellungen → Benachrichtigungen / Aufnahmekarte anzeigen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4427"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4428"/>
         <source>Dev: card preview FAILED (no card was created)</source>
         <translation>Dev: Kartenvorschau FEHLGESCHLAGEN (es wurde keine Karte erstellt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4430"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4431"/>
         <source>Dev: card preview - withdrawing in 3 s</source>
         <translation>Dev: Kartenvorschau - wird in 3 s ausgeblendet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4624"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4625"/>
         <source>Dev: editor zoom %1</source>
         <translation>Dev: Editor-Zoom: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4771"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4772"/>
         <source>Dev: leave filename field %1</source>
         <translation>Dev: Dateinamenfeld verlassen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4823"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4824"/>
         <source>Dev: history drag payload: %1</source>
         <translation>Dev: Ziehdaten aus dem Verlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4848"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4849"/>
         <source>Dev: notification drag payload: %1</source>
         <translation>Dev: Ziehdaten aus der Benachrichtigung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4866"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4867"/>
         <source>Dev: copy last capture: %1</source>
         <translation>Dev: letzte Aufnahme kopieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4904"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4905"/>
         <source>Dev: Klipper clipboard history: %1</source>
         <translation>Dev: Klipper-Zwischenablageverlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5011"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5012"/>
         <source>Dev: record border: unsupported on this compositor</source>
         <translation>Dev: Aufnahmerahmen: von diesem Compositor nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5024"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5025"/>
         <source>Dev: record border shown for 4 s</source>
         <translation>Dev: Aufnahmerahmen für 4 s angezeigt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5025"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5026"/>
         <source>Dev: record border FAILED to show</source>
         <translation>Dev: Aufnahmerahmen konnte NICHT angezeigt werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5907"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5908"/>
         <source>Dev: history search + filters: %1</source>
         <translation>Dev: Suche und Filter im Verlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5921"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5922"/>
         <source>Dev: Imgur Client-ID guard: %1</source>
         <translation>Dev: Schutz vor eingebauter Imgur-Client-ID: %1</translation>
     </message>
@@ -1093,7 +1093,7 @@
         <translation>Speichern unter %1 nicht möglich</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1267"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1268"/>
         <source>Dev: hide while capturing: %1</source>
         <translation>Dev: während der Aufnahme ausblenden: %1</translation>
     </message>
@@ -1325,234 +1325,234 @@
         <translation>Zum Zuschneiden wird ffmpeg benötigt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1332"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1333"/>
         <source>Dev: hardware encoder: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</source>
         <translation>Dev: Hardware-Encoder: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1489"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1490"/>
         <source>Dev: recording encoder frozen (SIGSTOP) - press Stop to exercise the watchdog</source>
         <translation>Dev: Aufnahme-Encoder eingefroren (SIGSTOP) - drücken Sie Stopp, um die Überwachung zu testen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1490"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1491"/>
         <source>Dev: no live recording encoder to freeze - start a recording first</source>
         <translation>Dev: kein laufender Aufnahme-Encoder zum Einfrieren - starten Sie zuerst eine Aufnahme</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1736"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1737"/>
         <source>Dev: video quality scale: %1</source>
         <translation>Dev: Videoqualitätsskala: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1743"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1744"/>
         <source>Dev: separate audio tracks: %1</source>
         <translation>Dev: getrennte Audiospuren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1756"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1757"/>
         <source>System audio</source>
         <translation>Systemton</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1756"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1757"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="4510"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1756"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1757"/>
         <source>Mix</source>
         <translation>Mix</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1841"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1848"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1842"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1849"/>
         <source>Dev: audio inputs: %1</source>
         <translation>Dev: Audioeingänge: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1960"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1961"/>
         <source>Dev: trim audio edit: %1</source>
         <translation>Dev: Audiobearbeitung beim Zuschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2998"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2999"/>
         <source>Dev: installer update: checking…</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: wird geprüft…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3000"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3001"/>
         <source>Dev: installer update: PASS (%1)</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3001"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3002"/>
         <source>Dev: installer update: FAIL (%1)</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3389"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3390"/>
         <source>Dev: translation stream: %1</source>
         <translation>Entwickler: Übersetzungsstream: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3513"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3514"/>
         <source>Dev: translation connection: %1</source>
         <translation>Entwickler: Übersetzungsverbindung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3545"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3546"/>
         <source>Dev: translation privacy: %1</source>
         <translation>Entwickler: Übersetzungs-Privatsphäre: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3592"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3593"/>
         <source>Dev: settings secrets: %1</source>
         <translation>Entwickler: Einstellungsgeheimnisse: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3716"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3717"/>
         <source>Dev: translation selection: %1</source>
         <translation>Entwickler: Übersetzungsauswahl: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3893"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3894"/>
         <source>Dev: translation partial overlay: FAIL (fixture word)</source>
         <translation>Entwickler: partielle Übersetzungsebene: FAIL (Testwort)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3900"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3901"/>
         <source>A translation far too long to fit on one short word, so it is anchored to it instead</source>
         <translation>Eine Übersetzung, viel zu lang für ein kurzes Wort, deshalb daran verankert.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3901"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3902"/>
         <source>Captured</source>
         <translation>Aufgenommen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3903"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3904"/>
         <source>Dev: translation partial overlay: PASS (%1)</source>
         <translation>Entwickler: partielle Übersetzungsebene: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4009"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4010"/>
         <source>Dev: OCR result image: %1</source>
         <translation>Dev: OCR-Ergebnisbild: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4039"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4040"/>
         <source>Dev: OCR result window: PASS (%1 lines, translated)</source>
         <translation>Dev: OCR-Ergebnisfenster: PASS (%1 Zeilen, übersetzt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4050"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4051"/>
         <source>Dev: OCR action: running (the result window follows)</source>
         <translation>Dev: OCR-Aktion: läuft (das Ergebnisfenster folgt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4062"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4063"/>
         <source>Dev: Translate action: running (the result window follows on Translation)</source>
         <translation>Dev: Übersetzungsaktion: läuft (das Ergebnisfenster öffnet auf der Übersetzung)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4071"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4072"/>
         <source>Dev: PaddleOCR: SKIP (no model)</source>
         <translation>Entwickler: PaddleOCR: ÜBERSPRUNGEN (kein Modell)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4075"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4076"/>
         <source>Dev: PaddleOCR: SKIP (no ONNX Runtime)</source>
         <translation>Entwickler: PaddleOCR: ÜBERSPRUNGEN (kein ONNX Runtime)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4095"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4096"/>
         <source>Dev: OCR scripts: SKIP (not built)</source>
         <translation>Dev: OCR scripts: ÜBERSPRUNGEN (nicht gebaut)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4118"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4119"/>
         <source>Dev: OCR scripts: FAIL (routing or state table)</source>
         <translation>Dev: OCR scripts: FEHLER (Routing oder Statustabelle)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4130"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4131"/>
         <source>Dev: OCR scripts: PASS (routing; no script model installed)</source>
         <translation>Dev: OCR scripts: OK (Routing; kein Schriftmodell installiert)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4134"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4135"/>
         <source>Dev: OCR scripts: PASS (routing), SKIP (no ONNX Runtime)</source>
         <translation>Dev: OCR scripts: OK (Routing), ÜBERSPRUNGEN (kein ONNX Runtime)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4141"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4142"/>
         <source>Dev: OCR scripts: FAIL (%1)</source>
         <translation>Dev: OCR scripts: FEHLER (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4145"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4146"/>
         <source>Dev: OCR scripts: %1 (%2 read %3 glyphs)</source>
         <translation>Dev: OCR scripts: %1 (%2 las %3 Glyphen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4921"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4922"/>
         <source>memory only</source>
         <translation>nur im Arbeitsspeicher</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4923"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4924"/>
         <source>Dev: log FAILED to redact a secret</source>
         <translation>Dev: das Protokoll hat ein Geheimnis NICHT geschwärzt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4924"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4925"/>
         <source>Dev: log OK (%1 lines) - %2</source>
         <translation>Dev: Protokoll in Ordnung (%1 Zeilen) - %2</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4940"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4941"/>
         <source>Dev: crash report: could not open a temp file</source>
         <translation>Dev: Absturzbericht: es konnte keine temporäre Datei geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4952"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4953"/>
         <source>Dev: crash report renders - opened it in the file manager</source>
         <translation>Dev: Absturzbericht wird erzeugt - im Dateiverwalter geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4953"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4954"/>
         <source>Dev: crash report is malformed</source>
         <translation>Dev: Absturzbericht ist fehlerhaft</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4976"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4977"/>
         <source>Dev: show in folder: check the file is selected in the file manager</source>
         <translation>Dev: Im Ordner anzeigen: prüfen Sie, ob die Datei im Dateiverwalter ausgewählt ist</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4984"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4985"/>
         <source>Dev: KWin record: interface not granted (desktop file / not KWin)</source>
         <translation>Dev: KWin-Aufnahme: Schnittstelle nicht gewährt (Desktop-Datei oder kein KWin)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4993"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4994"/>
         <source>Dev: KWin record: stream request failed</source>
         <translation>Dev: KWin-Aufnahme: Stream-Anfrage fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4997"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4998"/>
         <source>Dev: KWin record OK - PipeWire node %1, no portal dialog</source>
         <translation>Dev: KWin-Aufnahme in Ordnung - PipeWire-Knoten %1, kein Portal-Dialog</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5001"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5002"/>
         <source>Dev: KWin record failed: %1</source>
         <translation>Dev: KWin-Aufnahme fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5651"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5652"/>
         <source>Dev: curl destination: %1</source>
         <translation>Dev: curl-Ziel: %1</translation>
     </message>
@@ -1561,42 +1561,42 @@
         <translation type="vanished">Dev: Upload-Variablen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5817"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5818"/>
         <source>Dev: still GIF: %1</source>
         <translation>Dev: statisches GIF: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5900"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5901"/>
         <source>Dev: image conversion: %1</source>
         <translation>Dev: Bildkonvertierung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5985"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5986"/>
         <source>Dev: install channel: %1</source>
         <translation>Dev: Installationskanal: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6049"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6050"/>
         <source>Dev: server test upload: %1</source>
         <translation>Dev: Test-Upload zum Server: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6225"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6226"/>
         <source>Dev: drop import: %1</source>
         <translation>Dev: Import per Ablegen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6308"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6309"/>
         <source>Dev: paste import: %1</source>
         <translation>Dev: Import per Einfügen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6404"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6405"/>
         <source>Dev: record page mode: %1</source>
         <translation>Dev: Modus der Aufnahmeseite: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6736"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6737"/>
         <source>Dev: X11 record grab: %1</source>
         <translation>Dev: X11-Aufnahmezugriff: %1</translation>
     </message>
@@ -1854,14 +1854,14 @@
     <message>
         <location filename="../src/AppContext.cpp" line="6251"/>
         <location filename="../src/AppContext.cpp" line="6794"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6379"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6380"/>
         <source>Capture full screen</source>
         <translation>Ganzen Bildschirm aufnehmen</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6252"/>
         <location filename="../src/AppContext.cpp" line="6793"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6378"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6379"/>
         <source>Capture region</source>
         <translation>Bereich aufnehmen</translation>
     </message>
@@ -1919,7 +1919,7 @@
         <translation>Unisic-Tastenkürzel aus %1 entfernt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8263"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8264"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: Tastenkürzel der Arbeitsumgebung: %1</translation>
     </message>
@@ -2084,7 +2084,7 @@
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6815"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6380"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6381"/>
         <source>Open Unisic</source>
         <translation>Unisic öffnen</translation>
     </message>
@@ -2147,52 +2147,52 @@
         <translation>%1 wurde während der Archivierung geändert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="932"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="933"/>
         <source>Dev: share sources: %1</source>
         <translation>Dev: Freigabequellen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="971"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="972"/>
         <source>Dev: link shortener: %1</source>
         <translation>Dev: Linkkürzer: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1025"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1026"/>
         <source>Dev: print: %1</source>
         <translation>Dev: Drucken: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1090"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1091"/>
         <source>Dev: trash after upload: %1</source>
         <translation>Dev: Papierkorb nach dem Hochladen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1212"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1213"/>
         <source>Dev: watched folder: %1</source>
         <translation>Dev: überwachter Ordner: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2475"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2476"/>
         <source>Dev: spotlight: %1</source>
         <translation>Dev: Spotlight: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2514"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2515"/>
         <source>Dev: rotate and resize: %1</source>
         <translation>Dev: Drehen und Größe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2560"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2561"/>
         <source>Dev: cut out: %1</source>
         <translation>Dev: Streifen ausschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2630"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2631"/>
         <source>Dev: stickers: %1</source>
         <translation>Dev: Sticker: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6128"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6129"/>
         <source>Dev: S3 signing: %1</source>
         <translation>Dev: S3-Signatur: %1</translation>
     </message>
@@ -2232,13 +2232,13 @@
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6797"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6349"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6350"/>
         <source>Capture monitor</source>
         <translation>Monitor aufnehmen</translation>
     </message>
     <message>
         <location filename="../src/AppContext.cpp" line="6802"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6378"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6379"/>
         <source>OCR region…</source>
         <translation>OCR-Bereich…</translation>
     </message>
@@ -2300,7 +2300,7 @@
         <translation>Erst Text kopieren, dann daraus einen QR-Code machen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1163"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1164"/>
         <source>Dev: background removal: %1</source>
         <translation>Dev: Hintergrund entfernen: %1</translation>
     </message>
@@ -8961,9 +8961,8 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation>Ob die Aufnahme Bilder direkt vom Bildschirm holen kann, ohne das ScreenCast-Portal.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4468"/>
         <source>On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. Recording a single window still needs the portal&apos;s window picker and stays unavailable there.</source>
-        <translation>In einer X11-Sitzung (xcb-Plattform) kommen die Bilder aus XShm, unter Windows aus DXGI Desktop Duplication, daher funktioniert die Aufnahme ohne jedes ScreenCast-Portal-Backend - so nehmen auch Cinnamon, MATE und XFCE unter Xorg auf. Das Aufzeichnen eines einzelnen Fensters braucht weiterhin die Fensterauswahl des Portals und bleibt dort nicht verfügbar.</translation>
+        <translation type="vanished">In einer X11-Sitzung (xcb-Plattform) kommen die Bilder aus XShm, unter Windows aus DXGI Desktop Duplication, daher funktioniert die Aufnahme ohne jedes ScreenCast-Portal-Backend - so nehmen auch Cinnamon, MATE und XFCE unter Xorg auf. Das Aufzeichnen eines einzelnen Fensters braucht weiterhin die Fensterauswahl des Portals und bleibt dort nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4473"/>
@@ -9854,6 +9853,11 @@ Gilt ab der nächsten Aufnahme.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="2169"/>
         <source>This is not a folder, so nothing is watched.</source>
         <translation>Das ist kein Ordner, also wird nichts überwacht.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="4468"/>
+        <source>On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. A single window is captured locally on X11 and Windows; Wayland still uses the compositor or portal picker.</source>
+        <translation>In einer X11-Sitzung (xcb-Plattform) kommen die Bilder von XShm, unter Windows von DXGI Desktop Duplication, daher funktioniert die Aufnahme ohne ein ScreenCast-Portal-Backend - so nehmen auch Cinnamon, MATE und XFCE unter Xorg auf. Ein einzelnes Fenster wird unter X11 und Windows lokal erfasst; Wayland nutzt weiterhin den Compositor oder die Portalauswahl.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="4566"/>
@@ -11925,7 +11929,7 @@ Gilt ab der nächsten Aufnahme.</translation>
     <message>
         <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="384"/>
         <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="480"/>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="509"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="510"/>
         <source>Windows Graphics Capture could not start: %1</source>
         <translation>Windows Graphics Capture konnte nicht gestartet werden: %1</translation>
     </message>
@@ -11962,27 +11966,27 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation>Das Fenster ist zu klein für eine Aufnahme</translation>
     </message>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="534"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="535"/>
         <source>The window was minimized - the recording holds its last frame until it comes back</source>
         <translation>Das Fenster wurde minimiert - die Aufnahme hält das letzte Bild, bis es zurückkommt</translation>
     </message>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="607"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="608"/>
         <source>Windows Graphics Capture lost the window frame</source>
         <translation>Windows Graphics Capture hat das Fensterbild verloren</translation>
     </message>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="631"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="643"/>
         <source>Windows Graphics Capture could not copy the frame</source>
         <translation>Windows Graphics Capture konnte das Bild nicht kopieren</translation>
     </message>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="643"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="655"/>
         <source>Windows Graphics Capture could not read the frame</source>
         <translation>Windows Graphics Capture konnte das Bild nicht lesen</translation>
     </message>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="688"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="700"/>
         <source>Windows Graphics Capture lost the window: %1</source>
         <translation>Windows Graphics Capture hat das Fenster verloren: %1</translation>
     </message>

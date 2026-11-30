@@ -611,6 +611,17 @@ void WindowsWindowGrabber::captureLoop()
 
                     D3D11_TEXTURE2D_DESC desc{};
                     texture->GetDesc(&desc);
+                    if (int(desc.Width) < contentW || int(desc.Height) < contentH) {
+                        // Recreate is asynchronous: the first frame it hands
+                        // back can still be the OLD pool size while
+                        // ContentSize is already the new one. Do not crop that
+                        // frame; recreate for the new content and wait for a
+                        // texture that actually holds all of it.
+                        pool.Recreate(device, wgdx::DirectXPixelFormat::B8G8R8A8UIntNormalized, 3,
+                                      {contentW, contentH});
+                        frame.Close();
+                        continue;
+                    }
                     const int copyW = qMin(contentW, int(desc.Width));
                     const int copyH = qMin(contentH, int(desc.Height));
                     if (!staging || stagingW != copyW || stagingH != copyH) {
@@ -625,7 +636,7 @@ void WindowsWindowGrabber::captureLoop()
                         sd.ArraySize = 1;
                         sd.SampleDesc.Count = 1;
                         sd.SampleDesc.Quality = 0;
-                        staging.reset();
+                        staging = winrt::com_ptr<ID3D11Texture2D>{};
                         hr = d3d->CreateTexture2D(&sd, nullptr, staging.put());
                         if (FAILED(hr)) {
                             frame.Close();

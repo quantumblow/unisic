@@ -67,7 +67,7 @@
         <translation>。安装 “grim”（适用于 sway/niri/Hyprland 风格的合成器），或为你的桌面安装一个 xdg-desktop-portal 后端。</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+731"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+732"/>
         <source>Dev: text render: %1</source>
         <translation>Dev: 文本渲染：%1</translation>
     </message>
@@ -8741,12 +8741,11 @@ Applies to the next capture.</source>
         <translation>录制是否可以直接从屏幕抓取帧，而不经过 ScreenCast 门户。</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. Recording a single window still needs the portal&apos;s window picker and stays unavailable there.</source>
-        <translation>在 X11 会话（xcb 平台）中帧来自 XShm，在 Windows 上来自 DXGI Desktop Duplication，因此无需任何 ScreenCast 门户后端即可录制，Cinnamon、MATE 和 XFCE 在 Xorg 上也是这样录制的。录制单个窗口仍然需要桌面门户的窗口选择器，在这些环境中不可用。</translation>
+        <translation type="vanished">在 X11 会话（xcb 平台）中帧来自 XShm，在 Windows 上来自 DXGI Desktop Duplication，因此无需任何 ScreenCast 门户后端即可录制，Cinnamon、MATE 和 XFCE 在 Xorg 上也是这样录制的。录制单个窗口仍然需要桌面门户的窗口选择器，在这些环境中不可用。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Video preview</source>
         <translation>视频预览</translation>
     </message>
@@ -9147,7 +9146,12 @@ Applies to the next capture.</source>
         <translation>显示高级快捷键</translation>
     </message>
     <message>
-        <location line="+391"/>
+        <location line="+309"/>
+        <source>On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. A single window is captured locally on X11 and Windows; Wayland still uses the compositor or portal picker.</source>
+        <translation>在 X11 会话（xcb 平台）中，画面来自 XShm；在 Windows 中来自 DXGI Desktop Duplication，因此无需 ScreenCast 门户后端也能录制，Cinnamon、MATE 和 Xorg 上的 XFCE 也是这样录制的。单个窗口在 X11 和 Windows 上本地捕获；Wayland 仍使用合成器或门户选择器。</translation>
+    </message>
+    <message>
+        <location line="+82"/>
         <source>Run a single action</source>
         <translation>运行单个操作</translation>
     </message>
@@ -11602,12 +11606,12 @@ Applies to the next capture.</source>
     <message>
         <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="+384"/>
         <location line="+96"/>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>Windows Graphics Capture could not start: %1</source>
         <translation>Windows Graphics Capture 无法启动：%1</translation>
     </message>
     <message>
-        <location line="-118"/>
+        <location line="-119"/>
         <source>Windows Graphics Capture is not available on this version of Windows</source>
         <translation>此 Windows 版本不支持 Windows Graphics Capture</translation>
     </message>
@@ -11639,7 +11643,7 @@ Applies to the next capture.</source>
         <translation>窗口太小，无法录制</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+72"/>
         <source>The window was minimized - the recording holds its last frame until it comes back</source>
         <translation>窗口已最小化 - 录制会保持最后一帧，直到窗口恢复</translation>
     </message>
@@ -11649,7 +11653,7 @@ Applies to the next capture.</source>
         <translation>Windows Graphics Capture 丢失了窗口画面</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+35"/>
         <source>Windows Graphics Capture could not copy the frame</source>
         <translation>Windows Graphics Capture 无法复制画面</translation>
     </message>
