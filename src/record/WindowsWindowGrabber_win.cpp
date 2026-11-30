@@ -116,6 +116,30 @@ bool wgcSupported()
     return supported;
 }
 
+// CreateForWindow on the GUI thread, where the HWND lives. The item is agile
+// and is used by the capture thread below; the factory itself is not kept.
+bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *result)
+{
+    HSTRING className{};
+    const wchar_t *itemClass = L"Windows.Graphics.Capture.GraphicsCaptureItem";
+    if (FAILED(WindowsCreateString(itemClass, UINT32(wcslen(itemClass)), &className)))
+        return false;
+    IGraphicsCaptureItemInterop_L *interop = nullptr;
+    HRESULT hr = RoGetActivationFactory(className, IID_IGraphicsCaptureItemInterop_L,
+                                        reinterpret_cast<void **>(&interop));
+    WindowsDeleteString(className);
+    if (result)
+        *result = hr;
+    if (FAILED(hr) || !interop)
+        return false;
+    hr = interop->CreateForWindow(hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(),
+                                  winrt::put_abi(item));
+    interop->Release();
+    if (result)
+        *result = hr;
+    return SUCCEEDED(hr) && item;
+}
+
 // ---------------------------------------------------------------- cursor
 // The same two-pass render the DXGI screen grabber uses: draw the cursor over
 // black and over white, derive coverage and colour from the difference, and
@@ -274,6 +298,7 @@ struct WindowsWindowGrabber::Impl
     std::mutex mutex;
     std::condition_variable cv;
     wgc::Direct3D11CaptureFrame pending{nullptr};
+    wgc::GraphicsCaptureItem item{nullptr};
 
     QByteArray latest;
     QByteArray pool[3];
@@ -328,6 +353,31 @@ bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMet
     m_impl->window = window;
     m_impl->maxFps = qBound(1, maxFps, 60);
     m_impl->wantCursor = wantCursorMeta;
+
+    HRESULT itemResult = E_FAIL;
+    if (!createCaptureItem(hwnd, m_impl->item, &itemResult)) {
+        qWarning() << "WindowsWindowGrabber: CreateForWindow failed" << quint32(itemResult);
+        m_impl.reset();
+        return false;
+    }
+    const auto itemSize = m_impl->item.Size();
+    qInfo() << "WindowsWindowGrabber: item created on gui" << int(itemSize.Width) << int(itemSize.Height);
+    if (itemSize.Width < 2 || itemSize.Height < 2) {
+        m_impl->item = nullptr;
+        m_impl.reset();
+        return false;
+    }
+    m_impl->outW = itemSize.Width;
+    m_impl->outH = itemSize.Height;
+    m_impl->frameW = itemSize.Width;
+    m_impl->frameH = itemSize.Height;
+
+    const auto impl = m_impl;
+    impl->item.Closed([impl](wgc::GraphicsCaptureItem const &,
+                             winrt::Windows::Foundation::IInspectable const &) {
+        impl->closed.store(true, std::memory_order_release);
+        impl->cv.notify_all();
+    });
     m_impl->running.store(true, std::memory_order_release);
     m_impl->thread = std::thread([this] { captureLoop(); });
     return true;
@@ -438,39 +488,9 @@ void WindowsWindowGrabber::captureLoop()
     const wd3d::IDirect3DDevice device = inspectable.as<wd3d::IDirect3DDevice>();
     qInfo() << "WindowsWindowGrabber: WinRT D3D device ready";
 
-    HSTRING className{};
-    const wchar_t *itemClass = L"Windows.Graphics.Capture.GraphicsCaptureItem";
-    WindowsCreateString(itemClass, UINT32(wcslen(itemClass)), &className);
-    IGraphicsCaptureItemInterop_L *interop = nullptr;
-    hr = RoGetActivationFactory(className, IID_IGraphicsCaptureItemInterop_L,
-                                reinterpret_cast<void **>(&interop));
-    WindowsDeleteString(className);
-    qInfo() << "WindowsWindowGrabber: activation factory" << quint32(hr);
-    if (FAILED(hr) || !interop) {
-        emit streamError(tr("Windows Graphics Capture could not be opened"));
-        impl->running.store(false, std::memory_order_release);
-        return;
-    }
-
-    wgc::GraphicsCaptureItem item{nullptr};
-    hr = interop->CreateForWindow(reinterpret_cast<HWND>(impl->window),
-                                  winrt::guid_of<wgc::GraphicsCaptureItem>(), winrt::put_abi(item));
-    interop->Release();
-    qInfo() << "WindowsWindowGrabber: CreateForWindow" << quint32(hr);
-    if (FAILED(hr) || !item) {
+    const auto item = impl->item;
+    if (!item) {
         emit streamError(tr("Windows Graphics Capture cannot record this window"));
-        impl->running.store(false, std::memory_order_release);
-        return;
-    }
-
-    const auto itemSize = item.Size();
-    qInfo() << "WindowsWindowGrabber: item created" << int(itemSize.Width) << int(itemSize.Height);
-    impl->outW = itemSize.Width;
-    impl->outH = itemSize.Height;
-    impl->frameW = impl->outW;
-    impl->frameH = impl->outH;
-    if (impl->outW < 2 || impl->outH < 2) {
-        emit streamError(tr("The window is too small to record"));
         impl->running.store(false, std::memory_order_release);
         return;
     }
@@ -493,10 +513,6 @@ void WindowsWindowGrabber::captureLoop()
         return;
     }
 
-    item.Closed([impl](wgc::GraphicsCaptureItem const &, winrt::Windows::Foundation::IInspectable const &) {
-        impl->closed.store(true, std::memory_order_release);
-        impl->cv.notify_all();
-    });
     pool.FrameArrived([impl](wgc::Direct3D11CaptureFramePool const &sender,
                               winrt::Windows::Foundation::IInspectable const &) {
         try {
@@ -777,5 +793,6 @@ void WindowsWindowGrabber::captureLoop()
     }
     try { pool.Close(); } catch (...) {}
     try { session.Close(); } catch (...) {}
+    impl->item = nullptr;
     impl->running.store(false, std::memory_order_release);
 }
