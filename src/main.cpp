@@ -90,8 +90,8 @@ static bool isKnownOption(const char *argument)
            || option == "--format" || option.startsWith("--format=")
            || option == "--export-settings" || option == "--import-settings"
            || option == "--include-secrets"
-           || option == "--hotkey" || option == "--tray-only" || option == "--help"
-           || option == "--version";
+           || option == "--hotkey" || option == "--tray-only" || option == "--record-smoke"
+           || option == "--help" || option == "--version";
 }
 
 static bool optionRequiresValue(const QByteArray &option)
@@ -1092,6 +1092,8 @@ int main(int argc, char *argv[])
         else if (args.contains(QLatin1String("--gif"))) context.startGifRegion();
         else if (args.contains(QLatin1String("--hotkey")))
             context.runHotkeyAction(cliValue(args, QStringLiteral("--hotkey")));
+        else if (args.contains(QLatin1String("--record-smoke")))
+            context.recordSmoke();
     });
 
     // Safety net for --tray-only: if this desktop has no system-tray host AT ALL

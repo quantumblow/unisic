@@ -3849,6 +3849,11 @@
         <translation>pw-record nie mógł przechwycić dźwięku wybranej aplikacji</translation>
     </message>
     <message>
+        <location filename="../src/record/GifRecorder.cpp" line="866"/>
+        <source>An audio input is unavailable, continuing without it</source>
+        <translation>Jedno wejście audio jest niedostępne, nagrywanie trwa bez niego</translation>
+    </message>
+    <message>
         <location filename="../src/record/GifRecorder.cpp" line="1342"/>
         <source>Recording encoder is not running</source>
         <translation>Enkoder nagrywania nie działa</translation>

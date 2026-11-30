@@ -3852,6 +3852,11 @@
         <translation>pw-record could not capture the selected application audio</translation>
     </message>
     <message>
+        <location filename="../src/record/GifRecorder.cpp" line="866"/>
+        <source>An audio input is unavailable, continuing without it</source>
+        <translation>An audio input is unavailable, continuing without it</translation>
+    </message>
+    <message>
         <location filename="../src/record/GifRecorder.cpp" line="1342"/>
         <source>Recording encoder is not running</source>
         <translation>Recording encoder is not running</translation>

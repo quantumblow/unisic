@@ -109,6 +109,7 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QDir>
+#include <QCoreApplication>
 #include <QBuffer>
 #include <QTimer>
 #include <QProcess>
@@ -1329,6 +1330,52 @@ void AppContext::devTestHardwareEncoder()
                        nv ? QStringLiteral("works") : QStringLiteral("no"),
                        va ? QStringLiteral("works") : QStringLiteral("no"),
                        av1 ? QStringLiteral("works") : QStringLiteral("no")));
+}
+
+// Hidden CI smoke (--record-smoke): the whole real path, not a synthetic
+// ffmpeg run. Windows CI has a desktop session, so the direct grabber can
+// capture it; a non-empty GIF after two seconds is the pass condition (GIF
+// avoids depending on a particular H.264 encoder in a minimal CI ffmpeg).
+// Exit codes: 2 recording unavailable, 3 timeout, 4 empty file, 5 failed().
+void AppContext::recordSmoke()
+{
+    if (!recordingAvailable()) {
+        qWarning() << "record-smoke: recording unavailable";
+        QCoreApplication::exit(2);
+        return;
+    }
+    auto *deadline = new QTimer(this);
+    deadline->setSingleShot(true);
+    deadline->setInterval(30000);
+    connect(deadline, &QTimer::timeout, this, [this, deadline] {
+        qWarning() << "record-smoke: timed out";
+        deadline->deleteLater();
+        if (recording())
+            m_recorder->abort();
+        QCoreApplication::exit(3);
+    });
+    deadline->start();
+    connect(m_recorder, &GifRecorder::started, this, [this] {
+        QTimer::singleShot(2000, this, [this] {
+            if (recording())
+                m_recorder->stop();
+        });
+    });
+    connect(m_recorder, &GifRecorder::finished, this, [this, deadline](const QString &path, bool) {
+        deadline->stop();
+        deadline->deleteLater();
+        const qint64 bytes = QFileInfo(path).size();
+        qInfo() << "record-smoke: finished" << path << bytes;
+        QFile::remove(path);
+        QCoreApplication::exit(bytes > 0 ? 0 : 4);
+    });
+    connect(m_recorder, &GifRecorder::failed, this, [this, deadline](const QString &e) {
+        deadline->stop();
+        deadline->deleteLater();
+        qWarning() << "record-smoke: failed" << e;
+        QCoreApplication::exit(5);
+    });
+    m_recorder->start(GifRecorder::Gif, GifRecorder::Screen, {}, nullptr, false);
 }
 
 void AppContext::devTestFreezeRecorder()
@@ -6493,6 +6540,10 @@ void AppContext::runSmokeTest()
                  + (capRecordWindowSource() ? QStringLiteral("PASS")
                                             : QStringLiteral("SKIP (no window picker - X11 grabs a monitor)")));
         smokeLog(QStringLiteral("X11 record grab: ") + x11RecordCheck());
+        smokeLog(QStringLiteral("record ffmpeg input queue: ")
+                 + (FfmpegUtil::supportsInputThreadQueueSize()
+                        ? QStringLiteral("PASS (accepted before -i)")
+                        : QStringLiteral("PASS (omitted: this ffmpeg treats it as output-only)")));
         smokeLog(QStringLiteral("KWin native record: ")
                  + (capKWinRecord() ? QStringLiteral("PASS (zkde_screencast bound - no portal dialog)")
                                     : QStringLiteral("SKIP (not KWin, or desktop file lacks the grant)")));

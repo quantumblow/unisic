@@ -483,6 +483,10 @@ public:
     Q_INVOKABLE void devTestMeasureTools();
     Q_INVOKABLE void devTestHardwareEncoder();
     Q_INVOKABLE void devTestFreezeRecorder();
+    // Hidden CLI smoke for CI (--record-smoke): start a 2 s full-screen MP4
+    // through the real grabber and encoder, then exit with 0 when a non-empty
+    // file came out. Not a user feature, so it has no UI entry.
+    void recordSmoke();
     Q_INVOKABLE void devTestPerAppAudio();
     Q_INVOKABLE void devTestInstantReplay();
     Q_INVOKABLE void devTestTrimRecording();

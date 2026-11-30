@@ -294,6 +294,12 @@ AppContext::AppContext(QObject *parent)
         if (e != QLatin1String("cancelled"))
             showToast(tr("Recording failed: %1").arg(e), true);
     });
+    // Non-fatal: the recording is still starting or running. A normal toast,
+    // not the red failure one, and only once per recording (GifRecorder
+    // aggregates the skipped sources).
+    connect(m_recorder, &GifRecorder::warning, this, [this](const QString &w) {
+        showToast(w);
+    });
 
     // A history file that could not be trashed still gets its entry removed;
     // let the user know the file is still on disk.

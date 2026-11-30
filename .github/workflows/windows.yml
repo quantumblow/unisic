@@ -157,6 +157,15 @@ jobs:
           $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $env:RUNNER_TEMP 'bundle-smoke.gif'))[0..5])
           if ($magic -notmatch '^GIF8[79]a$') { throw "bundle-smoke.gif is not a GIF (starts with '$magic')" }
 
+          # The recording path, not just screenshots. --record-smoke is a hidden
+          # CLI that records 2 s of the desktop through the real grabber and
+          # encoder and exits 0 only when a non-empty file came out. This is the
+          # check that would have caught the ffmpeg 9 -22 before release.
+          $rec = Start-Process -FilePath (Join-Path $dir 'bin\unisic.exe') -ArgumentList '--record-smoke' -PassThru
+          if (-not $rec.WaitForExit(90000)) { $rec.Kill(); throw 'record smoke did not exit within 90 s' }
+          if ($rec.ExitCode -ne 0) { throw "record smoke failed with $($rec.ExitCode)" }
+          'record smoke: GIF produced'
+
       # The per-user setup wizard around the same folder. pwsh, not msys2: MSYS2
       # would rewrite iscc's /D switches as paths. The runner image ships Inno
       # Setup 6.

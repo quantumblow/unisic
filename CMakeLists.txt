@@ -926,6 +926,21 @@ if(BUILD_TESTING)
     target_include_directories(unisic_matroska_raw_stream_test PRIVATE src)
     add_test(NAME unisic_matroska_raw_stream_test COMMAND unisic_matroska_raw_stream_test)
 
+    # The recorder's real input arguments against the real ffmpeg. This is the
+    # regression guard for the Windows -22: ffmpeg 9 reclassified
+    # -thread_queue_size as an output option, and the recorder must only pass
+    # it on versions that still accept it before -i.
+    qt_add_executable(unisic_recording_args_test
+        tests/RecordingArgsTest.cpp
+        src/record/RecordingArgs.h
+        src/record/MatroskaRawStream.h
+        external/unisic-kit/src/media/FfmpegUtil.cpp
+        external/unisic-kit/src/media/FfmpegUtil.h
+    )
+    target_link_libraries(unisic_recording_args_test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_include_directories(unisic_recording_args_test PRIVATE src external/unisic-kit/src)
+    add_test(NAME unisic_recording_args_test COMMAND unisic_recording_args_test)
+
     # The percent <-> CRF scale the recorder's quality setting is stored in.
     qt_add_executable(unisic_video_quality_test
         tests/VideoQualityTest.cpp

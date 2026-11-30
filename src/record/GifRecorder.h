@@ -132,6 +132,9 @@ signals:
     // alone cannot tell them apart, and history categorizes them separately.
     void finished(const QString &filePath, bool fromInstantReplay = false);
     void failed(const QString &error);
+    // A non-fatal problem the recording survived (an audio source that could
+    // not be opened and was skipped). One message per recording at most.
+    void warning(const QString &message);
     void replayExportFailed(const QString &error);
     void elapsedChanged();
     void pausedChanged();

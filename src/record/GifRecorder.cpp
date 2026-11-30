@@ -6,6 +6,7 @@
 #include <ctime>
 #include "Settings.h"
 #include "MatroskaRawStream.h"
+#include "RecordingArgs.h"
 #include "StreamGeometry.h"
 #include "VideoQuality.h"
 #include "capture/ScreenCastSession.h"
@@ -180,6 +181,7 @@ void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysi
         m_probeWatcher.setFuture(QtConcurrent::run([] {
             (void)FfmpegUtil::encoders();
             (void)FfmpegUtil::supportsShortestBufDuration();
+            (void)FfmpegUtil::supportsInputThreadQueueSize();
         }));
     }
     m_state = Starting;
@@ -219,6 +221,23 @@ static qint64 monoNowNs()
     struct timespec ts = {};
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return qint64(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
+}
+
+// The last non-empty line ffmpeg wrote, trimmed and capped. The toast is the
+// only place a release-build user can see WHY the encoder died (the full output
+// only reaches the log), and "code -22" alone cost this project a debugging
+// round trip: the stderr line named the option and the fix.
+static QString lastFfmpegLine(const QByteArray &out)
+{
+    const QList<QByteArray> lines = out.split('\n');
+    for (auto it = lines.crbegin(); it != lines.crend(); ++it) {
+        const QByteArray line = it->trimmed();
+        if (line.isEmpty())
+            continue;
+        const QString text = QString::fromUtf8(line);
+        return text.size() > 300 ? text.left(300) + QStringLiteral("...") : text;
+    }
+    return {};
 }
 
 QByteArray GifRecorder::compositeCursorOverlay(const QByteArray &encoded, qint64 nowNs)
@@ -790,18 +809,13 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     // -nostats: with MergedChannels the progress spam would otherwise grow
     // unbounded in the QProcess read buffer for the whole recording.
     QStringList args{QStringLiteral("-y"),
-                     QStringLiteral("-nostats"), QStringLiteral("-loglevel"), QStringLiteral("error"),
-                     // Streamed Matroska, not rawvideo: each frame carries the
-                     // time it was sampled (see MatroskaRawStream.h). Size,
-                     // pixel order and nominal rate are in the header that the
-                     // started handler writes first.
-                     QStringLiteral("-f"), QStringLiteral("matroska"),
-                     // A raw packet is a whole frame. 512 here can make ffmpeg
-                     // retain tens of gigabytes independently of QProcess's
-                     // bounded writeCap; two frames absorb hand-off jitter
-                     // without recreating a second large frame reservoir.
-                     QStringLiteral("-thread_queue_size"), QStringLiteral("2"),
-                     QStringLiteral("-i"), QStringLiteral("-")};
+                     QStringLiteral("-nostats"), QStringLiteral("-loglevel"), QStringLiteral("error")};
+    // Streamed Matroska, not rawvideo: each frame carries the time it was
+    // sampled (see MatroskaRawStream.h). The input queue is two packets: a raw
+    // packet is a whole frame, and a larger queue makes ffmpeg retain frames
+    // independently of QProcess's bounded writeCap. Recorded in one helper so
+    // the real-ffmpeg test covers the exact input options.
+    args << RecordingArgs::videoInput(2);
     const QByteArray streamHeader = MatroskaRawStream::header(
         m_encodeSize.width(), m_encodeSize.height(), pixFmt, fps);
 
@@ -830,18 +844,26 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             wanted.append({AudioCapture::Source::System, tr("System audio")});
         if (m_settings->recordMicrophone())
             wanted.append({AudioCapture::Source::Microphone, tr("Microphone")});
+        QStringList skippedAudio;
         for (const Wanted &w : wanted) {
             QString error;
             auto capture = AudioCapture::open(w.source, m_settings->microphoneSource(), &error);
             if (!capture) {
-                fail(error);
-                return;
+                // A missing device, a stopped audio service or a vanished
+                // endpoint costs its track, not the recording. The user asked
+                // for a screen recording; losing the audio is a downgrade, not
+                // a failure. The reason stays in the log for diagnosis.
+                qWarning() << "GifRecorder: skipping audio source" << w.label << "-" << error;
+                skippedAudio << w.label;
+                continue;
             }
             args << capture->ffmpegInput();
             audioInputs << nextInput++;
             audioLabels << w.label;
             m_audioCaptures.push_back(std::move(capture));
         }
+        if (!skippedAudio.isEmpty())
+            emit warning(tr("An audio input is unavailable, continuing without it"));
     }
     // ffmpeg input indices of the app-audio FIFOs. The only audio inputs that
     // can end before the recording does.
@@ -872,7 +894,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
                 continue;
             m_audioFifoPaths << fifo;
             appSerials << st.serial;
-            args << QStringLiteral("-thread_queue_size") << QStringLiteral("1024")
+            args << FfmpegUtil::inputQueueArgs(1024)
                  << QStringLiteral("-f") << QStringLiteral("s16le")
                  << QStringLiteral("-ar") << QStringLiteral("48000")
                  << QStringLiteral("-ac") << QStringLiteral("2")
@@ -1078,11 +1100,18 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         m_stopWatchdog.stop();
 
         if (m_state == Recording || m_state == Starting) {
+            qWarning() << "GifRecorder: encoder stopped early; code" << code
+                       << "status" << status << "frames" << m_framesWritten
+                       << "temp bytes" << QFileInfo(m_tempPath).size();
             if (!out.isEmpty())
                 qWarning() << out;
-            fail(status == QProcess::CrashExit
-                     ? tr("Recording encoder crashed")
-                     : tr("Recording encoder stopped unexpectedly (code %1)").arg(code));
+            QString message = status == QProcess::CrashExit
+                ? tr("Recording encoder crashed")
+                : tr("Recording encoder stopped unexpectedly (code %1)").arg(code);
+            const QString tail = lastFfmpegLine(out);
+            if (!tail.isEmpty())
+                message += QStringLiteral(": ") + tail;
+            fail(message);
             return;
         }
         if (m_state != Converting)
@@ -1099,7 +1128,11 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             const bool salvageable = m_output != Replay
                                      && QFileInfo(m_tempPath).size() > 0;
             if (!salvageable) {
-                fail(tr("Recording encoder failed (code %1)").arg(code));
+                QString message = tr("Recording encoder failed (code %1)").arg(code);
+                const QString tail = lastFfmpegLine(out);
+                if (!tail.isEmpty())
+                    message += QStringLiteral(": ") + tail;
+                fail(message);
                 return;
             }
             qWarning() << "GifRecorder: encoder exited uncleanly (code" << code
@@ -1137,6 +1170,10 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             m_maxTimer.start(maxSec * 1000);
         emit started();
     });
+    // The full command line, once per recording: a report with the argv in the
+    // log can be reproduced without guessing which options were in force.
+    qInfo().noquote() << "GifRecorder: ffmpeg" << args.join(QLatin1Char(' '))
+                      << "size" << m_encodeSize << "fps" << fps;
     encoder->start(QStringLiteral("ffmpeg"), args);
     for (int i = 0; i < m_audioFifoPaths.size(); ++i) {
         auto *pw = new QProcess(this);

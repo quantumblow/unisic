@@ -1,5 +1,6 @@
 #include "AudioCapture.h"
 #include "PwDump.h"
+#include "media/FfmpegUtil.h"
 
 #include <QStandardPaths>
 
@@ -30,9 +31,10 @@ std::unique_ptr<AudioCapture> AudioCapture::open(Source source, const QString &d
 
 QStringList AudioCapture::ffmpegInput() const
 {
-    return {QStringLiteral("-f"), QStringLiteral("pulse"),
-            QStringLiteral("-thread_queue_size"), QStringLiteral("1024"),
-            QStringLiteral("-i"), d->device};
+    QStringList args{QStringLiteral("-f"), QStringLiteral("pulse")};
+    args << FfmpegUtil::inputQueueArgs(1024);
+    args << QStringLiteral("-i") << d->device;
+    return args;
 }
 
 bool AudioCapture::inputListAvailable()

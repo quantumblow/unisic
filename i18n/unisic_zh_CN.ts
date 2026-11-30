@@ -3634,6 +3634,11 @@
         <translation>pw-record 无法捕获所选应用的音频</translation>
     </message>
     <message>
+        <location filename="../src/record/GifRecorder.cpp" line="866"/>
+        <source>An audio input is unavailable, continuing without it</source>
+        <translation>一个音频输入不可用，将在没有它的情况下继续录制</translation>
+    </message>
+    <message>
         <location line="+194"/>
         <source>Recording encoder is not running</source>
         <translation>录制编码器未运行</translation>

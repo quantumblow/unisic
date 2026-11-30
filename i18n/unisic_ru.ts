@@ -3854,6 +3854,11 @@
         <translation>pw-record не смог записать звук выбранного приложения</translation>
     </message>
     <message>
+        <location filename="../src/record/GifRecorder.cpp" line="866"/>
+        <source>An audio input is unavailable, continuing without it</source>
+        <translation>Аудиовход недоступен, запись продолжается без него</translation>
+    </message>
+    <message>
         <location filename="../src/record/GifRecorder.cpp" line="1342"/>
         <source>Recording encoder is not running</source>
         <translation>Кодировщик записи не запущен</translation>
