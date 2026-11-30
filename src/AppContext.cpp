@@ -1927,7 +1927,17 @@ void AppContext::runRecordCountdownVisuals(int secs)
         // full-screen recording. Show the big countdown centered on the screen
         // instead, on the same layer-shell / XWayland-helper path as the region
         // frame. It is torn down the instant recording begins.
-        QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+        //
+        // The screen is the TARGET's, not the one under the cursor: the pointer
+        // moves during the countdown, and reading it here put the countdown on
+        // the wrong monitor the moment somebody recorded screen 2 from screen 1.
+        QScreen *screen = m_pendingRecordScreen ? m_pendingRecordScreen.data() : nullptr;
+        if (!screen && m_recorder->sourceType() == RecordSource::Window) {
+            // A window's position is not knowable on Wayland (and is filled in
+            // by the platform's own enumeration where it is); until then the
+            // cursor's monitor is still the best guess, exactly as before.
+            screen = QGuiApplication::screenAt(QCursor::pos());
+        }
         if (!screen)
             screen = QGuiApplication::primaryScreen();
         if (screen) {
