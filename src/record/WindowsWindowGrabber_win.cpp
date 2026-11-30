@@ -649,8 +649,22 @@ void WindowsWindowGrabber::captureLoop()
                     winrt::com_ptr<IDxgiAccess_L> access;
                     hr = unknown->QueryInterface(IID_IDxgiAccess_L, access.put_void());
                     winrt::com_ptr<ID3D11Texture2D> texture;
-                    if (SUCCEEDED(hr) && access)
-                        hr = access->GetInterface(__uuidof(ID3D11Texture2D), texture.put_void());
+                    if (SUCCEEDED(hr) && access) {
+                        // Same explicit-slot call as CreateForWindow: the
+                        // compiler's virtual dispatch through this local WinRT
+                        // interop interface produced a bad call in the MinGW
+                        // release build. IUnknown slots: QI, AddRef, Release,
+                        // then GetInterface.
+                        using GetInterfaceFn = HRESULT (STDMETHODCALLTYPE *)(void *, REFIID, void **);
+                        void **accessVtable = *reinterpret_cast<void ***>(access.get());
+                        auto getInterface = reinterpret_cast<GetInterfaceFn>(
+                            accessVtable ? accessVtable[3] : nullptr);
+                        if (getInterface)
+                            hr = getInterface(access.get(), __uuidof(ID3D11Texture2D),
+                                              texture.put_void());
+                        else
+                            hr = E_NOINTERFACE;
+                    }
                     if (FAILED(hr) || !texture) {
                         frame.Close();
                         emit streamError(tr("Windows Graphics Capture lost the window frame"));
