@@ -130,10 +130,13 @@ bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *resul
     WindowsDeleteString(className);
     if (result)
         *result = hr;
+    qInfo() << "createCaptureItem: factory" << quint32(hr) << (void *)interop;
     if (FAILED(hr) || !interop)
         return false;
+    qInfo() << "createCaptureItem: calling CreateForWindow" << (void *)hwnd;
     hr = interop->CreateForWindow(hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(),
                                   winrt::put_abi(item));
+    qInfo() << "createCaptureItem: CreateForWindow returned" << quint32(hr) << bool(item);
     interop->Release();
     if (result)
         *result = hr;
@@ -360,6 +363,7 @@ bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMet
         m_impl.reset();
         return false;
     }
+    qInfo() << "WindowsWindowGrabber: item object ready, reading size";
     const auto itemSize = m_impl->item.Size();
     qInfo() << "WindowsWindowGrabber: item created on gui" << int(itemSize.Width) << int(itemSize.Height);
     if (itemSize.Width < 2 || itemSize.Height < 2) {
@@ -372,6 +376,7 @@ bool WindowsWindowGrabber::start(quintptr window, int maxFps, bool wantCursorMet
     m_impl->frameW = itemSize.Width;
     m_impl->frameH = itemSize.Height;
 
+    qInfo() << "WindowsWindowGrabber: subscribing Closed";
     const auto impl = m_impl;
     impl->item.Closed([impl](wgc::GraphicsCaptureItem const &,
                              winrt::Windows::Foundation::IInspectable const &) {
