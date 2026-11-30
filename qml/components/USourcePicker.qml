@@ -63,16 +63,24 @@ USplitMenuButton {
     filterPlaceholder: qsTr("Filter windows")
     menuMinWidth: windowMode ? 320 : 340
     menuOpensDown: true
+    // On GNOME Wayland the list is empty by protocol, not by failure: say so
+    // instead of naming a target the app is not allowed to know.
+    readonly property bool windowListUnavailable: windowMode && App.capWindowPicker
+                                                  && App.recordWindows.length === 0
     tooltip: windowMode
              ? (gifMode ? qsTr("Unavailable: GIF has no single-window source")
-                        : qsTr("Record a window again (%1)").arg(currentWindowTarget))
+                        : windowListUnavailable
+                          ? qsTr("This desktop does not let apps list windows - choose one in the system dialog")
+                          : qsTr("Record a window again (%1)").arg(currentWindowTarget))
              : (gifMode ? qsTr("Record the whole screen to a GIF (%1)").arg(currentScreenTarget)
                         : qsTr("Record the whole screen to a video (%1)").arg(currentScreenTarget))
     dropdownTooltip: windowMode ? qsTr("Choose the window to record")
                                 : qsTr("Choose the screen to record")
     accessibleDescription: windowMode
                            ? (gifMode ? qsTr("Unavailable: GIF has no single-window source")
-                                      : qsTr("Record a single window to a video"))
+                                      : windowListUnavailable
+                                        ? qsTr("Choose a single window to record in the system dialog")
+                                        : qsTr("Record a single window to a video"))
                            : (gifMode ? qsTr("Record a whole screen to a GIF")
                                       : qsTr("Record a whole screen to a video"))
     actions: windowMode ? windowActions : screenActions
