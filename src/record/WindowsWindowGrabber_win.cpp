@@ -134,8 +134,23 @@ bool createCaptureItem(HWND hwnd, wgc::GraphicsCaptureItem &item, HRESULT *resul
     if (FAILED(hr) || !interop)
         return false;
     qInfo() << "createCaptureItem: calling CreateForWindow" << (void *)hwnd;
-    hr = interop->CreateForWindow(hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(),
-                                  winrt::put_abi(item));
+    // Call the interface slot explicitly. A virtual call through this
+    // locally-declared WinRT interop interface miscompiled under the MinGW
+    // release build (the generated call landed on a bogus address), while the
+    // same call through a function pointer works. The ABI is the standard
+    // IUnknown vtable: QueryInterface, AddRef, Release, CreateForWindow.
+    using CreateForWindowFn = HRESULT (STDMETHODCALLTYPE *)(void *, HWND, REFIID, void **);
+    void **vtable = *reinterpret_cast<void ***>(interop);
+    qInfo() << "createCaptureItem: vtable" << vtable << (vtable ? vtable[3] : nullptr);
+    auto createForWindow = reinterpret_cast<CreateForWindowFn>(vtable ? vtable[3] : nullptr);
+    if (!createForWindow) {
+        interop->Release();
+        if (result)
+            *result = E_NOINTERFACE;
+        return false;
+    }
+    hr = createForWindow(interop, hwnd, winrt::guid_of<wgc::GraphicsCaptureItem>(),
+                         winrt::put_abi(item));
     qInfo() << "createCaptureItem: CreateForWindow returned" << quint32(hr) << bool(item);
     interop->Release();
     if (result)
