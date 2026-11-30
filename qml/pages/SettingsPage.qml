@@ -222,9 +222,126 @@ Item {
         helpDialog.open()
     }
     UConfirmDialog {
+        id: bgDeleteConfirm
+        title: qsTr("Delete the background removal files?")
+        text: qsTr("The model and any ONNX Runtime that Unisic downloaded are removed. Remove background needs them downloaded again.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.backgroundRemover.deleteDownloads()
+    }
+    UConfirmDialog {
+        id: paddleDeleteConfirm
+        title: qsTr("Delete the PaddleOCR models?")
+        text: qsTr("Only the selected model tier is removed. ONNX Runtime is shared with background removal and stays.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.paddleOcr.deleteDownloads()
+    }
+    UConfirmDialog {
+        id: scriptDeleteConfirm
+        property string scriptId: ""
+        property string scriptName: ""
+        title: qsTr("Delete the %1 model?").arg(scriptName)
+        text: qsTr("The recognition model and any partial download are removed. OCR for this script returns to Tesseract.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.paddleOcr.deleteScriptDownloads(scriptId)
+    }
+    UConfirmDialog {
         id: helpDialog
         showCancel: false
         confirmText: qsTr("Close")
+    }
+
+    // Settings export. The file carries every setting and the upload
+    // destinations; credentials are opt-in because a backup is exactly the file
+    // people copy to another machine or attach to a bug report.
+    Popup {
+        id: exportSettingsPopup
+        property bool includeSecrets: false
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        margins: UFlyout.margin
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        width: Math.min(440, parent ? parent.width - 2 * Theme.spacingXL : 440)
+        padding: Theme.spacingXL
+        Overlay.modal: Rectangle { color: Theme.modalScrim }
+        onOpened: includeSecrets = false
+        background: Rectangle {
+            radius: Theme.radiusL
+            color: Theme.surface
+            border.width: 1
+            border.color: Theme.divider
+        }
+        contentItem: Column {
+            spacing: Theme.spacingM
+            Accessible.role: Accessible.Dialog
+            Accessible.name: qsTr("Export Unisic settings")
+            Accessible.description: qsTr("Choose whether the file includes your upload credentials and the translation API key.")
+            Text {
+                width: parent.width
+                text: qsTr("Export Unisic settings")
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontL
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                text: qsTr("The file keeps every setting and your upload destinations, so it can set up another computer. Upload credentials and the translation API key are left out by default, so the file is safe to share.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontM
+                wrapMode: Text.WordWrap
+            }
+            Row {
+                width: parent.width
+                spacing: Theme.spacingM
+                USwitch {
+                    id: includeSecretsSwitch
+                    checked: exportSettingsPopup.includeSecrets
+                    accessibleName: qsTr("Include upload credentials and the translation API key")
+                    onToggled: (c) => exportSettingsPopup.includeSecrets = c
+                }
+                Text {
+                    width: parent.width - includeSecretsSwitch.width - Theme.spacingM
+                    anchors.verticalCenter: includeSecretsSwitch.verticalCenter
+                    text: qsTr("Include upload credentials and the translation API key")
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontM
+                    wrapMode: Text.WordWrap
+                }
+            }
+            Text {
+                width: parent.width
+                visible: exportSettingsPopup.includeSecrets
+                text: qsTr("Only do this for a backup you keep private. Anyone with this file can use those keys.")
+                color: Theme.danger
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Row {
+                anchors.right: parent.right
+                spacing: Theme.spacingS
+                UButton {
+                    text: qsTr("Cancel")
+                    variant: "ghost"
+                    compact: true
+                    onClicked: exportSettingsPopup.close()
+                }
+                UButton {
+                    text: qsTr("Export")
+                    variant: "filled"
+                    compact: true
+                    onClicked: {
+                        const wanted = exportSettingsPopup.includeSecrets
+                        exportSettingsPopup.close()
+                        App.exportSettingsDialog(wanted)
+                    }
+                }
+            }
+        }
     }
 
     function collectRows(obj, tabIdx, q, out) {
@@ -245,6 +362,39 @@ Item {
     // Tooltip label from a path: basename without the image extension.
     function iconLabel(p) {
         return p.split("/").pop().replace(/\.(svg|svgz|png|jpe?g|webp|xpm|ico)$/i, "")
+    }
+
+    // PaddleOCR tiers. The C++ side owns the state ("included" is the copy
+    // inside the binary, "downloaded" one in the data dir) and only the three
+    // stable tokens cross the boundary; the words are translated here.
+    function paddleTierLabel(id) {
+        if (id === "tiny") return qsTr("Tiny (6 MB)")
+        if (id === "small") return qsTr("Small (31 MB)")
+        return qsTr("Medium (139 MB)")
+    }
+    function paddleTierState(state) {
+        if (state === "included") return qsTr("Included")
+        if (state === "downloaded") return qsTr("Downloaded")
+        return qsTr("Not downloaded")
+    }
+    function paddleTierLine(entry) {
+        const label = paddleTierLabel(entry.id)
+        const state = paddleTierState(entry.state)
+        // "in use" only when PP-OCRv6 can actually run: the model being
+        // included or downloaded says nothing about ONNX Runtime, and a line
+        // that claims a tier is in use while nothing can run is a lie.
+        // Sequential arg(): the multi-argument form only takes numbers in QML.
+        return App.paddleOcr.runtimeFound && entry.id === App.paddleOcr.effectiveTier
+                ? qsTr("%1: %2, in use").arg(label).arg(state)
+                : qsTr("%1: %2").arg(label).arg(state)
+    }
+
+    // PP-OCRv5 script models. The state tokens are stable C++ values; the
+    // wording lives here so every catalog translates it like any other string.
+    function scriptStateLabel(state) {
+        if (state === "downloaded") return qsTr("Downloaded")
+        if (state === "partial") return qsTr("Interrupted")
+        return qsTr("Not downloaded")
     }
 
     // FPS dropdown options (15/30/45/60); snap a stored value to the nearest.
@@ -861,7 +1011,10 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingS
             UButton { compact: true; variant: "tonal"; iconName: "folder-open"; text: qsTr("Import"); onClicked: App.importSettingsDialog() }
-            UButton { compact: true; variant: "tonal"; iconName: "document-save"; text: qsTr("Export"); onClicked: App.exportSettingsDialog() }
+            // The include-secrets switch is a separate themed dialog: a native
+            // file picker cannot carry a checkbox, and the export is the one
+            // place where the decision has to be visible before the file exists.
+            UButton { compact: true; variant: "tonal"; iconName: "document-save"; text: qsTr("Export"); onClicked: exportSettingsPopup.open() }
         }
     }
 
@@ -1095,6 +1248,59 @@ Item {
                     Qt.callLater(page.rebuildSearch)
             }
             sourceComponent: ScrollPane {
+            // Support banner, the first thing Settings shows. Accent-framed so
+            // it reads apart from the option cards below it. It names itself
+            // a row so settings search still finds it.
+            Rectangle {
+                id: supportBanner
+                readonly property bool isSettingRow: true
+                readonly property string label: qsTr("Support Unisic")
+                readonly property string help: qsTr("Unisic is free and open source. A donation helps fund its development.")
+                width: page.cardWidth
+                height: Math.max(supportText.implicitHeight, donateButton.height) + 2 * Theme.spacingL
+                radius: Theme.radiusL
+                color: Theme.alpha(Theme.accent, 0.14)
+                border.width: 1
+                border.color: Theme.accent
+                Accessible.role: Accessible.Grouping
+                Accessible.name: label
+                Accessible.description: help
+                Column {
+                    id: supportText
+                    anchors.left: parent.left
+                    anchors.right: donateButton.left
+                    anchors.margins: Theme.spacingL
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: Theme.spacingXS
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: supportBanner.label
+                        Accessible.ignored: true
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontL
+                        font.weight: Font.Bold
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: supportBanner.help
+                        Accessible.ignored: true
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                    }
+                }
+                UButton {
+                    id: donateButton
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.spacingL
+                    anchors.verticalCenter: parent.verticalCenter
+                    iconName: "heart"
+                    text: qsTr("Donate on Ko-fi")
+                    onClicked: Qt.openUrlExternally("https://ko-fi.com/unisic")
+                }
+            }
+
             SettingsGroup {
                 width: page.cardWidth
                 Column {
@@ -1107,18 +1313,224 @@ Item {
                         helpDetail: qsTr("“System” follows your desktop locale. Changing the language applies immediately to the interface; a few system dialogs may only switch after a restart.")
                         UComboBox {
                             width: 180
-                            property var ids: ["system", "en", "pl", "es", "it", "fr", "ru", "de"]
+                            property var ids: ["system", "en", "pl", "es", "it", "fr", "ru", "de", "zh_CN"]
                             // Native names on purpose — every user recognises
                             // their own language regardless of the current UI.
-                            model: [qsTr("System"), "English", "Polski", "Español", "Italiano", "Français", "Русский", "Deutsch"]
+                            model: [qsTr("System"), "English", "Polski", "Español", "Italiano", "Français", "Русский", "Deutsch", "简体中文"]
                             currentIndex: Math.max(0, ids.indexOf(App.settings.uiLanguage))
                             onActivated: (i) => App.settings.uiLanguage = ids[i]
                         }
                     }
+                    SectionTitle { text: qsTr("Text recognition (OCR)") }
+                    SettingRow {
+                        visible: App.paddleOcr.available
+                        label: qsTr("OCR engine")
+                        help: qsTr("Which engine reads text from a capture.")
+                        helpDetail: qsTr("Auto uses PaddleOCR when it can run and falls back to the built-in Tesseract otherwise. Tiny is included with Unisic, so Auto starts on PaddleOCR for Chinese and Latin text without a download; Japanese stays on Tesseract until Small or Medium is downloaded. PaddleOCR reads Chinese, Japanese and Latin-script text with PP-OCRv6, and Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek with the PP-OCRv5 script models once downloaded; Tesseract covers everything else. Both run on this computer and nothing is uploaded.")
+                        UComboBox {
+                            width: 220
+                            property var ids: ["auto", "tesseract", "paddle"]
+                            model: [qsTr("Auto (PaddleOCR)"), qsTr("Tesseract (built in)"), qsTr("PaddleOCR v6")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.ocrEngine))
+                            onActivated: (i) => App.settings.ocrEngine = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        available: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                        label: qsTr("PaddleOCR model")
+                        help: qsTr("Model size and accuracy trade-off.")
+                        helpDetail: qsTr("Tiny is included with Unisic, so PaddleOCR works without a model download; it reads Chinese and Latin text but not Japanese, and it is the least accurate. Small is the recommended download: it also reads Japanese, and it takes about a second per page on a 4-core CPU. Medium is the most accurate and the largest, and holds about 1 GB of memory while it is loaded. The script models below are separate downloads and only change recognition; detection always uses the PP-OCRv6 model selected here. Downloaded files are checked against their pinned SHA-256 and run offline. Until a downloaded tier is present, Tiny (included) does the work and this list says which one is in use.")
+                        UComboBox {
+                            width: 220
+                            property var ids: ["tiny", "small", "medium"]
+                            model: [qsTr("Tiny (6 MB, included)"), qsTr("Small (31 MB)"), qsTr("Medium (139 MB)")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.paddleTier))
+                            onActivated: (i) => App.settings.paddleTier = ids[i]
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.paddleOcr.runtimeFound
+                                  ? App.paddleOcr.runtimeInfo
+                                  : App.paddleOcr.canDownloadRuntime
+                                    ? qsTr("ONNX Runtime: not installed, it is downloaded with the models")
+                                    : qsTr("ONNX Runtime: not installed - install the onnxruntime package from your distribution")
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontS
+                        }
+                        // Every tier's state, so "Downloaded" for Small is
+                        // visible without selecting it. The tier that is really
+                        // running carries "in use".
+                        Column {
+                            width: parent.width
+                            spacing: 1
+                            Repeater {
+                                model: App.paddleOcr.tierStates
+                                delegate: Text {
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                    text: page.paddleTierLine(modelData)
+                                    // The same condition as "in use": emphasis
+                                    // only where a tier can really run.
+                                    color: App.paddleOcr.runtimeFound
+                                           && modelData.id === App.paddleOcr.effectiveTier
+                                           ? Theme.textPrimary : Theme.textSecondary
+                                    font.pixelSize: Theme.fontS
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: App.paddleOcr.runtimeFound && App.paddleOcr.effectiveTier !== ""
+                                     && App.paddleOcr.effectiveTier !== App.paddleOcr.tier
+                            text: qsTr("The selected model is not downloaded yet, so Tiny (included) is in use for now.")
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: App.paddleOcr.runtimeFound && App.paddleOcr.tierBundled
+                                     && App.paddleOcr.effectiveTier === App.paddleOcr.tier
+                            text: qsTr("Tiny is included, so no model download is needed. It reads Chinese and Latin text; Small reads Japanese too and is more accurate.")
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            visible: App.paddleOcr.error !== ""
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.paddleOcr.error
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
+                        Row {
+                            spacing: Theme.spacingM
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "folder-cloud"
+                                // Nothing to fetch for a tier that is inside the
+                                // binary; the runtime is the one thing a bundled
+                                // tier may still need.
+                                visible: App.paddleOcr.downloading
+                                         || (!App.paddleOcr.tierBundled && !App.paddleOcr.tierDownloaded)
+                                         || (!App.paddleOcr.runtimeFound && App.paddleOcr.canDownloadRuntime)
+                                enabled: !App.paddleOcr.downloading
+                                text: App.paddleOcr.downloading
+                                      ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
+                                      : qsTr("Download (%1)").arg(App.paddleOcr.downloadSizeText)
+                                onClicked: App.paddleOcr.download()
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                visible: App.paddleOcr.downloading
+                                text: qsTr("Cancel")
+                                onClicked: App.paddleOcr.cancelDownload()
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "edit-delete"
+                                // Only downloaded copies can go; the bundled
+                                // tier lives in the binary.
+                                visible: App.paddleOcr.hasDownloads && !App.paddleOcr.downloading
+                                         && !App.paddleOcr.tierBundled
+                                text: qsTr("Delete downloaded files")
+                                onClicked: paddleDeleteConfirm.open()
+                            }
+                        }
+                    }
+                    SectionTitle {
+                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                        text: qsTr("Other scripts (PP-OCRv5)")
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                        text: qsTr("Detection still uses the PP-OCRv6 model selected above. Each PP-OCRv5 model adds recognition for one script plus English; a script whose model is not downloaded stays on Tesseract. Auto detects the script of each capture with the OSD data first.")
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                    }
+                    UButton {
+                        compact: true
+                        variant: "tonal"
+                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                                 && App.paddleOcr.downloading
+                                 && App.paddleOcr.downloadingScript !== ""
+                        text: qsTr("Cancel")
+                        onClicked: App.paddleOcr.cancelDownload()
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
+                        Repeater {
+                            model: App.paddleOcr.scriptStates
+                            delegate: Row {
+                                width: parent.width
+                                spacing: Theme.spacingM
+                                Column {
+                                    width: Math.max(120, parent.width - 190)
+                                    spacing: 1
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.name
+                                        color: Theme.textPrimary
+                                        font.pixelSize: Theme.fontS
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: page.scriptStateLabel(modelData.state)
+                                        color: modelData.state === "downloaded"
+                                               ? Theme.textPrimary : Theme.textSecondary
+                                        font.pixelSize: Theme.fontS
+                                        wrapMode: Text.WordWrap
+                                    }
+                                }
+                                Row {
+                                    spacing: Theme.spacingS
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "folder-cloud"
+                                        visible: modelData.state !== "downloaded"
+                                        enabled: !App.paddleOcr.downloading
+                                        text: App.paddleOcr.downloadingScript === modelData.id
+                                              ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
+                                              : qsTr("Download (%1)").arg(App.paddleOcr.scriptDownloadSizeText(modelData.id))
+                                        onClicked: App.paddleOcr.downloadScript(modelData.id)
+                                    }
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "edit-delete"
+                                        visible: modelData.state !== "missing"
+                                        enabled: !App.paddleOcr.downloading
+                                        text: qsTr("Delete")
+                                        onClicked: {
+                                            scriptDeleteConfirm.scriptId = modelData.id
+                                            scriptDeleteConfirm.scriptName = modelData.name
+                                            scriptDeleteConfirm.open()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    SectionTitle { text: qsTr("Tesseract") }
                     SettingRow {
                         label: qsTr("Detect languages automatically")
                         help: qsTr("Detects the script and recognizes with the matching language pack.")
-                        helpDetail: qsTr("No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script's installed packs, which is faster and more accurate than loading them all. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.")
+                        helpDetail: qsTr("No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script's installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.")
                         USwitch { checked: App.settings.ocrAutoLanguage; onToggled: (c) => App.settings.ocrAutoLanguage = c }
                     }
                     SettingRow {
@@ -1143,6 +1555,77 @@ Item {
                         text: qsTr("No Tesseract language pack is installed, so OCR can't recognize anything yet. Install one, e.g. “tesseract-langpack-eng”.")
                         color: Theme.danger
                         font.pixelSize: Theme.fontS
+                    }
+                    SectionTitle { text: qsTr("Translation") }
+                    SettingRow {
+                        label: qsTr("Translation endpoint")
+                        help: qsTr("OpenAI-compatible API base URL.")
+                        helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or http://localhost:11434/v1 for a local Ollama. You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
+                        UTextField {
+                            width: 220
+                            text: App.settings.translationEndpoint
+                            placeholder: "https://api.openai.com/v1"
+                            onEdited: (t) => App.settings.translationEndpoint = t
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("API key")
+                        help: qsTr("Sent as a Bearer token. Leave empty for a local service.")
+                        UTextField {
+                            width: 220
+                            echoMode: TextInput.Password
+                            text: App.settings.translationApiKey
+                            placeholder: "sk-..."
+                            onEdited: (t) => App.settings.translationApiKey = t
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Model")
+                        help: qsTr("Model name the endpoint expects.")
+                        UTextField {
+                            width: 220
+                            text: App.settings.translationModel
+                            placeholder: "gpt-4o-mini"
+                            onEdited: (t) => App.settings.translationModel = t
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Target language")
+                        help: qsTr("Language name written in the prompt.")
+                        helpDetail: qsTr("Use the full name, for example English, Simplified Chinese or Japanese. The OCR text is sent to the endpoint only when you press Translate in the result window; the key is stored in your Unisic config file.")
+                        UTextField {
+                            width: 220
+                            text: App.settings.translationTarget
+                            placeholder: "English"
+                            onEdited: (t) => App.settings.translationTarget = t
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Test the connection")
+                        help: qsTr("Sends one small request with these settings.")
+                        helpDetail: qsTr("The same request path as Translate: the configured endpoint, key, model and target, with a 10 second timeout. A working service answers with the round-trip time and the model's reply; otherwise the service's own error is shown unchanged.")
+                        Column {
+                            spacing: Theme.spacingS
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                text: App.translationTestRunning
+                                      ? qsTr("Testing…") : qsTr("Test connection")
+                                enabled: !App.translationTestRunning
+                                onClicked: App.testTranslationConnection()
+                            }
+                            Text {
+                                width: 300
+                                visible: App.translationTestStatus !== ""
+                                text: App.translationTestStatus
+                                color: App.translationTestRunning || App.translationTestOk
+                                       ? Theme.textSecondary : Theme.danger
+                                font.pixelSize: Theme.fontS
+                                wrapMode: Text.WordWrap
+                                Accessible.role: Accessible.StaticText
+                                Accessible.name: text
+                            }
+                        }
                     }
                 }
             }
@@ -1617,6 +2100,70 @@ Item {
                         helpDetail: qsTr("Runs after every successful upload, using the system default browser.")
                         USwitch { checked: App.settings.afterUploadOpenInBrowser; onToggled: (c) => App.settings.afterUploadOpenInBrowser = c }
                     }
+                    SettingRow {
+                        label: qsTr("Shorten the link")
+                        help: qsTr("Swaps the link for a short one before it is copied or opened.")
+                        helpDetail: qsTr("Off by default because the shortener, a free public service, gets every link you upload. When it fails or takes longer than 15 seconds, the full link is used.")
+                        USwitch { checked: App.settings.afterUploadShortenUrl; onToggled: (c) => App.settings.afterUploadShortenUrl = c }
+                    }
+                    SettingRow {
+                        visible: App.settings.afterUploadShortenUrl
+                        label: qsTr("Shortener")
+                        // Tried live: is.gd refused files.catbox.moe and
+                        // litter.catbox.moe links and took Imgur, Uguu,
+                        // tmpfiles and buzzheavier ones; TinyURL took Catbox.
+                        help: App.settings.linkShortener === "tinyurl"
+                              ? qsTr("TinyURL also shortens Catbox links.")
+                              : qsTr("is.gd refuses links to catbox.moe, so Catbox and Litterbox links stay long.")
+                        helpDetail: qsTr("is.gd also refuses links to other shorteners and to addresses on its blacklist. A refused link is used in full, and a message says why.")
+                        UComboBox {
+                            width: 200
+                            model: ["is.gd", "TinyURL"]
+                            readonly property var ids: ["isgd", "tinyurl"]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.linkShortener))
+                            onActivated: (i) => App.settings.linkShortener = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Move the file to the trash")
+                        help: qsTr("After a capture or recording uploads on its own, its local file goes to the trash.")
+                        helpDetail: qsTr("History keeps the entry and its link. Uploads you start by hand keep their file, and so does every capture while an after-capture program is set, because that program may still be reading it.")
+                        USwitch { checked: App.settings.afterUploadTrashFile; onToggled: (c) => App.settings.afterUploadTrashFile = c }
+                    }
+                }
+            }
+
+            SettingsGroup {
+                width: page.cardWidth
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingS
+                    SectionTitle { text: qsTr("Upload from a folder") }
+                    SettingRow {
+                        id: watchFolderRow
+                        label: qsTr("Watched folder")
+                        help: qsTr("Uploads every new file that lands in this folder. Empty is off.")
+                        helpDetail: qsTr("Each file goes to the active server once it has stopped changing for a second, then the after-upload actions run. Files already in the folder, hidden files and partial downloads are left alone, and captures Unisic saves there follow \"Upload to the active server\" instead.")
+                        UTextField {
+                            width: Math.min(420, page.cardWidth - 140)
+                            placeholder: qsTr("No folder")
+                            // Set here, so the row bridge keeps off it: the
+                            // error under the card is a Text, which a screen
+                            // reader never reaches on its own.
+                            accessibleDescription: watchFolderError.visible ? watchFolderError.text : watchFolderRow.help
+                            text: App.settings.watchFolder
+                            onEdited: (t) => App.settings.watchFolder = t
+                        }
+                    }
+                    Text {
+                        id: watchFolderError
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        visible: App.settings.watchFolder.trim() !== "" && !App.watchFolderActive
+                        text: qsTr("This is not a folder, so nothing is watched.")
+                        color: Theme.danger
+                        font.pixelSize: Theme.fontS
+                    }
                 }
             }
 
@@ -2072,11 +2619,11 @@ Item {
                 Column {
                     width: parent.width
                     spacing: Theme.spacingS
-                    SectionTitle { text: qsTr("Editor tools") }
+                    SectionTitle { text: qsTr("Tools") }
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: qsTr("Hide tools you don't use; they disappear from the editor and the capture overlay.")
+                        text: qsTr("Hide the tools you never use: they disappear from the toolbar that shows them. Set up the OCR engine and the translation service under Settings > General.")
                         color: Theme.textTertiary
                         font.pixelSize: Theme.fontS
                     }
@@ -2106,6 +2653,76 @@ Item {
                                 checked: !page.toolHidden(modelData.id)
                                 onToggled: (c) => page.setToolHidden(modelData.id, !c)
                             }
+                        }
+                    }
+                }
+            }
+
+            SettingsGroup {
+                width: page.cardWidth
+                visible: App.backgroundRemover.available
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingS
+                    SectionTitle { text: qsTr("Background removal") }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: qsTr("\"Remove background\" in the editor's More menu cuts the subject out with the BiRefNet lite model. It runs on this computer and nothing is uploaded. One run takes a few seconds and about 2 GB of memory.")
+                        color: Theme.textTertiary
+                        font.pixelSize: Theme.fontS
+                    }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: (App.backgroundRemover.runtimeFound
+                               ? App.backgroundRemover.runtimeInfo
+                               : App.backgroundRemover.canDownloadRuntime
+                                 ? qsTr("ONNX Runtime: not installed, it is downloaded with the model")
+                                 : App.backgroundRemover.runtimeInfo !== ""
+                                   ? App.backgroundRemover.runtimeInfo
+                                   : qsTr("ONNX Runtime: not installed - install the onnxruntime package from your distribution"))
+                              + "\n" + (App.backgroundRemover.modelInstalled
+                                        ? qsTr("Model: downloaded") : qsTr("Model: not downloaded"))
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                    }
+                    Text {
+                        visible: App.backgroundRemover.error !== ""
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: App.backgroundRemover.error
+                        color: Theme.danger
+                        font.pixelSize: Theme.fontS
+                    }
+                    Row {
+                        spacing: Theme.spacingM
+                        UButton {
+                            compact: true
+                            variant: "tonal"
+                            iconName: "folder-cloud"
+                            visible: App.backgroundRemover.downloading || !App.backgroundRemover.modelInstalled
+                                     || (!App.backgroundRemover.runtimeFound && App.backgroundRemover.canDownloadRuntime)
+                            enabled: !App.backgroundRemover.downloading
+                            text: App.backgroundRemover.downloading
+                                  ? qsTr("Downloading… %1%").arg(Math.round(App.backgroundRemover.progress * 100))
+                                  : qsTr("Download (%1)").arg(App.backgroundRemover.downloadSizeText)
+                            onClicked: App.backgroundRemover.download()
+                        }
+                        UButton {
+                            compact: true
+                            variant: "tonal"
+                            visible: App.backgroundRemover.downloading
+                            text: qsTr("Cancel")
+                            onClicked: App.backgroundRemover.cancelDownload()
+                        }
+                        UButton {
+                            compact: true
+                            variant: "tonal"
+                            iconName: "edit-delete"
+                            visible: App.backgroundRemover.hasDownloads && !App.backgroundRemover.downloading
+                            text: qsTr("Delete downloaded files")
+                            onClicked: bgDeleteConfirm.open()
                         }
                     }
                 }
@@ -2306,6 +2923,8 @@ Item {
                             text: qsTr("Filename template. Available tokens: %date%, %time%, %datetime%, %unix%, %rand%, %i% (counter)")
                             color: Theme.textTertiary
                             font.pixelSize: Theme.fontS
+                            width: parent.width
+                            wrapMode: Text.Wrap
                         }
                         UTextField {
                             id: templateField
@@ -3938,6 +4557,7 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Capture region"); onClicked: App.captureRegion() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Capture window"); onClicked: App.captureWindow() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Capture screen at cursor"); onClicked: App.captureScreenUnderCursor() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Capture first monitor by name"); onClicked: App.captureScreenNamed(Qt.application.screens[0].name) }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Re-capture last region"); onClicked: App.recaptureLastRegion() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Rec GIF (screen)"); onClicked: App.startGifFullScreen() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Rec GIF (region)"); onClicked: App.startGifRegion() }
@@ -3966,7 +4586,9 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Desktop shortcuts (bind commands)"); onClicked: App.devTestDesktopShortcuts() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Upload test image"); onClicked: App.devTestUpload() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Server test upload"); onClicked: App.devTestDestinationTest() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("S3 signing"); onClicked: App.devTestS3Signing() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Settings round-trip"); onClicked: App.devTestSettingsRoundTrip() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Settings secrets"); onClicked: App.devTestSettingsSecrets() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Install channel"); onClicked: App.devTestInstallChannel() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Record page mode"); onClicked: App.devTestRecordPageMode() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Tray menu entries"); onClicked: App.devTestTrayMenu() }
@@ -4010,6 +4632,13 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Shift snap"); onClicked: App.devTestShiftSnap() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Pen line click"); onClicked: App.devTestPenLine() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("QR preview"); onClicked: App.devTestQrPreview() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("QR of text"); onClicked: App.devTestQrText() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Share sources"); onClicked: App.devTestShareSources() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Link shortener"); onClicked: App.devTestShortenLink() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Print"); onClicked: App.devTestPrint() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Trash after upload"); onClicked: App.devTestTrashAfterUpload() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Background removal"); onClicked: App.devTestBackgroundRemoval() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Watched folder"); onClicked: App.devTestWatchFolder() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Copy diagnostics"); onClicked: App.devTestDiagnostics() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Diagnostic log"); onClicked: App.devTestDiagLog() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Log viewer"); onClicked: logViewer.open() }
@@ -4040,12 +4669,30 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Screenshot cursor"); onClicked: App.devTestCursorCapability() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Shape edit"); onClicked: App.devTestShapeEdit() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Magnifier"); onClicked: App.devTestMagnify() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Spotlight"); onClicked: App.devTestSpotlight() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Rotate and resize"); onClicked: App.devTestImageTransform() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Cut out a strip"); onClicked: App.devTestCutOut() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Stickers"); onClicked: App.devTestStickers() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Eyedropper"); onClicked: App.devTestEyedropper() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Pixel loupe"); onClicked: App.devTestPixelLoupe() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Capture on release"); onClicked: App.devTestCaptureOnRelease() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Overlay mode badge"); onClicked: App.devTestOverlayMode() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Overlay preview"); onClicked: App.devTestOverlayPreview() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR boxes"); onClicked: App.devTestOcrBoxes() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("PaddleOCR"); onClicked: App.devTestPaddleOcr() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("OCR scripts"); onClicked: App.devTestOcrScripts() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("OCR result"); onClicked: App.devTestOcrResult() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("OCR result image"); onClicked: App.devTestOcrResultImage() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("OCR result window"); onClicked: App.devTestOcrResultWindow() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("OCR action"); onClicked: App.devTestOcrAction() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation overlay"); onClicked: App.devTestTranslationOverlay() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation stream"); onClicked: App.devTestTranslationStream() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Test connection"); onClicked: App.devTestTranslationConnection() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation privacy"); onClicked: App.devTestTranslationPrivacy() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation selection"); onClicked: App.devTestTranslationSelection() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation partial overlay"); onClicked: App.devTestTranslationPartialOverlay() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR highlight + redact"); onClicked: App.devTestOcrHighlight() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Auto-redact pattern"); onClicked: App.devTestOcrRedactPattern() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Style presets"); onClicked: App.devTestStylePresets() }

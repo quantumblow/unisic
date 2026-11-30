@@ -18,7 +18,11 @@
 #include "history/HistoryStore.h"
 #include "record/GifRecorder.h"
 #include "update/UpdateChecker.h"
+#include "editor/BackgroundRemover.h"
+#include "ocr/PaddleOcr.h"
+#include "ocr/OcrResultController.h"
 #include "hotkeys/ShortcutBinder.h"
+#include "hotkeys/PrintKeyRelay.h"
 
 class QQmlEngine;
 class QMenu;
@@ -27,6 +31,7 @@ class QSystemTrayIcon;
 class QTranslator;
 class QDBusServiceWatcher;
 class QFileSystemWatcher;
+class FolderWatch;
 class QQuickWindow;
 class QMimeData;
 class QScreen;
@@ -39,6 +44,8 @@ class PortalGlobalShortcuts;
 class X11Hotkeys;
 class GifRecorder;
 class OcrEngine;
+class PaddleOcr;
+class Translator;
 class AnnotationCanvas;
 class CaptureNotification;
 class DesktopNotifier;
@@ -61,6 +68,19 @@ class AppContext : public QObject
     Q_PROPERTY(UploadManager *uploads READ uploads CONSTANT)
     Q_PROPERTY(HistoryStore *history READ history CONSTANT)
     Q_PROPERTY(UpdateChecker *updater READ updater CONSTANT)
+    Q_PROPERTY(BackgroundRemover *backgroundRemover READ backgroundRemover CONSTANT)
+    // PP-OCRv6 (PaddleOCR) engine state + model download, for Settings.
+    Q_PROPERTY(PaddleOcr *paddleOcr READ paddleOcr CONSTANT)
+    // The last OCR result shown in the result window (image + selectable text).
+    Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
+    // Settings > General > Translation's Test connection probe: one small
+    // request with the configured endpoint, key, model and target. `status` is
+    // the answer with its round trip, or the service's error verbatim.
+    Q_PROPERTY(QString translationTestStatus READ translationTestStatus
+                   NOTIFY translationTestChanged)
+    Q_PROPERTY(bool translationTestRunning READ translationTestRunning
+                   NOTIFY translationTestChanged)
+    Q_PROPERTY(bool translationTestOk READ translationTestOk NOTIFY translationTestChanged)
     Q_PROPERTY(bool recording READ recording NOTIFY recordingChanged)
     Q_PROPERTY(bool converting READ converting NOTIFY recordingChanged)
     Q_PROPERTY(bool instantReplayActive READ instantReplayActive NOTIFY recordingChanged)
@@ -146,6 +166,8 @@ class AppContext : public QObject
     Q_PROPERTY(QColor trayContrastColor READ trayContrastColor NOTIFY trayContrastColorChanged)
     // Open post-capture editors - quit-on-close must not destroy unsaved work.
     Q_PROPERTY(int editorWindowsOpen READ editorWindowsOpen NOTIFY editorWindowsOpenChanged)
+    // Settings > Upload's watched folder is a folder that is being watched.
+    Q_PROPERTY(bool watchFolderActive READ watchFolderActive NOTIFY watchFolderActiveChanged)
     // Tesseract is a hard build requirement, but its language data is a separate
     // RUNTIME install: with no traineddata OCR can't recognize anything yet -
     // the OCR settings surface an install hint on this.
@@ -201,6 +223,12 @@ public:
     UploadManager *uploads() const { return m_uploads; }
     HistoryStore *history() const { return m_history; }
     UpdateChecker *updater() const { return m_updater; }
+    BackgroundRemover *backgroundRemover() const { return m_bgRemover; }
+    PaddleOcr *paddleOcr() const;
+    OcrResultController *ocrResult() const { return m_ocrResult; }
+    QString translationTestStatus() const { return m_translationTestStatus; }
+    bool translationTestRunning() const { return m_translationTestRunning; }
+    bool translationTestOk() const { return m_translationTestOk; }
     CaptureManager *captureManager() const { return m_capture; }
     QQmlEngine *qmlEngine() const { return m_engine; }
 
@@ -353,6 +381,8 @@ public:
     // The server editor's "Test upload": guard + a real curl transport against
     // a scratch file:// target, plus the promise that nothing is persisted.
     Q_INVOKABLE void devTestDestinationTest();
+    // S3 signing: a curl destination with an S3 region against a local stand-in.
+    Q_INVOKABLE void devTestS3Signing();
     // Drag and drop import: the router behind the main window's DropArea.
     Q_INVOKABLE void devTestImportDrop();
     // Ctrl+V import: clipboard pixels and a copied file.
@@ -374,6 +404,10 @@ public:
     Q_INVOKABLE void devTestCustomTheme();
     Q_INVOKABLE void devTestShapeEdit();
     Q_INVOKABLE void devTestMagnify();
+    Q_INVOKABLE void devTestSpotlight();
+    Q_INVOKABLE void devTestImageTransform();
+    Q_INVOKABLE void devTestCutOut();
+    Q_INVOKABLE void devTestStickers();
     Q_INVOKABLE void devTestEyedropper();
     Q_INVOKABLE void devTestPixelLoupe();
     Q_INVOKABLE void devTestCaptureOnRelease();
@@ -385,6 +419,42 @@ public:
     Q_INVOKABLE void devTestCursorOverlay();
     Q_INVOKABLE void devTestStylePresets();
     Q_INVOKABLE void devTestOcrAutoLang();
+    Q_INVOKABLE void devTestOcrResult();
+    // The result window's picture: the composite/fit/hit-test check, and a
+    // window with a synthetic result plus translation so Save/Copy image, Edit
+    // in editor, zoom and the divider can be tried without an OCR model or an
+    // endpoint.
+    Q_INVOKABLE void devTestOcrResultImage();
+    Q_INVOKABLE void devTestOcrResultWindow();
+    // The two one-shot capture entries (the overlay's OCR and Translate chips,
+    // and the editor's Translate button behind them) on the synthetic fixture:
+    // no overlay, no save, no upload. The Translate one opens the window on the
+    // Translation layer, which is the state the standing "not set up" line and
+    // the Ctrl+Enter shortcut live in.
+    Q_INVOKABLE void devTestOcrAction();
+    Q_INVOKABLE void devTestTranslationAction();
+    Q_INVOKABLE void devTestTranslation();
+    Q_INVOKABLE void devTestTranslationOverlay();
+    Q_INVOKABLE void devTestTranslationStream();
+    // M4: Settings > General > Translation's Test connection button, the
+    // first-send privacy notice, and the export-secrets rule. Each has its own
+    // F8 step above as well.
+    Q_INVOKABLE void testTranslationConnection();
+    Q_INVOKABLE void devTestTranslationConnection();
+    Q_INVOKABLE void devTestTranslationPrivacy();
+    Q_INVOKABLE void devTestSettingsSecrets();
+    // M4.5: the line-box multi-selection and the exact-text (word/partial line)
+    // translation path.
+    Q_INVOKABLE void devTestTranslationSelection();
+    // M4.6: the same word/partial-line path on the picture. The first press
+    // opens the window with a short answer (cover), the next with a long one
+    // (callout), so both presentations can be checked by eye without an
+    // endpoint.
+    Q_INVOKABLE void devTestTranslationPartialOverlay();
+    Q_INVOKABLE void devTestPaddleOcr();
+    // M5: PP-OCRv5 script routing, plus a real det+script-rec read when
+    // at least one script model is installed.
+    Q_INVOKABLE void devTestOcrScripts();
     Q_INVOKABLE void devTestClipboardPaste();
     Q_INVOKABLE void devTestCaptureDelay();
     Q_INVOKABLE void devTestCopyAs();
@@ -395,6 +465,12 @@ public:
     Q_INVOKABLE void devTestShiftSnap();
     Q_INVOKABLE void devTestPenLine();
     Q_INVOKABLE void devTestQrPreview();
+    Q_INVOKABLE void devTestQrText();
+    Q_INVOKABLE void devTestShareSources();
+    Q_INVOKABLE void devTestShortenLink();
+    Q_INVOKABLE void devTestPrint();
+    Q_INVOKABLE void devTestTrashAfterUpload();
+    Q_INVOKABLE void devTestBackgroundRemoval();
     Q_INVOKABLE void devTestDiagnostics();
     Q_INVOKABLE void devTestSystemCheck();
     Q_INVOKABLE void devTestWelcome();
@@ -434,6 +510,7 @@ public:
     QString smokeTestLog() const { return m_smokeLog; }
     bool smokeTestRunning() const { return m_smokeRunning; }
     int editorWindowsOpen() const { return m_editorWindows; }
+    bool watchFolderActive() const;
     bool ocrHasLanguages() const;
     bool ffmpegAvailable() const;
     QString watermarkPreviewSource() const;
@@ -495,6 +572,9 @@ public:
     Q_INVOKABLE void captureScroll();
     // Single monitor: the screen under the cursor (fallback: primary).
     Q_INVOKABLE void captureScreenUnderCursor();
+    // Single monitor picked by its QScreen name (tray submenu, `--screen`);
+    // an empty name is the screen under the cursor.
+    Q_INVOKABLE void captureScreenNamed(const QString &name);
     // Repeat the last region capture's exact rect without opening the overlay
     // (ShareX "repeat last capture"). Errors as a toast when no region is
     // stored or its screen is gone.
@@ -571,7 +651,21 @@ public:
     Q_INVOKABLE void saveInstantReplay();
 
     Q_INVOKABLE void copyText(const QString &text);
-    Q_INVOKABLE void showQr(const QString &url);
+    // A QR code of any text up to 2048 bytes: an upload link, or what was copied.
+    Q_INVOKABLE void showQr(const QString &text);
+    // Sharing what you already have (src/upload/UploadSources.cpp). Each goes
+    // through the same failure chain and after-upload actions as a capture.
+    Q_INVOKABLE void uploadAnyFile();       // file dialog, any type
+    Q_INVOKABLE void uploadPath(const QString &path);
+    Q_INVOKABLE void devTestWatchFolder();
+    Q_INVOKABLE void uploadClipboard();     // a copied file, image or text
+    Q_INVOKABLE void qrFromClipboard();     // QR code of the copied text
+    // What uploadClipboard() sends for this payload: "files", "image", "text",
+    // or "" for nothing it can upload. Pure, so the routing is checkable
+    // without touching the real clipboard.
+    static QString clipboardUploadKind(const QMimeData *mime);
+    // The name copied text is uploaded under: the filename template, .txt.
+    QString clipboardTextFileName() const;
     // Text representations of a capture. The data URI encode is asynchronous
     // because a full-resolution PNG must never stall the GUI thread.
     void copyImageAs(const QImage &img, const QString &filePath, const QString &url,
@@ -615,11 +709,13 @@ public:
     // Copy-paste guidance (the exact commands + where to add them) for desktops
     // we can't write automatically - and as a fallback everywhere.
     Q_INVOKABLE QString desktopShortcutManualText() const;
-    Q_INVOKABLE QString exportSettings(const QUrl &file);   // "" on success, else error
+    // `includeSecrets` false (the default) keeps upload credentials and the
+    // translation API key out of the file; the export dialog asks explicitly.
+    Q_INVOKABLE QString exportSettings(const QUrl &file, bool includeSecrets = false);
     Q_INVOKABLE QString importSettings(const QUrl &file);
     // Native (DE) file picker + export/import in one call - the QML FileDialog
     // fell back to an ugly non-native dialog under the forced Basic style.
-    Q_INVOKABLE void exportSettingsDialog();
+    Q_INVOKABLE void exportSettingsDialog(bool includeSecrets = false);
     Q_INVOKABLE void importSettingsDialog();
     // Export the selected history entries (by id) to a ZIP: resolve to on-disk
     // files, open a native save dialog, then archive. Linux shells out to
@@ -742,7 +838,22 @@ public:
     // Upload a saved capture file (history card) to the active destination and
     // write the resulting URL back onto its history entry.
     Q_INVOKABLE void uploadFromHistory(const QString &filePath);
-    void ocrImage(const QImage &img);                // OCR + copy recognized text
+    // Print a saved image file (history card) through printImage.
+    Q_INVOKABLE void printFromHistory(const QString &filePath);
+    // `translate`: the one-shot Translate entry points (overlay chip, editor
+    // button) want OCR + the whole-text translation + the result window on the
+    // Translation layer, with nothing copied. The plain OCR path copies the
+    // text as it always did.
+    void ocrImage(const QImage &img, bool translate = false);
+    // The OCR result window's picture actions, on whichever layer it shows:
+    // `translated` false is the untouched capture, true the translation laid on
+    // it. The picture comes from OcrResultController::compositedImage, so it is
+    // at the capture's own resolution even when the window had to scale the
+    // view down - saving must never write the shrunken screen copy.
+    Q_INVOKABLE void saveOcrResultImage(bool translated);
+    Q_INVOKABLE void copyOcrResultImage(bool translated);
+    // Opens the shown layer in a new editor window, like a capture.
+    Q_INVOKABLE void editOcrResultImage(bool translated);
     // OCR the image and deliver per-word boxes on the GUI thread (editor's
     // selectable-text overlay). Empty words + a message on failure/no-OCR.
     void ocrBoxes(const QImage &img, std::function<void(const QVector<OcrWord> &, const QString &)> cb);
@@ -764,6 +875,10 @@ signals:
     void recordingChanged();
     void recordSecondsChanged();
     void toastChanged();
+    // A fresh OCR result is in `ocrResult`; Main.qml shows the result window.
+    void ocrResultReady();
+    // Settings' Test connection probe started, finished or changed its answer.
+    void translationTestChanged();
     void showMainWindowRequested();
     // A native-package update was discovered and can be installed via the
     // install.sh-in-a-terminal path - QML opens the "Install now?" prompt.
@@ -784,6 +899,7 @@ signals:
     void trayAvailableChanged();
     void shortcutRecordingChanged();
     void editorWindowsOpenChanged();
+    void watchFolderActiveChanged();
     void smokeTestChanged();
     void patchNotesUnseenChanged();
     void autostartEnabledChanged();
@@ -793,11 +909,15 @@ signals:
     void recordingCapabilitiesChanged();
 
 private:
+    // captureScreenUnderCursor() with an empty name, captureScreenNamed() otherwise.
+    void captureOneScreen(const QString &name);
     // The paste ROUTER, split from pasteFromClipboard() so a payload can be
     // routed without going near QClipboard: pixels -> a new editor document,
     // a local file url -> openPath(), anything else (and a null payload, which
     // is what an empty clipboard hands over) -> a toast that says why.
     void pasteMimeData(const QMimeData *mime);
+    // uploadClipboard()'s sender, split off for the same reason.
+    void uploadMimeData(const QMimeData *mime);
     bool systemIsDark() const;                        // OS light/dark scheme
     QIcon recoloredTrayIcon(const QString &path) const; // bundled preset -> contrast
     // The members below up to showInFolderCheck() are defined per platform in
@@ -811,9 +931,23 @@ private:
                   std::function<void(bool, const QString &)> done);
     QString zipUnavailableReason() const; // why ZIP export cannot run, translated; "" when it can
     QString showInFolderCheck() const;    // smoke: can showInFileManager select the file?
+public:
+    // The system print dialog, then the image on one page: the xdg-desktop-
+    // portal Print portal on Linux, QPrintDialog on Windows. `title` names the
+    // print job. Defined per platform in src/platform/DesktopShell*.cpp.
+    void printImage(const QImage &img, const QString &title);
+    // Pure: where the image goes on a page whose printable area is `area`, in
+    // points. Printed at its on-screen size (96 dpi pixels), shrunk to fit when
+    // larger, never enlarged, centred.
+    static QRectF printImageRect(const QSize &image, const QRectF &area);
+    // Pure: a one-page PDF of `img` laid out on the portal's page setup (Width,
+    // Height and margins in mm, Orientation). A4 when the setup names no paper.
+    static QByteArray printPdf(const QImage &img, const QVariantMap &pageSetup);
+private:
     QIcon trayIcon() const;      // custom (Settings) if valid, else bundled default
     QIcon trayIconBadged() const;// trayIcon() + a red recording dot
     void applyTrayIcon();        // push trayIcon() to the live QSystemTrayIcon
+    void startWatchFolder();     // follows Settings::watchFolder for good
     QMenu *buildTrayMenu();      // the tray menu minus Settings::hiddenTrayItems
     struct HotkeyAction {
         QString id;
@@ -835,7 +969,9 @@ private:
     int m_shortcutReassertMisses = 0;
     void dispatchHotkey(const QString &actionId);
     void bindPortalHotkeys();
-    void bindX11Hotkeys();
+    // reportConflicts=false keeps a re-grab silent when nothing changed (a
+    // recorder cancelled with Escape must not repeat the last conflict toast).
+    void bindX11Hotkeys(bool reportConflicts = true);
     void syncHotkeyFromDaemon(const QString &actionId, const QString &portable);
     void syncAllHotkeysFromDaemon();
     // Query each action's live daemon binding; with heal, re-assert stored
@@ -880,6 +1016,8 @@ private:
     // History search/filter model: seeds three entries covering every filter
     // dimension, asserts each filter, then removes them again.
     QString historyFilterCheck();
+    QString trashAfterUploadCheck();
+    void backgroundRemovalCheck(std::function<void(const QString &)> done);
     // unisic.stats: counts into a scratch file (never the user's), asserts the
     // day/month/year totals, and that the real file, if any, still parses.
     QString captureStatsCheck();
@@ -929,6 +1067,11 @@ private:
     // check stays offline), and neither may persist anything. Async - `done`
     // gets one summary line, shared by the smoke step and the dev button.
     void destinationTestCheck(std::function<void(const QString &)> done);
+    // An S3 destination's PUT as a local listener sees it: curl on this machine
+    // knows --aws-sigv4, the request carries the SigV4 scope, the payload hash
+    // header S3 requires and the file's Content-Type, and the link is the
+    // object's address. Async, offline.
+    void s3SigningCheck(std::function<void(const QString &)> done);
     // Layer-shell preview moved to another monitor: opens a preview, hands
     // PreviewController::hopTo() the next screen's centre and checks the
     // window now lives there and survived the hide/show. Async, SKIP on one
@@ -1056,6 +1199,12 @@ private:
     void finishOpenPreview(bool saved, const QString &tmp, const QSize &imgSize,
                            const QString &sourcePath);
     void afterUploadActions(const QString &url);
+    // "Move the file to the trash" after an automatic upload: trashes `path`,
+    // detaches it from history entry `historyId` (the link stays) and from the
+    // card. Does nothing when the setting is off or an after-capture program
+    // was handed the same file.
+    // Returns where the file went in the trash, empty when it stayed.
+    QString trashAfterUpload(const QString &path, quint64 historyId, CaptureNotification *card);
     // Everything that has to be kept off the screen while a capture or a
     // recording is running, and put back afterwards: the desktop's other
     // notifications (inhibitor) and our own main window. Paired - every capture
@@ -1151,6 +1300,7 @@ private:
     UploadManager *m_uploads;
     HistoryStore *m_history;
     UpdateChecker *m_updater = nullptr;
+    BackgroundRemover *m_bgRemover = nullptr;
     GlobalHotkeys *m_hotkeys;
     PortalGlobalShortcuts *m_portalHotkeys = nullptr;
     X11Hotkeys *m_x11hotkeys = nullptr;
@@ -1158,11 +1308,22 @@ private:
     GifRecorder *m_recorder;
     ScrollCaptureController *m_scrollCapture = nullptr;
     OcrEngine *m_ocr = nullptr;
+    OcrResultController *m_ocrResult = nullptr;
+    // Which presentation the M4.6 Developer preview opens next: false = cover,
+    // true = callout. Toggled on each press so one button shows both.
+    bool m_partialPreviewLong = false;
+    // A Translator of its own for Settings' Test connection, so the probe can
+    // never cancel a translation the result window has in flight.
+    Translator *m_translationProbe = nullptr;
+    QString m_translationTestStatus;
+    bool m_translationTestRunning = false;
+    bool m_translationTestOk = false;
     QTranslator *m_appTranslator = nullptr; // bundled unisic_<lang>.qm
     QTranslator *m_qtTranslator = nullptr;  // Qt's own strings for the locale
     QSystemTrayIcon *m_tray = nullptr;
     QDBusServiceWatcher *m_trayWatcher = nullptr; // at most one, reused across retries
     QFileSystemWatcher *m_trayIconsWatcher = nullptr; // watches trayIconsDir() for drops
+    FolderWatch *m_folderWatch = nullptr; // Settings > Upload > watched folder
     QTimer *m_trimTimer = nullptr;
     QTimer *m_updateRestartTimer = nullptr; // retries the idle auto-restart
     // Newest screenshot, encoded off-thread (megabytes, not a pinned 4K
@@ -1209,6 +1370,11 @@ private:
     int m_editorWindows = 0;
     bool m_converting = false;
     bool m_shortcutRecording = false;
+    // A hotkey was edited while the native grabs were released for a recorder;
+    // the re-grab when it lets go then reports conflicts for the new key.
+    bool m_hotkeyEditedWhileRecording = false;
+    // Delivers Print Screen to a listening recorder on Windows (see its header).
+    PrintKeyRelay m_printKeyRelay;
     bool m_captureInFlight = false; // re-entry guard for portal captures
     int m_nextCaptureDelayMs = -1;  // CLI-only one-shot override; -1 = settings
     CaptureTask m_nextCaptureTask;

@@ -1046,5 +1046,24 @@ Window {
             }
         }
     }
+    // The OCR result window is kept alive: the next recognition updates its
+    // model and raises it, so a result is never lost by closing it first.
+    OcrResultWindow {
+        id: ocrResultWindow
+    }
+
+    Connections {
+        target: App
+        function onOcrResultReady() {
+            // The Translate chip and the editor's Translate button ask for the
+            // Translation layer up front, because their request is already in
+            // flight; an ordinary OCR read leaves this false.
+            ocrResultWindow.showTranslation = App.ocrResult.openInTranslation
+            ocrResultWindow.show()
+            ocrResultWindow.raise()
+            ocrResultWindow.requestActivate()
+        }
+    }
+
     UWindowResizer { active: !App.settings.useSystemDecoration }
 }

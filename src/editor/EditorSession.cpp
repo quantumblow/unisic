@@ -8,6 +8,7 @@
 #include <QVector>
 #include <QFileDialog>
 #include <QDir>
+#include <QStandardPaths>
 
 EditorSession::EditorSession(AppContext *app, const QImage &image,
                              const QString &overwritePath, quint64 historyId, QObject *parent)
@@ -41,7 +42,28 @@ void EditorSession::bindCanvas(AnnotationCanvas *canvas)
                     canvas->setGlyphBoxes(words);
             });
         });
+        connect(m_canvas, &AnnotationCanvas::historyChanged, this, [this] { ++m_edits; });
     }
+}
+
+void EditorSession::removeBackground()
+{
+    if (!m_canvas)
+        return;
+    setStatus(tr("Removing the background…"), false);
+    QPointer<AnnotationCanvas> canvas(m_canvas);
+    const quint64 edits = m_edits;
+    m_app->backgroundRemover()->remove(m_canvas->rendered(), this,
+                                       [this, canvas, edits](const QImage &img, const QString &err) {
+        if (!err.isEmpty())
+            setStatus(err, false);
+        else if (!canvas || edits != m_edits)
+            setStatus(tr("The picture changed while the background was being removed - run it again"), false);
+        else {
+            canvas->replaceBaseFlattened(img);
+            setStatus(tr("Background removed"), false);
+        }
+    });
 }
 
 QImage EditorSession::composited() const
@@ -49,9 +71,10 @@ QImage EditorSession::composited() const
     return m_canvas ? m_canvas->rendered() : m_image;
 }
 
-void EditorSession::setStatus(const QString &s)
+void EditorSession::setStatus(const QString &s, bool exported)
 {
     m_status = s;
+    m_statusExported = exported;
     emit statusTextChanged();
 }
 
@@ -191,6 +214,12 @@ void EditorSession::copyToClipboard()
     setStatus(tr("Copied to clipboard"));
 }
 
+void EditorSession::print()
+{
+    m_app->printImage(composited(), m_overwritePath.isEmpty() ? QStringLiteral("Unisic")
+                                                              : QFileInfo(m_overwritePath).fileName());
+}
+
 void EditorSession::upload()
 {
     setStatus(tr("Uploading…"));
@@ -207,6 +236,11 @@ void EditorSession::upload()
 void EditorSession::ocrCopyText()
 {
     m_app->ocrImage(composited());
+}
+
+void EditorSession::ocrTranslate()
+{
+    m_app->ocrImage(composited(), true);
 }
 
 void EditorSession::startOcrPick()
@@ -291,3 +325,19 @@ void EditorSession::redactTextMatching(const QString &pattern)
     setStatus(tr("Redacted %n match(es)", "", n));
 }
 
+void EditorSession::insertImageFile(qreal imgX, qreal imgY)
+{
+    if (!m_canvas)
+        return;
+    // The dialog spins an event loop: the editor may close under it.
+    QPointer<EditorSession> self(this);
+    QPointer<AnnotationCanvas> canvas(m_canvas);
+    const QString start = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+    const QString path = QFileDialog::getOpenFileName(
+        nullptr, tr("Insert a picture"), start.isEmpty() ? QDir::homePath() : start,
+        tr("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.svg)"));
+    if (path.isEmpty() || !self || !canvas)
+        return;
+    if (!canvas->insertImageFile(path, imgX, imgY))
+        m_app->showToast(tr("Could not open %1 as a picture").arg(QFileInfo(path).fileName()), true);
+}

@@ -1,5 +1,9 @@
 <div align="center">
 
+<p>
+  <b>English</b> · <a href="README_CN.md">简体中文</a>
+</p>
+
 <img src="resources/icons/unisic.svg" width="160" height="160" alt="Unisic" />
 
 # Unisic
@@ -20,7 +24,7 @@ Draw on the selection before the shot is taken · polish it in the editor · rec
   <a href="https://discord.gg/U2Eyw6xQBz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-000?style=for-the-badge&logo=discord&logoColor=C8ACD6&color=433D8B"></a>
 </p>
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/deandark)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/unisic)
 
 <br />
 
@@ -60,15 +64,16 @@ Every hotkey is rebindable in Settings → Hotkeys. The same actions run from th
 
 ## What it does
 
-- **Capture** - full screen across monitors, an interactive region with live dimensions, the active window, or a scrolling capture of a page taller than the screen; optional delay and cursor.
+- **Capture** - full screen across monitors, one named monitor, an interactive region with live dimensions, the active window, or a scrolling capture of a page taller than the screen; optional delay and cursor.
 - **Annotate before the shot** - the selection overlay is already a canvas: arrows, shapes, text, blur and numbered steps, burned into the crop on <kbd>Enter</kbd>.
-- **Edit after it** - highlight, pixelate, eraser, magnifier, callout, crop, undo/redo and zoom.
+- **Edit after it** - highlight, pixelate, eraser, magnifier, spotlight, callout, crop, cut out a strip, stickers (a mouse pointer, emoji or a picture from a file), rotate, flip, resize, remove the background (on your computer, with a model downloaded once from Settings), undo/redo and zoom, then print it.
 - **Record** - region, full screen or window to GIF, MP4 or WebM, with optional system and microphone audio.
-- **Read pixels** - OCR any region or scan a QR/barcode, and copy the result.
-- **Share** - custom HTTP destinations, ShareX `.sxcu` import, FTP/SFTP and built-in hosts; the link auto-copies.
+- **Read pixels** - OCR any region or scan a QR/barcode, and copy the result. The same OCR sits on the capture overlay's toolbar (Copy text) and in the editor's labelled OCR button, so you can read without taking a shot first. PP-OCRv6's Tiny model is included, so a fresh install reads Chinese and Latin-script text with PaddleOCR straight away; Small (31 MB) in Settings adds Japanese and better accuracy, and eight 8-13 MB PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. Tesseract stays built in for everything else and for the Windows preview. OCR runs on the bundled model on every channel; the 11 MB ONNX Runtime it needs is bundled in the Flatpak, the AppImage and the portable tarball, and downloaded once from Settings where the system has none. The result opens with the untouched screenshot beside selectable text, a Copy all button, and clickable line boxes; the picture itself can be saved, copied or opened in the editor at the capture's own resolution, with zoom, pan and a split that stays where you put it.
+- **Translate it** - the OCR result window translates the text with any OpenAI-compatible endpoint, including a local Ollama, and switches the target language without leaving the window. The result window, the overlay's Translate chip and the editor's Translate button all use the same path. The translation can cover the picture line by line, in the colour sampled from each line, or stay in the text pane when the service did not answer line by line; the original picture is untouched. The first request to a non-local service names the host and asks once.
+- **Share** - captures, any file or the clipboard to custom HTTP destinations, ShareX `.sxcu` import, FTP/SFTP, Amazon S3 and S3-compatible storage and built-in hosts, plus every new file in a watched folder; when a server fails, the next one on your list can take the file, the link auto-copies (the local file can go to the trash after it), a link can be shortened, and copied text turns into a QR code.
 - **Remember** - thumbnail history of every capture; deleting moves the file to the trash.
 - **Count** - screenshots per day in a small `unisic.stats` file; drop it on [unisic.app/stats](https://unisic.app/stats/) for an activity chart and a review of your year, drawn in your browser.
-- **Make it yours** - themes (one follows your system light/dark scheme and accent color) and a translated interface.
+- **Make it yours** - themes (one follows your system light/dark scheme and accent color) and an interface translated into English, Polish, Spanish, Italian, French, Russian, German and Simplified Chinese.
 
 Built for **Linux Wayland** on legitimate APIs only - xdg-desktop-portal, KWin ScreenShot2, PipeWire. KDE Plasma gets the fully silent native path; GNOME and wlroots desktops go through portals ([compositor support](https://unisic.app/docs/compositors)). No telemetry, no analytics, no account: the only request Unisic makes on its own is a release check against GitHub ([details](https://unisic.app/docs/introduction#privacy)).
 
@@ -78,6 +83,8 @@ Built for **Linux Wayland** on legitimate APIs only - xdg-desktop-portal, KWin S
 <br />
 
 Screenshots, the overlay, the editor, OCR, history and uploads work the same as on Wayland. Screen recording grabs frames from the X server (XShm), so it works even on desktops with no portal backend, and global hotkeys use `XGrabKey` where KGlobalAccel is absent. Recording a single **window** stays Wayland-only (it needs the portal's window picker); record the full screen or a region instead.
+
+Fractional scaling is handled in native pixels: at 125%, 150% and other ratios, with one monitor or several, full-screen, one-monitor and region captures (including the region overlay) keep the whole screen, and large-text setups follow the same path. Some fractional ratios can round a monitor edge by one pixel.
 
 Daily use happens on Wayland, so X11 was verified by walking through the features once, on one desktop. If something breaks, [file an issue](https://github.com/unisic/unisic/issues) with your desktop and window manager.
 
@@ -90,7 +97,7 @@ Daily use happens on Wayland, so X11 was verified by walking through the feature
 
 The Windows port is written entirely by AI. The author will not touch the code it takes to port Unisic to a system this poorly thought out, so everything Windows-specific, from the capture and recording paths to the installer and the CI that tests it, was written by an AI model and checked by running it, not written by hand.
 
-Screenshots (full screen, region, active window), the overlay, the editor, saving (GIF included, through the ffmpeg the build carries), the clipboard, OCR, the tray and global hotkeys work on Windows 11, and so does recording a GIF or video of the full screen or a region, with system sound, a microphone and (Windows 10 version 2004 or later) single applications' sound, plus the scrolling capture. Recording a single window does not, yet. From 0.8.8 on, every [release](https://github.com/unisic/unisic/releases) carries two Windows files, both marked experimental because the port is a preview, checked by hand on Windows 11 rather than used every day like the Linux build: `unisic-<version>-windows-x64-experimental-setup.exe`, a setup wizard that installs Unisic for your user only, with a Start menu entry and an uninstaller, and `Unisic-<version>-windows-x86_64-experimental.zip`, the same files to unpack anywhere and run as `bin\unisic.exe`. Neither needs administrator rights. Both update themselves: a newer release's zip is downloaded, checked against its sha256 and unpacked under `%APPDATA%\Unisic\unisic\updates`, and the installed or unpacked `unisic.exe` starts that copy from then on, so keep an unpacked folder where it is. To build it yourself, use MSYS2 ([build notes](AGENTS.md#3-build-run-and-dependencies)).
+Screenshots (full screen, region, active window), the overlay, the editor, saving (GIF included, through the ffmpeg the build carries), the clipboard, OCR, the tray and global hotkeys work on Windows 11, and so does recording a GIF or video of the full screen or a region, with system sound, a microphone and (Windows 10 version 2004 or later) single applications' sound, plus the scrolling capture. Recording a single window does not, yet, and the editor has no "Remove background" there. From 0.8.8 on, every [release](https://github.com/unisic/unisic/releases) carries two Windows files, both marked experimental because the port is a preview, checked by hand on Windows 11 rather than used every day like the Linux build: `unisic-<version>-windows-x64-experimental-setup.exe`, a setup wizard that installs Unisic for your user only, with a Start menu entry and an uninstaller, and `Unisic-<version>-windows-x86_64-experimental.zip`, the same files to unpack anywhere and run as `bin\unisic.exe`. Neither needs administrator rights. Both update themselves: a newer release's zip is downloaded, checked against its sha256 and unpacked under `%APPDATA%\Unisic\unisic\updates`, and the installed or unpacked `unisic.exe` starts that copy from then on, so keep an unpacked folder where it is. To build it yourself, use MSYS2 ([build notes](AGENTS.md#3-build-run-and-dependencies)).
 
 Windows keeps <kbd>Win</kbd> + <kbd>Shift</kbd> with digits and most letters for itself, so the default hotkeys there sit on Print Screen:
 
@@ -120,7 +127,7 @@ cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build && ./build/unisic
 ```
 
-Every dependency is required: configure stops and names the missing package instead of building a Unisic with a feature quietly absent. Dev-package lines for Fedora, Debian/Ubuntu and Arch are in [CONTRIBUTING.md](CONTRIBUTING.md#building).
+Every dependency is required: configure stops and names the missing package instead of building a Unisic with a feature quietly absent. The one exception is background removal: ONNX Runtime is loaded only when it is used, bundled in the Flatpak, the AppImage and the portable tarball, and elsewhere comes from your distribution or a download in Settings. Dev-package lines for Fedora, Debian/Ubuntu and Arch are in [CONTRIBUTING.md](CONTRIBUTING.md#building).
 
 </details>
 

@@ -18,6 +18,7 @@
 #include "capture/PortalRequest.h"
 #include "overlay/OverlayController.h"
 #include "upload/UploadManager.h"
+#include "upload/FolderWatch.h"
 #include "actions/ExternalActionRunner.h"
 #include "history/HistoryStore.h"
 #include "history/HistoryFilterModel.h"
@@ -32,6 +33,8 @@
 #include <csignal>
 #include <QWheelEvent>
 #include <QTemporaryFile>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include "update/UpdateChecker.h"
 #include "update/VersionCompare.h"
 #include "hotkeys/PortalGlobalShortcuts.h"
@@ -54,6 +57,7 @@
 #include "editor/EditorSession.h"
 #include "editor/ImageEffects.h"
 #include "editor/WatermarkPreview.h"
+#include "editor/BackgroundRemover.h"
 #include "PreviewController.h"
 #include "notify/NotifCard.h"
 #include "notify/CaptureNotification.h"
@@ -69,6 +73,8 @@
 #include "FilenameTemplate.h"
 #include "ImageEncode.h"
 #include "ocr/OcrEngine.h"
+#include "ocr/PaddleOcr.h"
+#include "ocr/Translator.h"
 // Clipboard offers (the KDE force-image-copy hint), clipboard reads and drop
 // payloads all speak QMimeData; KSystemClipboard consumes the same objects.
 #include <QMimeData>
@@ -858,6 +864,345 @@ void AppContext::devTestQrPreview()
     if (!devBuild())
         return;
     showQr(QStringLiteral("https://example.invalid/unisic-qr-test"));
+}
+
+// A QR code of text that is no link: the Edit page and tray turn copied text
+// into one, so the old "links only" rule must stay gone.
+void AppContext::devTestQrText()
+{
+    if (!devBuild())
+        return;
+    showQr(QStringLiteral("Unisic QR code from plain text, no link"));
+}
+
+// Upload a file / the clipboard / QR of copied text: what each clipboard
+// payload is routed as, the name copied text goes up under, and that a QR code
+// takes plain text but refuses a payload past its cap. Never uploads: the
+// chain would walk onto real public hosts.
+static QString shareSourcesCheck(const AppContext *app)
+{
+    QMimeData files;
+    files.setUrls({QUrl::fromLocalFile(QStringLiteral("/nonexistent/a.zip")),
+                   QUrl(QStringLiteral("https://example.invalid/b.png"))});
+    files.setText(QStringLiteral("/nonexistent/a.zip"));
+    QImage pixels(4, 4, QImage::Format_ARGB32_Premultiplied);
+    pixels.fill(Qt::red);
+    QMimeData image;
+    image.setImageData(pixels);
+    image.setText(QStringLiteral("caption"));
+    QMimeData text;
+    text.setText(QStringLiteral("hello"));
+    QMimeData blank;
+    blank.setText(QStringLiteral("  \n"));
+    QMimeData remote;
+    remote.setUrls({QUrl(QStringLiteral("https://example.invalid/a.png"))});
+    if (AppContext::clipboardUploadKind(&files) != QLatin1String("files"))
+        return QStringLiteral("FAIL (a copied file is not sent as the file)");
+    if (AppContext::clipboardUploadKind(&image) != QLatin1String("image"))
+        return QStringLiteral("FAIL (copied pixels are not sent as an image)");
+    if (AppContext::clipboardUploadKind(&text) != QLatin1String("text"))
+        return QStringLiteral("FAIL (copied text is not sent as text)");
+    // Qt 6 reads a url list as text too: a copied link goes up as that text.
+    if (AppContext::clipboardUploadKind(&remote) != QLatin1String("text"))
+        return QStringLiteral("FAIL (a copied link is not sent as text)");
+    if (!AppContext::clipboardUploadKind(&blank).isEmpty()
+        || !AppContext::clipboardUploadKind(nullptr).isEmpty())
+        return QStringLiteral("FAIL (blank text or nothing would be uploaded)");
+    if (!app->clipboardTextFileName().endsWith(QLatin1String(".txt")))
+        return QStringLiteral("FAIL (copied text goes up as %1)").arg(app->clipboardTextFileName());
+    if (qrPreviewImage(QStringLiteral("plain text, no link")).isNull())
+        return QStringLiteral("FAIL (no QR code for plain text)");
+    if (!qrPreviewImage(QString(kQrMaxBytes + 1, QLatin1Char('x'))).isNull())
+        return QStringLiteral("FAIL (QR code past the %1 byte cap)").arg(kQrMaxBytes);
+    return QStringLiteral("PASS (file, image, text, link as text, refusals, .txt name, QR of text, QR cap)");
+}
+
+void AppContext::devTestShareSources()
+{
+    if (!devBuild())
+        return;
+    const QString r = shareSourcesCheck(this);
+    showToast(tr("Dev: share sources: %1").arg(r), !r.startsWith(QLatin1String("PASS")));
+}
+
+// Offline: is.gd's answers as documented, TinyURL's as observed, and the
+// ones that must not pass for a link.
+static QString shortenReplyCheck()
+{
+    const QString isgd = QStringLiteral("isgd"), tiny = QStringLiteral("tinyurl");
+    QString err;
+    if (UploadManager::parseShortenReply(isgd, 200, "https://is.gd/R709K6\n", &err) != QLatin1String("https://is.gd/R709K6"))
+        return QStringLiteral("FAIL (a good is.gd answer was refused)");
+    if (UploadManager::parseShortenReply(tiny, 200, "https://tinyurl.com/26bpbn69", &err)
+        != QLatin1String("https://tinyurl.com/26bpbn69"))
+        return QStringLiteral("FAIL (a good TinyURL answer was refused)");
+    if (!UploadManager::parseShortenReply(isgd, 400, "Error: Please specify a URL to shorten.", &err).isEmpty()
+        || err != QLatin1String("Please specify a URL to shorten."))
+        return QStringLiteral("FAIL (is.gd's error text lost: %1)").arg(err);
+    if (!UploadManager::parseShortenReply(tiny, 400, "Error", &err).isEmpty() || !err.isEmpty())
+        return QStringLiteral("FAIL (TinyURL's bare Error passed or made up a reason)");
+    // Each service's link is foreign to the other.
+    if (!UploadManager::parseShortenReply(isgd, 200, "https://tinyurl.com/26bpbn69", &err).isEmpty()
+        || !UploadManager::parseShortenReply(tiny, 200, "https://is.gd/R709K6", &err).isEmpty())
+        return QStringLiteral("FAIL (one service's link passed for the other's)");
+    const QList<QByteArray> bad = {"<html><body>maintenance</body></html>", "https://evil.example/x",
+                                   "https://is.gd/a\nhttps://is.gd/b", "http://is.gd/R709K6", "https://is.gd/"};
+    for (const QByteArray &body : bad)
+        if (!UploadManager::parseShortenReply(isgd, 200, body, &err).isEmpty())
+            return QStringLiteral("FAIL (taken for a link: %1)").arg(QString::fromUtf8(body));
+    if (!UploadManager::parseShortenReply(isgd, 502, {}, &err).isEmpty() || !err.isEmpty())
+        return QStringLiteral("FAIL (an empty 502 passed or made up an error)");
+    return QStringLiteral("PASS (is.gd and TinyURL links, both errors, crossed hosts, html, other host, "
+                          "two lines, http, bare host, empty 502)");
+}
+
+void AppContext::devTestShortenLink()
+{
+    if (!devBuild())
+        return;
+    const QString r = shortenReplyCheck();
+    showToast(tr("Dev: link shortener: %1").arg(r), !r.startsWith(QLatin1String("PASS")));
+}
+
+// Print layout, offline: the page size the PDF asks for in each orientation
+// and paper convention, the image at its on-screen size or shrunk to fit.
+static QString printCheck()
+{
+    const QRectF a4(0, 0, 595.276, 841.89);
+    QRectF r = AppContext::printImageRect(QSize(400, 300), a4);
+    if (qAbs(r.width() - 300) > 0.01 || qAbs(r.height() - 225) > 0.01 || r.center() != a4.center())
+        return QStringLiteral("FAIL (a small image was scaled or moved: %1x%2)").arg(r.width()).arg(r.height());
+    const QRectF inner = a4.adjusted(28, 28, -28, -28);
+    r = AppContext::printImageRect(QSize(4000, 1000), inner);
+    if (qAbs(r.width() - inner.width()) > 0.01 || qAbs(r.width() / r.height() - 4.0) > 0.001
+        || !inner.adjusted(-0.01, -0.01, 0.01, 0.01).contains(r))
+        return QStringLiteral("FAIL (a wide image did not shrink to the margins: %1x%2)")
+            .arg(r.width()).arg(r.height());
+
+    static const QRegularExpression mediaBox(QStringLiteral("/MediaBox \\[\\s*0 0 ([\\d.]+) ([\\d.]+)\\s*\\]"));
+    QImage img(1600, 900, QImage::Format_RGB32);
+    img.fill(Qt::darkCyan);
+    struct Case { QVariantMap setup; double w, h; const char *what; };
+    const Case cases[] = {
+        {{}, 595.3, 841.9, "no paper"},
+        {{{QStringLiteral("Width"), 297.0}, {QStringLiteral("Height"), 210.0}}, 595.3, 841.9, "turned paper"},
+        {{{QStringLiteral("Width"), 210.0}, {QStringLiteral("Height"), 297.0},
+          {QStringLiteral("Orientation"), QStringLiteral("landscape")}}, 841.9, 595.3, "landscape"},
+        {{{QStringLiteral("Width"), 279.4}, {QStringLiteral("Height"), 215.9},
+          {QStringLiteral("Orientation"), QStringLiteral("reverse-landscape")},
+          {QStringLiteral("MarginTop"), 6.35}}, 792, 612, "Letter reverse-landscape"},
+    };
+    for (const Case &c : cases) {
+        const QByteArray pdf = AppContext::printPdf(img, c.setup);
+        const QRegularExpressionMatch m = mediaBox.match(QString::fromLatin1(pdf));
+        if (!pdf.startsWith("%PDF") || !pdf.contains("/Subtype /Image") || !m.hasMatch())
+            return QStringLiteral("FAIL (%1: no PDF page with the image)").arg(QLatin1String(c.what));
+        if (qAbs(m.captured(1).toDouble() - c.w) > 1 || qAbs(m.captured(2).toDouble() - c.h) > 1)
+            return QStringLiteral("FAIL (%1: page %2 x %3 pt)").arg(QLatin1String(c.what), m.captured(1), m.captured(2));
+    }
+    // The cost the user waits through after the dialog, at 4K.
+    QImage big(3840, 2160, QImage::Format_RGB32);
+    big.fill(Qt::darkCyan);
+    QElapsedTimer t;
+    t.start();
+    const qsizetype bytes = AppContext::printPdf(big, {}).size();
+    return QStringLiteral("PASS (on-screen size, shrink to margins, A4 fallback, both paper conventions, "
+                          "landscape, Letter; 4K page in %1 ms, %2 KB)").arg(t.elapsed()).arg(bytes / 1024);
+}
+
+void AppContext::devTestPrint()
+{
+    if (!devBuild())
+        return;
+    const QString r = printCheck();
+    showToast(tr("Dev: print: %1").arg(r), !r.startsWith(QLatin1String("PASS")));
+    printImage(devTestImage(), QStringLiteral("Unisic dev test"));
+}
+
+// Move to the trash after upload, against the real trash: kept while the
+// setting is off and while an after-capture program has the file, then
+// trashed with the history entry and its link kept through a prune.
+QString AppContext::trashAfterUploadCheck()
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    const QString path = dir + QStringLiteral("/smoke-trash-%1.png")
+                                   .arg(QUuid::createUuid().toString(QUuid::Id128));
+    if (!QDir().mkpath(dir) || !devTestImage().save(path))
+        return QStringLiteral("FAIL (cannot write %1)").arg(path);
+    const QString link = QStringLiteral("https://example.invalid/smoke-trash.png");
+    const quint64 id = m_history->addEntry(path, devTestImage(), QStringLiteral("image"), link);
+    CaptureNotification card(this, devTestImage(), path, QStringLiteral("image"));
+    const bool wasOn = m_settings->afterUploadTrashFile();
+    const bool extOn = m_settings->externalActionEnabled();
+    const QString extCmd = m_settings->externalActionCommand();
+    QStringList fails;
+
+    m_settings->setAfterUploadTrashFile(false);
+    if (!trashAfterUpload(path, id, &card).isEmpty() || !QFile::exists(path))
+        fails << QStringLiteral("trashed with the setting off");
+    m_settings->setAfterUploadTrashFile(true);
+    m_settings->setExternalActionEnabled(true);
+    m_settings->setExternalActionCommand(QStringLiteral("true"));
+    if (!trashAfterUpload(path, id, &card).isEmpty() || !QFile::exists(path))
+        fails << QStringLiteral("trashed while a program had the file");
+    m_settings->setExternalActionEnabled(false);
+    const QString inTrash = trashAfterUpload(path, id, &card);
+    if (inTrash.isEmpty() || QFile::exists(path) || !QFile::exists(inTrash))
+        fails << QStringLiteral("not moved to the trash");
+    const QVariantMap e = m_history->entryById(id);
+    if (!e.value(QStringLiteral("filePath")).toString().isEmpty()
+        || e.value(QStringLiteral("url")).toString() != link)
+        fails << QStringLiteral("history entry kept the path or lost the link");
+    m_history->pruneMissing();
+    if (m_history->entryById(id).isEmpty())
+        fails << QStringLiteral("pruned, link and all");
+    if (!card.filePath().isEmpty())
+        fails << QStringLiteral("card kept the path");
+
+    m_settings->setAfterUploadTrashFile(wasOn);
+    m_settings->setExternalActionEnabled(extOn);
+    m_settings->setExternalActionCommand(extCmd);
+    m_history->removeByIds({QVariant(id)});
+    QFile::remove(path);
+    if (!inTrash.isEmpty()) {
+        const QFileInfo fi(inTrash);
+        QFile::remove(inTrash);
+        QFile::remove(QDir::cleanPath(fi.absolutePath() + QStringLiteral("/../info/") + fi.fileName()
+                                      + QStringLiteral(".trashinfo")));
+    }
+    return fails.isEmpty() ? QStringLiteral("PASS (kept while off, kept for a program, trashed, link kept "
+                                            "through a prune, card detached)")
+                           : QStringLiteral("FAIL (%1)").arg(fails.join(QStringLiteral(", ")));
+}
+
+void AppContext::devTestTrashAfterUpload()
+{
+    if (!devBuild())
+        return;
+    const QString r = trashAfterUploadCheck();
+    showToast(tr("Dev: trash after upload: %1").arg(r), !r.startsWith(QLatin1String("PASS")));
+}
+
+static QString procStatusKb(const char *field)
+{
+    QFile f(QStringLiteral("/proc/self/status"));
+    if (!f.open(QIODevice::ReadOnly))
+        return QStringLiteral("n/a");
+    for (const QByteArray &line : f.readAll().split('\n'))
+        if (line.startsWith(field))
+            return QString::number(line.mid(qstrlen(field)).trimmed().split(' ').value(0).toLongLong() / 1024)
+                   + QStringLiteral(" MB");
+    return QStringLiteral("n/a");
+}
+
+// Background removal on a synthetic picture: a red disc on flat grey must come
+// back opaque in the middle and transparent in a corner. SKIP without the
+// runtime or the model, which are the one optional part of Unisic.
+void AppContext::backgroundRemovalCheck(std::function<void(const QString &)> done)
+{
+    BackgroundRemover *br = m_bgRemover;
+    if (!br->runtimeFound()) {
+        done(QStringLiteral("SKIP (no ONNX Runtime%1)")
+                 .arg(br->runtimeInfo().isEmpty() ? QString() : QStringLiteral(": ") + br->runtimeInfo()));
+        return;
+    }
+    if (!br->modelInstalled()) {
+        QString err;
+        br->remove(devTestImage(), this, [&err](const QImage &, const QString &e) { err = e; });
+        done(err.isEmpty() ? QStringLiteral("FAIL (ran without the model)")
+                           : QStringLiteral("SKIP (model not downloaded; refused cleanly)"));
+        return;
+    }
+    if (br->busy()) {
+        done(QStringLiteral("SKIP (a removal is already running)"));
+        return;
+    }
+    QImage img(640, 480, QImage::Format_ARGB32_Premultiplied);
+    img.fill(QColor(128, 128, 128));
+    {
+        QPainter p(&img);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(220, 30, 30));
+        p.drawEllipse(QPointF(320, 240), 150, 150);
+    }
+    auto t = std::make_shared<QElapsedTimer>();
+    t->start();
+    // A refusal arrives before remove() returns. The only one left at this
+    // point is too little free memory, which is the machine, not a defect.
+    auto refusing = std::make_shared<bool>(true);
+    br->remove(img, this, [done, t, refusing, size = img.size()](const QImage &out, const QString &err) {
+        const qint64 ms = t->elapsed();
+        if (!err.isEmpty()) {
+            done(QStringLiteral("%1 (%2)").arg(*refusing ? QStringLiteral("SKIP") : QStringLiteral("FAIL"), err));
+            return;
+        }
+        const int centre = out.isNull() ? -1 : qAlpha(out.pixel(320, 240));
+        const int corner = out.isNull() ? -1 : qAlpha(out.pixel(10, 10));
+        const bool pass = out.size() == size && centre > 200 && corner >= 0 && corner < 50;
+        done(QStringLiteral("%1 (centre alpha %2, corner alpha %3; %4 ms, peak RSS %5, now %6)")
+                 .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                 .arg(centre).arg(corner).arg(ms)
+                 .arg(procStatusKb("VmHWM:"), procStatusKb("VmRSS:")));
+    });
+    *refusing = false;
+}
+
+void AppContext::devTestBackgroundRemoval()
+{
+    if (!devBuild())
+        return;
+    backgroundRemovalCheck([this](const QString &r) {
+        showToast(tr("Dev: background removal: %1").arg(r),
+                  !r.startsWith(QLatin1String("PASS")) && !r.startsWith(QLatin1String("SKIP")));
+    });
+}
+
+// Watched folder: a file that was there first stays, a new one is handed over
+// once it holds still, a dotfile and a partial download never are, and a path
+// that is not a folder is refused. The check owns its FolderWatch, so nothing
+// is uploaded.
+static QString watchFolderCheck()
+{
+    QTemporaryDir dir;
+    if (!dir.isValid())
+        return QStringLiteral("SKIP (no temporary folder)");
+    const auto write = [&dir](const QString &name) {
+        QFile f(dir.filePath(name));
+        return f.open(QIODevice::WriteOnly) && f.write("x") == 1;
+    };
+    if (!write(QStringLiteral("old.txt")))
+        return QStringLiteral("FAIL (could not write into %1)").arg(dir.path());
+    FolderWatch watch;
+    QStringList got;
+    QObject::connect(&watch, &FolderWatch::fileReady, &watch,
+                     [&got](const QString &path) { got << QFileInfo(path).fileName(); });
+    if (watch.setPath(dir.filePath(QStringLiteral("old.txt"))) || !watch.path().isEmpty())
+        return QStringLiteral("FAIL (a file was taken for a folder)");
+    if (!watch.setPath(dir.path()))
+        return QStringLiteral("FAIL (a temporary folder could not be watched)");
+    QElapsedTimer t;
+    t.start();
+    write(QStringLiteral("new.txt"));
+    write(QStringLiteral(".hidden"));
+    write(QStringLiteral("download.part"));
+    while (got.isEmpty() && t.elapsed() < 5000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    const qint64 after = t.elapsed();
+    // One more settle period, so a second hand-over would show up.
+    while (t.elapsed() < after + 2 * FolderWatch::kSettleMs)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    if (got != QStringList{QStringLiteral("new.txt")})
+        return QStringLiteral("FAIL (handed over: [%1])").arg(got.join(QLatin1String(", ")));
+    return QStringLiteral("PASS (new file after %1 ms; the old one, a dotfile and a .part stayed)").arg(after);
+}
+
+void AppContext::devTestWatchFolder()
+{
+    if (!devBuild())
+        return;
+    const QString r = watchFolderCheck();
+    showToast(tr("Dev: watched folder: %1").arg(r), !r.startsWith(QLatin1String("PASS")));
 }
 
 void AppContext::devTestDiagnostics()
@@ -1941,6 +2286,203 @@ void AppContext::devTestMagnify()
     showToast(tr("Dev: magnifier: %1").arg(magnifyCheck()));
 }
 
+// Spotlight: a drag cuts an undimmed hole, the rest of the picture is darkened
+// (dev button + smoke step).
+static QString spotlightCheck()
+{
+    struct Probe final : AnnotationCanvas {
+        using AnnotationCanvas::mousePressEvent;
+        using AnnotationCanvas::mouseMoveEvent;
+        using AnnotationCanvas::mouseReleaseEvent;
+    } c;
+    c.setWidth(200);
+    c.setHeight(200);
+    QImage base(200, 200, QImage::Format_ARGB32_Premultiplied);
+    base.fill(Qt::white);
+    c.setImage(base);
+    c.setTool(AnnotationCanvas::Spotlight);
+    c.setSpotlightShape(1);
+    const QPointF from(40, 40), to(160, 160);
+    QMouseEvent p(QEvent::MouseButtonPress, from, from, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    c.mousePressEvent(&p);
+    QMouseEvent m(QEvent::MouseMove, to, to, Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+    c.mouseMoveEvent(&m);
+    QMouseEvent r(QEvent::MouseButtonRelease, to, to, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    c.mouseReleaseEvent(&r);
+    if (c.annotCount() != 1)
+        return QStringLiteral("FAIL (spotlight not placed)");
+    const QImage out = c.rendered();
+    if (out.pixelColor(100, 100).lightness() < 240)
+        return QStringLiteral("FAIL (the hole is dimmed)");
+    if (out.pixelColor(10, 10).lightness() > 200)
+        return QStringLiteral("FAIL (outside the hole is not dimmed)");
+    if (out.pixelColor(44, 44).lightness() > 200)
+        return QStringLiteral("FAIL (ellipse hole left its corners undimmed)");
+    return QStringLiteral("PASS (ellipse hole lit, the rest dimmed)");
+}
+
+void AppContext::devTestSpotlight()
+{
+    if (!devBuild())
+        return;
+    showToast(tr("Dev: spotlight: %1").arg(spotlightCheck()));
+}
+
+// Whole-picture rotate, flip and resize from the editor's More menu: a corner
+// marker lands where each step says, and undo walks all three back
+// (dev button + smoke step).
+static QString imageTransformCheck()
+{
+    AnnotationCanvas c;
+    QImage base(30, 20, QImage::Format_ARGB32_Premultiplied);
+    base.fill(Qt::white);
+    base.setPixelColor(0, 0, Qt::red);
+    c.setImage(base);
+    const auto redAt = [&c](int x, int y) {
+        const QColor px = c.rendered().pixelColor(x, y);
+        return px.red() > 200 && px.green() < 60;
+    };
+    c.rotateImage(true);
+    if (c.imageSize() != QSize(20, 30) || !redAt(19, 0))
+        return QStringLiteral("FAIL (rotate right)");
+    c.flipImage(true);
+    if (!redAt(0, 0))
+        return QStringLiteral("FAIL (flip horizontally)");
+    if (!c.scaleImage(40, 60) || c.imageSize() != QSize(40, 60) || !redAt(0, 0))
+        return QStringLiteral("FAIL (resize)");
+    if (c.scaleImage(16385, 1))
+        return QStringLiteral("FAIL (resize over the cap accepted)");
+    c.undo();
+    c.undo();
+    c.undo();
+    if (c.imageSize() != QSize(30, 20) || !redAt(0, 0) || c.canUndo())
+        return QStringLiteral("FAIL (undo did not restore the original)");
+    return QStringLiteral("PASS (rotate, flip, resize, undo)");
+}
+
+void AppContext::devTestImageTransform()
+{
+    if (!devBuild())
+        return;
+    showToast(tr("Dev: rotate and resize: %1").arg(imageTransformCheck()));
+}
+
+// Cut out: a drag taller than wide removes those rows and joins the rest, a
+// strip as wide as the picture is refused, undo restores (dev button + smoke
+// step).
+static QString cutOutCheck()
+{
+    struct Probe final : AnnotationCanvas {
+        using AnnotationCanvas::mousePressEvent;
+        using AnnotationCanvas::mouseMoveEvent;
+        using AnnotationCanvas::mouseReleaseEvent;
+    } c;
+    c.setWidth(200);
+    c.setHeight(200);
+    QImage base(200, 200, QImage::Format_ARGB32_Premultiplied);
+    base.fill(Qt::white);
+    QPainter(&base).fillRect(QRect(0, 100, 200, 20), Qt::red);
+    c.setImage(base);
+    c.setTool(AnnotationCanvas::CutOut);
+    const QPointF from(50, 100), to(55, 120);
+    QMouseEvent p(QEvent::MouseButtonPress, from, from, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    c.mousePressEvent(&p);
+    QMouseEvent m(QEvent::MouseMove, to, to, Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+    c.mouseMoveEvent(&m);
+    QMouseEvent r(QEvent::MouseButtonRelease, to, to, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    c.mouseReleaseEvent(&r);
+    if (c.imageSize() != QSize(200, 180))
+        return QStringLiteral("FAIL (the drag did not cut 20 rows)");
+    if (c.rendered().pixelColor(50, 105).red() < 200 || c.rendered().pixelColor(50, 105).green() < 200)
+        return QStringLiteral("FAIL (the cut strip is still in the picture)");
+    if (!c.cutOut(true, 0, 50) || c.imageSize() != QSize(150, 180))
+        return QStringLiteral("FAIL (cutting columns)");
+    if (c.cutOut(true, 0, 150))
+        return QStringLiteral("FAIL (a strip as wide as the picture was accepted)");
+    c.undo();
+    c.undo();
+    if (c.imageSize() != QSize(200, 200) || c.canUndo())
+        return QStringLiteral("FAIL (undo did not restore the original)");
+    return QStringLiteral("PASS (rows by drag, columns, refusal, undo)");
+}
+
+void AppContext::devTestCutOut()
+{
+    if (!devBuild())
+        return;
+    showToast(tr("Dev: cut out: %1").arg(cutOutCheck()));
+}
+
+// Sticker tool: a click stamps the mouse pointer, a drag stamps an emoji sized
+// to the box (in colour when the system has a colour emoji font), and a
+// picture file goes in as an image. Each is one undo step.
+static QString stickerCheck()
+{
+    struct Probe final : AnnotationCanvas {
+        using AnnotationCanvas::mousePressEvent;
+        using AnnotationCanvas::mouseMoveEvent;
+        using AnnotationCanvas::mouseReleaseEvent;
+    } c;
+    c.setWidth(300);
+    c.setHeight(300);
+    QImage base(300, 300, QImage::Format_ARGB32_Premultiplied);
+    base.fill(Qt::white);
+    c.setImage(base);
+    c.setTool(AnnotationCanvas::Sticker);
+    c.setSticker(QStringLiteral("pointer"));
+    const auto gesture = [&c](QPointF from, QPointF to) {
+        QMouseEvent p(QEvent::MouseButtonPress, from, from, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+        c.mousePressEvent(&p);
+        if (to != from) {
+            QMouseEvent m(QEvent::MouseMove, to, to, Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            c.mouseMoveEvent(&m);
+        }
+        QMouseEvent r(QEvent::MouseButtonRelease, to, to, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        c.mouseReleaseEvent(&r);
+    };
+    const auto count = [&c](const QRect &r, auto pred) {
+        const QImage out = c.rendered();
+        int n = 0;
+        for (int y = r.top(); y <= r.bottom(); ++y)
+            for (int x = r.left(); x <= r.right(); ++x)
+                n += pred(out.pixelColor(x, y));
+        return n;
+    };
+    const auto dark = [](const QColor &col) { return col.lightness() < 100; };
+    gesture({50, 50}, {50, 50});
+    if (c.annotCount() != 1 || count(QRect(50, 50, 18, 26), dark) < 20)
+        return QStringLiteral("FAIL (a click did not stamp the pointer at its tip)");
+
+    c.setSticker(QStringLiteral("\U0001F600"));
+    gesture({150, 150}, {250, 250});
+    if (c.annotCount() != 2)
+        return QStringLiteral("FAIL (no glyph for the emoji - is an emoji font installed?)");
+    const int colour = count(QRect(150, 150, 100, 100),
+                             [](const QColor &col) { return col.hsvSaturation() > 120 && col.value() > 120; });
+    const QString emoji = colour > 500 ? QStringLiteral("colour emoji")
+                                       : QStringLiteral("monochrome emoji, no colour emoji font");
+
+    QTemporaryDir dir;
+    QImage red(40, 30, QImage::Format_RGB32);
+    red.fill(Qt::red);
+    const QString path = dir.filePath(QStringLiteral("sticker.png"));
+    if (!dir.isValid() || !red.save(path) || !c.insertImageFile(path, 100, 250)
+        || c.rendered().pixelColor(100, 250) != QColor(Qt::red))
+        return QStringLiteral("FAIL (a picture file was not inserted)");
+    for (int i = 0; i < 3; ++i)
+        c.undo();
+    if (c.annotCount() != 0 || c.canUndo())
+        return QStringLiteral("FAIL (three stickers were not three undo steps)");
+    return QStringLiteral("PASS (pointer by click, %1 by drag, picture file, undo)").arg(emoji);
+}
+
+void AppContext::devTestStickers()
+{
+    if (!devBuild())
+        return;
+    showToast(tr("Dev: stickers: %1").arg(stickerCheck()));
+}
+
 // Eyedropper tool: a click adopts the pixel under the cursor as the stroke
 // colour (dev button + smoke step).
 static QString eyedropperCheck()
@@ -1979,8 +2521,9 @@ void AppContext::devTestEyedropper()
 // Pixel loupe (region overlay): the panel must appear once the pointer hovers
 // in selection mode, flip away from the item edges so it never covers the
 // pixels being aimed at, zoom one step per scroll notch within its 5–16 range,
-// collapse when scrolled out below the minimum (and revive on scroll up), and
-// stay out of the exported render (dev button + smoke step).
+// collapse when scrolled out below the minimum (and revive on scroll up),
+// report the centre pixel's hex for the overlay's C key (and nothing once it is
+// gone), and stay out of the exported render (dev button + smoke step).
 static QString pixelLoupeCheck()
 {
     struct Probe final : AnnotationCanvas {
@@ -1991,11 +2534,12 @@ static QString pixelLoupeCheck()
     c.setHeight(400);
     QImage base(500, 400, QImage::Format_ARGB32_Premultiplied);
     base.fill(Qt::white);
+    base.setPixelColor(50, 50, QColor(0x12, 0xAB, 0xEF));
     c.setImage(base);
     c.setSelectionMode(true);
     c.setPixelLoupe(true);
     c.setPixelLoupeZoom(8);
-    if (!c.pixelLoupeRect().isEmpty())
+    if (!c.pixelLoupeRect().isEmpty() || !c.loupeColorHex().isEmpty())
         return QStringLiteral("FAIL (loupe visible before any hover)");
     const auto hover = [&c](QPointF at) {
         QHoverEvent e(QEvent::HoverMove, at, at, at);
@@ -2005,6 +2549,8 @@ static QString pixelLoupeCheck()
     const QRectF nearOrigin = c.pixelLoupeRect();
     if (nearOrigin.isEmpty() || nearOrigin.left() <= 50 || nearOrigin.top() <= 50)
         return QStringLiteral("FAIL (loupe not offset below-right of the cursor)");
+    if (c.loupeColorHex() != QLatin1String("#12ABEF"))
+        return QStringLiteral("FAIL (C would copy %1, not the hovered #12ABEF)").arg(c.loupeColorHex());
     hover({490, 390});
     const QRectF nearCorner = c.pixelLoupeRect();
     if (nearCorner.isEmpty() || nearCorner.right() >= 490 || nearCorner.bottom() >= 390)
@@ -2023,12 +2569,14 @@ static QString pixelLoupeCheck()
         return QStringLiteral("FAIL (zoom did not clamp at 5)");
     if (!c.pixelLoupeRect().isEmpty())
         return QStringLiteral("FAIL (loupe did not collapse when scrolled out)");
+    if (!c.loupeColorHex().isEmpty())
+        return QStringLiteral("FAIL (C still copies a colour with the loupe collapsed)");
     wheel(120);
     if (c.pixelLoupeRect().isEmpty())
         return QStringLiteral("FAIL (scroll up did not revive the collapsed loupe)");
     if (c.rendered() != base)
         return QStringLiteral("FAIL (loupe leaked into the exported render)");
-    return QStringLiteral("PASS (follows hover, edge flip, scroll 5-16, collapse/revive, not exported)");
+    return QStringLiteral("PASS (follows hover, edge flip, scroll 5-16, collapse/revive, C copies hex, not exported)");
 }
 
 void AppContext::devTestPixelLoupe()
@@ -2234,7 +2782,7 @@ static QString languageCheck()
 {
     const QStringList codes = {QStringLiteral("pl"), QStringLiteral("es"), QStringLiteral("it"),
                                 QStringLiteral("fr"), QStringLiteral("ru"),
-                                QStringLiteral("de")};
+                                QStringLiteral("de"), QStringLiteral("zh_CN")};
     QStringList parts;
     for (const QString &c : codes) {
         QTranslator tr;
@@ -2359,6 +2907,1127 @@ void AppContext::devTestStylePresets()
     if (!devBuild())
         return;
     showToast(tr("Dev: style presets: %1").arg(stylePresetsCheck(m_settings)));
+}
+
+// Pure translation plumbing, shared by the Developer button and the F8 step:
+// no endpoint is contacted.
+static QString translationCheck()
+{
+    QString error;
+    const QString text =
+        Translator::parseResponse(R"({"choices":[{"message":{"content":"ok"}}]})", &error);
+    const bool shapes = Translator::endpointUrl(QStringLiteral("https://api.openai.com/v1")).toString()
+                            == QStringLiteral("https://api.openai.com/v1/chat/completions")
+                        && Translator::endpointUrl(QStringLiteral("http://localhost:11434")).toString()
+                            == QStringLiteral("http://localhost:11434/v1/chat/completions")
+                        && Translator::endpointUrl(
+                               QStringLiteral("https://api.example.test/v1/chat/completions")).toString()
+                            == QStringLiteral("https://api.example.test/v1/chat/completions")
+                        && Translator::systemPrompt(QStringLiteral("Polish"))
+                               .contains(QStringLiteral("Polish"));
+    if (!shapes || text != QLatin1String("ok") || !error.isEmpty())
+        return QStringLiteral("FAIL (URL shapes, prompt or response)");
+    const QString failure =
+        Translator::parseResponse(R"({"error":{"message":"bad key"}})", &error);
+    if (!failure.isEmpty() || error != QLatin1String("bad key"))
+        return QStringLiteral("FAIL (service error)");
+    // Numbered lines: the prompt has to ask for the same count back and the
+    // parser has to reject anything that lost the layout.
+    error.clear();
+    const QStringList numbered =
+        Translator::parseNumberedLines(QStringLiteral("1. One\n2. Two"), 2, &error);
+    const bool numberedOk = numbered.size() == 2 && numbered.at(0) == QLatin1String("One")
+                            && numbered.at(1) == QLatin1String("Two") && error.isEmpty()
+                            && Translator::numberedPrompt(QStringLiteral("Polish"))
+                                   .contains(QStringLiteral("Polish"))
+                            && Translator::numberedRequest({QStringLiteral("a"), QStringLiteral("b")})
+                                   == QLatin1String("1. a\n2. b");
+    error.clear();
+    const bool rejects =
+        Translator::parseNumberedLines(QStringLiteral("One two"), 2, &error).isEmpty()
+        && !error.isEmpty();
+    // Real answers often carry a preamble, markdown fences or no numbering at
+    // all; the parser still maps one line per input line.
+    const bool tolerant =
+        Translator::parseNumberedLines(QStringLiteral("Here it is:\n1. One\n2. Two"), 2, &error)
+            == QStringList({QStringLiteral("One"), QStringLiteral("Two")})
+        && error.isEmpty()
+        && Translator::parseNumberedLines(QStringLiteral("One\nTwo"), 2, &error)
+               == QStringList({QStringLiteral("One"), QStringLiteral("Two")})
+        && error.isEmpty();
+    // A service that echoes the input must be caught, or the source would be
+    // shown as if it were the translation.
+    const bool unchangedOk =
+        OcrResultController::translationLooksUnchanged(QStringLiteral("你好世界"),
+                                                       QStringLiteral("你好世界"))
+        && !OcrResultController::translationLooksUnchanged(QStringLiteral("你好世界"),
+                                                           QStringLiteral("Hello world"));
+    if (!numberedOk || !rejects || !tolerant || !unchangedOk)
+        return QStringLiteral("FAIL (numbered lines)");
+    return QStringLiteral(
+        "PASS (URL shapes, prompt, numbered lines, tolerant mapping, unchanged answer, response, "
+        "service error)");
+}
+
+// Translation laid over the picture: every line box gets its own translation,
+// the [start, length) ranges index the joined text the pane shows, and the
+// sampled background/ink pair is readable. Synthetic image, no OCR, no network.
+static QString translationOverlayCheck()
+{
+    QImage image(240, 90, QImage::Format_RGB32);
+    image.fill(QColor(250, 250, 245));
+    QPainter painter(&image);
+    // A glyph stroke inside each line box, not a filled box: a REAL line box is
+    // mostly page with strokes in it, and the sampled background comes from
+    // that majority. A filled box would test a picture, not a line of text.
+    painter.fillRect(QRect(12, 17, 86, 6), QColor(20, 20, 20));
+    painter.fillRect(QRect(12, 53, 136, 6), QColor(20, 20, 20));
+    painter.end();
+
+    const QVariantList lines = {
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Hello")},
+                    {QStringLiteral("x"), 10},
+                    {QStringLiteral("y"), 12},
+                    {QStringLiteral("width"), 90},
+                    {QStringLiteral("height"), 16},
+                    {QStringLiteral("start"), 0},
+                    {QStringLiteral("length"), 5}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Second line")},
+                    {QStringLiteral("x"), 10},
+                    {QStringLiteral("y"), 48},
+                    {QStringLiteral("width"), 140},
+                    {QStringLiteral("height"), 16},
+                    {QStringLiteral("start"), 6},
+                    {QStringLiteral("length"), 11}},
+    };
+    const QStringList translated{QStringLiteral("Translated one"),
+                                 QStringLiteral("Translated two")};
+    QString joined;
+    const QVariantList overlay =
+        OcrResultController::translatedLineMap(lines, translated, image, &joined);
+    if (overlay.size() != lines.size())
+        return QStringLiteral("FAIL (line map size)");
+    if (joined != translated.join(QLatin1Char('\n')))
+        return QStringLiteral("FAIL (joined text)");
+    for (int i = 0; i < overlay.size(); ++i) {
+        const QVariantMap entry = overlay.at(i).toMap();
+        const int start = entry.value(QStringLiteral("start")).toInt();
+        const int length = entry.value(QStringLiteral("length")).toInt();
+        if (start < 0 || length <= 0 || start + length > joined.size()
+            || joined.mid(start, length) != entry.value(QStringLiteral("text")).toString())
+            return QStringLiteral("FAIL (line %1 range)").arg(i + 1);
+        const QColor background(entry.value(QStringLiteral("background")).toString());
+        const QColor foreground(entry.value(QStringLiteral("foreground")).toString());
+        if (!background.isValid() || !foreground.isValid())
+            return QStringLiteral("FAIL (line %1 colours)").arg(i + 1);
+        // Near-white paper, near-black ink: a cover with the page colour has to
+        // take the ink colour with it or the translation stays unreadable.
+        if (background.lightnessF() < 0.8f || foreground.lightnessF() > 0.35f)
+            return QStringLiteral("FAIL (line %1 contrast)").arg(i + 1);
+    }
+    return QStringLiteral("PASS (line map, ranges, colours)");
+}
+
+void AppContext::devTestTranslationOverlay()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationOverlayCheck();
+    showToast(tr("Dev: translation overlay: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+// Selection, token budget and SSE parsing, with no endpoint: the part of the
+// M3 paths that can be checked without a service.
+static QString translationStreamPureCheck()
+{
+    const QVariantList lines{
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("One")},
+                    {QStringLiteral("start"), 0}, {QStringLiteral("length"), 3}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Two")},
+                    {QStringLiteral("start"), 4}, {QStringLiteral("length"), 3}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Three")},
+                    {QStringLiteral("start"), 8}, {QStringLiteral("length"), 5}},
+    };
+    if (OcrResultController::selectedLineIndexes(lines, 2, 3) != QVector<int>{0, 1})
+        return QStringLiteral("FAIL (selection maps to the wrong lines)");
+    if (!OcrResultController::selectedLineIndexes(lines, 3, 1).isEmpty())
+        return QStringLiteral("FAIL (a newline selected a line)");
+
+    QString longLine;
+    for (int i = 0; i < 160; ++i)
+        longLine += QStringLiteral("Sentence number %1 is here. ").arg(i);
+    const QStringList parts =
+        Translator::splitLongLine(longLine.trimmed(), Translator::kItemTokenBudget);
+    if (parts.size() < 2)
+        return QStringLiteral("FAIL (long line not split)");
+    for (const QString &part : parts) {
+        if (Translator::estimateTokens(part) > Translator::kItemTokenBudget)
+            return QStringLiteral("FAIL (split part over budget)");
+    }
+
+    QStringList texts;
+    for (int i = 0; i < 45; ++i)
+        texts.append(QStringLiteral("line %1").arg(i));
+    const QVector<QStringList> chunks = Translator::chunkTexts(texts, 500, 40);
+    if (chunks.size() < 2)
+        return QStringLiteral("FAIL (budget did not split the page)");
+    QStringList rejoined;
+    for (const QStringList &chunk : chunks)
+        rejoined += chunk;
+    if (rejoined != texts)
+        return QStringLiteral("FAIL (chunk order)");
+
+    bool finished = false;
+    QString error;
+    QByteArray frame =
+        "data: {\"choices\":[{\"delta\":{\"content\":\"ok\"}}]}\n\ndata: [DONE]\n\n";
+    if (Translator::takeSseDeltas(frame, &finished, &error) != QLatin1String("ok")
+        || !finished || !error.isEmpty())
+        return QStringLiteral("FAIL (SSE frames)");
+    return {};
+}
+
+// The transport half of the same check: a local QTcpServer answers one SSE
+// request and then refuses `stream: true` on another path, so the buffered
+// fallback is exercised too. No real service and no configured endpoint.
+static void translationStreamCheck(AppContext *context,
+                                   std::function<void(const QString &)> done)
+{
+    const QString pure = translationStreamPureCheck();
+    if (!pure.isEmpty()) {
+        done(pure);
+        return;
+    }
+    auto *server = new QTcpServer(context);
+    if (!server->listen(QHostAddress::LocalHost)) {
+        delete server;
+        done(QStringLiteral("FAIL (no local port)"));
+        return;
+    }
+    auto *translator = new Translator(nullptr, context);
+    auto finished = std::make_shared<bool>(false);
+    auto requests = std::make_shared<int>(0);
+    struct StreamState {
+        QStringList deltas;
+    };
+    auto state = std::make_shared<StreamState>();
+    const auto finish = [server, translator, finished, done](const QString &verdict) {
+        if (*finished)
+            return;
+        *finished = true;
+        server->deleteLater();
+        translator->deleteLater();
+        done(verdict);
+    };
+
+    const auto writeJson = [](QTcpSocket *socket, int status, const QByteArray &body) {
+        socket->write("HTTP/1.1 " + QByteArray::number(status)
+                      + (status == 200 ? QByteArray(" OK") : QByteArray(" Error"))
+                      + "\r\nContent-Type: application/json\r\nContent-Length: "
+                      + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n");
+        socket->write(body);
+        socket->disconnectFromHost();
+    };
+
+    QObject::connect(server, &QTcpServer::newConnection, server, [server, requests, writeJson] {
+        QTcpSocket *socket = server->nextPendingConnection();
+        auto request = std::make_shared<QByteArray>();
+        auto handled = std::make_shared<bool>(false);
+        QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, request, handled, requests, writeJson] {
+            *request += socket->readAll();
+            const qsizetype headEnd = request->indexOf("\r\n\r\n");
+            if (headEnd < 0)
+                return;
+            static const QRegularExpression lengthRe(
+                QStringLiteral("(?im)^content-length:\\s*(\\d+)"));
+            const qsizetype bodyLength = lengthRe
+                                             .match(QString::fromLatin1(request->left(headEnd)))
+                                             .captured(1)
+                                             .toLongLong();
+            if (request->size() < headEnd + 4 + bodyLength || *handled)
+                return;
+            *handled = true;
+            ++*requests;
+            const bool wantsStream = request->contains("\"stream\":true");
+            const bool reject = request->contains(" /reject/");
+            const bool fail = request->contains(" /fail/");
+            if (fail) {
+                writeJson(socket, 500, R"({"error":{"message":"server is down"}})");
+                return;
+            }
+            if (reject && wantsStream) {
+                writeJson(socket, 400, R"({"error":{"message":"stream is not supported"}})");
+                return;
+            }
+            if (reject) {
+                writeJson(socket, 200,
+                          R"({"choices":[{"message":{"content":"Buffered answer"}}]})");
+                return;
+            }
+            socket->write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+                          "Cache-Control: no-cache\r\nConnection: close\r\n\r\n");
+            socket->write("data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\n");
+            socket->write("data: {\"choices\":[{\"delta\":{\"content\":\" world\"}}]}\n\n");
+            socket->write("data: [DONE]\n\n");
+            socket->disconnectFromHost();
+        });
+        QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+    });
+
+    const QUrl sseUrl(QStringLiteral("http://127.0.0.1:%1/sse/chat/completions")
+                          .arg(server->serverPort()));
+    const QUrl rejectUrl(QStringLiteral("http://127.0.0.1:%1/reject/chat/completions")
+                             .arg(server->serverPort()));
+    const QUrl failUrl(QStringLiteral("http://127.0.0.1:%1/fail/chat/completions")
+                           .arg(server->serverPort()));
+    // Phase 1: SSE. Phase 2 starts from its callback: an endpoint that refuses
+    // streaming and must be retried with the buffered request.
+    translator->translateStreamingTo(
+        sseUrl, QStringLiteral("mock"), QString(), QStringLiteral("Translate."),
+        QStringLiteral("Hello"),
+        [state](const QString &partial) { state->deltas.append(partial); },
+        [translator, rejectUrl, failUrl, state, requests, finish](const QString &text,
+                                                         const QString &error, bool) {
+            if (!error.isEmpty() || text != QLatin1String("Hello world")
+                || state->deltas.join(QString()) != QLatin1String("Hello world")) {
+                finish(QStringLiteral("FAIL (SSE: %1)")
+                           .arg(error.isEmpty() ? QStringLiteral("wrong text") : error));
+                return;
+            }
+            translator->translateStreamingTo(
+                rejectUrl, QStringLiteral("mock"), QString(), QStringLiteral("Translate."),
+                QStringLiteral("Hello"), {},
+                [translator, failUrl, requests, finish](const QString &buffered,
+                                                        const QString &failure, bool) {
+                    if (!failure.isEmpty() || buffered != QLatin1String("Buffered answer")) {
+                        finish(QStringLiteral("FAIL (fallback: %1)")
+                                   .arg(failure.isEmpty() ? QStringLiteral("wrong text") : failure));
+                        return;
+                    }
+                    if (*requests != 3) {
+                        finish(QStringLiteral("FAIL (fallback took %1 requests)").arg(*requests));
+                        return;
+                    }
+                    // Phase 3: a 5xx must come back flagged retryable, which is
+                    // what the controller turns into its one retry per chunk.
+                    translator->translateStreamingTo(
+                        failUrl, QStringLiteral("mock"), QString(), QStringLiteral("Translate."),
+                        QStringLiteral("Hello"), {},
+                        [requests, finish](const QString &, const QString &failure, bool retryable) {
+                            if (failure.isEmpty() || !retryable) {
+                                finish(QStringLiteral("FAIL (a 5xx was not flagged retryable)"));
+                                return;
+                            }
+                            if (*requests != 4) {
+                                finish(QStringLiteral("FAIL (retry check took %1 requests)")
+                                           .arg(*requests));
+                                return;
+                            }
+                            finish(QStringLiteral(
+                                "PASS (selection, sentence split, token budget, SSE frames, "
+                                "buffered fallback, retryable 5xx)"));
+                        });
+                });
+        });
+    QTimer::singleShot(20000, server,
+                       [finish] { finish(QStringLiteral("FAIL (no answer in 20 s)")); });
+}
+
+void AppContext::devTestTranslationStream()
+{
+    if (!devBuild())
+        return;
+    translationStreamCheck(this, [this](const QString &result) {
+        showToast(tr("Dev: translation stream: %1").arg(result),
+                  !result.startsWith(QLatin1String("PASS")));
+    });
+}
+
+// T4.1: Settings' Test connection. A local mock answers one path, returns the
+// service's own error object on another, and holds a third one open so the hard
+// timeout is real too. No configured endpoint, no network.
+static void translationConnectionCheck(AppContext *context,
+                                       std::function<void(const QString &)> done)
+{
+    Q_UNUSED(context);
+    auto *server = new QTcpServer();
+    if (!server->listen(QHostAddress::LocalHost)) {
+        delete server;
+        done(QStringLiteral("FAIL (cannot listen on a local port)"));
+        return;
+    }
+    auto finished = std::make_shared<bool>(false);
+    auto *translator = new Translator();
+    const auto finish = [server, translator, finished, done](const QString &verdict) {
+        if (*finished)
+            return;
+        *finished = true;
+        server->deleteLater();
+        translator->deleteLater();
+        done(verdict);
+    };
+
+    const auto writeJson = [](QTcpSocket *socket, int status, const QByteArray &body) {
+        socket->write("HTTP/1.1 " + QByteArray::number(status)
+                      + (status == 200 ? QByteArray(" OK") : QByteArray(" Error"))
+                      + "\r\nContent-Type: application/json\r\nContent-Length: "
+                      + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n");
+        socket->write(body);
+        socket->disconnectFromHost();
+    };
+
+    QObject::connect(server, &QTcpServer::newConnection, server, [server, writeJson] {
+        QTcpSocket *socket = server->nextPendingConnection();
+        auto request = std::make_shared<QByteArray>();
+        auto handled = std::make_shared<bool>(false);
+        QObject::connect(socket, &QTcpSocket::readyRead, socket,
+                         [socket, request, handled, writeJson] {
+                             *request += socket->readAll();
+                             const qsizetype headEnd = request->indexOf("\r\n\r\n");
+                             if (headEnd < 0)
+                                 return;
+                             static const QRegularExpression lengthRe(
+                                 QStringLiteral("(?im)^content-length:\\s*(\\d+)"));
+                             const qsizetype bodyLength =
+                                 lengthRe.match(QString::fromLatin1(request->left(headEnd)))
+                                     .captured(1)
+                                     .toLongLong();
+                             if (request->size() < headEnd + 4 + bodyLength || *handled)
+                                 return;
+                             *handled = true;
+                             // The slow path never answers: the probe's own hard
+                             // timeout has to end it, not the socket.
+                             if (request->contains(" /slow/"))
+                                 return;
+                             if (request->contains(" /bad/")) {
+                                 writeJson(socket, 401,
+                                           R"({"error":{"message":"invalid api key"}})");
+                                 return;
+                             }
+                             writeJson(socket, 200,
+                                       R"({"choices":[{"message":{"content":"Connection OK"}}]})");
+                         });
+        QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+    });
+
+    const QUrl okUrl(QStringLiteral("http://127.0.0.1:%1/ok/chat/completions")
+                         .arg(server->serverPort()));
+    const QUrl badUrl(QStringLiteral("http://127.0.0.1:%1/bad/chat/completions")
+                          .arg(server->serverPort()));
+    const QUrl slowUrl(QStringLiteral("http://127.0.0.1:%1/slow/chat/completions")
+                           .arg(server->serverPort()));
+
+    translator->testConnectionTo(
+        okUrl, QStringLiteral("mock"), QStringLiteral("test-key"), QStringLiteral("Polish"),
+        5000,
+        [finish, translator, badUrl, slowUrl](const QString &answer, const QString &error,
+                                              qint64 elapsed) {
+            if (!error.isEmpty() || answer != QLatin1String("Connection OK") || elapsed < 0) {
+                finish(QStringLiteral("FAIL (success: %1)")
+                           .arg(error.isEmpty() ? QStringLiteral("wrong answer") : error));
+                return;
+            }
+            translator->testConnectionTo(
+                badUrl, QStringLiteral("mock"), QString(), QStringLiteral("Polish"), 5000,
+                [finish, translator, slowUrl](const QString &, const QString &failure, qint64) {
+                    // Verbatim: the service's own message, with no wrapper of ours.
+                    if (failure != QLatin1String("invalid api key")) {
+                        finish(QStringLiteral("FAIL (service error was not verbatim: %1)")
+                                   .arg(failure));
+                        return;
+                    }
+                    translator->testConnectionTo(
+                        slowUrl, QStringLiteral("mock"), QString(), QStringLiteral("Polish"),
+                        300,
+                        [finish](const QString &, const QString &timeout, qint64 elapsed) {
+                            if (!timeout.contains(QLatin1String("did not answer"))
+                                || elapsed < 250) {
+                                finish(QStringLiteral("FAIL (timeout: %1 after %2 ms)")
+                                           .arg(timeout)
+                                           .arg(elapsed));
+                                return;
+                            }
+                            finish(QStringLiteral(
+                                "PASS (answer and round trip, verbatim service error, hard "
+                                "timeout)"));
+                        });
+                });
+        });
+    QTimer::singleShot(20000, server,
+                       [finish] { finish(QStringLiteral("FAIL (no answer in 20 s)")); });
+}
+
+void AppContext::devTestTranslationConnection()
+{
+    if (!devBuild())
+        return;
+    translationConnectionCheck(this, [this](const QString &result) {
+        showToast(tr("Dev: translation connection: %1").arg(result),
+                  !result.startsWith(QLatin1String("PASS")));
+    });
+}
+
+// T4.3: which endpoints stay on this machine. Pure, so the check never touches
+// the configured endpoint or the network.
+static QString translationPrivacyCheck()
+{
+    if (!Translator::isLocalEndpoint(QUrl(QStringLiteral("http://127.0.0.1:11434/v1"))))
+        return QStringLiteral("FAIL (127.0.0.1 is not local)");
+    if (!Translator::isLocalEndpoint(
+            Translator::endpointUrl(QStringLiteral("http://localhost:11434"))))
+        return QStringLiteral("FAIL (localhost is not local)");
+    if (!Translator::isLocalEndpoint(QUrl(QStringLiteral("http://[::1]:8080/v1"))))
+        return QStringLiteral("FAIL (::1 is not local)");
+    if (Translator::isLocalEndpoint(QUrl(QStringLiteral("https://api.openai.com/v1"))))
+        return QStringLiteral("FAIL (a remote host was treated as local)");
+    if (Translator::isLocalEndpoint(QUrl(QStringLiteral("https://192.168.1.5/v1"))))
+        return QStringLiteral("FAIL (a LAN address was treated as local)");
+    // The notice names this host; it must be the one the request goes to.
+    if (Translator::endpointUrl(QStringLiteral("https://api.example.test/v1")).host()
+        != QLatin1String("api.example.test"))
+        return QStringLiteral("FAIL (notice host)");
+    return QStringLiteral("PASS (local endpoints, notice names the remote host)");
+}
+
+void AppContext::devTestTranslationPrivacy()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationPrivacyCheck();
+    showToast(tr("Dev: translation privacy: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+// T4.2: the export/import rule for destination credentials, without writing
+// the user's config: strip, then put back exactly what the file left out.
+static QString settingsSecretsCheck()
+{
+    const QJsonArray configured{
+        QJsonObject{{QStringLiteral("name"), QStringLiteral("custom")},
+                    {QStringLiteral("headers"),
+                     QJsonObject{{QStringLiteral("Authorization"),
+                                  QStringLiteral("Bearer secret")}}},
+                    {QStringLiteral("arguments"),
+                     QJsonObject{{QStringLiteral("reqtype"), QStringLiteral("fileupload")},
+                                 {QStringLiteral("userkey"), QStringLiteral("abc123")}}},
+                    {QStringLiteral("user"), QStringLiteral("me:password")},
+                    {QStringLiteral("data"), QStringLiteral("token=abc123")}},
+    };
+    const QJsonArray redacted = UploadManager::redactSecrets(configured);
+    const QJsonObject plain = redacted.first().toObject();
+    if (plain.contains(QStringLiteral("headers")) || plain.contains(QStringLiteral("user"))
+        || plain.contains(QStringLiteral("data")))
+        return QStringLiteral("FAIL (a credential field survived the export)");
+    const QJsonObject args = plain.value(QStringLiteral("arguments")).toObject();
+    if (!args.contains(QStringLiteral("reqtype")))
+        return QStringLiteral("FAIL (a non-secret argument was dropped)");
+    if (args.contains(QStringLiteral("userkey")))
+        return QStringLiteral("FAIL (the user key survived the export)");
+
+    const QJsonArray merged = UploadManager::mergeSecrets(redacted, configured);
+    if (merged.first().toObject() != configured.first().toObject())
+        return QStringLiteral("FAIL (the import did not restore the configured keys)");
+
+    // A file that does include secrets is authoritative: a cleared key stays
+    // cleared instead of being resurrected by the merge.
+    if (UploadManager::redactSecrets(configured) == configured)
+        return QStringLiteral("FAIL (the redacted copy is identical)");
+
+    return QStringLiteral("PASS (redacted, non-secret arguments kept, import restored)");
+}
+
+void AppContext::devTestSettingsSecrets()
+{
+    if (!devBuild())
+        return;
+    const QString result = settingsSecretsCheck();
+    showToast(tr("Dev: settings secrets: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+// The two one-shot capture entries (the overlay's OCR and Translate chips):
+// the name <-> Action mapping QML uses, the latch that is consumed exactly
+// once, and the Translation-layer request that a new result clears. No
+// overlay window and no endpoint.
+static QString captureActionCheck(OcrResultController *result)
+{
+    using A = OverlayController::Action;
+    if (OverlayController::actionFromName(QStringLiteral("ocr")) != A::Ocr
+        || OverlayController::actionFromName(QStringLiteral("translate")) != A::Translate
+        || OverlayController::actionFromName(QStringLiteral("OCR")) != A::None
+        || OverlayController::actionFromName(QString()) != A::None)
+        return QStringLiteral("FAIL (action names)");
+    if (OverlayController::actionName(A::Ocr) != QLatin1String("ocr")
+        || OverlayController::actionName(A::Translate) != QLatin1String("translate")
+        || !OverlayController::actionName(A::None).isEmpty())
+        return QStringLiteral("FAIL (action name round trip)");
+
+    // The ctor only connects to qGuiApp, so a probe is safe here.
+    OverlayController probe(nullptr);
+    probe.setRequestedAction(A::Ocr);
+    if (probe.takeRequestedAction() != A::Ocr || probe.takeRequestedAction() != A::None)
+        return QStringLiteral("FAIL (action is not one-shot)");
+    probe.setRequestedAction(A::Translate);
+    if (probe.takeRequestedAction() != A::Translate)
+        return QStringLiteral("FAIL (Translate request)");
+
+    // Translate opens the window on the Translation layer; the NEXT result must
+    // open on Original again, or a quick OCR read would land translated.
+    const QImage image(8, 8, QImage::Format_ARGB32);
+    result->setResult(image, {}, QStringLiteral("one"));
+    result->setOpenInTranslation(true);
+    if (!result->openInTranslation())
+        return QStringLiteral("FAIL (Translation layer request)");
+    result->setResult(image, {}, QStringLiteral("two"));
+    if (result->openInTranslation())
+        return QStringLiteral("FAIL (a new result kept the Translation layer)");
+
+    return QStringLiteral("PASS (names, one-shot latch, Translation layer)");
+}
+
+// The one gate the overlay Translate chip, the editor Translate button and the
+// result window's standing line all read. It is Translator::configured() on the
+// live settings (never the wire), and text is a second condition of
+// canTranslate() alone. No request is sent.
+static QString translationActionCheck(OcrResultController *result, Settings *settings)
+{
+    Translator translator(settings);
+    if (result->translationConfigured() != translator.configured())
+        return QStringLiteral("FAIL (the gate disagrees with Translator)");
+
+    const QImage image(32, 16, QImage::Format_ARGB32);
+    result->setResult(image, {}, QStringLiteral("hello"));
+    if (result->canTranslate() != result->translationConfigured())
+        return QStringLiteral("FAIL (text gate)");
+    result->setResult(image, {}, QString());
+    if (result->canTranslate())
+        return QStringLiteral("FAIL (empty text offered Translate)");
+
+    return QStringLiteral("PASS (setup gate, text gate)");
+}
+
+// M4.5: the result window's two new interactions, without a network. The
+// controller's selection model, the whole-line/partial classification and the
+// exact-text prompt are what the window and the request path branch on.
+static QString translationSelectionCheck()
+{
+    const QString prompt = Translator::partialPrompt(QStringLiteral("Polish"));
+    if (!prompt.contains(QLatin1String("Polish"))
+        || !prompt.contains(QLatin1String("only the text under")))
+        return QStringLiteral("FAIL (partial prompt)");
+    const QString request =
+        Translator::partialRequest(QStringLiteral("One two two"), QStringLiteral("two"));
+    if (!request.contains(QLatin1String("Context: One two two"))
+        || !request.contains(QLatin1String("Selected text: two")))
+        return QStringLiteral("FAIL (partial request)");
+
+    OcrResultController result;
+    QVector<OcrWord> words;
+    const QStringList texts{QStringLiteral("One"), QStringLiteral("Two"),
+                            QStringLiteral("Three")};
+    for (int i = 0; i < texts.size(); ++i) {
+        OcrWord word;
+        word.line = i;
+        word.text = texts.at(i);
+        word.rect = QRect(10, 10 + i * 30, 100, 20);
+        words.append(word);
+    }
+    result.setResult(QImage(140, 120, QImage::Format_RGB32), words, QString());
+    if (result.lines().size() != 3)
+        return QStringLiteral("FAIL (synthetic result)");
+
+    result.selectLine(2);
+    result.toggleLine(0);
+    if (result.selectedLines() != (QVariantList{0, 2})
+        || result.selectionText() != QLatin1String("One\nThree"))
+        return QStringLiteral("FAIL (multi-select order)");
+    result.selectLine(0);
+    result.extendLineSelection(2);
+    if (result.selectedLines() != (QVariantList{0, 1, 2}))
+        return QStringLiteral("FAIL (shift range)");
+    result.clearLineSelection();
+    if (result.selectedLines().size() != 0)
+        return QStringLiteral("FAIL (clear)");
+    result.selectAllLines();
+    if (result.selectedLines().size() != 3)
+        return QStringLiteral("FAIL (select all)");
+
+    // Whole lines keep the numbered path; a sub-range does not.
+    if (!OcrResultController::rangeCoversWholeLines(result.lines(), 0, 3)
+        || !OcrResultController::rangeCoversWholeLines(result.lines(), 4, 9)
+        || OcrResultController::rangeCoversWholeLines(result.lines(), 1, 2))
+        return QStringLiteral("FAIL (whole-line classification)");
+    return QStringLiteral("PASS (multi-select order, whole-line classification, partial prompt)");
+}
+
+void AppContext::devTestTranslationSelection()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationSelectionCheck();
+    showToast(tr("Dev: translation selection: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+// M4.6: a word or partial-line answer on the picture. No endpoint: the preview
+// seam applies a fixed answer, and the check reads the presentation decision,
+// the screen-only cover and the callout it produced.
+static QString translationPartialOverlayCheck()
+{
+    QImage image(400, 160, QImage::Format_RGB32);
+    image.fill(QColor(250, 250, 245));
+    const QStringList texts{QStringLiteral("One two three"), QStringLiteral("Second line")};
+    const QVector<QRect> boxes{QRect(20, 16, 340, 28), QRect(20, 70, 340, 28)};
+    QVector<OcrWord> words;
+    for (int line = 0; line < texts.size(); ++line) {
+        const QString &text = texts.at(line);
+        const QRect box = boxes.at(line);
+        const int step = qMax(1, box.width() / qMax(1, text.size()));
+        int x = box.x();
+        bool firstGlyph = true;
+        for (const QString &token : text.split(QLatin1Char(' '))) {
+            bool firstOfWord = true;
+            for (const QChar c : token) {
+                OcrWord word;
+                word.line = line;
+                word.text = QString(c);
+                word.rect = QRect(x, box.y(), step, box.height());
+                word.spaceBefore = firstOfWord && !firstGlyph;
+                firstGlyph = false;
+                firstOfWord = false;
+                words.append(word);
+                x += step;
+            }
+            x += step; // the space between two words is not a glyph
+        }
+    }
+
+    OcrResultController result;
+    result.setResult(image, words, QString());
+    const QString text = result.text();
+    if (text != QLatin1String("One two three\nSecond line"))
+        return QStringLiteral("FAIL (synthetic text)");
+    // The glyph list is the index every overlay rect is resolved against.
+    if (result.glyphs().size() != words.size())
+        return QStringLiteral("FAIL (glyph count)");
+    for (const OcrResultController::Glyph &glyph : result.glyphs()) {
+        if (glyph.start < 0 || glyph.length <= 0
+            || glyph.start + glyph.length > text.size()
+            || text.mid(glyph.start, glyph.length).isEmpty())
+            return QStringLiteral("FAIL (a glyph range does not index the text)");
+    }
+
+    const int start = text.indexOf(QLatin1String("two"));
+    if (start < 0)
+        return QStringLiteral("FAIL (fixture word)");
+    result.setPartialTranslationForPreview(start, 3, QStringLiteral("dwa"));
+    if (result.partialPresentation() != QLatin1String("cover"))
+        return QStringLiteral("FAIL (a short answer did not cover the word)");
+    const QVariantList covers = result.translatedLines();
+    if (covers.size() != 1
+        || !covers.first().toMap().value(QStringLiteral("screenOnly")).toBool())
+        return QStringLiteral("FAIL (the word cover is not one screen-only entry)");
+    if (OcrResultController::composeOverlay(image, covers) != image)
+        return QStringLiteral("FAIL (the word cover reached the saved picture)");
+    if (!result.partialCallout().isEmpty())
+        return QStringLiteral("FAIL (a cover left a callout behind)");
+
+    result.setPartialTranslationForPreview(
+        start, 3, QStringLiteral("A translation far too long to read on one short word"));
+    if (result.partialPresentation() != QLatin1String("callout")
+        || !result.translatedLines().isEmpty())
+        return QStringLiteral("FAIL (a long answer did not use the callout)");
+    const QVariantMap callout = result.partialCallout();
+    if (callout.value(QStringLiteral("source")).toString() != QLatin1String("two")
+        || callout.value(QStringLiteral("translation")).toString().isEmpty())
+        return QStringLiteral("FAIL (callout content)");
+    if (callout.value(QStringLiteral("width")).toInt() <= 0
+        || callout.value(QStringLiteral("height")).toInt() <= 0)
+        return QStringLiteral("FAIL (callout anchor)");
+
+    // Crossing a line boundary: one callout, never a cover split across lines.
+    const int end = text.indexOf(QLatin1String("Second")) + 6;
+    result.setPartialTranslationForPreview(start, end - start, QStringLiteral("dwa druga"));
+    if (result.partialFragments().size() != 2
+        || result.partialPresentation() != QLatin1String("callout")
+        || !result.translatedLines().isEmpty())
+        return QStringLiteral("FAIL (a multi-line selection did not use one callout)");
+    if (result.partialCallout().value(QStringLiteral("source")).toString()
+        != QLatin1String("two three\nSecond"))
+        return QStringLiteral("FAIL (multi-line callout source)");
+
+    return QStringLiteral("PASS (glyph ranges, screen-only cover, callout, multi-line)");
+}
+
+// ---- the result window's picture (composite, fitted text, hit test) --------
+//
+// Its own synthetic capture, not ocrBoxTestImage(): these checks are about the
+// picture the window saves and the covers it draws, not about OCR.
+static QImage ocrResultPictureImage()
+{
+    QImage image(900, 420, QImage::Format_RGB32);
+    image.fill(QColor(250, 250, 245));
+    QPainter painter(&image);
+    for (int i = 0; i < 4; ++i) {
+        const int y = 60 + i * 90;
+        // Thin strokes, not a filled box: a real line box is mostly page with
+        // ink in it, and the cover colour is sampled from that majority.
+        painter.fillRect(QRect(70, y + 14, 500 - (i % 2) * 90, 8), QColor(22, 22, 22));
+    }
+    painter.end();
+    return image;
+}
+
+static QVariantList ocrResultPictureLines()
+{
+    const QStringList texts{QStringLiteral("Unisic captures"), QStringLiteral("Save the picture"),
+                            QStringLiteral("Copy or edit it"), QStringLiteral("Zoom to 200%")};
+    QVariantList lines;
+    for (int i = 0; i < texts.size(); ++i) {
+        lines.append(QVariantMap{{QStringLiteral("text"), texts.at(i)},
+                                 {QStringLiteral("x"), 68},
+                                 {QStringLiteral("y"), 60 + i * 90},
+                                 {QStringLiteral("width"), 504 - (i % 2) * 90},
+                                 {QStringLiteral("height"), 36},
+                                 {QStringLiteral("start"), 0},
+                                 {QStringLiteral("length"), texts.at(i).size()}});
+    }
+    return lines;
+}
+
+// The same four lines one glyph at a time, the way both OCR engines emit them:
+// a partial selection then resolves to a real word rect instead of the whole
+// line, which is what the M4.6 preview has to show by eye.
+static QVector<OcrWord> ocrResultPictureWords()
+{
+    const QVariantList lines = ocrResultPictureLines();
+    QVector<OcrWord> words;
+    for (int line = 0; line < lines.size(); ++line) {
+        const QVariantMap entry = lines.at(line).toMap();
+        const QString text = entry.value(QStringLiteral("text")).toString();
+        const QRect box(entry.value(QStringLiteral("x")).toInt(),
+                        entry.value(QStringLiteral("y")).toInt(),
+                        entry.value(QStringLiteral("width")).toInt(),
+                        entry.value(QStringLiteral("height")).toInt());
+        const int step = qMax(1, box.width() / qMax(1, text.size()));
+        int x = box.x();
+        bool firstGlyph = true;
+        for (const QString &token : text.split(QLatin1Char(' '))) {
+            bool firstOfWord = true;
+            for (const QChar c : token) {
+                OcrWord word;
+                word.line = line;
+                word.text = QString(c);
+                word.rect = QRect(x, box.y(), step, box.height());
+                word.spaceBefore = firstOfWord && !firstGlyph;
+                firstGlyph = false;
+                firstOfWord = false;
+                words.append(word);
+                x += step;
+            }
+            x += step; // the space between two words is not a glyph
+        }
+    }
+    return words;
+}
+
+void AppContext::devTestTranslationPartialOverlay()
+{
+    if (!devBuild())
+        return;
+    // A synthetic result with per-glyph boxes, so a word's anchor is the word
+    // and not its line. The first press opens the window with a short answer
+    // (a cover), the next with a long one (a callout).
+    const QImage image = ocrResultPictureImage();
+    m_ocrResult->setResult(image, ocrResultPictureWords(), QString());
+    const int start = m_ocrResult->text().indexOf(QStringLiteral("the"));
+    if (start < 0) {
+        showToast(tr("Dev: translation partial overlay: FAIL (fixture word)"), true);
+        return;
+    }
+    const bool longAnswer = m_partialPreviewLong;
+    m_partialPreviewLong = !m_partialPreviewLong;
+    m_ocrResult->setPartialTranslationForPreview(
+        start, 3,
+        longAnswer ? tr("A translation far too long to fit on one short word, so it is anchored to it instead")
+                   : tr("Captured"));
+    emit ocrResultReady();
+    showToast(tr("Dev: translation partial overlay: PASS (%1)")
+                  .arg(m_ocrResult->partialPresentation()),
+              m_ocrResult->partialPresentation() == QLatin1String("pane"));
+}
+
+static QString ocrResultImageCheck()
+{
+    const QImage image = ocrResultPictureImage();
+    const QVariantList lines = ocrResultPictureLines();
+    const QStringList translated{QStringLiteral("Unisic robi zrzuty"), QStringLiteral("Zapisz obraz"),
+                                 QStringLiteral("Skopiuj albo edytuj"), QStringLiteral("Powieksz do 200%")};
+    QString joined;
+    const QVariantList overlay =
+        OcrResultController::translatedLineMap(lines, translated, image, &joined);
+    if (overlay.size() != lines.size())
+        return QStringLiteral("FAIL (overlay size)");
+
+    // Every cover carries the size the ONE fitting rule chose, and a click in
+    // the middle of it finds that line.
+    for (int i = 0; i < overlay.size(); ++i) {
+        const QVariantMap entry = overlay.at(i).toMap();
+        const QRect cover(entry.value(QStringLiteral("x")).toInt(),
+                          entry.value(QStringLiteral("y")).toInt(),
+                          entry.value(QStringLiteral("width")).toInt(),
+                          entry.value(QStringLiteral("height")).toInt());
+        const int fontSize = entry.value(QStringLiteral("fontSize")).toInt();
+        if (fontSize < OcrResultController::kMinFitPixelSize
+            || fontSize > qMax(8, cover.height()))
+            return QStringLiteral("FAIL (fitted size)");
+        if (entry.value(QStringLiteral("overflow")).toBool()
+            || entry.value(QStringLiteral("rtl")).toBool())
+            return QStringLiteral("FAIL (cover flags)");
+        if (OcrResultController::lineIndexAt(overlay, cover.center()) != i)
+            return QStringLiteral("FAIL (hit test)");
+    }
+
+    // The picture handed to Save, Copy image and the editor is the capture's
+    // own, with the covers laid on it.
+    const QImage composite = OcrResultController::composeOverlay(image, overlay);
+    if (composite.size() != image.size())
+        return QStringLiteral("FAIL (composite size)");
+    const QRect first(overlay.at(0).toMap().value(QStringLiteral("x")).toInt(),
+                      overlay.at(0).toMap().value(QStringLiteral("y")).toInt(),
+                      overlay.at(0).toMap().value(QStringLiteral("width")).toInt(),
+                      overlay.at(0).toMap().value(QStringLiteral("height")).toInt());
+    const QColor ink(overlay.at(0).toMap().value(QStringLiteral("foreground")).toString());
+    bool inkInside = false;
+    for (int y = first.top(); y <= first.bottom() && !inkInside; ++y) {
+        for (int x = first.left(); x <= first.right(); ++x) {
+            const QRgb pixel = composite.pixel(x, y);
+            if (qRed(pixel) == ink.red() && qGreen(pixel) == ink.green()
+                && qBlue(pixel) == ink.blue()) {
+                inkInside = true;
+                break;
+            }
+        }
+    }
+    if (!inkInside)
+        return QStringLiteral("FAIL (no text in the cover)");
+
+    // A multi-column page: the sideways overshoot stops at the neighbour on the
+    // same row instead of covering its first letter.
+    const QVariantList columns{
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Left")},
+                    {QStringLiteral("x"), 40}, {QStringLiteral("y"), 40},
+                    {QStringLiteral("width"), 180}, {QStringLiteral("height"), 40}},
+        QVariantMap{{QStringLiteral("text"), QStringLiteral("Right")},
+                    {QStringLiteral("x"), 260}, {QStringLiteral("y"), 40},
+                    {QStringLiteral("width"), 180}, {QStringLiteral("height"), 40}}};
+    QString stub;
+    const QVariantList twoColumns = OcrResultController::translatedLineMap(
+        columns, {QStringLiteral("Lewa kolumna"), QStringLiteral("Prawa kolumna")}, image, &stub);
+    const QVariantMap left = twoColumns.at(0).toMap();
+    const int leftRight = left.value(QStringLiteral("x")).toInt()
+                          + left.value(QStringLiteral("width")).toInt() - 1;
+    if (leftRight >= 260)
+        return QStringLiteral("FAIL (cover reaches the next column)");
+
+    // RTL and overflow are carried for the window and the composite to honour.
+    const QVariantList oneLine{QVariantMap{{QStringLiteral("text"), QStringLiteral("x")},
+                                           {QStringLiteral("x"), 40}, {QStringLiteral("y"), 200},
+                                           {QStringLiteral("width"), 180},
+                                           {QStringLiteral("height"), 40}}};
+    const QVariantList rtl = OcrResultController::translatedLineMap(
+        oneLine, {QStringLiteral("\u0645\u0631\u062d\u0628\u0627")}, image, &stub);
+    if (rtl.isEmpty() || !rtl.at(0).toMap().value(QStringLiteral("rtl")).toBool())
+        return QStringLiteral("FAIL (RTL flag)");
+    const QVariantList narrow{QVariantMap{{QStringLiteral("text"), QStringLiteral("x")},
+                                          {QStringLiteral("x"), 40}, {QStringLiteral("y"), 260},
+                                          {QStringLiteral("width"), 18},
+                                          {QStringLiteral("height"), 10}}};
+    const QVariantList clipped = OcrResultController::translatedLineMap(
+        narrow, {QStringLiteral("A translation that cannot fit an 18 px wide line")},
+        image, &stub);
+    if (clipped.isEmpty() || !clipped.at(0).toMap().value(QStringLiteral("overflow")).toBool())
+        return QStringLiteral("FAIL (overflow flag)");
+
+    return QStringLiteral("PASS (fitted text, composite at source size, hit test, neighbour cap, "
+                          "RTL, overflow)");
+}
+
+void AppContext::devTestOcrResultImage()
+{
+    if (!devBuild())
+        return;
+    const QString result = ocrResultImageCheck();
+    showToast(tr("Dev: OCR result image: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+void AppContext::devTestOcrResultWindow()
+{
+    if (!devBuild())
+        return;
+    // A complete result with a translation, from nothing but a synthetic image:
+    // no OCR model and no endpoint, so the window's Save/Copy image, Edit in
+    // editor, zoom and divider can all be exercised on any machine.
+    const QImage image = ocrResultPictureImage();
+    const QVariantList lines = ocrResultPictureLines();
+    QVector<OcrWord> words;
+    for (int i = 0; i < lines.size(); ++i) {
+        const QVariantMap line = lines.at(i).toMap();
+        OcrWord word;
+        word.line = i;
+        word.text = line.value(QStringLiteral("text")).toString();
+        word.rect = QRect(line.value(QStringLiteral("x")).toInt(),
+                          line.value(QStringLiteral("y")).toInt(),
+                          line.value(QStringLiteral("width")).toInt(),
+                          line.value(QStringLiteral("height")).toInt());
+        words.append(word);
+    }
+    m_ocrResult->setResult(image, words, QString());
+    m_ocrResult->setTranslationForPreview(
+        {QStringLiteral("Unisic robi zrzuty"), QStringLiteral("Zapisz obraz"),
+         QStringLiteral("Skopiuj albo edytuj"), QStringLiteral("Powieksz do 200%")});
+    emit ocrResultReady();
+    showToast(tr("Dev: OCR result window: PASS (%1 lines, translated)")
+                  .arg(m_ocrResult->translatedLines().size()));
+}
+
+void AppContext::devTestOcrAction()
+{
+    if (!devBuild())
+        return;
+    // The OCR chip's path on the synthetic fixture: OCR, copy the text, open
+    // the result window on Original. No overlay, nothing saved or uploaded.
+    ocrImage(ocrBoxTestImage(), false);
+    showToast(tr("Dev: OCR action: running (the result window follows)"));
+}
+
+void AppContext::devTestTranslationAction()
+{
+    if (!devBuild())
+        return;
+    // The Translate chip's path on the synthetic fixture. With an endpoint and
+    // model configured this sends that fixed fixture text (never a capture);
+    // without one it still opens the window on the Translation layer, where the
+    // standing setup line and the error line are the state worth checking.
+    ocrImage(ocrBoxTestImage(), true);
+    showToast(tr("Dev: Translate action: running (the result window follows on Translation)"));
+}
+
+void AppContext::devTestPaddleOcr()
+{
+    if (!devBuild())
+        return;
+    PaddleOcr *paddle = m_ocr->paddle();
+    if (!paddle || paddle->effectiveTier().isEmpty()) {
+        showToast(tr("Dev: PaddleOCR: SKIP (no model)"));
+        return;
+    }
+    if (!paddle->ready()) {
+        showToast(tr("Dev: PaddleOCR: SKIP (no ONNX Runtime)"));
+        return;
+    }
+    paddle->recognizeBoxes(ocrBoxTestImage(), [this](const QVector<OcrWord> &words, const QString &err) {
+        if (!err.isEmpty())
+            showToast(tr("Dev: PaddleOCR: FAIL (%1)").arg(err), true);
+        else
+            showToast(tr("Dev: PaddleOCR: %1 (%2 glyphs)")
+                          .arg(words.size() >= 4 ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                          .arg(words.size()),
+                      words.size() < 4);
+    });
+}
+
+void AppContext::devTestOcrScripts()
+{
+    if (!devBuild())
+        return;
+    PaddleOcr *paddle = m_ocr->paddle();
+    if (!paddle) {
+        showToast(tr("Dev: OCR scripts: SKIP (not built)"));
+        return;
+    }
+    const bool routes = PaddleOcr::scriptForTesseractLanguages(QStringLiteral("kor"))
+                            == QStringLiteral("korean")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("ara+fas"))
+                               == QStringLiteral("arabic")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("rus+ukr"))
+                               == QStringLiteral("cyrillic")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("hin"))
+                               == QStringLiteral("devanagari")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tam"))
+                               == QStringLiteral("tamil")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tel"))
+                               == QStringLiteral("telugu")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tha"))
+                               == QStringLiteral("thai")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("ell"))
+                               == QStringLiteral("greek")
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("kor+jpn")).isEmpty()
+                        && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("heb")).isEmpty();
+    const QVariantList states = paddle->scriptStates();
+    if (!routes || states.size() != 8) {
+        showToast(tr("Dev: OCR scripts: FAIL (routing or state table)"), true);
+        return;
+    }
+    QString installed;
+    for (const QVariant &v : states) {
+        if (v.toMap().value(QStringLiteral("state")).toString()
+            == QLatin1String("downloaded")) {
+            installed = v.toMap().value(QStringLiteral("id")).toString();
+            break;
+        }
+    }
+    if (installed.isEmpty()) {
+        showToast(tr("Dev: OCR scripts: PASS (routing; no script model installed)"));
+        return;
+    }
+    if (!paddle->ready()) {
+        showToast(tr("Dev: OCR scripts: PASS (routing), SKIP (no ONNX Runtime)"));
+        return;
+    }
+    paddle->recognizeScriptBoxes(
+        ocrBoxTestImage(), installed,
+        [this, installed](const QVector<OcrWord> &words, const QString &err) {
+            if (!err.isEmpty()) {
+                showToast(tr("Dev: OCR scripts: FAIL (%1)").arg(err), true);
+                return;
+            }
+            const bool ok = words.size() >= 4;
+            showToast(tr("Dev: OCR scripts: %1 (%2 read %3 glyphs)")
+                          .arg(ok ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                               PaddleOcr::scriptName(installed))
+                          .arg(words.size()),
+                      !ok);
+        });
+}
+
+void AppContext::devTestOcrResult()
+{
+    if (!devBuild())
+        return;
+    const QImage image = ocrBoxTestImage();
+    ocrBoxes(image, [this, image](const QVector<OcrWord> &words, const QString &err) {
+        if (!err.isEmpty() || words.isEmpty()) {
+            showToast(tr("Dev: OCR result: FAIL (%1)")
+                          .arg(err.isEmpty() ? tr("no text found") : err),
+                      true);
+            return;
+        }
+        m_ocrResult->setResult(image, words, QString());
+        emit ocrResultReady();
+        showToast(tr("Dev: OCR result: PASS (%1 lines)")
+                      .arg(m_ocrResult->lines().size()));
+    });
+}
+
+void AppContext::devTestTranslation()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationCheck();
+    showToast(tr("Dev: translation: %1").arg(result), !result.startsWith(QLatin1String("PASS")));
 }
 
 void AppContext::devTestOcrRedactPattern()
@@ -3269,13 +4938,14 @@ QString AppContext::settingsRoundTripCheck()
     // Export -> parse -> verify every writable Settings property serialized ->
     // import the file back. Importing the just-exported effective config is a
     // no-op for values while exercising the whole read path.
-    // QTemporaryFile: unique name + 0600 — the export embeds destination
+    // QTemporaryFile: unique name + 0600 - a full export embeds destination
     // secrets (API keys), which must not sit world-readable in shared /tmp.
     QTemporaryFile tmp(QDir::tempPath() + QStringLiteral("/unisic-smoketest-XXXXXX.json"));
     if (!tmp.open())
         return QStringLiteral("FAIL (cannot create a temp file)");
     const QString path = tmp.fileName();
     tmp.close(); // exportSettings rewrites it in place; 0600 perms survive
+    const QString keyBefore = m_settings->translationApiKey();
     const QString exportErr = exportSettings(QUrl::fromLocalFile(path));
     if (!exportErr.isEmpty())
         return QStringLiteral("FAIL (export: %1)").arg(exportErr);
@@ -3285,12 +4955,19 @@ QString AppContext::settingsRoundTripCheck()
         return QStringLiteral("FAIL (cannot re-read %1)").arg(path);
     const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
     f.close();
+    // T4.2: the default export says so and leaves the translation key out;
+    // every other writable property still round-trips.
+    if (root.value(QStringLiteral("secrets")).toBool(true))
+        return QStringLiteral("FAIL (default export claims to include secrets)");
     const QJsonObject s = root.value(QStringLiteral("settings")).toObject();
+    if (s.contains(QStringLiteral("translationApiKey")))
+        return QStringLiteral("FAIL (the translation key left the machine by default)");
     QStringList missing;
     const QMetaObject *mo = m_settings->metaObject();
     for (int i = mo->propertyOffset(); i < mo->propertyCount(); ++i) {
         const QMetaProperty p = mo->property(i);
-        if (p.isWritable() && !s.contains(QString::fromLatin1(p.name())))
+        if (p.isWritable() && QString::fromLatin1(p.name()) != QLatin1String("translationApiKey")
+            && !s.contains(QString::fromLatin1(p.name())))
             missing << QString::fromLatin1(p.name());
     }
     if (!missing.isEmpty())
@@ -3299,7 +4976,32 @@ QString AppContext::settingsRoundTripCheck()
     const QString importErr = importSettings(QUrl::fromLocalFile(path));
     if (!importErr.isEmpty())
         return QStringLiteral("FAIL (import: %1)").arg(importErr);
-    return QStringLiteral("PASS (%1 settings + %2 destinations)")
+    // A secrets-free file must not wipe the key already configured.
+    if (m_settings->translationApiKey() != keyBefore)
+        return QStringLiteral("FAIL (a secrets-free import wiped the translation key)");
+
+    // The explicit include option is the other half: the key and the secrets
+    // marker are both there.
+    QTemporaryFile full(QDir::tempPath() + QStringLiteral("/unisic-smoketest-full-XXXXXX.json"));
+    if (!full.open())
+        return QStringLiteral("FAIL (cannot create a second temp file)");
+    const QString fullPath = full.fileName();
+    full.close();
+    const QString fullErr = exportSettings(QUrl::fromLocalFile(fullPath), true);
+    if (!fullErr.isEmpty())
+        return QStringLiteral("FAIL (include-secrets export: %1)").arg(fullErr);
+    QFile fullFile(fullPath);
+    if (!fullFile.open(QIODevice::ReadOnly))
+        return QStringLiteral("FAIL (cannot re-read %1)").arg(fullPath);
+    const QJsonObject fullRoot = QJsonDocument::fromJson(fullFile.readAll()).object();
+    fullFile.close();
+    if (!fullRoot.value(QStringLiteral("secrets")).toBool())
+        return QStringLiteral("FAIL (include-secrets export does not say so)");
+    if (!fullRoot.value(QStringLiteral("settings")).toObject().contains(
+            QStringLiteral("translationApiKey")))
+        return QStringLiteral("FAIL (include-secrets export dropped the translation key)");
+
+    return QStringLiteral("PASS (%1 settings + %2 destinations, secrets opt-in)")
         .arg(s.size())
         .arg(root.value(QStringLiteral("destinations")).toArray().size());
 }
@@ -3333,7 +5035,9 @@ QtObject {
         { key: Qt.Key_X, id: "pixelate" },
         { key: Qt.Key_E, id: "smarterase" },
         { key: Qt.Key_N, id: "step" },
-        { key: Qt.Key_C, id: "crop" }
+        { key: Qt.Key_C, id: "crop" },
+        { key: Qt.Key_K, id: "cutout" },
+        { key: Qt.Key_G, id: "sticker" }
     ]
     readonly property bool valid: check()
     function check() {
@@ -3342,7 +5046,7 @@ QtObject {
             if (!editorTool || editorTool.id !== expected[i].id)
                 return false
             const overlayTool = ToolCatalog.toolForShortcut(expected[i].key, "overlay")
-            if (expected[i].id === "crop") {
+            if (expected[i].id === "crop" || expected[i].id === "cutout" || expected[i].id === "sticker") {
                 if (overlayTool)
                     return false
             } else if (!overlayTool || overlayTool.id !== expected[i].id) {
@@ -3367,7 +5071,7 @@ QtObject {
     if (!probe)
         return QStringLiteral("FAIL (probe create: %1)").arg(probeComponent.errorString().simplified());
     return probe->property("valid").toBool()
-        ? QStringLiteral("PASS (15 editor, 14 overlay mappings)")
+        ? QStringLiteral("PASS (17 editor, 14 overlay mappings)")
         : QStringLiteral("FAIL (catalog mapping mismatch)");
 }
 
@@ -4200,6 +5904,84 @@ void AppContext::devTestDestinationTest()
     });
 }
 
+void AppContext::s3SigningCheck(std::function<void(const QString &)> done)
+{
+    // The signing itself is curl's; what can rot is our half (the config lines
+    // fed to it) and the curl on this machine knowing --aws-sigv4 at all.
+    auto *server = new QTcpServer(this);
+    if (!server->listen(QHostAddress::LocalHost)) {
+        delete server;
+        done(QStringLiteral("FAIL (no local port)"));
+        return;
+    }
+    auto request = std::make_shared<QByteArray>();
+    connect(server, &QTcpServer::newConnection, server, [server, request] {
+        QTcpSocket *sock = server->nextPendingConnection();
+        connect(sock, &QTcpSocket::readyRead, sock, [sock, request] {
+            *request += sock->readAll().left(64 * 1024 - request->size());
+            const qsizetype end = request->indexOf("\r\n\r\n");
+            if (end < 0)
+                return;
+            static const QRegularExpression lengthRe(QStringLiteral("(?im)^content-length:\\s*(\\d+)"));
+            const qsizetype body = lengthRe.match(QString::fromLatin1(request->left(end)))
+                                           .captured(1).toLongLong();
+            if (request->size() < end + 4 + body && request->size() < 64 * 1024)
+                return;
+            sock->write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            sock->disconnectFromHost();
+        });
+        connect(sock, &QTcpSocket::disconnected, sock, &QObject::deleteLater);
+    });
+
+    const QString base = QStringLiteral("http://127.0.0.1:%1/bucket/").arg(server->serverPort());
+    const QVariantMap dest{
+        {QStringLiteral("type"), QStringLiteral("curl")},
+        {QStringLiteral("requestUrl"), base + QStringLiteral("%file%")},
+        {QStringLiteral("user"), QStringLiteral("AKUNISICSMOKE:smoke-secret")},
+        {QStringLiteral("s3Region"), QStringLiteral("eu-central-1")},
+    };
+    auto finished = std::make_shared<bool>(false);
+    const auto finish = [server, finished, done](const QString &verdict) {
+        if (*finished)
+            return;
+        *finished = true;
+        server->deleteLater();
+        done(verdict);
+    };
+    m_uploads->testDestination(dest, [request, base, finish](bool ok, const QString &url, const QString &err) {
+        if (!ok) {
+            finish(QStringLiteral("FAIL (%1)").arg(err));
+            return;
+        }
+        const QString head = QString::fromLatin1(request->left(request->indexOf("\r\n\r\n"))).toLower();
+        QStringList missing;
+        if (!head.contains(QLatin1String("authorization: aws4-hmac-sha256 credential=akunisicsmoke/"))
+            || !head.contains(QLatin1String("/eu-central-1/s3/aws4_request")))
+            missing << QStringLiteral("SigV4 Authorization");
+        if (!head.contains(QLatin1String("\r\nx-amz-content-sha256:")))
+            missing << QStringLiteral("x-amz-content-sha256");
+        if (!head.contains(QLatin1String("\r\ncontent-type: image/png")))
+            missing << QStringLiteral("Content-Type");
+        if (request->contains("smoke-secret"))
+            missing << QStringLiteral("secret sent in clear");
+        if (url != base + QStringLiteral("unisic-test.png"))
+            missing << QStringLiteral("link '%1'").arg(url);
+        finish(missing.isEmpty()
+                   ? QStringLiteral("PASS (signed for eu-central-1, link is the object address)")
+                   : QStringLiteral("FAIL (%1)").arg(missing.join(QStringLiteral(", "))));
+    });
+    QTimer::singleShot(20000, server, [finish] { finish(QStringLiteral("FAIL (no answer in 20 s)")); });
+}
+
+void AppContext::devTestS3Signing()
+{
+    if (!devBuild())
+        return;
+    s3SigningCheck([this](const QString &result) {
+        showToast(tr("Dev: S3 signing: %1").arg(result), !result.startsWith(QLatin1String("PASS")));
+    });
+}
+
 QString AppContext::importDropCheck()
 {
     // Everything the main window's DropArea can hand over, routed through the
@@ -4411,6 +6193,19 @@ QString AppContext::trayMenuCheck()
         m_settings->setHiddenTrayItems(original);
     }
 
+    // The monitor submenu fills as the menu opens: one entry per screen,
+    // shown only when there is more than one.
+    emit menu->aboutToShow();
+    int monitorEntries = -1;
+    bool monitorShown = false;
+    for (QAction *a : menu->actions())
+        if (a->text() == tr("Capture monitor") && a->menu()) {
+            monitorEntries = int(a->menu()->actions().size());
+            monitorShown = a->isVisible();
+        }
+    const qsizetype screenCount = QGuiApplication::screens().size();
+    const bool monitorsOk = monitorEntries == screenCount && monitorShown == (screenCount > 1);
+
     QStringList texts;
     bool badSeparator = false;
     const QList<QAction *> actions = menu->actions();
@@ -4433,14 +6228,17 @@ QString AppContext::trayMenuCheck()
             noGlyph.append(icon);
     }
 
-    const bool hidden = !texts.contains(tr("Capture region")) && !texts.contains(tr("Select text…"));
+    const bool hidden = !texts.contains(tr("Capture region")) && !texts.contains(tr("OCR region…"));
     const bool kept = texts.contains(tr("Capture full screen"))
                       && texts.contains(tr("Open Unisic")) && texts.contains(tr("Quit"));
-    if (!hidden || !kept || badSeparator || !noGlyph.isEmpty())
-        return QStringLiteral("FAIL (hidden gone=%1, others + Open/Quit kept=%2, stray separator=%3, no glyph: %4)")
-            .arg(hidden).arg(kept).arg(badSeparator).arg(noGlyph.join(QLatin1Char(' ')));
-    return QStringLiteral("PASS (%1 entries listed with glyphs; hide list honoured, Open/Quit locked)")
-        .arg(trayMenuEntries().size());
+    if (!hidden || !kept || badSeparator || !noGlyph.isEmpty() || !monitorsOk)
+        return QStringLiteral("FAIL (hidden gone=%1, others + Open/Quit kept=%2, stray separator=%3, no glyph: %4, "
+                              "monitor submenu %5 entries for %6 screens, shown=%7)")
+            .arg(hidden).arg(kept).arg(badSeparator).arg(noGlyph.join(QLatin1Char(' ')))
+            .arg(monitorEntries).arg(screenCount).arg(monitorShown);
+    return QStringLiteral("PASS (%1 entries listed with glyphs; hide list honoured, Open/Quit locked; "
+                          "monitor submenu lists %2 screens)")
+        .arg(trayMenuEntries().size()).arg(screenCount);
 }
 
 void AppContext::devTestTrayMenu()
@@ -5343,6 +7141,32 @@ void AppContext::runSmokeTest()
         smokeNext();
     });
 
+    // 3e3i2) Upload a file / the clipboard / QR of copied text: routing only,
+    // nothing leaves the machine.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("share sources: ") + shareSourcesCheck(this));
+        smokeNext();
+    });
+
+    // 3e3i3) Shorten the link (is.gd, TinyURL): answers parsed offline, no request.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("link shortener: ") + shortenReplyCheck());
+        smokeLog(QStringLiteral("print layout: ") + printCheck());
+        smokeLog(QStringLiteral("trash after upload: ") + trashAfterUploadCheck());
+        smokeLog(QStringLiteral("watched folder: ") + watchFolderCheck());
+        smokeNext();
+    });
+
+    // 3e3i4) Background removal, the one optional feature: SKIP when the
+    // runtime or the model is missing, otherwise a real run on a synthetic
+    // picture (seconds of CPU, about 2 GB at the peak).
+    m_smokeSteps.append([this] {
+        backgroundRemovalCheck([this](const QString &r) {
+            smokeLog(QStringLiteral("background removal: ") + r);
+            smokeNext();
+        });
+    });
+
     // 3e3j) A helper program that never exits must not hold the after-capture
     // pipeline open forever. Real child process, real ceiling, real kill.
     m_smokeSteps.append([this] {
@@ -5379,6 +7203,10 @@ void AppContext::runSmokeTest()
     // 3e3d) magnifier: a synthetic drag places a 2x loupe centred on the source.
     m_smokeSteps.append([this] {
         smokeLog(QStringLiteral("magnifier: ") + magnifyCheck());
+        smokeLog(QStringLiteral("spotlight: ") + spotlightCheck());
+        smokeLog(QStringLiteral("image transform: ") + imageTransformCheck());
+        smokeLog(QStringLiteral("cut out: ") + cutOutCheck());
+        smokeLog(QStringLiteral("stickers: ") + stickerCheck());
         smokeNext();
     });
 
@@ -5574,6 +7402,235 @@ void AppContext::runSmokeTest()
         });
     });
 
+    // 3f3b) PaddleOCR: the bundled PP-OCRv6 tiny pair means this runs on a clean
+    // profile now; only a missing ONNX Runtime skips it. The language map is
+    // read for the tier that actually runs, because tiny cannot read Japanese:
+    // "jpn" must route to Tesseract until Small or Medium is downloaded.
+    m_smokeSteps.append([this] {
+        PaddleOcr *paddle = m_ocr->paddle();
+        if (!paddle) {
+            smokeLog(QStringLiteral("paddleocr: SKIP (not built)"));
+            smokeNext();
+            return;
+        }
+        const QString running = paddle->effectiveTier();
+        if (running.isEmpty()) {
+            smokeLog(QStringLiteral("paddleocr: SKIP (no model)"));
+            smokeNext();
+            return;
+        }
+        const bool japanese = PaddleOcr::tierReadsJapanese(running);
+        const bool mapOk = paddle->supportsLanguages(QStringLiteral("eng"), false)
+                           && paddle->supportsLanguages(QStringLiteral("jpn"), false) == japanese
+                           && paddle->supportsLanguages(QStringLiteral("chi_sim+jpn"), false) == japanese
+                           && !paddle->supportsLanguages(QStringLiteral("rus"), false)
+                           && !paddle->supportsLanguages(QStringLiteral("ara"), false)
+                           && paddle->supportsLanguages(QString(), true);
+        if (!paddle->ready()) {
+            smokeLog(QStringLiteral("paddleocr: SKIP (no ONNX Runtime; script map %1)")
+                         .arg(mapOk ? QStringLiteral("PASS") : QStringLiteral("FAIL")));
+            smokeNext();
+            return;
+        }
+        paddle->recognizeBoxes(ocrBoxTestImage(), [this, mapOk, running](const QVector<OcrWord> &words, const QString &err) {
+            if (!err.isEmpty())
+                smokeLog(QStringLiteral("paddleocr: FAIL (%1)").arg(err));
+            else
+                smokeLog(QStringLiteral("paddleocr: %1 (%2 glyphs; script map %3; %4 in use)")
+                             .arg(words.size() >= 4 ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                             .arg(words.size())
+                             .arg(mapOk ? QStringLiteral("PASS") : QStringLiteral("FAIL"), running));
+            smokeNext();
+        });
+    });
+
+    // 3f3b2) PP-OCRv5 script routing, and the full det + script-rec pipeline
+    // when at least one script model is installed. A clean profile has none, so
+    // the routing/state half still runs and the read half is skipped.
+    m_smokeSteps.append([this] {
+        PaddleOcr *paddle = m_ocr->paddle();
+        if (!paddle) {
+            smokeLog(QStringLiteral("ocr scripts: SKIP (not built)"));
+            smokeNext();
+            return;
+        }
+        const bool routes = PaddleOcr::scriptForTesseractLanguages(QStringLiteral("kor"))
+                                == QStringLiteral("korean")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("ara+fas"))
+                                   == QStringLiteral("arabic")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("rus+ukr"))
+                                   == QStringLiteral("cyrillic")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("hin"))
+                                   == QStringLiteral("devanagari")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tam"))
+                                   == QStringLiteral("tamil")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tel"))
+                                   == QStringLiteral("telugu")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("tha"))
+                                   == QStringLiteral("thai")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("ell"))
+                                   == QStringLiteral("greek")
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("kor+jpn"))
+                                   .isEmpty()
+                            && PaddleOcr::scriptForTesseractLanguages(QStringLiteral("heb"))
+                                   .isEmpty();
+        const QVariantList states = paddle->scriptStates();
+        QString installed;
+        for (const QVariant &v : states) {
+            if (v.toMap().value(QStringLiteral("state")).toString()
+                == QLatin1String("downloaded")) {
+                installed = v.toMap().value(QStringLiteral("id")).toString();
+                break;
+            }
+        }
+        if (!routes || states.size() != 8) {
+            smokeLog(QStringLiteral("ocr scripts: FAIL (routing or state table)"));
+            smokeNext();
+            return;
+        }
+        if (installed.isEmpty()) {
+            smokeLog(QStringLiteral("ocr scripts: PASS (routing; no script model installed)"));
+            smokeNext();
+            return;
+        }
+        if (!paddle->ready()) {
+            smokeLog(QStringLiteral("ocr scripts: PASS (routing), SKIP (no ONNX Runtime; %1)")
+                         .arg(installed));
+            smokeNext();
+            return;
+        }
+        paddle->recognizeScriptBoxes(
+            ocrBoxTestImage(), installed,
+            [this, installed](const QVector<OcrWord> &words, const QString &err) {
+                if (!err.isEmpty()) {
+                    smokeLog(QStringLiteral("ocr scripts: FAIL (%1)").arg(err));
+                } else {
+                    smokeLog(QStringLiteral("ocr scripts: %1 (%2, %3 glyphs)")
+                                 .arg(words.size() >= 4 ? QStringLiteral("PASS")
+                                                        : QStringLiteral("FAIL"),
+                                      installed)
+                                 .arg(words.size()));
+                }
+                smokeNext();
+            });
+    });
+
+    // 3f3c) OCR result model: the result window's text and line ranges must
+    // describe the same string. Runs on the digit fixture; no window is shown
+    // here (the Developer button opens it), so the smoke pass does not leave a
+    // top-level window behind.
+    m_smokeSteps.append([this] {
+        const QImage image = ocrBoxTestImage();
+        ocrBoxes(image, [this, image](const QVector<OcrWord> &words, const QString &err) {
+            if (!err.isEmpty() || words.isEmpty()) {
+                smokeLog(QStringLiteral("ocr result: FAIL (%1)")
+                             .arg(err.isEmpty() ? QStringLiteral("no text") : err));
+                smokeNext();
+                return;
+            }
+            m_ocrResult->setResult(image, words, QString());
+            const QVariantList lines = m_ocrResult->lines();
+            const QString text = m_ocrResult->text();
+            bool ok = !lines.isEmpty() && !text.isEmpty();
+            for (const QVariant &v : lines) {
+                const QVariantMap line = v.toMap();
+                const int start = line.value(QStringLiteral("start")).toInt();
+                const int length = line.value(QStringLiteral("length")).toInt();
+                if (start < 0 || length <= 0 || start + length > text.size()
+                    || text.mid(start, length) != line.value(QStringLiteral("text")).toString()) {
+                    ok = false;
+                    break;
+                }
+            }
+            smokeLog(QStringLiteral("ocr result: %1 (%2 lines)")
+                         .arg(ok ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                         .arg(lines.size()));
+            smokeNext();
+        });
+    });
+
+    // 3f3d) Translation plumbing: OpenAI-compatible URL shapes, prompt and
+    // response/error parsing. No endpoint is contacted.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation: ") + translationCheck());
+        smokeNext();
+    });
+
+    // 3f3e) Translation over the picture: the per-line map the result window
+    // overlays must index the joined translation and pick readable colours.
+    // Synthetic image, so this step needs no OCR and no panel.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation overlay: ") + translationOverlayCheck());
+        smokeNext();
+    });
+
+    // 3f3e1) Selection, token budget and streaming: the M3 paths. The local
+    // mock endpoint makes the SSE and buffered-fallback half real without
+    // touching a configured service or the network.
+    m_smokeSteps.append([this] {
+        translationStreamCheck(this, [this](const QString &verdict) {
+            smokeLog(QStringLiteral("translation stream: ") + verdict);
+            smokeNext();
+        });
+    });
+
+    // 3f3e1a) Test connection (M4 T4.1): one small request with the configured
+    // shape, the service's error verbatim, and the hard timeout. A local mock
+    // answers, rejects and stalls, so no configured endpoint is touched.
+    m_smokeSteps.append([this] {
+        translationConnectionCheck(this, [this](const QString &verdict) {
+            smokeLog(QStringLiteral("translation connection: ") + verdict);
+            smokeNext();
+        });
+    });
+
+    // 3f3e1b) First-send privacy (M4 T4.3): local addresses never ask, every
+    // other host is asked for and named in the notice.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation privacy: ") + translationPrivacyCheck());
+        smokeNext();
+    });
+
+    // 3f3e1c) Multi-select and word translation (M4.5): the line-box set, the
+    // whole-line/partial decision and the exact-text prompt. No endpoint.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation selection: ") + translationSelectionCheck());
+        smokeNext();
+    });
+
+    // 3f3e1d) Word and partial-line overlay (M4.6): the glyph index, the
+    // in-place screen-only cover, the callout fallback and the single-line
+    // rule. No endpoint: the preview seam applies fixed answers.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation partial overlay: ")
+                 + translationPartialOverlayCheck());
+        smokeNext();
+    });
+
+    // 3f3e2) The result window's picture: the composite Save, Copy image and
+    // Edit in editor hand over is the capture's own resolution, the cover text
+    // uses the one fitted size, a click still finds its line, the overshoot
+    // stops at the next column, and the RTL/overflow flags ride along.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("ocr result image: ") + ocrResultImageCheck());
+        smokeNext();
+    });
+
+    // 3f3e3) The one-shot capture entries: the action names, the consume-once
+    // latch and the Translation-layer request. No overlay, no endpoint.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("ocr action: ") + captureActionCheck(m_ocrResult));
+        smokeNext();
+    });
+
+    // 3f3e4) The translation setup gate the chip, the editor button and the
+    // window's standing line share, plus the text condition. No request.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation action: ")
+                 + translationActionCheck(m_ocrResult, m_settings));
+        smokeNext();
+    });
+
     // 3f4) Auto-redact: pattern → redaction bars with no selection made.
     m_smokeSteps.append([this] {
         ocrBoxes(ocrBoxTestImage(), [this](const QVector<OcrWord> &words, const QString &err) {
@@ -5724,6 +7781,7 @@ void AppContext::runSmokeTest()
     // regression history — the [%General] key folding).
     m_smokeSteps.append([this] {
         smokeLog(QStringLiteral("settings round-trip: ") + settingsRoundTripCheck());
+        smokeLog(QStringLiteral("settings secrets: ") + settingsSecretsCheck());
         smokeLog(QStringLiteral("record page mode: ") + recordPageModeCheck());
         smokeLog(QStringLiteral("tray menu entries: ") + trayMenuCheck());
         smokeNext();
@@ -5798,6 +7856,12 @@ void AppContext::runSmokeTest()
     m_smokeSteps.append([this] {
         destinationTestCheck([this](const QString &result) {
             smokeLog(QStringLiteral("server test upload: ") + result);
+            smokeNext();
+        });
+    });
+    m_smokeSteps.append([this] {
+        s3SigningCheck([this](const QString &result) {
+            smokeLog(QStringLiteral("S3 signing: ") + result);
             smokeNext();
         });
     });

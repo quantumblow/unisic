@@ -57,7 +57,11 @@
 #include "FilenameTemplate.h"
 #include "ImageEncode.h"
 #include <QSaveFile>
+#include "ocr/Barcode.h"
 #include "ocr/OcrEngine.h"
+#include "ocr/OcrResultController.h"
+#include "ocr/PaddleOcr.h"
+#include "ocr/Translator.h"
 // zxing-cpp 3 removed MultiFormatWriter/BitMatrix in favour of CreateBarcode.
 #if __has_include(<ZXing/MultiFormatWriter.h>)
 #include <ZXing/BitMatrix.h>
@@ -97,6 +101,7 @@
 #include <QStyleHints>
 #include <QFileSystemWatcher>
 #include <QFutureWatcher>
+#include <QtConcurrent>
 #include <QFileDialog>
 #include <QKeySequence>
 #include <QDesktopServices>
@@ -104,6 +109,8 @@
 #include <QElapsedTimer>
 #include <QDir>
 #include <QBuffer>
+#include <QPageSize>
+#include <QPdfWriter>
 #include <QTimer>
 #include <QProcess>
 #include <QPainter>
@@ -148,6 +155,10 @@ AppContext::AppContext(QObject *parent)
     m_notifier = new DesktopNotifier(this, this);
     m_dnd = new NotificationInhibitor(this);
     m_actionRunner = new ExternalActionRunner(this);
+    // Created up front, not on first use: over data-control it learns the
+    // current selection one roundtrip after it exists, so a lazy first read
+    // (Upload clipboard, QR of copied text) found the clipboard empty.
+    KSystemClipboard::instance();
     // Keystroke-badge colors follow the active theme (incl. custom themes).
     // Resolved lazily at key-capture start - m_engine is null here.
     m_recorder->setKeystrokeThemeProvider([this]() -> QPair<QColor, QColor> {
@@ -176,6 +187,7 @@ AppContext::AppContext(QObject *parent)
         });
 
     m_updater = new UpdateChecker(m_settings, this);
+    m_bgRemover = new BackgroundRemover(this);
     // Tray entry follows availability flips only - stateChanged also fires per
     // download-progress chunk and would rebuild the tray continuously.
     connect(m_updater, &UpdateChecker::availabilityChanged, this, &AppContext::setupTray);
@@ -310,7 +322,15 @@ AppContext::AppContext(QObject *parent)
         });
     }
 
-    m_ocr = new OcrEngine(this);
+    m_ocr = new OcrEngine(m_settings, this);
+    m_ocrResult = new OcrResultController(m_settings, this);
+    connect(m_settings, &Settings::ocrEngineChanged, this,
+            [this] { m_ocr->setBackend(m_settings->ocrEngine()); });
+}
+
+PaddleOcr *AppContext::paddleOcr() const
+{
+    return m_ocr ? m_ocr->paddle() : nullptr;
 }
 
 AppContext::~AppContext()
@@ -374,6 +394,8 @@ void AppContext::initialize(QQmlEngine *engine)
         // now re-validates to the bundled default - refresh the live tray too.
         applyTrayIcon();
     });
+    startWatchFolder();
+
     // Deferred to the first event-loop pass so the asynchronous registration
     // burst starts after the QML engine has loaded the window, and late enough
     // that startup toasts (e.g. a Ctrl+Esc conflict) have a UI to appear in.
@@ -620,7 +642,7 @@ void AppContext::requestAudioInputDevices()
 QImage qrPreviewImage(const QString &url)
 {
     const QByteArray utf8 = url.toUtf8();
-    if (utf8.isEmpty() || utf8.size() > 2048)
+    if (utf8.isEmpty() || utf8.size() > kQrMaxBytes)
         return {};
     try {
 #if __has_include(<ZXing/MultiFormatWriter.h>)
@@ -753,23 +775,76 @@ QString AppContext::effectiveOcrLanguages() const
     return m_settings->ocrLanguages();
 }
 
-void AppContext::ocrImage(const QImage &img)
+// The result window and the clipboard must agree character for character; both
+// come from the same glyph order and line breaks.
+static QString ocrTextFromWords(const QVector<OcrWord> &words)
+{
+    QString text;
+    int line = -1;
+    for (const OcrWord &w : words) {
+        if (w.line != line) {
+            if (line >= 0)
+                text += QLatin1Char('\n');
+            line = w.line;
+        } else if (w.spaceBefore) {
+            text += QLatin1Char(' ');
+        }
+        text += w.text;
+    }
+    return text;
+}
+
+void AppContext::ocrImage(const QImage &img, bool translate)
 {
     if (img.isNull()) {
         showToast(tr("Nothing to recognize"));
         return;
     }
     showToast(tr("Recognizing text…"));
-    m_ocr->recognize(img, effectiveOcrLanguages(), m_settings->ocrAutoLanguage(), [this](const QString &text, const QString &err) {
-        if (!err.isEmpty())
-            showToast(err);
-        else if (text.isEmpty())
-            showToast(tr("No text found"));
-        else {
-            copyText(text);
-            showToast(tr("Text copied"));
+    // One presentation for both entry kinds: the result window opens with the
+    // text in hand, and the Translate variant starts the whole-text request
+    // before the window maps, so its own streaming/Cancel/target picker take
+    // over from the first frame. A failed start (not configured) still opens
+    // the window on the Translation layer, where its error line and standing
+    // setup line explain why.
+    auto present = [this, translate](const QImage &image, const QVector<OcrWord> &words,
+                                     const QString &text) {
+        m_ocrResult->setResult(image, words, text);
+        m_ocrResult->setOpenInTranslation(translate);
+        emit ocrResultReady();
+        if (translate) {
+            m_ocrResult->translate();
+            return;
         }
+        copyText(text);
+        showToast(tr("Text copied"));
+    };
+    // The barcode scan can be slow on a busy 4K picture, so it runs off the GUI
+    // thread. A code has no glyph geometry: its payload becomes a text-only
+    // result and never goes through the box pass.
+    auto *scan = new QFutureWatcher<QString>(this);
+    connect(scan, &QFutureWatcher<QString>::finished, this, [this, scan, img, present] {
+        const QString payload = scan->result();
+        scan->deleteLater();
+        if (!payload.isEmpty()) {
+            present(img, {}, payload);
+            return;
+        }
+        m_ocr->recognizeBoxes(img, effectiveOcrLanguages(), m_settings->ocrAutoLanguage(),
+                              [this, img, present](const QVector<OcrWord> &words, const QString &err) {
+                                  if (!err.isEmpty()) {
+                                      showToast(err);
+                                      return;
+                                  }
+                                  const QString text = ocrTextFromWords(words);
+                                  if (text.isEmpty()) {
+                                      showToast(tr("No text found"));
+                                      return;
+                                  }
+                                  present(img, words, text);
+                              });
     });
+    scan->setFuture(QtConcurrent::run([img] { return scanBarcode(img); }));
 }
 
 void AppContext::ocrFile(const QString &path)
@@ -791,20 +866,7 @@ void AppContext::ocrBoxes(const QImage &img,
 
 void AppContext::applyLanguage()
 {
-    const QString pref = m_settings->uiLanguage();
-    // Every language (incl. English) has its own .qm, so English text is
-    // editable in i18n/unisic_en.ts without touching source strings.
-    static const QStringList supported = {QStringLiteral("en"), QStringLiteral("pl"),
-                                          QStringLiteral("es"), QStringLiteral("it"),
-                                          QStringLiteral("fr"), QStringLiteral("ru"),
-                                          QStringLiteral("de")};
-    QString code;
-    if (supported.contains(pref)) {
-        code = pref;
-    } else { // "system"
-        const QString sys = QLocale::system().name().left(2); // e.g. "pl_PL" → "pl"
-        code = supported.contains(sys) ? sys : QStringLiteral("en");
-    }
+    const QString code = Settings::resolveUiLanguage(m_settings->uiLanguage());
     m_uiLanguage = code;
     if (m_engine)
         m_engine->setUiLanguage(code);
@@ -873,6 +935,19 @@ void AppContext::setShortcutRecording(bool recording)
         return;
     m_shortcutRecording = recording;
     emit shortcutRecordingChanged();
+    m_printKeyRelay.setActive(recording);
+    // Our own native grabs take a bound chord before any window sees it:
+    // RegisterHotKey turns the key into a WM_HOTKEY for the sink window and
+    // XGrabKey (owner_events False) reports it to the root grab, so the
+    // focused recorder never got a key one of our actions already owned. The
+    // press went to dispatchHotkey, which drops it while recording, and the
+    // field sat on "Press shortcut..." for good. bindX11Hotkeys() keeps only
+    // the emergency stop while a recorder listens.
+    if (m_hotkeyBackend == QLatin1String(UNISIC_HOTKEY_NATIVE_BACKEND)) {
+        const bool report = !recording && m_hotkeyEditedWhileRecording;
+        m_hotkeyEditedWhileRecording = false;
+        bindX11Hotkeys(report);
+    }
 }
 
 void AppContext::setNextCaptureDelayMs(int delayMs)
@@ -906,9 +981,10 @@ void AppContext::clearCliCapture(const QString &error)
     if (stdoutPending && !error.isEmpty())
         emit cliCaptureReady({}, error);
     // Nothing will arrive for a `--output PATH` run that was cancelled - say so,
-    // or the process that asked for it waits for a capture that is not coming.
+    // and why, or the process that asked for it waits for a capture that is
+    // not coming and then exits 1 without a word.
     if (filePending)
-        emit cliCaptureFinished(false, {});
+        emit cliCaptureFinished(false, error);
 }
 
 void AppContext::withDelay(std::function<void()> fn)
@@ -1044,6 +1120,11 @@ QString AppContext::inputAccessFixCommand() const
 
 bool AppContext::capScreenshotCursor() const
 {
+    // Windows captures through GDI (KWinScreenShot2_win.cpp), which draws the
+    // pointer in only when asked. Without this the switch sat greyed out with
+    // the Linux portal explanation, so screenshots could not follow it.
+    if (QGuiApplication::platformName() == QLatin1String("windows"))
+        return true;
     const QString desktop = qEnvironmentVariable("XDG_CURRENT_DESKTOP");
     if (desktop.contains(QLatin1String("KDE"), Qt::CaseInsensitive))
         return true;
@@ -1322,7 +1403,21 @@ void AppContext::captureRegionWithTool(int initialTool)
         m_overlay->pickAnnotatedImage([this, inhibited](const QImage &img) {
             m_captureInFlight = false;
             endCaptureIsolation();
+            // The one-shot action chips replace the whole capture pipeline.
+            // Take the request before the null check so a cancelled session
+            // cannot leave it armed for the next one.
+            const OverlayController::Action action = m_overlay->takeRequestedAction();
             if (!img.isNull()) {
+                if (action != OverlayController::Action::None) {
+                    // The chip replaces the capture: consume the hotkey's task
+                    // preset and any pending `--output` request, or a later
+                    // tray capture would inherit the task and a CLI caller
+                    // would wait for a file that is deliberately not written.
+                    m_nextCaptureTask = {};
+                    clearCliCapture(tr("Capture cancelled"));
+                    ocrImage(img, action == OverlayController::Action::Translate);
+                    return;
+                }
                 // Persist the rect for re-capture BEFORE finishCapture so a
                 // task preset that uploads/deletes still leaves the region.
                 const QRect r = m_overlay->lastRegionLogical();
@@ -1346,6 +1441,16 @@ void AppContext::captureRegionWithTool(int initialTool)
 
 void AppContext::captureScreenUnderCursor()
 {
+    captureOneScreen({});
+}
+
+void AppContext::captureScreenNamed(const QString &name)
+{
+    captureOneScreen(name);
+}
+
+void AppContext::captureOneScreen(const QString &name)
+{
     if (m_captureInFlight || m_overlay->active()) { // see captureFullScreen
         m_nextCaptureTask = {};
         clearCliCapture(tr("Another capture is already active"));
@@ -1354,7 +1459,7 @@ void AppContext::captureScreenUnderCursor()
     const bool inhibited = nowInhibited();
     m_captureInFlight = true;
     beginCaptureIsolation();
-    withCaptureDelay([this, inhibited] {
+    withCaptureDelay([this, inhibited, name] {
         if (m_overlay->active()) { // re-check after the capture delay
             m_captureInFlight = false;
             endCaptureIsolation();
@@ -1362,13 +1467,7 @@ void AppContext::captureScreenUnderCursor()
             clearCliCapture(tr("Another capture is already active"));
             return;
         }
-        // Hint only: on KWin the compositor resolves the pointer's screen
-        // itself (CaptureActiveScreen); QCursor::pos() is exact on Wayland only
-        // while the pointer is over one of our windows (e.g. the tray menu).
-        QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
-        if (!screen)
-            screen = QGuiApplication::primaryScreen();
-        m_capture->captureActiveScreen(screen, [this, inhibited](const QImage &img, const QString &err) {
+        auto done = [this, inhibited](const QImage &img, const QString &err) {
             m_captureInFlight = false;
             endCaptureIsolation();
             if (!err.isEmpty() || img.isNull()) {
@@ -1379,7 +1478,30 @@ void AppContext::captureScreenUnderCursor()
                 return;
             }
             finishCapture(img, inhibited);
-        });
+        };
+        if (name.isEmpty()) {
+            // Hint only: on KWin the compositor resolves the pointer's screen
+            // itself (CaptureActiveScreen); QCursor::pos() is exact on Wayland only
+            // while the pointer is over one of our windows (e.g. the tray menu).
+            QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+            if (!screen)
+                screen = QGuiApplication::primaryScreen();
+            m_capture->captureActiveScreen(screen, done);
+            return;
+        }
+        // Looked up after the delay: a monitor unplugged meanwhile is an error
+        // here, not a dangling QScreen in the capture backend.
+        const QList<QScreen *> screens = QGuiApplication::screens();
+        const auto it = std::find_if(screens.cbegin(), screens.cend(),
+                                     [&name](const QScreen *s) { return s->name() == name; });
+        if (it == screens.cend()) {
+            QStringList names;
+            for (const QScreen *s : screens)
+                names.append(s->name());
+            done({}, tr("No monitor named %1. Connected: %2").arg(name, names.join(QLatin1String(", "))));
+            return;
+        }
+        m_capture->captureScreen(*it, done);
     });
 }
 
@@ -1477,8 +1599,11 @@ void AppContext::captureRegionOcr()
         m_overlay->pickAnnotatedImage([this](const QImage &img) {
             m_captureInFlight = false;
             endCaptureIsolation();
+            // This pill already is a read, so its confirm button runs OCR; the
+            // Translate chip beside it is the only action it shows.
+            const OverlayController::Action action = m_overlay->takeRequestedAction();
             if (!img.isNull())
-                ocrImage(img);   // recognizes (QR first, then text) + copies
+                ocrImage(img, action == OverlayController::Action::Translate);
         }, OverlayController::Purpose::Ocr);
     });
 }
@@ -1860,6 +1985,21 @@ QString AppContext::systemDiagnostics() const
              .arg(langs.isEmpty() ? QStringLiteral("(none installed)") : langs);
     L << QStringLiteral("OCR script-detect (osd): %1")
              .arg(yn(OcrEngine::scriptDetectionAvailable()));
+    if (PaddleOcr *paddle = m_ocr->paddle()) {
+        L << QStringLiteral("PaddleOCR runtime: %1")
+                 .arg(paddle->runtimeFound() ? paddle->runtimeInfo() : QStringLiteral("not installed"));
+        // Selected and effective differ on a fresh install: the picker defaults
+        // to small while the bundled tiny is what runs.
+        const QString running = paddle->effectiveTier();
+        L << QStringLiteral("PaddleOCR model: %1 selected (%2), %3")
+                 .arg(paddle->tier(),
+                      paddle->tierDownloaded() ? QStringLiteral("downloaded")
+                      : paddle->tierBundled() ? QStringLiteral("included")
+                                              : QStringLiteral("not installed"),
+                      running.isEmpty() ? QStringLiteral("nothing to run")
+                      : paddle->ready() ? running + QStringLiteral(" in use")
+                                        : running + QStringLiteral(" available, needs ONNX Runtime"));
+    }
     L << QString() << QStringLiteral("[Log]");
     const QString lf = DiagLog::logFilePath();
     L << QStringLiteral("File: %1").arg(lf.isEmpty() ? QStringLiteral("(memory only)") : lf);
@@ -2632,16 +2772,7 @@ bool AppContext::showNotificationHelper(CaptureNotification *n, const QVariantMa
 
     // Resolve the UI language exactly as applyLanguage() does, so the card's
     // qsTr strings render in the same language as the rest of the app.
-    const QString pref = m_settings->uiLanguage();
-    static const QStringList supported = {QStringLiteral("en"), QStringLiteral("pl"),
-                                          QStringLiteral("es"), QStringLiteral("it"),
-                                          QStringLiteral("fr"), QStringLiteral("ru"),
-                                          QStringLiteral("de")};
-    QString lang = pref;
-    if (!supported.contains(pref)) {
-        const QString sys = QLocale::system().name().left(2);
-        lang = supported.contains(sys) ? sys : QStringLiteral("en");
-    }
+    const QString lang = Settings::resolveUiLanguage(m_settings->uiLanguage());
 
     auto *proc = new QProcess(this);
     proc->setProgram(QCoreApplication::applicationFilePath());
@@ -3070,7 +3201,7 @@ void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, 
     // the screenshot pipeline plays its own cue in finishCapture.
     playRecordingSound();
 
-    m_history->addEntry(path, thumb, kind, {}, {},
+    const quint64 historyId = m_history->addEntry(path, thumb, kind, {}, {},
                         fromInstantReplay ? QStringLiteral("replay") : QString());
     showToast(tr("Saved %1").arg(path));
     if (m_settings->copyToClipboard())
@@ -3085,11 +3216,13 @@ void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, 
 
     if (m_settings->uploadAfterCapture()) {
         if (np) np->setUploading(true);
-        m_uploads->uploadFile(path, [this, path, np](const QString &url, const QString &del, const QString &err) {
+        m_uploads->uploadFile(path, [this, path, historyId, np](const QString &url, const QString &del,
+                                                               const QString &err) {
             if (err.isEmpty()) {
                 m_history->setUrl(path, url, del);
                 afterUploadActions(url);
                 if (np) np->setUrl(url);
+                trashAfterUpload(path, historyId, np);
             } else {
                 showToast(tr("Upload failed: %1").arg(err), true);
                 if (np) np->setUploadFailed(err);
@@ -3278,6 +3411,7 @@ void AppContext::finishCapture(const QImage &img, bool inhibited, bool forceCopy
                         m_history->addEntry(path, {}, QStringLiteral("image"), url, del);
                     afterUploadActions(url);
                     if (np) np->setUrl(url);
+                    trashAfterUpload(path, historyId, np);
                 }, uploadDestination);
         }, upFmt);
     } else if (!path.isEmpty() && !cliMode) {
@@ -3326,6 +3460,27 @@ void AppContext::copyLastCapture()
     showToast(tr("Copied to clipboard"));
 }
 
+QString AppContext::trashAfterUpload(const QString &path, quint64 historyId, CaptureNotification *card)
+{
+    // An after-capture program got this path and may still be reading it.
+    if (!m_settings->afterUploadTrashFile() || path.isEmpty()
+        || (m_settings->externalActionEnabled() && !m_settings->externalActionCommand().trimmed().isEmpty()))
+        return {};
+    // The trash, never a hard delete: the link may expire or die, and then the
+    // trash is the only copy left.
+    QString inTrash;
+    if (!QFile::moveToTrash(path, &inTrash)) {
+        showToast(tr("Uploaded, but %1 could not be moved to the trash").arg(path), true);
+        return {};
+    }
+    // Before the event loop runs again, or the directory watcher prunes the
+    // entry, link and all, for its missing file.
+    m_history->setFilePathById(historyId, {});
+    if (card)
+        card->forgetFile();
+    return inTrash;
+}
+
 void AppContext::afterUploadActions(const QString &url)
 {
     // Read now: both are only set while the chain's callback runs (this one).
@@ -3367,7 +3522,21 @@ void AppContext::afterUploadActions(const QString &url)
             QDesktopServices::openUrl(u);
     };
 
-    finish(url);
+    const QString scheme = QUrl(url).scheme().toLower();
+    if (!m_settings->afterUploadShortenUrl()
+        || (scheme != QLatin1String("http") && scheme != QLatin1String("https"))) {
+        finish(url);
+        return;
+    }
+    // A failed shortening costs only the short form: the full link goes on as
+    // if shortening were off, and one toast says both.
+    const QString service = m_settings->linkShortener();
+    m_uploads->shortenUrl(service, url, [this, url, service, finish](const QString &shortUrl, const QString &error) {
+        finish(shortUrl.isEmpty() ? url : shortUrl);
+        if (shortUrl.isEmpty())
+            showToast(tr("Uploaded, but %1 could not shorten the link (%2). The full link is used.")
+                          .arg(UploadManager::shortenerName(service), error), true);
+    });
 }
 
 // The one place the watermark settings are read. The Settings preview renders
@@ -4257,6 +4426,73 @@ void AppContext::copyImageFromHistory(const QString &filePath)
     showToast(tr("Image copied"));
 }
 
+void AppContext::saveOcrResultImage(bool translated)
+{
+    const QImage img = m_ocrResult ? m_ocrResult->compositedImage(translated) : QImage();
+    if (img.isNull()) {
+        showToast(tr("There is no picture to save"), true);
+        if (m_ocrResult)
+            m_ocrResult->setStatusText(tr("There is no picture to save"), true);
+        return;
+    }
+    // D4: the same folder, the same filename template and PNG by default as a
+    // normal capture save, so the file lands where the user already looks for
+    // captures. The dialog can still name another format.
+    QString startDir = m_settings->saveDirectory();
+    if (m_settings->dateSubfolders())
+        startDir += QLatin1Char('/')
+                    + QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM"));
+    QDir().mkpath(startDir);
+    const QString chosen = QFileDialog::getSaveFileName(
+        nullptr, tr("Save OCR image"),
+        startDir + QLatin1Char('/') + makeFileName(QStringLiteral("png")),
+        tr("Images (*.png *.jpg *.jpeg *.webp)"));
+    if (chosen.isEmpty())
+        return; // cancelled: the picture stays in the window, nothing to report
+    const QString path = saveImageExact(img, chosen);
+    if (path.isEmpty()) {
+        showToast(tr("Could not save to %1").arg(chosen), true);
+        m_ocrResult->setStatusText(tr("Could not save to %1").arg(chosen), true);
+        return;
+    }
+    // A genuinely new file on disk earns its own History tile, like a converted
+    // capture or an editor save that produced a second file.
+    m_history->addEntry(path, img, QStringLiteral("image"));
+    showToast(tr("Saved %1").arg(QFileInfo(path).fileName()));
+    // The toast lives in the main window, which the result window can cover;
+    // the window confirms in place too.
+    m_ocrResult->setStatusText(tr("Saved %1").arg(QFileInfo(path).fileName()));
+}
+
+void AppContext::copyOcrResultImage(bool translated)
+{
+    const QImage img = m_ocrResult ? m_ocrResult->compositedImage(translated) : QImage();
+    if (img.isNull()) {
+        showToast(tr("There is no picture to copy"), true);
+        if (m_ocrResult)
+            m_ocrResult->setStatusText(tr("There is no picture to copy"), true);
+        return;
+    }
+    copyImageToClipboard(img);
+    showToast(tr("Image copied"));
+    m_ocrResult->setStatusText(tr("Image copied"));
+}
+
+void AppContext::editOcrResultImage(bool translated)
+{
+    const QImage img = m_ocrResult ? m_ocrResult->compositedImage(translated) : QImage();
+    if (img.isNull()) {
+        showToast(tr("There is no picture to edit"), true);
+        if (m_ocrResult)
+            m_ocrResult->setStatusText(tr("There is no picture to edit"), true);
+        return;
+    }
+    // No overwrite path and no history id: this picture is not a file yet, so
+    // the editor's Save writes a new capture under the normal template.
+    openEditor(img);
+    m_ocrResult->setStatusText(tr("Opened in the editor"));
+}
+
 void AppContext::copyAsFromHistory(const QString &filePath, const QString &url,
                                    const QString &format)
 {
@@ -4265,6 +4501,63 @@ void AppContext::copyAsFromHistory(const QString &filePath, const QString &url,
         return;
     }
     copyImageAs({}, filePath, url, format);
+}
+
+void AppContext::printFromHistory(const QString &filePath)
+{
+    const QImage img(filePath);
+    if (img.isNull()) {
+        showToast(tr("Can't open %1 to print").arg(QFileInfo(filePath).fileName()), true);
+        return;
+    }
+    printImage(img, QFileInfo(filePath).fileName());
+}
+
+QRectF AppContext::printImageRect(const QSize &image, const QRectF &area)
+{
+    QSizeF size = QSizeF(image) * 0.75; // 96 dpi pixels in 72 dpi points
+    if (size.width() > area.width() || size.height() > area.height())
+        size.scale(area.size(), Qt::KeepAspectRatio);
+    QRectF r(QPointF(), size);
+    r.moveCenter(area.center());
+    return r;
+}
+
+QByteArray AppContext::printPdf(const QImage &img, const QVariantMap &pageSetup)
+{
+    double w = pageSetup.value(QStringLiteral("Width")).toDouble();
+    double h = pageSetup.value(QStringLiteral("Height")).toDouble();
+    if (w <= 0 || h <= 0) {
+        w = 210;
+        h = 297;
+    }
+    // Paper as portrait, then the orientation on top: backends disagree on
+    // whether Width/Height are already turned, and this reads both the same.
+    if (w > h)
+        std::swap(w, h);
+    const bool landscape = pageSetup.value(QStringLiteral("Orientation")).toString()
+                               .endsWith(QLatin1String("landscape"));
+    // The largest of the four margins on every side: whether the backend gives
+    // them for the turned page or the upright paper, the image clears them.
+    double marginMm = 0;
+    for (const char *key : {"MarginTop", "MarginBottom", "MarginLeft", "MarginRight"})
+        marginMm = std::max(marginMm, pageSetup.value(QLatin1String(key)).toDouble());
+
+    QBuffer buf;
+    buf.open(QIODevice::WriteOnly);
+    {
+        QPdfWriter pdf(&buf);
+        pdf.setResolution(72); // device units are points
+        pdf.setPageSize(QPageSize(QSizeF(w, h), QPageSize::Millimeter));
+        pdf.setPageOrientation(landscape ? QPageLayout::Landscape : QPageLayout::Portrait);
+        pdf.setPageMargins(QMarginsF());
+        QPainter p(&pdf);
+        const double m = marginMm * 72.0 / 25.4;
+        const QRectF page(0, 0, pdf.width(), pdf.height());
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        p.drawImage(printImageRect(img.size(), page.adjusted(m, m, -m, -m)), img);
+    }
+    return buf.data();
 }
 
 void AppContext::uploadFromHistory(const QString &filePath)
@@ -5088,14 +5381,17 @@ void AppContext::copyFileToClipboard(const QString &path)
                     QUrl::fromLocalFile(path).toEncoded() + "\r\n");
 }
 
-void AppContext::showQr(const QString &url)
+void AppContext::showQr(const QString &text)
 {
-    const QUrl parsed(url);
-    if (!parsed.isValid() || parsed.scheme().isEmpty()) {
-        showToast(tr("No valid link to turn into a QR code"), true);
+    if (text.trimmed().isEmpty()) {
+        showToast(tr("Nothing to turn into a QR code"), true);
         return;
     }
-    const QImage qr = qrPreviewImage(url);
+    if (const qsizetype bytes = text.toUtf8().size(); bytes > kQrMaxBytes) {
+        showToast(tr("Too long for a QR code: %1 bytes, at most %2").arg(bytes).arg(kQrMaxBytes), true);
+        return;
+    }
+    const QImage qr = qrPreviewImage(text);
     if (qr.isNull()) {
         // zxing-cpp is always linked in, so a null image can only be the encoder
         // refusing this payload (too long, or an unencodable byte sequence).
@@ -5222,7 +5518,7 @@ QSize AppContext::notifCardSize(const QString &style) const
 
 // --------------------------------------------------------- export / import
 
-void AppContext::exportSettingsDialog()
+void AppContext::exportSettingsDialog(bool includeSecrets)
 {
     // Native picker: QFileDialog with the platform theme (KDE plasma-integration
     // / the portal on other DEs) is the desktop's own file dialog - the QML
@@ -5233,7 +5529,7 @@ void AppContext::exportSettingsDialog()
         tr("Unisic settings (*.json)"));
     if (path.isEmpty())
         return; // cancelled
-    const QString err = exportSettings(QUrl::fromLocalFile(path));
+    const QString err = exportSettings(QUrl::fromLocalFile(path), includeSecrets);
     showToast(err.isEmpty() ? tr("Settings exported") : err, !err.isEmpty());
 }
 
@@ -5331,7 +5627,7 @@ void AppContext::exportFilesToZip(const QStringList &files, const QString &destP
     });
 }
 
-QString AppContext::exportSettings(const QUrl &file)
+QString AppContext::exportSettings(const QUrl &file, bool includeSecrets)
 {
     QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
     if (path.isEmpty())
@@ -5340,7 +5636,9 @@ QString AppContext::exportSettings(const QUrl &file)
         path += QLatin1String(".json");
 
     // Export the full *effective* configuration (defaults included) so the
-    // file reproduces this setup on any machine.
+    // file reproduces this setup on any machine. Secrets are the exception: a
+    // file meant to be shared or moved must not carry a working upload key or
+    // translation key unless the user explicitly asked for that (T4.2).
     QJsonObject s;
     const QMetaObject *mo = m_settings->metaObject();
     for (int i = mo->propertyOffset(); i < mo->propertyCount(); ++i) {
@@ -5350,7 +5648,10 @@ QString AppContext::exportSettings(const QUrl &file)
         // only puts keys in the file that cannot come back out of it.
         if (!p.isWritable())
             continue;
-        s.insert(QString::fromLatin1(p.name()), QJsonValue::fromVariant(p.read(m_settings)));
+        const QString name = QString::fromLatin1(p.name());
+        if (!includeSecrets && name == QLatin1String("translationApiKey"))
+            continue;
+        s.insert(name, QJsonValue::fromVariant(p.read(m_settings)));
     }
 
     // The selected UI theme lives in ThemeController (key ui/theme), not in
@@ -5361,15 +5662,23 @@ QString AppContext::exportSettings(const QUrl &file)
     const QJsonObject root{
         {QStringLiteral("app"), QStringLiteral("unisic")},
         {QStringLiteral("version"), 1},
+        // Import reads this to know whether an absent credential field means
+        // "left out on purpose" (restore the configured one) or "cleared"
+        // (write it as it is). Old files have no marker and are complete.
+        {QStringLiteral("secrets"), includeSecrets},
         {QStringLiteral("settings"), s},
-        {QStringLiteral("destinations"), m_uploads->destinationsJson()},
+        {QStringLiteral("destinations"), includeSecrets
+                                             ? m_uploads->destinationsJson()
+                                             : UploadManager::redactSecrets(
+                                                   m_uploads->destinationsJson())},
     };
     QFile f(path);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return tr("Cannot write %1").arg(path);
-    // The export embeds destination secrets (SFTP passwords, API keys) - lock it
-    // to the owner before any bytes land (the CLI --export-settings path can
-    // target a world-readable /tmp).
+    // A full export embeds destination secrets (SFTP passwords, API keys) -
+    // lock it to the owner before any bytes land (the CLI --export-settings
+    // path can target a world-readable /tmp). A redacted export stays locked
+    // too: the same file may later be replaced by an explicit full export.
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     // Verify the write really landed: a silent partial write (disk full, quota,
     // an unplugged USB/fuse target) must not be reported as a successful backup.
@@ -5431,8 +5740,18 @@ QString AppContext::importSettings(const QUrl &file)
         actionDisarmed = true;
     }
 
-    if (root.value(QStringLiteral("destinations")).isArray())
-        m_uploads->replaceAllDestinations(root.value(QStringLiteral("destinations")).toArray());
+    if (root.value(QStringLiteral("destinations")).isArray()) {
+        QJsonArray incoming = root.value(QStringLiteral("destinations")).toArray();
+        // A file that says it left secrets out must not wipe the working keys
+        // already configured here; a full export (or a legacy file without the
+        // marker) is authoritative, so a key the user removed stays removed.
+        const bool fileHasSecrets = root.contains(QStringLiteral("secrets"))
+                                        ? root.value(QStringLiteral("secrets")).toBool()
+                                        : true;
+        if (!fileHasSecrets)
+            incoming = UploadManager::mergeSecrets(incoming, m_uploads->destinationsJson());
+        m_uploads->replaceAllDestinations(incoming);
+    }
 
     m_settings->notifyAll();
     applyHotkeys();
@@ -5440,6 +5759,42 @@ QString AppContext::importSettings(const QUrl &file)
                   ? tr("Settings imported. The external action is off: check its command, then switch it on")
                   : tr("Settings imported"));
     return {};
+}
+
+// ------------------------------------------------------ translation test
+
+void AppContext::testTranslationConnection()
+{
+    if (m_translationTestRunning)
+        return;
+    if (!m_translationProbe)
+        m_translationProbe = new Translator(m_settings, this);
+    if (!m_translationProbe->configured()) {
+        m_translationTestStatus = tr("Set the translation endpoint and model in Settings > General");
+        m_translationTestOk = false;
+        emit translationTestChanged();
+        return;
+    }
+    m_translationTestRunning = true;
+    m_translationTestOk = false;
+    m_translationTestStatus = tr("Testing the connection…");
+    emit translationTestChanged();
+    // D2 settles the timeout at 10 seconds; the probe sends one small buffered
+    // request, so the answer is either the model's reply or the service's own
+    // error text.
+    m_translationProbe->testConnection(m_settings->translationTarget(), 10000,
+                                       [this](const QString &answer, const QString &error,
+                                              qint64 elapsedMs) {
+                                           m_translationTestRunning = false;
+                                           m_translationTestOk = error.isEmpty();
+                                           m_translationTestStatus =
+                                               error.isEmpty()
+                                                   ? tr("Connected in %1 ms. The model answered: %2")
+                                                         .arg(elapsedMs)
+                                                         .arg(answer)
+                                                   : error;
+                                           emit translationTestChanged();
+                                       });
 }
 
 // ---------------------------------------------------------------- shell
@@ -5833,16 +6188,21 @@ void AppContext::bindPortalHotkeys()
 // Grab the whole set through XGrabKey (X11 session). Re-grabs everything (the
 // backend has no per-action rebind); a key another client owns is surfaced as a
 // conflict toast, mirroring the KGlobalAccel path.
-void AppContext::bindX11Hotkeys()
+void AppContext::bindX11Hotkeys(bool reportConflicts)
 {
     // Only ever non-null when defineHotkeys() elected the X11 backend, so this
     // is the guard for "not an X11 session" as well.
     if (!m_x11hotkeys)
         return;
     QVector<X11Hotkeys::Shortcut> list;
-    const auto acts = hotkeyActions();
-    for (const HotkeyAction &a : acts)
-        list.append({a.id, a.keys});
+    // While a Settings recorder listens, the action keys stay released so the
+    // chord being recorded reaches it (see setShortcutRecording); the
+    // emergency stop below stays, a recording must remain stoppable.
+    if (!m_shortcutRecording) {
+        const auto acts = hotkeyActions();
+        for (const HotkeyAction &a : acts)
+            list.append({a.id, a.keys});
+    }
     // Fixed emergency stop, same key the other backends reserve (Windows,
     // whose Start menu owns Ctrl+Esc, gets its own: HotkeyDefaults.h).
     list.append({QStringLiteral("stop-recording"), QStringLiteral(UNISIC_HOTKEY_EMERGENCY_STOP)});
@@ -5855,8 +6215,9 @@ void AppContext::bindX11Hotkeys()
         qWarning().noquote() << QStringLiteral("Hotkey conflicts (%1):\n")
                                         .arg(QStringLiteral(UNISIC_HOTKEY_NATIVE_BACKEND))
                                     + conflicts.join(QLatin1Char('\n'));
-        showToast(tr("Hotkey taken by another app: %1. Pick a different key in "
-                     "Settings → Hotkeys.").arg(conflicts.join(QStringLiteral("; "))), true);
+        if (reportConflicts)
+            showToast(tr("Hotkey taken by another app: %1. Pick a different key in "
+                         "Settings → Hotkeys.").arg(conflicts.join(QStringLiteral("; "))), true);
     }
 }
 
@@ -5867,6 +6228,12 @@ void AppContext::bindX11Hotkeys()
 void AppContext::applyHotkey(const QString &actionId)
 {
     if (m_hotkeyBackend == QLatin1String(UNISIC_HOTKEY_NATIVE_BACKEND)) {
+        // A recorder hands its key over before it lets go, while the grabs
+        // are released for it: they come back, with the new key, when it does.
+        if (m_shortcutRecording) {
+            m_hotkeyEditedWhileRecording = true;
+            return;
+        }
         bindX11Hotkeys();
         return;
     }
@@ -5905,6 +6272,10 @@ void AppContext::applyHotkey(const QString &actionId)
 void AppContext::applyHotkeys()
 {
     if (m_hotkeyBackend == QLatin1String(UNISIC_HOTKEY_NATIVE_BACKEND)) {
+        if (m_shortcutRecording) {
+            m_hotkeyEditedWhileRecording = true;
+            return;
+        }
         bindX11Hotkeys();
         return;
     }
@@ -5976,11 +6347,13 @@ QVector<TrayEntry> trayEntryTable(AppContext *a)
         {QStringLiteral("region"), QStringLiteral("region"), AppContext::tr("Capture region"), 0, false, [a] { a->captureRegion(); }},
         {QStringLiteral("full-screen"), QStringLiteral("monitor"), AppContext::tr("Capture full screen"), 0, false, [a] { a->captureFullScreen(); }},
         {QStringLiteral("screen-under-cursor"), QStringLiteral("monitor"), AppContext::tr("Capture screen under cursor"), 0, false, [a] { a->captureScreenUnderCursor(); }},
+        // No `run`: a submenu of the connected monitors, filled as the menu opens.
+        {QStringLiteral("monitor-pick"), QStringLiteral("monitor"), AppContext::tr("Capture monitor"), 0, false, nullptr},
         {QStringLiteral("window"), QStringLiteral("window"), AppContext::tr("Capture window"), 0, false, [a] { a->captureWindow(); }},
         {QStringLiteral("scroll"), QStringLiteral("chevron-down"), AppContext::tr("Capture scrolling region"), 0, false, [a] { a->captureScroll(); }},
         {QStringLiteral("recapture"), QStringLiteral("region"), AppContext::tr("Re-capture last region"), 0, false, [a] { a->recaptureLastRegion(); }},
         {QStringLiteral("measure"), QStringLiteral("measure"), AppContext::tr("Measure"), 0, false, [a] { a->captureMeasure(); }},
-        {QStringLiteral("ocr"), QStringLiteral("ocr"), AppContext::tr("Select text…"), 0, false, [a] { a->captureRegionOcr(); }},
+        {QStringLiteral("ocr"), QStringLiteral("ocr"), AppContext::tr("OCR region…"), 0, false, [a] { a->captureRegionOcr(); }},
         {QStringLiteral("video-region"), QStringLiteral("media-record"), AppContext::tr("Record video (region)"), 1, false, [a] { a->startVideoRegion(); }},
         {QStringLiteral("video-screen"), QStringLiteral("media-record"), AppContext::tr("Record video (full screen)"), 1, false, [a] { a->startVideoScreen(); }},
         {QStringLiteral("video-window"), QStringLiteral("media-record"), AppContext::tr("Record video (window)"), 1, false, [a] { a->startVideoWindow(); }},
@@ -5990,6 +6363,9 @@ QVector<TrayEntry> trayEntryTable(AppContext *a)
         {QStringLiteral("replay-save"), QStringLiteral("document-save"), AppContext::tr("Save instant replay"), 1, false, [a] { a->saveInstantReplay(); }},
         {QStringLiteral("stop-recording"), QStringLiteral("stop"), AppContext::tr("Stop recording"), 1, false, [a] { a->stopRecording(); }},
         {QStringLiteral("copy-last"), QStringLiteral("content-copy"), AppContext::tr("Copy last capture"), 2, false, [a] { a->copyLastCapture(); }},
+        {QStringLiteral("upload-file"), QStringLiteral("upload-cloud"), AppContext::tr("Upload a file…"), 2, false, [a] { a->uploadAnyFile(); }},
+        {QStringLiteral("upload-clipboard"), QStringLiteral("document-send"), AppContext::tr("Upload clipboard"), 2, false, [a] { a->uploadClipboard(); }},
+        {QStringLiteral("qr-clipboard"), QStringLiteral("view-preview"), AppContext::tr("QR code of copied text"), 2, false, [a] { a->qrFromClipboard(); }},
         {QStringLiteral("open"), QStringLiteral("monitor"), AppContext::tr("Open Unisic"), kTrayUpdateGroup + 1, true, [a] { emit a->showMainWindowRequested(); }},
         {QStringLiteral("quit"), QStringLiteral("close"), AppContext::tr("Quit"), kTrayUpdateGroup + 1, true, [a] { a->quitApp(QStringLiteral("tray menu Quit")); }},
     };
@@ -6043,6 +6419,10 @@ QMenu *AppContext::buildTrayMenu()
         if (!e.locked && hidden.contains(e.id))
             return;
         flushSeparator();
+        if (!e.run) {
+            actions.insert(e.id, menu->addMenu(trayMenuIcon(e.icon), e.label)->menuAction());
+            return;
+        }
         QAction *a = menu->addAction(trayMenuIcon(e.icon), e.label);
         connect(a, &QAction::triggered, this, e.run);
         actions.insert(e.id, a);
@@ -6089,6 +6469,20 @@ QMenu *AppContext::buildTrayMenu()
             a->setEnabled(recording());
         if (QAction *a = actions.value(QStringLiteral("recapture")))
             a->setEnabled(!m_settings->lastCaptureRegion().isEmpty());
+        // Rebuilt on every open, so a monitor plugged in or a mode changed
+        // since the last one shows up; a handful of actions at most.
+        if (QAction *a = actions.value(QStringLiteral("monitor-pick"))) {
+            const QList<QScreen *> screens = QGuiApplication::screens();
+            // One monitor: "Capture full screen" already is that monitor.
+            a->setVisible(screens.size() > 1);
+            QMenu *sub = a->menu();
+            sub->clear();
+            for (const QScreen *s : screens) {
+                const QSize px = s->geometry().size() * s->devicePixelRatio();
+                sub->addAction(QStringLiteral("%1 (%2x%3)").arg(s->name()).arg(px.width()).arg(px.height()),
+                               this, [this, name = s->name()] { captureScreenNamed(name); });
+            }
+        }
     });
     return menu;
 }

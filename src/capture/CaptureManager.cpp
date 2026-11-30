@@ -3,6 +3,7 @@
 #include "KWinScreenShot2.h"
 #include "GnomeScreenshot.h"
 #include "GrimScreenshot.h"
+#include "ScreenCrop.h"
 #include "Settings.h"
 #include <QGuiApplication>
 #include <QDBusConnection>
@@ -376,6 +377,34 @@ CaptureManager::ScreenGeom CaptureManager::snapshotScreen(QScreen *screen)
         g.dpr = screen->devicePixelRatio();
         g.name = screen->name();
     }
+
+    // X11 with a fractional Xft.dpi: QScreen::geometry() mixes spaces. The
+    // top-left is in native pixels, but the size is divided by the DPR (a
+    // 3840x2160 output at 120 dpi reports 3072x1728 at x=0, and a monitor
+    // below it reports its native y=2160 with a logical height). The portal
+    // screenshot is native, so scaling it by workspace/virtualGeometry shortens
+    // the primary screen: with a 2560x1600 monitor under a 4K one the virtual
+    // height was 2160+1280=3440 against a 3760-native workspace and the 4K
+    // crop came out 1889 rows tall. Snapshot the monitors in ONE space (origin
+    // as Qt reported it, size in native pixels) and let the crop use those.
+    if (QGuiApplication::platformName() == QLatin1String("xcb")) {
+        const auto nativeRect = [](QScreen *s) {
+            const QRect r = s->geometry();
+            const qreal dpr = s->devicePixelRatio();
+            if (dpr <= 0 || qFuzzyCompare(dpr, 1.0))
+                return r;
+            // Origin stays as reported (already native on xcb); only the
+            // logical size needs the DPR applied.
+            return QRect(r.topLeft(), QSize(qRound(r.width() * dpr),
+                                            qRound(r.height() * dpr)));
+        };
+        if (screen)
+            g.physicalGeometry = nativeRect(screen);
+        for (QScreen *s : QGuiApplication::screens()) {
+            if (s)
+                g.physicalVirtualGeometry = g.physicalVirtualGeometry.united(nativeRect(s));
+        }
+    }
     return g;
 }
 
@@ -384,23 +413,18 @@ QImage CaptureManager::cropForScreen(const QImage &workspace, const ScreenGeom &
     if (workspace.isNull())
         return {};
 
-    const QRect virtualGeometry = screen.virtualGeometry;
-    if (virtualGeometry.isEmpty())
-        return {};
-
-    QRectF logical = screen.geometry;
-    logical.translate(-virtualGeometry.topLeft());
-    const qreal sx = qreal(workspace.width()) / virtualGeometry.width();
-    const qreal sy = qreal(workspace.height()) / virtualGeometry.height();
-    const QRect phys(qRound(logical.x() * sx), qRound(logical.y() * sy),
-                     qRound(logical.width() * sx), qRound(logical.height() * sy));
-    const QRect bounded = phys.intersected(workspace.rect());
-    if (bounded.width() < 2 || bounded.height() < 2) {
+    // physicalGeometry/physicalVirtualGeometry exist only on xcb; every other
+    // platform keeps the logical pair.
+    const bool native = !screen.physicalGeometry.isEmpty()
+                        && !screen.physicalVirtualGeometry.isEmpty();
+    const QRect target = native ? screen.physicalGeometry : screen.geometry;
+    const QRect virt = native ? screen.physicalVirtualGeometry : screen.virtualGeometry;
+    const QRect bounded = ScreenCrop::cropRect(workspace.size(), target, virt);
+    if (bounded.isEmpty()) {
         qWarning() << "Portal screenshot crop is empty"
                    << "workspace" << workspace.size()
-                   << "virtual" << virtualGeometry
-                   << "screen" << screen.name << screen.geometry
-                   << "crop" << phys;
+                   << "virtual" << virt
+                   << "screen" << screen.name << target;
         return {};
     }
 
@@ -410,10 +434,10 @@ QImage CaptureManager::cropForScreen(const QImage &workspace, const ScreenGeom &
     // 1 next to a 1.5 screen comes as 1920x1200) and every capture from it is
     // that much bigger and soft (#121). Back to the screen's own pixels; the
     // 1px slack keeps fractional rounding from resampling a native crop.
-    const QSize native(qRound(screen.geometry.width() * screen.dpr),
-                       qRound(screen.geometry.height() * screen.dpr));
-    if (crop.width() > native.width() + 1 || crop.height() > native.height() + 1)
-        crop = crop.scaled(native, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const QSize nativeSize(qRound(screen.geometry.width() * screen.dpr),
+                           qRound(screen.geometry.height() * screen.dpr));
+    if (crop.width() > nativeSize.width() + 1 || crop.height() > nativeSize.height() + 1)
+        crop = crop.scaled(nativeSize, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     crop.setDevicePixelRatio(screen.dpr);
     return crop;
 }

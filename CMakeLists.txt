@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(unisic VERSION 0.8.9 LANGUAGES CXX)
+project(unisic VERSION 0.9.0 LANGUAGES CXX)
 # Human-facing version. project(VERSION) only takes numeric tuples, so
 # pre-release suffixes live here (a letter suffix like "0.3b" -> the
 # workflow marks the GitHub release pre-release); this string
 # drives the binary footer, package versions and the GitHub release tag.
-set(UNISIC_VERSION_STRING "0.8.9")
+set(UNISIC_VERSION_STRING "0.9.0")
 
 include(GNUInstallDirs)
 
@@ -180,14 +180,19 @@ qt_add_executable(unisic
     src/editor/EditorSession.h src/editor/EditorSession.cpp
     src/editor/ImageEffects.h src/editor/ImageEffects.cpp
     src/editor/WatermarkPreview.h src/editor/WatermarkPreview.cpp
+    src/editor/BackgroundRemover.h src/editor/BackgroundRemover.cpp
     src/overlay/OverlayController.h src/overlay/OverlayController.cpp
     src/upload/UploadManager.h src/upload/UploadManager.cpp
+    # AppContext's upload entry points that are not captures (same class).
+    src/upload/UploadSources.cpp
+    src/upload/FolderWatch.h src/upload/FolderWatch.cpp
     src/actions/ExternalActionRunner.h src/actions/ExternalActionRunner.cpp
     src/history/HistoryStore.h src/history/HistoryStore.cpp
     src/history/HistoryFilterModel.h src/history/HistoryFilterModel.cpp
     src/history/CaptureStats.h src/history/CaptureStats.cpp
     src/hotkeys/GlobalHotkeys.h src/hotkeys/GlobalHotkeys.cpp
     src/hotkeys/PortalGlobalShortcuts.h src/hotkeys/PortalGlobalShortcuts.cpp
+    src/hotkeys/PrintKeyRelay.h src/hotkeys/PrintKeyRelay.cpp
     src/hotkeys/ShortcutBinder.h src/hotkeys/ShortcutBinder.cpp
     src/update/UpdateChecker.h src/update/UpdateChecker.cpp
     src/update/StagedUpdate.h src/update/StagedUpdate.cpp
@@ -272,6 +277,10 @@ endif()
 # PipeWireGrabber is there too, under the kit's own HAVE_PIPEWIRE, likewise PUBLIC.
 
 target_sources(unisic PRIVATE src/ocr/OcrEngine.h src/ocr/OcrEngine.cpp)
+target_sources(unisic PRIVATE src/ocr/Barcode.h src/ocr/Barcode.cpp
+                             src/ocr/PaddleOcr.h src/ocr/PaddleOcr.cpp
+                             src/ocr/OcrResultController.h src/ocr/OcrResultController.cpp
+                             src/ocr/Translator.h src/ocr/Translator.cpp)
 target_link_libraries(unisic PRIVATE PkgConfig::TESSERACT ZXing::ZXing)
 target_compile_definitions(unisic PRIVATE HAVE_TESSERACT HAVE_ZXING)
 
@@ -324,6 +333,7 @@ qt_add_qml_module(unisic
         qml/ScrollCaptureOverlay.qml
         qml/PreviewWindow.qml
         qml/TrimWindow.qml
+        qml/OcrResultWindow.qml
         qml/pages/CapturePage.qml
         qml/pages/RecordPage.qml
         qml/pages/EditPage.qml
@@ -345,6 +355,9 @@ qt_add_qml_module(unisic
 
 # qmltyperegistrations includes QML_ELEMENT headers by basename
 target_include_directories(unisic PRIVATE src src/capture src/editor src/upload src/history src/notify src/update src/record)
+# The ONNX Runtime C API (MIT, 1.17.3), header only: the library itself is
+# dlopen()ed by BackgroundRemover, never linked.
+target_include_directories(unisic PRIVATE third_party)
 # unisic-kit propagates its src/ include dir (capture/, record/, theme/,
 # media/ headers), Qt6::DBus and, when found, PkgConfig::PIPEWIRE +
 # HAVE_PIPEWIRE - so the app-side guards keep working unchanged.
@@ -356,6 +369,58 @@ target_link_libraries(unisic PRIVATE
 
 qt_add_resources(unisic "icons" PREFIX "/" FILES resources/icons/unisic.svg)
 qt_add_resources(unisic "changelog" PREFIX "/" FILES resources/CHANGELOG.md)
+
+# PP-OCRv6 "tiny" models, embedded through the qrc so OCR works with no model
+# download on every channel. The bytes live in the repository on purpose (D1 in
+# docs/dev/ocr-translation-plan.md): fetching them at build time would put a
+# network step in configure, a URL plus hash in six packaging recipes and a
+# hole in every offline tarball build. The cost is these 6.3 MB here and in
+# every Linux binary; Windows embeds nothing, because PaddleOcr::available() is
+# false there and the bytes would be dead weight.
+#
+# Both the three files and their pins are checked HERE as well as in
+# src/ocr/PaddleOcr.cpp (which is what validates the runtime downloads): a
+# truncated checkout or a re-encoded file would otherwise ship a model that
+# cannot load and fail at recognition time in a user's hands instead of at
+# configure time in ours. See third_party/paddleocr/NOTICE for provenance.
+set(UNISIC_PADDLEOCR_TINY_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/paddleocr/tiny)
+set(UNISIC_PADDLEOCR_TINY_FILES
+    ${UNISIC_PADDLEOCR_TINY_DIR}/PP-OCRv6_det_tiny.onnx
+    ${UNISIC_PADDLEOCR_TINY_DIR}/PP-OCRv6_rec_tiny.onnx
+    ${UNISIC_PADDLEOCR_TINY_DIR}/ppocrv6_tiny_dict.txt)
+function(unisic_paddleocr_pin FILE_NAME EXPECTED_BYTES EXPECTED_SHA)
+    set(_path "${UNISIC_PADDLEOCR_TINY_DIR}/${FILE_NAME}")
+    if(NOT EXISTS "${_path}")
+        message(FATAL_ERROR
+            "third_party/paddleocr/tiny/${FILE_NAME} is missing.\n"
+            "  The bundled PP-OCRv6 tiny model is part of the source tree, not a\n"
+            "  download, so a checkout without it cannot build a working OCR.\n"
+            "  Restore it with:\n"
+            "    git checkout -- third_party/paddleocr/tiny/${FILE_NAME}")
+    endif()
+    file(SIZE "${_path}" _size)
+    file(SHA256 "${_path}" _sha)
+    if(NOT _size EQUAL EXPECTED_BYTES OR NOT _sha STREQUAL EXPECTED_SHA)
+        message(FATAL_ERROR
+            "third_party/paddleocr/tiny/${FILE_NAME} does not match its pin.\n"
+            "  expected ${EXPECTED_BYTES} bytes, SHA-256 ${EXPECTED_SHA}\n"
+            "  found    ${_size} bytes, SHA-256 ${_sha}\n"
+            "  The bundled model is pinned so a changed byte can never reach a\n"
+            "  user's OCR. Restore the file from git; if the model was meant to\n"
+            "  change, update the sizes and hashes here and in kTiers[] in\n"
+            "  src/ocr/PaddleOcr.cpp in the same commit.")
+    endif()
+endfunction()
+unisic_paddleocr_pin(PP-OCRv6_det_tiny.onnx 1829618
+    f42c0fbd294d95eac1a550e131b277dac97462c8025fa4b6c3cec1b7894bd3d5)
+unisic_paddleocr_pin(PP-OCRv6_rec_tiny.onnx 4489813
+    e16e242de5937ad92609223f19bc2aff3727ee40b095f996907c24749bad251b)
+unisic_paddleocr_pin(ppocrv6_tiny_dict.txt 27156
+    c5cbe34ef40c29c4df07ed012bf96569cb69a2d2a01a07027e9f13cb832bd9cd)
+if(NOT WIN32)
+    qt_add_resources(unisic "paddleocr_tiny" PREFIX "/paddleocr/tiny"
+        BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
+endif()
 
 # Bundled color themes: the non-core palettes ship as the SAME JSON format the
 # user themes folder takes (one parser, one schema); core system/unisic/dark/
@@ -380,19 +445,19 @@ if(UNISIC_TRAY_ICONS)
     qt_add_resources(unisic "tray_icons" PREFIX "/" FILES ${UNISIC_TRAY_ICONS})
 endif()
 
-# Translations: the seven .ts files are compiled to .qm and embedded in the qrc
+# Translations: the .ts files are compiled to .qm and embedded in the qrc
 # under /i18n/, and `cmake --build build --target update_translations` refreshes
 # the source strings. Needs Qt6 LinguistTools (lupdate/lrelease).
 #
 # This is the gate with the quietest failure of them all. Without the tools the
 # build used to succeed and simply ship English, while the interface still
-# offered seven languages in its picker and the README still promised them, and
+# offered every language in its picker and the README still promised them, and
 # nothing anywhere printed more than a STATUS line. One SDK or distro change
 # was all it took.
 find_package(Qt6 QUIET COMPONENTS LinguistTools)
 if(NOT Qt6LinguistTools_FOUND)
     unisic_require_failed("Qt6 LinguistTools (lupdate/lrelease)"
-        "every translation: the build would ship English only while the language picker still offers seven"
+        "every translation: the build would ship English only while the language picker still offers the shipped languages"
         "qt6-qttools-devel" "qt6-tools-dev qt6-l10n-tools" "qt6-tools" "qt6-linguist-devel")
 endif()
 set(UNISIC_TS_FILES
@@ -402,7 +467,8 @@ set(UNISIC_TS_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_it.ts
     ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_fr.ts
     ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_ru.ts
-    ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_de.ts)
+    ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_de.ts
+    ${CMAKE_CURRENT_SOURCE_DIR}/i18n/unisic_zh_CN.ts)
 qt_add_lrelease(unisic TS_FILES ${UNISIC_TS_FILES}
                 QM_FILES_OUTPUT_VARIABLE UNISIC_QM_FILES)
 qt_add_resources(unisic "i18n" PREFIX "/i18n" BASE ${CMAKE_CURRENT_BINARY_DIR}
@@ -428,7 +494,7 @@ if(Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
 else()
     qt_add_lupdate(unisic TS_FILES ${UNISIC_TS_FILES} SOURCES ${UNISIC_LUPDATE_SOURCES})
 endif()
-message(STATUS "Translations: enabled (English, Polish, Spanish, Italian, French, Russian, German)")
+message(STATUS "Translations: enabled (English, Polish, Spanish, Italian, French, Russian, German, Chinese (Simplified))")
 
 # The gate manifest CI asserts on. Every feature this build was supposed to
 # have, one NAME=ON line each, written where a packaging recipe can read it no
@@ -596,6 +662,9 @@ string(JOIN ", " CPACK_DEBIAN_PACKAGE_DEPENDS ${UNISIC_DEBIAN_RUNTIME_DEPENDS})
 # desktop, the alternation cannot be expressed as a Depends without picking for
 # the user, and a session always has one.
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "xdg-desktop-portal-kde | xdg-desktop-portal-gnome | xdg-desktop-portal-wlr | xdg-desktop-portal-lxqt | xdg-desktop-portal-phosh | xdg-desktop-portal-gtk | xdg-desktop-portal-xapp")
+# ONNX Runtime, the one optional feature (docs/dev/packaging.md "Background
+# removal"), is not suggested here: it needs 1.25 or newer, Debian 13 has 1.21
+# and Ubuntu 26.04 1.23, so Settings downloads it instead.
 # Direct-download debs self-register the OBS apt repo (postinst) so later
 # versions arrive natively via apt; postrm drops the entry on purge.
 set(CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
@@ -634,6 +703,7 @@ set(CPACK_RPM_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}")
 #   Boolean per distro again, since the langpack names differ (Fedora
 #   tesseract-langpack-*, and its OSD data is plain "tesseract-osd").
 set(CPACK_RPM_PACKAGE_REQUIRES "/usr/bin/ffmpeg, pipewire, (pipewire-utils or pipewire-tools), wl-clipboard, xdg-desktop-portal, curl, grim, zip, (qt6-qtdeclarative or qt6-declarative-imports), (qt6-qtwayland or qt6-wayland), (qt6-qtmultimedia or qt6-multimedia-imports), (tesseract-langpack-eng or tesseract-ocr-traineddata-eng), (tesseract-langpack-pol or tesseract-ocr-traineddata-pol), (tesseract-osd or tesseract-ocr-traineddata-osd)")
+set(CPACK_RPM_PACKAGE_SUGGESTS "onnxruntime")
 # Direct-download rpms self-register the COPR repo (%post - dnf repo on
 # Fedora, zypp repo on openSUSE) so later versions arrive natively;
 # %postun drops the entry on erase.
@@ -646,6 +716,49 @@ include(CPack)
 include(CTest)
 if(BUILD_TESTING)
     find_package(Qt6 6.5 REQUIRED COMPONENTS Test)
+    qt_add_executable(unisic_translator_test
+        tests/TranslatorTest.cpp
+        src/ocr/Translator.cpp src/ocr/Translator.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_translator_test PRIVATE src external/unisic-kit/src)
+    target_compile_definitions(unisic_translator_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_translator_test PRIVATE Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+    add_test(NAME unisic_translator_test COMMAND unisic_translator_test)
+
+    qt_add_executable(unisic_ocr_result_test
+        tests/OcrResultTest.cpp
+        src/ocr/OcrResultController.cpp src/ocr/OcrResultController.h
+        src/ocr/Translator.cpp src/ocr/Translator.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_ocr_result_test PRIVATE src external/unisic-kit/src)
+    target_compile_definitions(unisic_ocr_result_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_ocr_result_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test)
+    add_test(NAME unisic_ocr_result_test COMMAND unisic_ocr_result_test)
+
+    # The bundled tiny tier and the tier-aware language routing. The qrc goes
+    # into this binary too, so the test proves the model is really embedded and
+    # effectiveTier() really falls back to it on an empty data dir; without the
+    # resource it would pass for the wrong reason ("no model at all").
+    # Linux only, like the feature: the model is embedded only there, and on
+    # Windows every effective-tier assertion would be about absence.
+    if(NOT WIN32)
+    qt_add_executable(unisic_paddleocr_test
+        tests/PaddleOcrTest.cpp
+        src/ocr/PaddleOcr.cpp src/ocr/PaddleOcr.h
+        src/ocr/Barcode.cpp src/ocr/Barcode.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_paddleocr_test PRIVATE src third_party
+        external/unisic-kit/src external/unisic-kit/src/hotkeys
+        external/unisic-kit/src/actions external/unisic-kit/src/record)
+    target_compile_definitions(unisic_paddleocr_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_paddleocr_test PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Concurrent Qt6::Test ZXing::ZXing)
+    qt_add_resources(unisic_paddleocr_test "paddleocr_tiny" PREFIX "/paddleocr/tiny"
+        BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
+    add_test(NAME unisic_paddleocr_test COMMAND unisic_paddleocr_test)
+    set_tests_properties(unisic_paddleocr_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endif()
+
     qt_add_executable(unisic_shortcut_format_test
         tests/ShortcutFormatTest.cpp
         src/hotkeys/ShortcutFormat.h
@@ -673,6 +786,17 @@ if(BUILD_TESTING)
     target_include_directories(unisic_pwdump_test PRIVATE src/record)
     add_test(NAME unisic_pwdump_test COMMAND unisic_pwdump_test)
 
+    # The monitor-out-of-workspace crop. Qt's X11 fractional-DPI geometry mixes
+    # native origins with logical sizes; scaling the portal image by the ratio
+    # of those cut the bottom off a 4K screen above a second monitor.
+    qt_add_executable(unisic_screen_crop_test
+        tests/ScreenCropTest.cpp
+        src/capture/ScreenCrop.h
+    )
+    target_link_libraries(unisic_screen_crop_test PRIVATE Qt6::Core Qt6::Test)
+    target_include_directories(unisic_screen_crop_test PRIVATE src/capture)
+    add_test(NAME unisic_screen_crop_test COMMAND unisic_screen_crop_test)
+
     qt_add_executable(unisic_version_compare_test
         tests/VersionCompareTest.cpp
         src/update/VersionCompare.h
@@ -686,11 +810,18 @@ if(BUILD_TESTING)
     add_test(NAME unisic_version_cli_test COMMAND unisic --version)
     set_tests_properties(unisic_version_cli_test PROPERTIES
         PASS_REGULAR_EXPRESSION "${UNISIC_VERSION_STRING}")
+    # The bash completion parses that same early --help (#133).
+    if(NOT WIN32)
+        add_test(NAME unisic_bash_completion_test
+            COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/bash-completion.sh $<TARGET_FILE:unisic>
+                    ${CMAKE_CURRENT_SOURCE_DIR}/resources/completions/unisic.bash)
+    endif()
 
     qt_add_executable(unisic_annotation_canvas_test
         tests/AnnotationCanvasTest.cpp
         src/editor/AnnotationCanvas.h src/editor/AnnotationCanvas.cpp
         src/editor/ImageEffects.h src/editor/ImageEffects.cpp
+        src/record/CursorOverlayPainter.h src/record/CursorOverlayPainter.cpp
     )
     target_link_libraries(unisic_annotation_canvas_test PRIVATE
         Qt6::Core Qt6::Gui Qt6::Quick Qt6::Qml Qt6::Concurrent Qt6::Test)
