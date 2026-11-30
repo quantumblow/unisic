@@ -1387,6 +1387,8 @@ void AppContext::recordSmoke()
     m_recorder->start(GifRecorder::Gif, target, false);
 }
 
+static WindowsWindowInfo launchNotepadWindow();
+
 // Hidden CI smoke (--record-window-smoke): the Windows single-window path end
 // to end. It opens a real native Win32 window with a system title bar, records two
 // seconds of it as a GIF, and checks the encoder output is both non-empty and
