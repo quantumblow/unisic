@@ -155,6 +155,7 @@ qt_add_executable(unisic
     src/capture/PortalScreenshot.h src/capture/PortalScreenshot.cpp
     src/capture/KWinScreenShot2.h src/capture/KWinScreenShot2.cpp
     src/capture/KWinWindowGeometry.h src/capture/KWinWindowGeometry.cpp
+    src/capture/KWinWindowList.h src/capture/KWinWindowList.cpp
     src/capture/KWinForceBlur.h src/capture/KWinForceBlur.cpp
     src/capture/GnomeScreenshot.h src/capture/GnomeScreenshot.cpp
     src/capture/GrimScreenshot.h src/capture/GrimScreenshot.cpp

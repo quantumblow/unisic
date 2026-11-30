@@ -43,6 +43,7 @@ class GlobalHotkeys;
 class PortalGlobalShortcuts;
 class X11Hotkeys;
 class GifRecorder;
+class KWinWindowList;
 class OcrEngine;
 class PaddleOcr;
 class Translator;
@@ -105,11 +106,23 @@ class AppContext : public QObject
     // the X11 backend grabs a monitor rect and has no window source, so the
     // Window button must stay disabled on an X11-only desktop.
     Q_PROPERTY(bool capRecordWindowSource READ capRecordWindowSource NOTIFY recordingAvailableChanged)
+    // True when there is a SYSTEM-side window picker to fall back on (the portal
+    // dialog or KWin's interactive pick). On X11 the app's own list is the whole
+    // picker, so a "Choose window..." row there would open nothing.
+    Q_PROPERTY(bool capWindowPicker READ capWindowPicker NOTIFY recordingAvailableChanged)
     // The monitor list the record page's source picker shows: one map per
     // screen with name, PHYSICAL width/height, scale percent, and primary /
     // current flags. Rebuilt when a screen is added, removed or the primary
     // changes, and again whenever the picker opens.
     Q_PROPERTY(QVariantList recordScreens READ recordScreens NOTIFY recordScreensChanged)
+    // The window list the source picker shows. X11 enumerates it directly; KWin
+    // answers through a throwaway script; GNOME Wayland cannot enumerate at all
+    // and leaves this empty, which is why the picker then offers only "Choose
+    // window..." - the portal dialog is the only legal chooser there.
+    Q_PROPERTY(QVariantList recordWindows READ recordWindows NOTIFY recordWindowsChanged)
+    // The window id the next default window recording would use, empty when the
+    // picker is the only answer. Session-scoped like the id itself.
+    Q_PROPERTY(QString recordWindowId READ recordWindowId NOTIFY recordWindowsChanged)
     // No StatusNotifier host (GNOME without the AppIndicator extension, bare
     // wlroots): close must actually close, not hide into a tray that isn't there.
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
@@ -254,7 +267,10 @@ public:
     bool capScreenCastPortal() const;
     bool capX11Capture() const;
     bool capRecordWindowSource() const;
+    bool capWindowPicker() const;
     QVariantList recordScreens() const { return m_recordScreens; }
+    QVariantList recordWindows() const { return m_recordWindows; }
+    QString recordWindowId() const { return m_windowTargetId; }
     bool trayAvailable() const { return m_tray != nullptr; }
     bool shortcutRecording() const { return m_shortcutRecording; }
     bool layerShellActive() const { return m_layerNotifier != nullptr; }
@@ -662,9 +678,17 @@ public:
     Q_INVOKABLE void startGifScreenOn(const QString &screenName);
     Q_INVOKABLE void startVideoScreenOn(const QString &screenName);
     Q_INVOKABLE void startVideoWindowOn(const QString &windowId, const QString &windowLabel);
+    // "Choose window..." - always the platform's own picker, never the remembered
+    // window. On a portal desktop that means dropping the stored window token
+    // for this start, or the portal would silently replay it.
+    Q_INVOKABLE void startVideoWindowPicker();
     // Re-query the screens now (the picker calls this when it opens, so a
     // monitor plugged in after startup shows up without a restart).
     Q_INVOKABLE void refreshRecordScreens();
+    // Re-query the window list (the picker calls this when it opens). On KWin
+    // this is asynchronous; a second call while one is in flight is ignored
+    // because the answer already on its way is at most a few hundred ms old.
+    Q_INVOKABLE void refreshRecordWindows();
     Q_INVOKABLE void stopRecording();
     Q_INVOKABLE void togglePauseRecording();
     Q_INVOKABLE void startInstantReplay();
@@ -895,6 +919,7 @@ signals:
     void recordingChanged();
     void recordSecondsChanged();
     void recordScreensChanged();
+    void recordWindowsChanged();
     void toastChanged();
     // A fresh OCR result is in `ocrResult`; Main.qml shows the result window.
     void ocrResultReady();
@@ -1398,6 +1423,14 @@ private:
     // it is never written to Settings.
     QString m_windowTargetId;
     QVariantList m_recordScreens;
+    QVariantList m_recordWindows;
+    KWinWindowList *m_kwinWindowList = nullptr; // lazy: only on a KWin session
+    bool m_kwinWindowsInFlight = false;
+
+    // Store a freshly enumerated window list and keep the session target id in
+    // step with it (a closed window must fall back to the picker, a remembered
+    // title may match a window that exists again).
+    void applyRecordWindows(const QVariantList &windows);
     // The remembered monitor was gone once; say so once, not on every start.
     bool m_recordScreenFallbackWarned = false;
     QMenu *m_trayMenu = nullptr; // setContextMenu does not take ownership

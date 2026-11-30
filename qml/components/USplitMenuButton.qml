@@ -14,6 +14,9 @@ Rectangle {
     property string iconName: ""
     property string tooltip: ""
     property string dropdownTooltip: ""
+    // Spoken description of the primary action, for callers whose button means
+    // something the label cannot carry (a disabled Window button in GIF mode).
+    property string accessibleDescription: ""
     property bool compact: false
     property var actions: []
     // Visual emphasis, matching UButton. "tonal" is this pill's original look,
@@ -180,6 +183,7 @@ Rectangle {
 
         Accessible.role: Accessible.Button
         Accessible.name: root.text !== "" ? root.text : root.tooltip
+        Accessible.description: root.accessibleDescription
         Accessible.focusable: activeFocusOnTab
         Accessible.onPressAction: if (root.enabled) root.clicked()
 
@@ -250,6 +254,7 @@ Rectangle {
 
         Accessible.role: Accessible.ButtonMenu
         Accessible.name: root.dropdownTooltip !== "" ? root.dropdownTooltip : qsTr("More save options")
+        Accessible.description: root.accessibleDescription
         Accessible.focusable: activeFocusOnTab
         Accessible.onPressAction: root._toggleMenu()
 
@@ -467,9 +472,12 @@ Rectangle {
                             // Hint and checkmark in ONE right-anchored row: the
                             // two used to anchor to each other, which is an
                             // anchor loop and left both of them at zero width.
+                            // Always present, never `visible: childA.visible || childB.visible`:
+                            // at delegate creation those bindings have not been evaluated yet,
+                            // so the Row latched hidden and no row ever showed its hint or
+                            // checkmark again. Empty children make it zero-wide instead.
                             Row {
                                 id: rowTrail
-                                visible: rowHint.visible || rowCheck.visible
                                 anchors.right: parent.right
                                 anchors.rightMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -494,8 +502,8 @@ Rectangle {
                                 elide: Text.ElideRight
                                 anchors.left: rowIcon.visible ? rowIcon.right : parent.left
                                 anchors.leftMargin: 10
-                                anchors.right: rowTrail.visible ? rowTrail.left : parent.right
-                                anchors.rightMargin: rowTrail.visible ? 12 : 10
+                                anchors.right: rowTrail.left
+                                anchors.rightMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             MouseArea {

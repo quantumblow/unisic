@@ -154,17 +154,15 @@ Item {
                                                         : qsTr("Record a selected region to a video")
                     onClicked: page.gifMode ? App.startGifRegion() : App.startVideoRegion()
                 }
-                UButton {
-                    compact: true; iconName: "window"; text: qsTr("Window"); variant: "tonal"
-                    // Needs the portal/KWin window picker; the X11 backend has
-                    // no window source (it grabs a monitor rect). GIF has no
-                    // window source at all, so the button only disables.
+                // Single-window source. X11 and KWin list the windows themselves
+                // and record the chosen one directly; GNOME Wayland can only
+                // offer "Choose window..." through the system dialog, and GIF
+                // mode has no window source at all, so the button only disables.
+                USourcePicker {
+                    kind: 1
+                    gifMode: page.gifMode
                     enabled: App.recordingAvailable && !page.gifMode && App.capRecordWindowSource
                              && !App.recording && !App.converting
-                    accessibleDescription: page.gifMode
-                                           ? qsTr("Unavailable: GIF has no single-window source")
-                                           : qsTr("Record a single window to a video")
-                    onClicked: App.startVideoWindow()
                 }
                 UButton {
                     compact: true; iconName: App.recordingPaused ? "play" : "pause"
