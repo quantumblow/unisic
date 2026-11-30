@@ -643,12 +643,6 @@
         <translation>Dev: 测量工具：%1</translation>
     </message>
     <message>
-        <location line="+87"/>
-        <location line="+5280"/>
-        <source>Unisic window recording smoke</source>
-        <translation>Unisic 窗口录制测试</translation>
-    </message>
-    <message>
         <location line="-5188"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: 按应用音频：%1</translation>

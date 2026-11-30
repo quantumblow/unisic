@@ -155,12 +155,6 @@
         <translation>Dev: narzędzia pomiaru: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1406"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6686"/>
-        <source>Unisic window recording smoke</source>
-        <translation>Test nagrywania okna Unisic</translation>
-    </message>
-    <message>
         <location filename="../src/diag/SmokeTests.cpp" line="1498"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: dźwięk aplikacji: %1</translation>

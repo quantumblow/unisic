@@ -669,12 +669,6 @@
         <translation>Dev: measure tools: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1406"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6686"/>
-        <source>Unisic window recording smoke</source>
-        <translation>Unisic window recording smoke</translation>
-    </message>
-    <message>
         <location filename="../src/diag/SmokeTests.cpp" line="1498"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: per-app audio: %1</translation>

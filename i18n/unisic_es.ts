@@ -775,12 +775,6 @@
         <translation>Dev: codificador por hardware: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1406"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6686"/>
-        <source>Unisic window recording smoke</source>
-        <translation>Prueba de grabación de ventana de Unisic</translation>
-    </message>
-    <message>
         <location filename="../src/diag/SmokeTests.cpp" line="1490"/>
         <source>Dev: recording encoder frozen (SIGSTOP) - press Stop to exercise the watchdog</source>
         <translation>Dev: codificador de grabación congelado (SIGSTOP) - pulsa Detener para probar el watchdog</translation>
