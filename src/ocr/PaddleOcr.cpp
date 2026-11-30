@@ -252,11 +252,11 @@ QString modelsBase()
 // ONNX Runtime: the same pinned release and destination "Remove background"
 // uses, so one download serves both features.
 constexpr const char *kRuntimeUrl =
-    "https://github.com/microsoft/onnxruntime/releases/download/v1.31.1/"
+    "https://github.com/unisic/unisic-models/releases/download/onnxruntime-1.31.1/"
     "onnxruntime-linux-x64-1.31.1.tgz";
-constexpr qint64 kRuntimeBytes = 11413655;
+constexpr qint64 kRuntimeBytes = 11153537;
 constexpr const char *kRuntimeSha =
-    "c849e36a1ef3e22d4ff217b9d1ce4a3cf5b9467b975610913ae959ad5b16bdc9";
+    "8b5b171ec86280789101de7ad7c762b65054aa24790a057d7950b41c1d01a490";
 constexpr const char *kRuntimeMember =
     "onnxruntime-linux-x64-1.31.1/lib/libonnxruntime.so.1.31.1";
 constexpr const char *kRuntimeFile = "libonnxruntime.so.1.31.1";

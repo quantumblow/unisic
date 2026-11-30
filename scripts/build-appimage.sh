@@ -223,15 +223,18 @@ done
 # The AppImage is the channel a newcomer starts with, so it carries the runtime:
 # the same pinned 1.31.1 tarball the Settings download and the Flatpak module
 # use, one copy for both background removal (needs 1.25+) and PP-OCRv6 (1.17+).
+# The tarball is the project mirror of the official Microsoft.ML.OnnxRuntime
+# 1.31.1 NuGet package: microsoft/onnxruntime went 404 in November 2026, and
+# README.unisic inside the mirror records the byte-identical provenance.
 # Deployed by hand rather than with `--library`: its only NEEDED entries are
 # glibc/libstdc++, which the host must supply anyway.
 ORT_VERSION=1.31.1
-ORT_SHA=c849e36a1ef3e22d4ff217b9d1ce4a3cf5b9467b975610913ae959ad5b16bdc9
+ORT_SHA=8b5b171ec86280789101de7ad7c762b65054aa24790a057d7950b41c1d01a490
 ORT_TARBALL="$TOOLS/onnxruntime-linux-x64-$ORT_VERSION.tgz"
 ORT_DIR="$TOOLS/onnxruntime-linux-x64-$ORT_VERSION"
 if [ ! -f "$ORT_TARBALL" ] || [ "$(sha256sum "$ORT_TARBALL" | cut -d' ' -f1)" != "$ORT_SHA" ]; then
     curl -fL -o "$ORT_TARBALL" \
-        "https://github.com/microsoft/onnxruntime/releases/download/v$ORT_VERSION/onnxruntime-linux-x64-$ORT_VERSION.tgz"
+        "https://github.com/unisic/unisic-models/releases/download/onnxruntime-$ORT_VERSION/onnxruntime-linux-x64-$ORT_VERSION.tgz"
 fi
 [ "$(sha256sum "$ORT_TARBALL" | cut -d' ' -f1)" = "$ORT_SHA" ] \
     || { echo "ERROR: the ONNX Runtime tarball does not match its pin" >&2; exit 1; }
