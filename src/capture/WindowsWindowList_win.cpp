@@ -1,3 +1,6 @@
+#include <windows.h>
+#include <dwmapi.h>
+
 #include "WindowsWindowList.h"
 
 #include <QGuiApplication>
@@ -5,9 +8,6 @@
 #include <QString>
 
 #include <iterator>
-
-#include <windows.h>
-#include <dwmapi.h>
 
 namespace {
 
