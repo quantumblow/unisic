@@ -15,6 +15,8 @@
 #include "record/PipeWireGrabber.h"
 #include "media/FfmpegUtil.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "capture/X11WindowList.h"
 #include "record/PwDump.h"
 #include "capture/KWinScreencasting.h"
 #include <QCursor>
@@ -215,11 +217,17 @@ void GifRecorder::start(Output output, const RecordingTarget &target, bool holdF
     m_screenTokenVerified = false;
 
     // BOTH grabbers are compiled in; which one runs is a per-SESSION choice, not
-    // a build one. X11 session: the ScreenCast portal has no working path there,
-    // so grab the monitor directly with XShm; Windows has no portal at all and
-    // grabs the same way (DXGI, X11ShmGrabber_win.cpp). Window source is not
-    // offered on either, so it still falls through to the portal (which will
-    // just fail there).
+    // a build one. X11 session: no portal path is needed at all - a monitor is
+    // grabbed with XShm, a single window through XComposite (its top-level frame,
+    // title bar included). Windows has no portal either and grabs screens the
+    // same way (DXGI, X11ShmGrabber_win.cpp), but it offers no single-window
+    // source, so a Window target there falls through to the portal, which the UI
+    // already refuses to reach.
+    if (m_source == RecordSource::Window && !m_windowId.isEmpty()
+        && X11WindowGrabber::isAvailable()) {
+        openX11WindowSession();
+        return;
+    }
     if (m_source != RecordSource::Window && X11ShmGrabber::isAvailable()) {
         openX11Session();
         return;
@@ -653,6 +661,22 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
 void GifRecorder::wireGrabber(IScreenGrabber *grabber)
 {
     connect(grabber, &IScreenGrabber::formatReady, this, &GifRecorder::beginEncoding);
+    // Source trouble the recording survives (a minimized window holding its last
+    // frame, a window captured off the root because its pixmap is unavailable).
+    // The grabber emits each condition once per run; pass it through as the
+    // recorder's one non-fatal warning channel.
+    connect(grabber, &IScreenGrabber::sourceWarning, this, [this](const QString &message) {
+        if (m_state == Starting || m_state == Recording)
+            emit warning(message);
+    });
+    // The source ended on its own (the recorded window was closed). Finalize and
+    // keep what was recorded instead of throwing the file away.
+    connect(grabber, &IScreenGrabber::sourceClosed, this, [this] {
+        if (m_state == Recording)
+            stop();
+        else if (m_state == Starting)
+            fail(tr("The window was closed"));
+    });
     // Guard by state: a streamError queued from the capture thread just before
     // stop() is still delivered during Converting (disconnect doesn't cancel
     // already-posted metacalls) and would abort the finalizing recording.
@@ -683,6 +707,40 @@ void GifRecorder::attachStream(int fd, uint nodeId)
                                                     : m_settings->videoFps(), 60);
     if (!pw->start(fd, nodeId, targetFps, m_cursorOverlayActive))
         fail(tr("Failed to connect to the PipeWire stream"));
+}
+
+void GifRecorder::openX11WindowSession()
+{
+    bool ok = false;
+    const unsigned long id = X11WindowList::idFromString(m_windowId, &ok);
+    if (!ok || id == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    const X11WindowInfo info = X11WindowList::window(id);
+    if (info.window == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    // The countdown disc follows the window's monitor on a platform that can
+    // name it (X11 can: the frame geometry is in root coordinates).
+    for (QScreen *candidate : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(candidate).contains(info.frameGeometry.center())) {
+            m_targetScreen = candidate;
+            break;
+        }
+    }
+    // A window pixmap never contains the hardware cursor, exactly like the
+    // monitor grabber, so the XFixes-fed overlay is the only cursor source.
+    resolveCursorMode();
+    m_cursorOverlayActive = m_settings->includeCursor();
+    auto *grabber = new X11WindowGrabber(this);
+    m_grabber = grabber;
+    wireGrabber(grabber);
+    const int targetFps = qBound(1, m_output == Gif ? m_settings->gifFps()
+                                                    : m_settings->videoFps(), 60);
+    if (!grabber->start(id, targetFps, m_cursorOverlayActive))
+        fail(tr("Failed to start the X11 window capture"));
 }
 
 void GifRecorder::openX11Session()

@@ -1156,6 +1156,9 @@ private:
     // one resolved RecordingTarget travels to the recorder, and the pending
     // screen/region the border and countdown follow come from it.
     void beginScreenRecording(GifRecorder::Output output);
+    // Validate/enrich a window target: drop an X11 id that no longer exists,
+    // re-match a remembered title, and fill in the monitor it is on.
+    bool resolveWindowTarget(RecordingTarget &target) const;
     void beginWindowRecording(const RecordingTarget &target);
     void beginRecording(const RecordingTarget &target, GifRecorder::Output output,
                         qreal streamScale = 0);

@@ -170,6 +170,9 @@ private:
     // plays the role of the monitor stream, so beginEncoding/sampleFrame crop and
     // composite exactly as on the Wayland path.
     void openX11Session();
+    // X11 window source: capture the window's top-level frame (title bar
+    // included) through XComposite instead of the portal's picker.
+    void openX11WindowSession();
     // Wire the shared grabber signals (formatReady/streamError/cursorShapeChanged)
     // and start the input-capture overlays. Backend-agnostic: both grabbers call
     // this before their own start(). Does NOT construct or start the grabber.

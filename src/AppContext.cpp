@@ -27,6 +27,8 @@
 #include "hotkeys/PortalGlobalShortcuts.h"
 #include "hotkeys/X11Hotkeys.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "capture/X11WindowList.h"
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
@@ -607,9 +609,16 @@ bool AppContext::capX11Capture() const
 
 bool AppContext::capRecordWindowSource() const
 {
-    // Window recording is resolved by the portal's window picker (or KWin's).
-    // The X11 backend records a monitor rect and has no window source, so an
-    // X11-only desktop can record screen and region but not a single window.
+    // X11 session: our own EWMH list plus XComposite capture, so a window is a
+    // real source there now - no portal, no picker.
+    if (X11WindowGrabber::isAvailable())
+        return true;
+    // Windows has no single-window source (and no portal). X11ShmGrabber is the
+    // name that is also compiled for the port's DXGI grabber, so this test
+    // catches it without a platform #ifdef.
+    if (X11ShmGrabber::isAvailable())
+        return false;
+    // Wayland: the portal's window picker, or KWin's interactive pick.
     return m_screenCastPortalPresent;
 }
 
@@ -1702,6 +1711,28 @@ void AppContext::captureWindow()
 
 // ---------------------------------------------------------------- recording
 
+namespace {
+
+// An X11 window id is stored as "0x..."; a KWin uuid is not. Only the former can
+// be validated (and re-resolved) against the X11 window list.
+bool isX11WindowId(const QString &id)
+{
+    return id.startsWith(QLatin1String("0x"), Qt::CaseInsensitive);
+}
+
+// The screen whose PHYSICAL rect holds the window's frame. QScreen geometry is
+// logical on a scaled display, so compare in the grabber's own physical space.
+QScreen *screenContainingPhysical(const QRect &physical)
+{
+    for (QScreen *screen : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(screen).contains(physical.center()))
+            return screen;
+    }
+    return QGuiApplication::primaryScreen();
+}
+
+} // namespace
+
 void AppContext::startGifRegion()
 {
     if (recording()) return;
@@ -1765,6 +1796,14 @@ void AppContext::startVideoWindow()
     // of failing the recording the user asked for.
     if (!m_windowTargetId.isEmpty())
         target.windowId = m_windowTargetId;
+    if (resolveWindowTarget(target)) {
+        m_windowTargetId = target.windowId;
+    } else {
+        // Remembered but no longer there: forget the id, keep the label for the
+        // picker's "last window" entry, and let the platform picker decide.
+        m_windowTargetId.clear();
+        target.windowId.clear();
+    }
     beginWindowRecording(target);
 }
 
@@ -1809,9 +1848,59 @@ void AppContext::startVideoWindowOn(const QString &windowId, const QString &wind
     RecordingTarget target = RecordingTargets::windowTarget(m_settings);
     target.windowId = windowId;
     target.windowLabel = windowLabel;
+    if (!resolveWindowTarget(target)) {
+        if (isX11WindowId(windowId)) {
+            showToast(tr("%1 is no longer open - pick another window.").arg(target.displayName()), true);
+            m_windowTargetId.clear();
+            return;
+        }
+    }
     m_windowTargetId = target.windowId;
     RecordingTargets::remember(target, m_settings);
     beginWindowRecording(target);
+}
+
+// Fill in what the platform can say about a window target, and answer whether it
+// is still usable. An X11 id is checked against the live window list (and its
+// frame geometry gives the monitor the countdown should sit on); a KWin uuid
+// cannot be checked without the compositor, so it is accepted as-is and the
+// recorder's own stream request reports the refusal.
+bool AppContext::resolveWindowTarget(RecordingTarget &target) const
+{
+    const bool haveX11List = X11WindowList::isAvailable();
+    if (!target.windowId.isEmpty() && !isX11WindowId(target.windowId)) {
+        // A KWin uuid: only the compositor can say whether it still exists, and
+        // the stream request reports a refusal. Accept it as-is.
+        return true;
+    }
+    if (!target.windowId.isEmpty()) {
+        bool ok = false;
+        const unsigned long id = X11WindowList::idFromString(target.windowId, &ok);
+        if (ok) {
+            const X11WindowInfo info = X11WindowList::window(id);
+            if (info.window != 0) {
+                if (target.windowLabel.isEmpty())
+                    target.windowLabel = info.title;
+                target.screen = screenContainingPhysical(info.frameGeometry);
+                return true;
+            }
+        }
+        // The id is gone; fall through to the remembered label.
+    }
+    // No live id. A remembered LABEL may still match one live window with
+    // exactly that title; anything fuzzier would silently record a stranger,
+    // and the picker is one click away.
+    if (target.windowLabel.isEmpty() || !haveX11List)
+        return false;
+    const QVector<X11WindowInfo> all = X11WindowList::windows();
+    for (const X11WindowInfo &candidate : all) {
+        if (candidate.title == target.windowLabel) {
+            target.windowId = X11WindowList::idString(candidate.window);
+            target.screen = screenContainingPhysical(candidate.frameGeometry);
+            return true;
+        }
+    }
+    return false;
 }
 
 // One place that turns a resolved screen target into a recorder start: the
