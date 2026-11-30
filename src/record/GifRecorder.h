@@ -225,6 +225,8 @@ private:
     // Stop-flush watchdog (see stop()): kills a recording encoder whose drain
     // makes no progress, so a wedged ffmpeg can't hold "Encoding…" forever.
     QTimer m_stopWatchdog;
+    // Start-side counterpart: fires when no frame reaches the encoder at all.
+    QTimer m_firstFrameTimer;
     qint64 m_stallBytes = -1; // last observed bytesToWrite()
     qint64 m_stallSize = -1;  // last observed temp file size
     int m_stallMs = 0;        // how long both have been frozen

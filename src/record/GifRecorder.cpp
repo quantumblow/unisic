@@ -78,6 +78,22 @@ GifRecorder::GifRecorder(Settings *settings, QObject *parent)
     m_stopWatchdog.setInterval(5000);
     m_stopWatchdog.setTimerType(Qt::CoarseTimer);
     connect(&m_stopWatchdog, &QTimer::timeout, this, &GifRecorder::stopWatchdogTick);
+    // START-side watchdog: a source that never delivers a frame left the UI
+    // saying "Recording" while nothing was being written - the user found out
+    // when they pressed Stop and got an empty file, or never found out. 3 s is
+    // generous for a stream that was just armed (the portal dialog happens
+    // BEFORE this point, during the hold), and short enough to say so while the
+    // user is still watching the screen.
+    m_firstFrameTimer.setSingleShot(true);
+    m_firstFrameTimer.setInterval(3000);
+    m_firstFrameTimer.setTimerType(Qt::CoarseTimer);
+    connect(&m_firstFrameTimer, &QTimer::timeout, this, [this] {
+        if (m_state != Recording)
+            return;
+        qWarning() << "GifRecorder: no frame arrived within 3 s of starting the encoder";
+        fail(tr("The capture produced no frames - nothing was recorded. Check that the source "
+                "is still visible and try again."));
+    });
 }
 
 GifRecorder::~GifRecorder()
@@ -1259,6 +1275,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         m_state = Recording;
         m_elapsed.start();
         m_elapsedTick.start();
+        m_firstFrameTimer.start();
         m_sampler.start(1000 / fps);
         const int maxSec = m_output == Gif ? m_settings->gifMaxDurationSec()
                                            : m_settings->videoMaxDurationSec();
@@ -1404,6 +1421,11 @@ void GifRecorder::sampleFrame()
 
     if (m_ffmpeg->write(MatroskaRawStream::frameHeader(pts, encoded.size())) <= 0)
         return;
+    // The first frame reached the encoder: the start-side watchdog is done. It
+    // stays armed through repeated sample ticks until a frame is really written,
+    // which is what makes it catch a fetch loop that returns nothing.
+    if (m_firstFrameTimer.isActive())
+        m_firstFrameTimer.stop();
     qsizetype offset = 0;
     while (offset < encoded.size()) {
         const qint64 written = m_ffmpeg->write(encoded.constData() + offset,
@@ -2217,6 +2239,7 @@ void GifRecorder::abort()
 void GifRecorder::cleanup()
 {
     m_state = Idle;
+    m_firstFrameTimer.stop();
     // Return the exposed pause state to un-paused on EVERY termination (a fail()
     // while paused reaches here via abort() without going through togglePause),
     // so recordingPaused() can't report a stale "paused" after we go Idle.
