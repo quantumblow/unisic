@@ -82,7 +82,7 @@ Built for **Linux Wayland** on legitimate APIs only - xdg-desktop-portal, KWin S
 
 <br />
 
-Screenshots, the overlay, the editor, OCR, history and uploads work the same as on Wayland. Screen recording grabs frames from the X server (XShm), so it works even on desktops with no portal backend, and global hotkeys use `XGrabKey` where KGlobalAccel is absent. Recording a single **window** stays Wayland-only (it needs the portal's window picker); record the full screen or a region instead.
+Screenshots, the overlay, the editor, OCR, history and uploads work the same as on Wayland. Recording grabs frames from the X server itself: a monitor through XShm and a single **window** through XComposite, so both work even on desktops with no portal backend, and a window recording includes the window's own title bar. The Record page lists the monitors and the open windows there, so no system dialog gets in the way. Global hotkeys use `XGrabKey` where KGlobalAccel is absent.
 
 Fractional scaling is handled in native pixels: at 125%, 150% and other ratios, with one monitor or several, full-screen, one-monitor and region captures (including the region overlay) keep the whole screen, and large-text setups follow the same path. Some fractional ratios can round a monitor edge by one pixel.
 

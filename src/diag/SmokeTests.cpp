@@ -40,6 +40,8 @@
 #include "hotkeys/PortalGlobalShortcuts.h"
 #include "hotkeys/X11Hotkeys.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "capture/X11WindowList.h"
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
@@ -6463,6 +6465,101 @@ static QString x11RecordCheck()
     return QStringLiteral("PASS (%1x%2 %3)").arg(rootRect.width()).arg(rootRect.height()).arg(fmt);
 }
 
+// Both halves of the source picker, without starting a recording: the monitor
+// list must have exactly one primary and exactly one "current", and every window
+// entry must carry an id and a title (or the picker would show blank rows). The
+// window half is SKIP on a desktop that cannot enumerate.
+static QString recordTargetsCheck(const AppContext *app)
+{
+    if (!app)
+        return QStringLiteral("FAIL (no app context)");
+    const QVariantList screens = app->recordScreens();
+    if (screens.isEmpty())
+        return QStringLiteral("FAIL (no screens listed)");
+    int primary = 0;
+    int current = 0;
+    QString firstName;
+    for (const QVariant &value : screens) {
+        const QVariantMap s = value.toMap();
+        if (s.value(QStringLiteral("name")).toString().isEmpty())
+            return QStringLiteral("FAIL (a screen has no name)");
+        if (s.value(QStringLiteral("width")).toInt() <= 0
+            || s.value(QStringLiteral("height")).toInt() <= 0)
+            return QStringLiteral("FAIL (a screen has no size)");
+        if (s.value(QStringLiteral("primary")).toBool()) {
+            ++primary;
+            firstName = s.value(QStringLiteral("name")).toString();
+        }
+        if (s.value(QStringLiteral("current")).toBool())
+            ++current;
+    }
+    if (primary != 1)
+        return QStringLiteral("FAIL (%1 primary screens)").arg(primary);
+    if (current != 1)
+        return QStringLiteral("FAIL (%1 current screens)").arg(current);
+
+    const QVariantList windows = app->recordWindows();
+    for (const QVariant &value : windows) {
+        const QVariantMap w = value.toMap();
+        if (w.value(QStringLiteral("id")).toString().isEmpty())
+            return QStringLiteral("FAIL (a window has no id)");
+        if (w.value(QStringLiteral("label")).toString().isEmpty())
+            return QStringLiteral("FAIL (a window has no title)");
+    }
+    const QString active = app->recordWindowId();
+    if (!active.isEmpty()) {
+        bool found = false;
+        for (const QVariant &value : windows)
+            found = found || value.toMap().value(QStringLiteral("id")).toString() == active;
+        if (!found)
+            return QStringLiteral("FAIL (chosen window %1 is not in the list)").arg(active);
+    }
+    return QStringLiteral("PASS (%1 screen(s), primary %2; %3 window(s)%4)")
+        .arg(screens.size())
+        .arg(firstName)
+        .arg(windows.size())
+        .arg(active.isEmpty() ? QString() : QStringLiteral(", chosen %1").arg(active));
+}
+
+// Dev/smoke: grab ONE window through XComposite and check the frame is the
+// window's frame size (title bar included). No ffmpeg, so it isolates the new
+// frame source the same way x11RecordCheck() isolates the monitor one.
+static QString x11WindowRecordCheck()
+{
+    if (!X11WindowGrabber::isAvailable())
+        return QStringLiteral("SKIP (not an X11 session)");
+    const QVector<X11WindowInfo> windows = X11WindowList::windows();
+    if (windows.isEmpty())
+        return QStringLiteral("SKIP (no recordable window on this desktop)");
+    const X11WindowInfo pick = windows.first();
+    QSize size;
+    X11WindowGrabber grab;
+    // Direct connection (no context object): formatReady arrives from the
+    // capture thread, and by the time stop() has joined it, the write is done.
+    QObject::connect(&grab, &IScreenGrabber::formatReady,
+                     [&size](const QSize &s) { size = s; });
+    if (!grab.start(pick.window, 10, false))
+        return QStringLiteral("FAIL (grabber start)");
+    QByteArray frame;
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 1500 && !grab.latestFrame(frame))
+        QThread::msleep(20);
+    grab.stop();
+    if (frame.isEmpty())
+        return QStringLiteral("FAIL (no frame in 1.5s)");
+    if (size != pick.frameGeometry.size())
+        return QStringLiteral("FAIL (frame %1x%2, window frame %3x%4)")
+            .arg(size.width()).arg(size.height())
+            .arg(pick.frameGeometry.width()).arg(pick.frameGeometry.height());
+    if (frame.size() != qsizetype(size.width()) * size.height() * 4)
+        return QStringLiteral("FAIL (buffer %1 bytes for %2x%3)")
+            .arg(frame.size()).arg(size.width()).arg(size.height());
+    return QStringLiteral("PASS (%1, %2x%3 %4)")
+        .arg(pick.title.isEmpty() ? QStringLiteral("untitled") : pick.title,
+             QString::number(size.width()), QString::number(size.height()), grab.pixelFormat());
+}
+
 // Dev/smoke: prove XGrabKey works end-to-end without disturbing the live binds -
 // grab an unlikely scratch combo through a throwaway backend (its destructor
 // ungrabs). Reports the active hotkey backend too.
@@ -6486,6 +6583,22 @@ void AppContext::devTestX11Record()
         return;
     const QString r = x11RecordCheck();
     showToast(tr("Dev: X11 record grab: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
+}
+
+void AppContext::devTestRecordTargets()
+{
+    if (!devBuild())
+        return;
+    const QString r = recordTargetsCheck(this);
+    showToast(tr("Dev: record targets: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
+}
+
+void AppContext::devTestX11WindowGrab()
+{
+    if (!devBuild())
+        return;
+    const QString r = x11WindowRecordCheck();
+    showToast(tr("Dev: X11 window grab: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
 }
 
 void AppContext::devTestX11Hotkeys()
@@ -6540,9 +6653,14 @@ void AppContext::runSmokeTest()
                               : QStringLiteral("direct grab (XShm/DXGI) - no portal needed"))
                     : QStringLiteral("SKIP (no ScreenCast portal backend on this desktop)")));
         smokeLog(QStringLiteral("window record source: ")
-                 + (capRecordWindowSource() ? QStringLiteral("PASS")
-                                            : QStringLiteral("SKIP (no window picker - X11 grabs a monitor)")));
+                 + (X11WindowGrabber::isAvailable()
+                        ? QStringLiteral("PASS (X11 window list + XComposite frame)")
+                        : capRecordWindowSource()
+                          ? QStringLiteral("PASS (portal or KWin window picker)")
+                          : QStringLiteral("SKIP (this desktop offers no window source)")));
         smokeLog(QStringLiteral("X11 record grab: ") + x11RecordCheck());
+        smokeLog(QStringLiteral("X11 window record grab: ") + x11WindowRecordCheck());
+        smokeLog(QStringLiteral("record targets: ") + recordTargetsCheck(this));
         smokeLog(QStringLiteral("record ffmpeg input queue: ")
                  + (FfmpegUtil::supportsInputThreadQueueSize()
                         ? QStringLiteral("PASS (accepted before -i)")

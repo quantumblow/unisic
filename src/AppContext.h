@@ -392,6 +392,8 @@ public:
     // the failure), close it. Non-interactive.
     Q_INVOKABLE void devTestKWinRecord();
     Q_INVOKABLE void devTestX11Record();
+    Q_INVOKABLE void devTestRecordTargets();
+    Q_INVOKABLE void devTestX11WindowGrab();
     Q_INVOKABLE void devTestX11Hotkeys();
     Q_INVOKABLE void devTestDiagLog();
     Q_INVOKABLE void devTestCrashReport();

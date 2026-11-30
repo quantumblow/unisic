@@ -4574,6 +4574,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Record border (4 s)"); onClicked: App.devTestRecordBorder() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("KWin native record probe"); onClicked: App.devTestKWinRecord() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("X11 record grab"); onClicked: App.devTestX11Record() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Record targets"); onClicked: App.devTestRecordTargets() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Grab window"); onClicked: App.devTestX11WindowGrab() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Native hotkeys probe"); onClicked: App.devTestX11Hotkeys() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Test notification"); onClicked: App.devTestNotification() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Card preview (3 s)"); onClicked: App.devTestCardPreview() }
