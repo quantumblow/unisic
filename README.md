@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.1**。`dev` 分支正在开发 **0.9.2**，该版本尚未发布。
+> 当前最新发布：**v0.9.1**。**0.9.2** 已进入 `dev` 和 `main`，但尚未发布。
 
 ## 来源与致谢
 
@@ -166,7 +166,7 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 
 ## 版本历史
 
-### 0.9.2（开发中，`dev` 分支，尚未发布）
+### 0.9.2（开发中，尚未发布）
 
 重点是把“录完之后等编码”这件事做得更高效。
 
@@ -238,7 +238,7 @@ ctest --test-dir build
 
 ## 已知限制
 
-- **0.9.2 尚未发布。** 上面的后台保存、H.265、实测编码器和“录完即存”目前在 `dev` 分支；想提前体验请从 `dev` 构建，或等待正式 Release。
+- **0.9.2 尚未发布。** 上面的后台保存、H.265、实测编码器和“录完即存”目前在 `dev` 和 `main` 上；想提前体验请从源码构建，或等待正式 Release。
 - **Windows 仍是实验性预览。** 主要路径已在 Windows 11 上手工验证，但没有像 Linux 版本那样日常使用；Windows 预览版不提供“移除背景”。单窗口录制需要 Windows 10 1903 或更高版本。
 - **Ubuntu 24.04 请使用 AppImage。** `.deb` 面向 Debian 13 / Qt 6.8 构建，和 Ubuntu 24.04 的 Qt 6.4 私有 ABI 不兼容。
 - **原生包的“Install now”仍使用上游安装脚本。** 应用内更新检查已指向本仓库 Releases，AppImage 和 Windows 包会从本仓库更新；deb、rpm、Arch 的原生包更新仍会调用上游 `install.sh`，升级这类安装时请从 [本仓库 Releases](https://github.com/quantumblow/unisic/releases) 手动下载。
