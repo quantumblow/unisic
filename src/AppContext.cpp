@@ -151,6 +151,14 @@
 #include <malloc.h>
 #endif
 
+// Result of the one-off off-thread encoder probe. A small named struct keeps
+// the three flags from turning into a nested QPair nobody can read.
+struct EncoderCapabilities {
+    bool vaapi = false;
+    bool nvenc = false;
+    bool hevc = false;
+};
+
 AppContext::AppContext(QObject *parent)
     : QObject(parent)
     , m_settings(new Settings(this))
@@ -281,25 +289,37 @@ AppContext::AppContext(QObject *parent)
     });
     connect(m_recorder, &GifRecorder::elapsedChanged, this, &AppContext::recordSecondsChanged);
     connect(m_recorder, &GifRecorder::converting, this, [this] {
-        m_converting = true;
+        refreshConverting(); // m_state is Converting, so this turns it on
         endCaptureIsolation();
         hideRecordBorder(); // capture is over; the frame must not linger over encoding
-        emit recordingChanged();
         showToast(tr("Encoding…"));
+    });
+    // A SaveJob is queued, starts, finishes or fails: the converting flag is the
+    // queue's truth, not the recorder's state (a new capture may run meanwhile).
+    connect(m_recorder, &GifRecorder::saveStateChanged, this, &AppContext::refreshConverting);
+    // The save reports whole percentages only, so this forwards at most 100
+    // updates per conversion.
+    connect(m_recorder, &GifRecorder::convertProgress, this,
+            [this](int percent, qint64 etaMs) {
+        const int eta = etaMs >= 0 ? int((etaMs + 999) / 1000) : -1;
+        if (percent == m_convertProgress && eta == m_convertEtaSec)
+            return;
+        m_convertProgress = percent;
+        m_convertEtaSec = eta;
+        emit convertProgressChanged();
     });
     connect(m_recorder, &GifRecorder::finished, this, &AppContext::onRecordingFinished);
     connect(m_recorder, &GifRecorder::replayExportFailed, this, [this](const QString &error) {
         showToast(tr("Instant replay failed: %1").arg(error), true);
     });
     connect(m_recorder, &GifRecorder::failed, this, [this](const QString &e) {
-        m_converting = false;
         endCaptureIsolation();
         // A failure can land before arming (portal denied): clear the pending
         // hold so a later recording can't inherit it.
         m_pendingCountdownSecs = 0;
         m_recordHoldActive = false;
         hideRecordBorder();
-        emit recordingChanged();
+        refreshConverting();
         if (e != QLatin1String("cancelled"))
             showToast(tr("Recording failed: %1").arg(e), true);
     });
@@ -446,19 +466,27 @@ void AppContext::initialize(QQmlEngine *engine)
     // once off-thread; the watcher delivers its value on this object's thread.
     // The worker captures no QObject/QPointer, so teardown cannot race a weak
     // pointer's control block.
-    auto *encoderProbe = new QFutureWatcher<QPair<bool, bool>>(this);
-    connect(encoderProbe, &QFutureWatcher<QPair<bool, bool>>::finished, this,
+    auto *encoderProbe = new QFutureWatcher<EncoderCapabilities>(this);
+    connect(encoderProbe, &QFutureWatcher<EncoderCapabilities>::finished, this,
             [this, encoderProbe] {
-        const auto available = encoderProbe->result();
+        const EncoderCapabilities available = encoderProbe->result();
         encoderProbe->deleteLater();
-        m_vaapiAvailable = available.first;
-        m_nvencAvailable = available.second;
+        m_vaapiAvailable = available.vaapi;
+        m_nvencAvailable = available.nvenc;
+        m_hevcAvailable = available.hevc;
         emit recordingCapabilitiesChanged();
     });
     encoderProbe->setFuture(QtConcurrent::run([] {
-        return qMakePair(
-            FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("vaapi")),
-            FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("nvenc")));
+        EncoderCapabilities caps;
+        caps.vaapi = FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("vaapi"));
+        caps.nvenc = FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("nvenc"));
+        caps.hevc = FfmpegUtil::hevcListed();
+        // One line that answers "why is NVENC missing?" in a field log: whether
+        // the ffmpeg this build found LISTS the encoder at all. A listed one
+        // that fails is logged separately by hardwareEncoderWorks.
+        qInfo() << "unisic: hardware encoders listed - nvenc" << caps.nvenc
+                << "vaapi" << caps.vaapi << "hevc" << caps.hevc;
+        return caps;
     }));
 
     // Async probe: is a ScreenCast portal backend actually present? (-xapp and
@@ -1144,6 +1172,20 @@ void AppContext::applyLanguage()
 
 void AppContext::quitApp(const QString &reason)
 {
+    // Every caller funnels through here, including the tray's Quit, which used
+    // to bypass the QML checks entirely: quitting mid-save killed the
+    // conversion process and deleted its temp file and half-written output.
+    // Refuse while a recording or a save is in flight, in the same words the
+    // in-app path uses. The updater's restart calls QCoreApplication::quit()
+    // directly and is deliberately not routed through this.
+    if (recording() || m_converting) {
+        showToast(tr("Recording in progress. Stop it before closing"), true);
+        return;
+    }
+    if (m_editorWindows > 0) {
+        showToast(tr("Close the editor first (unsaved annotations)"), true);
+        return;
+    }
     DiagLog::setQuitReason(reason);
     QCoreApplication::quit();
 }
@@ -3572,10 +3614,25 @@ void AppContext::hideRecordBorder()
     }
 }
 
+void AppContext::refreshConverting()
+{
+    const bool on = m_recorder && (m_recorder->saving() || m_recorder->convertingMedia());
+    const bool changed = on != m_converting;
+    m_converting = on;
+    if (changed && !on) {
+        m_convertProgress = -1;
+        m_convertEtaSec = -1;
+        emit convertProgressChanged();
+    }
+    // Always: at a SaveJob hand-off the recorder leaves Converting for Idle
+    // while its save keeps running, so App.recording changes even when the
+    // converting flag does not.
+    emit recordingChanged();
+}
+
 void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay)
 {
-    m_converting = false;
-    emit recordingChanged();
+    refreshConverting();
     if (path.isEmpty())
         return; // stopping the rolling replay ring creates no output by itself
     const QString kind = path.endsWith(QLatin1String(".gif")) ? QStringLiteral("gif")
@@ -7126,7 +7183,9 @@ void AppContext::applyTrayIcon()
         return;
     // Badge the tray while ACTIVELY recording (not during encoding) so it's an
     // at-a-glance "recording now" and clears the instant the user stops.
-    m_tray->setIcon(recording() && !converting() ? trayIconBadged() : trayIcon());
+    // A background save must not unbadge a LIVE recording: the badge is about
+    // the capture, and a queued SaveJob can run while the next one records.
+    m_tray->setIcon(recording() ? trayIconBadged() : trayIcon());
 }
 
 void AppContext::addTrayIcon()

@@ -96,6 +96,19 @@ jobs:
       - name: Stage the portable bundle and pack the zip
         run: packaging/windows/deploy.sh build-win dist-win release-win
 
+      # The bundle must LIST the hardware encoders the app advertises, whether
+      # or not this runner has a GPU: nvenc/amf/qsv are compile-time codec
+      # registrations. A missing one would silently hide that encoder on every
+      # user's machine, which is exactly what happened when MSYS2's package
+      # briefly lost them; the app can only report what ffmpeg lists.
+      - name: Check the bundled ffmpeg's hardware encoders
+        run: |
+          ./dist-win/bin/ffmpeg.exe -hide_banner -encoders > encoders.txt
+          for e in h264_nvenc hevc_nvenc h264_amf h264_qsv; do
+            grep -qw "$e" encoders.txt || { echo "::error::the bundled ffmpeg has no $e"; exit 1; }
+          done
+          grep -wE "h264_nvenc|hevc_nvenc|h264_amf|h264_qsv" encoders.txt
+
       # The bundle must LOAD the ONNX Runtime it carries, not merely contain
       # the DLL. MSYS2's onnxruntime links abseil 2026-05 while the current
       # abseil package ships 2026-08, so a missing 2605 DLL makes the runtime

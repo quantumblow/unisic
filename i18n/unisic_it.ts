@@ -2298,6 +2298,14 @@
         <source>Dev: background removal: %1</source>
         <translation>Dev: rimozione dello sfondo: %1</translation>
     </message>
+    <message>
+        <source>Dev: HEVC encode: %1 (%2)</source>
+        <translation>Dev: codifica HEVC: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Dev: fast save: %1 (%2)</source>
+        <translation>Dev: salvataggio rapido: %1 (%2)</translation>
+    </message>
 </context>
 <context>
     <name>AudioCapture</name>
@@ -3976,6 +3984,10 @@
         <source>Video conversion failed</source>
         <translation>Conversione video non riuscita</translation>
     </message>
+    <message>
+        <source>HEVC encoding is unavailable here; saved as H.264</source>
+        <translation>La codifica HEVC non è disponibile qui; salvato come H.264</translation>
+    </message>
 </context>
 <context>
     <name>HistoryPage</name>
@@ -4503,6 +4515,10 @@ Le catture con stella (preferite) nella selezione vengono mantenute - rimuovi pr
         <location filename="../qml/Main.qml" line="479"/>
         <source>Encoding…</source>
         <translation>Codifica…</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <translation>mancano %1</translation>
     </message>
 </context>
 <context>
@@ -5768,6 +5784,18 @@ Le catture con stella (preferite) nella selezione vengono mantenute - rimuovi pr
         <source>Record microphone</source>
         <translation>Registra il microfono</translation>
     </message>
+    <message>
+        <source>Codec</source>
+        <translation>Codec</translation>
+    </message>
+    <message>
+        <source>H.264 (compatible)</source>
+        <translation>H.264 (compatibile)</translation>
+    </message>
+    <message>
+        <source>H.265 / HEVC (smaller files)</source>
+        <translation>H.265 / HEVC (file più piccoli)</translation>
+    </message>
 </context>
 <context>
     <name>RecordingTarget</name>
@@ -6762,8 +6790,8 @@ Disattivato o non supportato: viene mostrata invece una notifica desktop nativa 
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2507"/>
-        <source>Automatic uses VAAPI or NVENC when they actually encode on this machine, and falls back to software otherwise - a hardware encoder that is merely listed but broken is skipped. Hardware encoding accelerates MP4 (H.264); WebM uses AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer) and software VP9 everywhere else.</source>
-        <translation>Automatico usa VAAPI o NVENC quando codificano davvero su questa macchina, altrimenti ripiega sul software - un codificatore hardware solo elencato ma non funzionante viene saltato. La codifica hardware accelera MP4 (H.264); WebM usa AV1 sulle GPU NVIDIA con codificatore AV1 (RTX serie 40 e successive) e VP9 software altrove.</translation>
+        <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
+        <translation>La modalità automatica cronometra NVENC, QSV, AMF, Media Foundation e VAAPI su una parte della registrazione da salvare e scarta un codificatore hardware solo elencato, guasto o semplicemente più lento del software. MP4 usa H.264 o H.265 come scelto nella pagina Registra; WebM usa VP9, oppure AV1 sulle GPU NVIDIA con codificatore AV1 (RTX 40 e successive).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3216"/>
@@ -8180,8 +8208,8 @@ Si applica alla prossima cattura.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2506"/>
-        <source>Automatic picks a working hardware encoder; it is much faster than software.</source>
-        <translation>Automatico sceglie un codificatore hardware funzionante; è molto più veloce del software.</translation>
+        <source>Automatic measures the hardware encoders that work here and keeps one only when it is faster than software.</source>
+        <translation>La modalità automatica misura i codificatori hardware che funzionano qui e ne mantiene uno solo se è più veloce del software.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2511"/>
@@ -9972,6 +10000,26 @@ Si applica alla prossima cattura.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="1524"/>
         <source>Delete</source>
         <translation>Elimina</translation>
+    </message>
+    <message>
+        <source>H.265 encode</source>
+        <translation>Codifica H.265</translation>
+    </message>
+    <message>
+        <source>Fast hardware save (experimental)</source>
+        <translation>Salvataggio hardware rapido (sperimentale)</translation>
+    </message>
+    <message>
+        <source>Writes the final MP4 while recording, so Stop finishes at once.</source>
+        <translation>Scrive l'MP4 finale durante la registrazione, quindi Interrompi termina subito.</translation>
+    </message>
+    <message>
+        <source>Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.</source>
+        <translation>Richiede NVENC, QSV, AMF o Media Foundation; le registrazioni software, WebM, GIF e VAAPI mantengono il salvataggio senza perdite. Se una registrazione viene messa in pausa, il tratto in pausa viene tagliato dopo con una ricodifica, che costa un po' di qualità e tempo. Disattivato per impostazione predefinita perché dipende dal driver grafico ed è nuovo: se una registrazione non parte, disattivalo e usa il salvataggio normale.</translation>
+    </message>
+    <message>
+        <source>Fast save</source>
+        <translation>Salvataggio rapido</translation>
     </message>
 </context>
 <context>

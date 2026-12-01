@@ -929,8 +929,8 @@ commit must exist on `unisic/unisic-kit` moves to the fork too.
 **T6.9 (done 2026-11-30)** README: the OCR feature paragraph now names the
 capture overlay's Copy text chip and the editor's labelled OCR button, the
 translation is its own bullet, and the X11 section records fractional scaling.
-`README_CN.md` is the full Simplified Chinese README, linked both ways from
-`README.md`. The site copy stays T6.7.
+`README.md` is now the full Simplified Chinese README and the repository landing
+page, linked both ways with `README_EN.md`. The site copy stays T6.7.
 
 ## Order and dependencies
 

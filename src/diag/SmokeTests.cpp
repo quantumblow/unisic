@@ -1318,6 +1318,94 @@ void AppContext::devTestMeasureTools()
         showToast(tr("Dev: measure tools: %1").arg(measureToolsCheck()));
 }
 
+// One short HEVC encode through the recorder's own arguments, verified with
+// ffprobe. Shared by the Developer button and the F8 step, so the harness runs
+// the exact command the recorder would run. Returns false with a human-readable
+// reason in `detail` (SKIP when nothing here can encode HEVC at all).
+static bool hevcEncodeCheck(const QString &requested, QString *encoderId, QString *detail)
+{
+    QString encoder = requested;
+    if (encoder != QLatin1String("software") && !encoder.startsWith(QLatin1String("hevc-")))
+        encoder = QStringLiteral("hevc-") + encoder;
+    *encoderId = encoder;
+    const QStringList encArgs =
+        GifRecorder::videoEncoderArgs(GifRecorder::Mp4, encoder, 25, true);
+    if (encArgs.isEmpty()) {
+        *detail = QStringLiteral("SKIP (no HEVC encoder)");
+        return false;
+    }
+    const QString out = QDir::tempPath()
+                        + QStringLiteral("/unisic-hevc-check-%1.mp4")
+                              .arg(QCoreApplication::applicationPid());
+    QFile::remove(out);
+    QStringList args{QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"),
+                     QStringLiteral("error"), QStringLiteral("-y"),
+                     QStringLiteral("-f"), QStringLiteral("lavfi"),
+                     QStringLiteral("-i"),
+                     QStringLiteral("testsrc2=size=640x360:rate=30:duration=1")};
+    args << encArgs << QStringLiteral("-an") << out;
+    QProcess enc;
+    enc.setProcessChannelMode(QProcess::MergedChannels);
+    enc.start(QStringLiteral("ffmpeg"), args);
+    const bool ran = enc.waitForFinished(30000)
+                     && enc.exitStatus() == QProcess::NormalExit && enc.exitCode() == 0;
+    if (!ran) {
+        *detail = QStringLiteral("FAIL: %1")
+                      .arg(QString::fromUtf8(enc.readAll()).right(120).trimmed());
+        QFile::remove(out);
+        return false;
+    }
+    QProcess probe;
+    probe.start(QStringLiteral("ffprobe"),
+                {QStringLiteral("-v"), QStringLiteral("error"),
+                 QStringLiteral("-select_streams"), QStringLiteral("v:0"),
+                 QStringLiteral("-show_entries"), QStringLiteral("stream=codec_name"),
+                 QStringLiteral("-of"), QStringLiteral("csv=p=0"), out});
+    const bool probed = probe.waitForFinished(5000);
+    const QString codec = QString::fromUtf8(probe.readAllStandardOutput()).trimmed();
+    QFile::remove(out);
+    if (!probed || codec != QLatin1String("hevc")) {
+        *detail = QStringLiteral("FAIL: codec=%1").arg(codec.isEmpty() ? "?" : codec);
+        return false;
+    }
+    *detail = QStringLiteral("hevc");
+    return true;
+}
+
+void AppContext::devTestLiveEncode()
+{
+    if (!devBuild())
+        return;
+    // Reports what fast save WOULD do here. The real end-to-end check is the
+    // recording smoke with video/liveEncode on (NVENC/QSV/AMF/MF required), so
+    // this stays a one-line eligibility probe instead of starting a recording
+    // from a settings button.
+    static const QSet<QString> realtime{
+        QStringLiteral("nvenc"), QStringLiteral("qsv"), QStringLiteral("amf"),
+        QStringLiteral("mf"), QStringLiteral("hevc-nvenc"), QStringLiteral("hevc-qsv"),
+        QStringLiteral("hevc-amf"), QStringLiteral("hevc-mf")};
+    const QString encoder = m_recorder ? m_recorder->resolvedVideoEncoder()
+                                       : QStringLiteral("?");
+    const QString state = !m_settings->liveEncode()
+                              ? QStringLiteral("off")
+                              : (realtime.contains(encoder) ? QStringLiteral("armed")
+                                                            : QStringLiteral("lossless (no realtime encoder)"));
+    showToast(tr("Dev: fast save: %1 (%2)").arg(state, encoder));
+}
+
+void AppContext::devTestHevcEncode()
+{
+    if (!devBuild())
+        return;
+    QString encoder;
+    QString detail;
+    const bool ok = hevcEncodeCheck(
+        m_recorder ? m_recorder->resolvedVideoEncoder() : QStringLiteral("software"),
+        &encoder, &detail);
+    showToast(tr("Dev: HEVC encode: %1 (%2)")
+                  .arg(ok ? QStringLiteral("PASS") : detail, encoder));
+}
+
 void AppContext::devTestHardwareEncoder()
 {
     if (!devBuild()) return;
@@ -1340,9 +1428,12 @@ void AppContext::devTestHardwareEncoder()
 
 // Hidden CI smoke (--record-smoke): the whole real path, not a synthetic
 // ffmpeg run. Windows CI has a desktop session, so the direct grabber can
-// capture it; a non-empty GIF after two seconds is the pass condition (GIF
-// avoids depending on a particular H.264 encoder in a minimal CI ffmpeg).
-// Exit codes: 2 recording unavailable, 3 timeout, 4 empty file, 5 failed().
+// capture it; two non-empty GIFs is the pass condition (GIF avoids depending on
+// a particular H.264 encoder in a minimal CI ffmpeg). The SECOND recording
+// starts at the moment the first one hands its save to a background SaveJob, so
+// a recorder that stays busy until the encode finishes fails the smoke.
+// Exit codes: 2 recording unavailable, 3 timeout, 4 empty file, 5 failed(),
+// 6 no recording could start during the save.
 void AppContext::recordSmoke()
 {
     if (!recordingAvailable()) {
@@ -1352,7 +1443,7 @@ void AppContext::recordSmoke()
     }
     auto *deadline = new QTimer(this);
     deadline->setSingleShot(true);
-    deadline->setInterval(30000);
+    deadline->setInterval(40000);
     connect(deadline, &QTimer::timeout, this, [this, deadline] {
         qWarning() << "record-smoke: timed out";
         deadline->deleteLater();
@@ -1361,19 +1452,65 @@ void AppContext::recordSmoke()
         QCoreApplication::exit(3);
     });
     deadline->start();
+
+    const auto finished = std::make_shared<int>(0);
+    const auto secondStarted = std::make_shared<bool>(false);
+    const auto allNonEmpty = std::make_shared<bool>(true);
+
+    // Each recording runs two seconds. The FIRST one's end hands its save to a
+    // background SaveJob; the second one must start from that exact moment,
+    // which proves the recorder went back to Idle instead of sitting in
+    // Converting until the encode finished.
     connect(m_recorder, &GifRecorder::started, this, [this] {
         QTimer::singleShot(2000, this, [this] {
             if (recording())
                 m_recorder->stop();
         });
     });
-    connect(m_recorder, &GifRecorder::finished, this, [this, deadline](const QString &path, bool) {
-        deadline->stop();
-        deadline->deleteLater();
+    connect(m_recorder, &GifRecorder::saveStateChanged, this, [this, secondStarted] {
+        if (*secondStarted || !m_recorder->saving() || m_recorder->recording())
+            return;
+        *secondStarted = true;
+        qInfo() << "record-smoke: starting the next recording while the previous save runs";
+        RecordingTarget target;
+        target.source = RecordSource::Screen;
+        target.screen = QGuiApplication::primaryScreen();
+        m_recorder->start(GifRecorder::Gif, target, false);
+    });
+    connect(m_recorder, &GifRecorder::finished, this,
+            [this, deadline, finished, secondStarted, allNonEmpty](const QString &path,
+                                                                   bool) {
         const qint64 bytes = QFileInfo(path).size();
         qInfo() << "record-smoke: finished" << path << bytes;
-        QFile::remove(path);
-        QCoreApplication::exit(bytes > 0 ? 0 : 4);
+        if (bytes <= 0)
+            *allNonEmpty = false;
+        if (++*finished == 1 && !*secondStarted) {
+            // The save finished without ever letting a new recording start:
+            // the recorder stayed busy. That is the regression this checks.
+            qWarning() << "record-smoke: no recording could start during the save";
+            deadline->stop();
+            deadline->deleteLater();
+            QCoreApplication::exit(6);
+            return;
+        }
+        // Defer the file check to the next event-loop pass: the SaveJob deletes
+        // itself there, and a destructor that cleans up "just in case" must not
+        // remove the finished file. Exit 7 is that bug.
+        QTimer::singleShot(0, this, [this, path, deadline, finished, allNonEmpty] {
+            if (!QFile::exists(path)) {
+                qWarning() << "record-smoke: saved file disappeared after the job was freed";
+                deadline->stop();
+                deadline->deleteLater();
+                QCoreApplication::exit(7);
+                return;
+            }
+            QFile::remove(path);
+            if (*finished < 2)
+                return;
+            deadline->stop();
+            deadline->deleteLater();
+            QCoreApplication::exit(*allNonEmpty ? 0 : 4);
+        });
     });
     connect(m_recorder, &GifRecorder::failed, this, [this, deadline](const QString &e) {
         deadline->stop();
@@ -7038,6 +7175,41 @@ void AppContext::runSmokeTest()
                      .arg(m_recorder ? m_recorder->resolvedVideoEncoder() : QStringLiteral("?"),
                           FfmpegUtil::hardwareEncoderWorks(QStringLiteral("nvenc")) ? "y" : "n",
                           FfmpegUtil::hardwareEncoderWorks(QStringLiteral("vaapi")) ? "y" : "n"));
+        {
+            static const QSet<QString> realtime{
+                QStringLiteral("nvenc"), QStringLiteral("qsv"), QStringLiteral("amf"),
+                QStringLiteral("mf"), QStringLiteral("hevc-nvenc"), QStringLiteral("hevc-qsv"),
+                QStringLiteral("hevc-amf"), QStringLiteral("hevc-mf")};
+            const QString encoder = m_recorder ? m_recorder->resolvedVideoEncoder()
+                                               : QStringLiteral("?");
+            smokeLog(QStringLiteral("fast save: %1 (setting=%2, encoder=%3)")
+                         .arg(realtime.contains(encoder) ? QStringLiteral("eligible")
+                                                         : QStringLiteral("lossless"),
+                              m_settings->liveEncode() ? QStringLiteral("on") : QStringLiteral("off"),
+                              encoder));
+        }
+        smokeLog(QStringLiteral("hardware encoders: qsv=%1 amf=%2 mf=%3 "
+                                "hevc-nvenc=%4 hevc-qsv=%5 hevc-vaapi=%6")
+                     .arg(FfmpegUtil::hardwareEncoderWorks(QStringLiteral("qsv")) ? "y" : "n",
+                          FfmpegUtil::hardwareEncoderWorks(QStringLiteral("amf")) ? "y" : "n",
+                          FfmpegUtil::hardwareEncoderWorks(QStringLiteral("mf")) ? "y" : "n",
+                          FfmpegUtil::hardwareEncoderWorks(QStringLiteral("hevc-nvenc")) ? "y" : "n",
+                          FfmpegUtil::hardwareEncoderWorks(QStringLiteral("hevc-qsv")) ? "y" : "n",
+                          FfmpegUtil::hardwareEncoderWorks(QStringLiteral("hevc-vaapi")) ? "y" : "n"));
+        {
+            QString hevcEncoder;
+            QString hevcDetail;
+            const bool hevcOk = hevcEncodeCheck(
+                m_recorder ? m_recorder->resolvedVideoEncoder()
+                           : QStringLiteral("software"),
+                &hevcEncoder, &hevcDetail);
+            smokeLog(QStringLiteral("HEVC encode: %1 (encoder=%2, %3)")
+                         .arg(hevcOk ? QStringLiteral("PASS")
+                                     : (hevcDetail.startsWith(QLatin1String("SKIP"))
+                                            ? QStringLiteral("SKIP")
+                                            : QStringLiteral("FAIL")),
+                              hevcEncoder, hevcDetail));
+        }
         if (!perAppAudioAvailable())
             smokeLog(QStringLiteral("per-app audio: SKIP (%1)")
                          .arg(AudioCapture::backend() == QLatin1String("wasapi")

@@ -18,6 +18,7 @@
 #include "RecordingTarget.h"
 
 class ScreenCastSession;
+class SaveJob;
 class IScreenGrabber;
 class PipeWireGrabber;
 class ClickCapture;
@@ -54,6 +55,11 @@ public:
     ~GifRecorder() override;
 
     bool recording() const { return m_state != Idle; }
+    // A save job is queued or encoding, even though capture may be Idle: a NEW
+    // recording is allowed while this is true. convertingMedia() is the narrower
+    // window in which the recorder itself is still closing out a capture.
+    bool saving() const { return !m_saves.isEmpty(); }
+    bool convertingMedia() const { return m_state == Converting; }
     SourceType sourceType() const { return m_source; } // valid while recording
     bool instantReplayActive() const { return m_state != Idle && m_output == Replay; }
     // Pause/resume: the frame sampler keeps writing (frozen) frames and audio
@@ -69,6 +75,19 @@ public:
     // videoEncoder(), with "auto" resolved to a working hardware encoder or
     // software.
     QString resolvedVideoEncoder() const;
+    // ffmpeg video-encoder arguments for one resolved encoder. Shared by the
+    // real conversion, the speed probe and the dev/smoke harness, so the
+    // command that gets timed, the command that writes the file and the
+    // command the test runs are the same one. Empty when `encoder` cannot
+    // encode the requested codec here (HEVC with no HEVC encoder).
+    static QStringList videoEncoderArgs(Output output, const QString &encoder, int crf,
+                                        bool hevc);
+    // Picks the fastest usable encoder for a finished intermediate by probing
+    // the candidates on the real file (see SaveJob). Cached per resolution,
+    // codec and candidate set for the life of the process. Public for SaveJob.
+    static QString fastestVideoEncoder(const QString &input, Output output, const QSize &size,
+                                       const QStringList &candidates, int crf, bool hevc,
+                                       qint64 durationMs);
     // ffmpeg args that excise the given paused wall-clock spans (ms) from `input`
     // into `output`, cutting the SAME ranges from video and audio so they stay
     // synced. Public so the dev/smoke harness exercises the exact filtergraph.
@@ -93,6 +112,11 @@ public:
     static QStringList pauseExciseArgs(const QString &input, const QString &output,
                                        const QList<QPair<qint64, qint64>> &intervalsMs,
                                        bool hasAudio);
+    // The select/setpts expressions pauseExciseArgs builds, exposed so SaveJob
+    // can apply the same cut in ONE encode when the input is already encoded
+    // (fast save). Video and audio must always be cut with the same spans.
+    static QString pauseExciseVideoFilter(const QList<QPair<qint64, qint64>> &intervalsMs);
+    static QString pauseExciseAudioFilter(const QList<QPair<qint64, qint64>> &intervalsMs);
     static int replaySegmentCount(int seconds)
     { return qBound(3, qBound(10, seconds, 600) / 2 + 2, 302); }
 
@@ -131,6 +155,13 @@ signals:
     void armed();
     void started();
     void converting();
+    // The save queue changed (a job was handed off, finished or failed):
+    // saving() is the new truth. AppContext turns it into the converting flag.
+    void saveStateChanged();
+    // Live progress of the save itself, 0-100 plus an estimate in ms (-1 when
+    // there is nothing to base one on yet). Emitted only when the whole-number
+    // percentage changes, so the GUI gets at most 100 updates per conversion.
+    void convertProgress(int percent, qint64 etaMs);
     // fromInstantReplay: the file came out of the replay ring's export, not a
     // recording the user started and stopped. Both produce an .mp4, so the path
     // alone cannot tell them apart, and history categorizes them separately.
@@ -190,14 +221,15 @@ private:
     // `encoded` and returns it, or returns `encoded` untouched when there is
     // nothing to draw.
     QByteArray compositeCursorOverlay(const QByteArray &encoded, qint64 nowNs);
-    // If the user paused during the recording, excise those wall-clock spans
-    // from the intermediate (video + audio together) before conversion, then run
-    // `thenConvert`. With no pauses it calls `thenConvert` straight away.
-    void maybeExcisePauses(std::function<void()> thenConvert);
-    void convertToGif();                                     // pass 1: palettegen
-    void convertToGifRender(int fps, const QString &paletteUse); // pass 2: paletteuse
-    void convertVideo();          // resolves the encoder off-thread, then…
-    void convertVideoWith(const QString &encoder); // …builds and runs ffmpeg
+    // Build the SaveJob for the finished intermediate (paused spans included)
+    // and hand the files over. Called by the encoder's finished handler and by
+    // the stop-watchdog salvage, so both paths end in the same queue.
+    void handOffSave();
+    // Hand a finished capture to a SaveJob and go back to Idle; queued jobs run
+    // one at a time so two saves never fight for the CPU. pumpSaves starts the
+    // next one, finishSave removes a completed job and pumps.
+    void pumpSaves();
+    void finishSave(SaveJob *job);
     void cleanup();
     void fail(const QString &msg);
     void stopWatchdogTick();
@@ -213,7 +245,9 @@ private:
     ScreenCastSession *m_session = nullptr;
     IScreenGrabber *m_grabber = nullptr;
     QProcess *m_ffmpeg = nullptr;
-    QProcess *m_converter = nullptr;
+    // Jobs that own their input and output. The active one is first in m_saves.
+    QList<SaveJob *> m_saves;
+    SaveJob *m_activeSave = nullptr;
     // One pw-record per application stream, each into its own FIFO (paths
     // below, same order). At most kMaxAppStreams of each.
     QList<QProcess *> m_appAudio;
@@ -237,6 +271,11 @@ private:
 
     State m_state = Idle;
     Output m_output = Gif;
+    // Fast save (opt-in): the final MP4 is written during capture with a
+    // realtime hardware encoder, so Stop only remuxes. Empty/off means
+    // the lossless intermediate path (software, WebM, GIF, VAAPI).
+    bool m_liveEncode = false;
+    QString m_liveEncoder;
     SourceType m_source = RecordSource::Screen;
     bool m_hasAudio = false; // audio captured into the temp (video only)
     // One name per recorded audio track, in stream order; empty when the
@@ -297,7 +336,6 @@ private:
     std::function<QPair<QColor, QColor>()> m_keystrokeTheme;
     QByteArray m_overlayFrame;   // scratch buffer for the composited frame
     QString m_tempPath;
-    QString m_palettePath;
     QString m_outPath;
     QStringList m_audioFifoPaths;
     QString m_replayDir;

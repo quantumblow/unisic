@@ -136,7 +136,7 @@ Windows CI 只证明编译、ctest、打包、安装/卸载，不能代替真机
 
 - 英文 README 的 OCR 功能段已补上截图遮罩的 Copy text chip 和编辑器 OCR 按钮，
   翻译拆成独立一条，X11 小节记录小数缩放。
-- 已增加完整中文 README `README_CN.md`，首页 `README.md` 与中文版双向链接。
+- 已增加完整中文 README `README.md`（默认首页，与英文 `README_EN.md` 双向链接）。
 - 中文 README 和网站中文文案都按当前中文命名：`OCR（文字识别）`、`文本翻译`、
   `OCR 区域`。网站同步仍待 T6.7。
 

@@ -144,12 +144,12 @@ Item {
                 USourcePicker {
                     compact: true
                     gifMode: page.gifMode
-                    enabled: App.recordingAvailable && !App.recording && !App.converting
+                    enabled: App.recordingAvailable && !App.recording
                 }
                 UButton {
                     compact: true; iconName: "region"; text: qsTr("Region")
                     variant: page.gifMode ? "filled" : "tonal"
-                    enabled: App.recordingAvailable && !App.recording && !App.converting
+                    enabled: App.recordingAvailable && !App.recording
                     accessibleDescription: page.gifMode ? qsTr("Record a selected region to a GIF")
                                                         : qsTr("Record a selected region to a video")
                     onClicked: page.gifMode ? App.startGifRegion() : App.startVideoRegion()
@@ -162,18 +162,18 @@ Item {
                     kind: 1
                     gifMode: page.gifMode
                     enabled: App.recordingAvailable && !page.gifMode && App.capRecordWindowSource
-                             && !App.recording && !App.converting
+                             && !App.recording
                 }
                 UButton {
                     compact: true; iconName: App.recordingPaused ? "play" : "pause"
                     text: App.recordingPaused ? qsTr("Resume") : qsTr("Pause")
                     variant: "tonal"
-                    enabled: App.recordingCanPause && !App.converting
+                    enabled: App.recordingCanPause
                     onClicked: App.togglePauseRecording()
                 }
                 UButton {
                     compact: true; iconName: "stop"; text: qsTr("Stop"); variant: "danger"
-                    enabled: App.recording && !App.converting
+                    enabled: App.recording
                     onClicked: App.stopRecording()
                 }
                 UButton {
@@ -183,7 +183,7 @@ Item {
                     compact: true; iconName: "media-record"
                     text: App.instantReplayActive ? qsTr("Save replay") : qsTr("Start replay")
                     variant: App.instantReplayActive ? "primary" : "tonal"
-                    enabled: App.recordingAvailable && (!App.recording || App.instantReplayActive) && !App.converting
+                    enabled: App.recordingAvailable && (!App.recording || App.instantReplayActive)
                     accessibleDescription: qsTr("Instant replay always saves a video, never a GIF")
                     onClicked: App.instantReplayActive ? App.saveInstantReplay() : App.startInstantReplay()
                 }
@@ -226,6 +226,20 @@ Item {
                                 model: ["mp4", "webm"]
                                 currentIndex: App.settings.videoFormat === "webm" ? 1 : 0
                                 onActivated: (i) => App.settings.videoFormat = model[i]
+                            }
+                        }
+                        // Codec, not container: MP4 can carry H.264 or H.265.
+                        // Hidden when this ffmpeg has no HEVC encoder at all, so
+                        // nobody can pick an output the machine cannot produce.
+                        USettingRow {
+                            label: qsTr("Codec")
+                            visible: App.hevcAvailable && App.settings.videoFormat !== "webm"
+                            UComboBox {
+                                width: 190
+                                model: [qsTr("H.264 (compatible)"),
+                                        qsTr("H.265 / HEVC (smaller files)")]
+                                currentIndex: App.settings.videoCodec === "hevc" ? 1 : 0
+                                onActivated: (i) => App.settings.videoCodec = (i === 1 ? "hevc" : "h264")
                             }
                         }
                         USettingRow {

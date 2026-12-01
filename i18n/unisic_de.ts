@@ -2298,6 +2298,14 @@
         <source>Dev: background removal: %1</source>
         <translation>Dev: Hintergrund entfernen: %1</translation>
     </message>
+    <message>
+        <source>Dev: HEVC encode: %1 (%2)</source>
+        <translation>Dev: HEVC-Kodierung: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Dev: fast save: %1 (%2)</source>
+        <translation>Dev: schnelles Speichern: %1 (%2)</translation>
+    </message>
 </context>
 <context>
     <name>AudioCapture</name>
@@ -3976,6 +3984,10 @@
         <source>Video conversion failed</source>
         <translation>Die Videoumwandlung ist fehlgeschlagen</translation>
     </message>
+    <message>
+        <source>HEVC encoding is unavailable here; saved as H.264</source>
+        <translation>HEVC-Kodierung ist hier nicht verfügbar; als H.264 gespeichert</translation>
+    </message>
 </context>
 <context>
     <name>HistoryPage</name>
@@ -4503,6 +4515,10 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <location filename="../qml/Main.qml" line="479"/>
         <source>Encoding…</source>
         <translation>Wird kodiert…</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <translation>noch %1</translation>
     </message>
 </context>
 <context>
@@ -5768,6 +5784,18 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <source>Include mouse cursor</source>
         <translation>Mauszeiger einbeziehen</translation>
     </message>
+    <message>
+        <source>Codec</source>
+        <translation>Codec</translation>
+    </message>
+    <message>
+        <source>H.264 (compatible)</source>
+        <translation>H.264 (kompatibel)</translation>
+    </message>
+    <message>
+        <source>H.265 / HEVC (smaller files)</source>
+        <translation>H.265 / HEVC (kleinere Dateien)</translation>
+    </message>
 </context>
 <context>
     <name>RecordingTarget</name>
@@ -6602,8 +6630,8 @@ Aus oder nicht unterstützt: es wird stattdessen eine Benachrichtigung der Arbei
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2507"/>
-        <source>Automatic uses VAAPI or NVENC when they actually encode on this machine, and falls back to software otherwise - a hardware encoder that is merely listed but broken is skipped. Hardware encoding accelerates MP4 (H.264); WebM uses AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer) and software VP9 everywhere else.</source>
-        <translation>Automatisch verwendet VAAPI oder NVENC, wenn sie auf diesem Rechner tatsächlich kodieren, und weicht sonst auf Software aus - ein Hardware-Encoder, der nur aufgeführt, aber defekt ist, wird übersprungen. Hardwarekodierung beschleunigt MP4 (H.264); WebM nutzt AV1 auf NVIDIA-Grafikkarten mit AV1-Encoder (RTX-40-Serie und neuer) und sonst überall VP9 in Software.</translation>
+        <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
+        <translation>Automatisch misst NVENC, QSV, AMF, Media Foundation und VAAPI an einem Stück der gerade gespeicherten Aufnahme und überspringt einen Hardware-Encoder, der nur gelistet, defekt oder schlicht langsamer als Software ist. MP4 nutzt H.264 oder H.265 wie auf der Seite Aufzeichnung gewählt; WebM nutzt VP9 oder AV1 auf NVIDIA-GPUs mit AV1-Encoder (RTX 40 und neuer).</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3335"/>
@@ -9160,8 +9188,8 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2506"/>
-        <source>Automatic picks a working hardware encoder; it is much faster than software.</source>
-        <translation>Automatisch wählt einen funktionierenden Hardware-Encoder; er ist deutlich schneller als Software.</translation>
+        <source>Automatic measures the hardware encoders that work here and keeps one only when it is faster than software.</source>
+        <translation>Automatisch misst die hier funktionierenden Hardware-Encoder und behält einen nur, wenn er schneller als Software ist.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2511"/>
@@ -9972,6 +10000,26 @@ Gilt ab der nächsten Aufnahme.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="2730"/>
         <source>Delete downloaded files</source>
         <translation>Heruntergeladene Dateien löschen</translation>
+    </message>
+    <message>
+        <source>H.265 encode</source>
+        <translation>H.265 kodieren</translation>
+    </message>
+    <message>
+        <source>Fast hardware save (experimental)</source>
+        <translation>Schnelles Hardware-Speichern (experimentell)</translation>
+    </message>
+    <message>
+        <source>Writes the final MP4 while recording, so Stop finishes at once.</source>
+        <translation>Schreibt die fertige MP4 während der Aufnahme, sodass Stopp sofort fertig ist.</translation>
+    </message>
+    <message>
+        <source>Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.</source>
+        <translation>Braucht NVENC, QSV, AMF oder Media Foundation; Software-, WebM-, GIF- und VAAPI-Aufnahmen behalten das verlustfreie Speichern. Wird eine Aufnahme pausiert, wird die Pause danach mit einer Neukodierung herausgeschnitten, was etwas Qualität und Zeit kostet. Standardmäßig aus, weil es vom Grafiktreiber abhängt und neu ist: startet eine Aufnahme nicht, ausschalten und normal speichern.</translation>
+    </message>
+    <message>
+        <source>Fast save</source>
+        <translation>Schnelles Speichern</translation>
     </message>
 </context>
 <context>
