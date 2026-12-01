@@ -449,7 +449,7 @@ Popup {
                 font.pixelSize: Theme.fontS
                 font.underline: historyMouse.containsMouse
 
-                function _open() { Qt.openUrlExternally("https://github.com/unisic/unisic/releases") }
+                function _open() { Qt.openUrlExternally("https://github.com/quantumblow/unisic/releases") }
 
                 MouseArea {
                     id: historyMouse
