@@ -5,8 +5,8 @@ import Unisic.Kit
 
 // "What's new" sheet shown when the version label is clicked. Renders the
 // running version's section of the bundled CHANGELOG.md (App.changelog(lang),
-// markdown) with an English/Polish toggle. Modelled on UShortcutsHelp: a modal
-// Popup on the window Overlay.
+// markdown) with a Chinese/English/Polish toggle. Modelled on UShortcutsHelp: a
+// modal Popup on the window Overlay.
 //
 // The markdown is parsed into structure here: a bare `**Section**` line starts
 // a group (New/Fixed/…, already localized in the changelog itself), each
@@ -18,7 +18,8 @@ Popup {
 
     property string version: ""
     // Default to the UI language, then the user can switch.
-    property string lang: Qt.uiLanguage === "pl" ? "pl" : "en"
+    property string lang: Qt.uiLanguage === "pl" ? "pl"
+                          : Qt.uiLanguage.startsWith("zh") ? "zh" : "en"
     readonly property string notes: App.changelog(lang)
     readonly property var parsed: parseNotes(notes)
 
@@ -65,7 +66,7 @@ Popup {
         for (let i = 0; i < lines.length; ++i) {
             const line = lines[i].trim()
             if (line === "") { curItem = null; continue }
-            let m = line.match(/^\*\*([^*]+)\*\*:?$/)
+            let m = line.match(/^\*\*([^*]+)\*\*[:：]?$/)
             if (m) {
                 cur = { name: m[1], kind: sectionKind(m[1]), items: [] }
                 sections.push(cur)
@@ -76,7 +77,7 @@ Popup {
             if (m) {
                 let body = m[1]
                 let title = ""
-                const tm = body.match(/^\*\*(.+?)\*\*:?\s*(.*)$/)
+                const tm = body.match(/^\*\*(.+?)\*\*\s*[:：]?\s*(.*)$/)
                 if (tm) { title = tm[1]; body = tm[2] }
                 curItem = { title: title, body: body }
                 if (!cur) {
@@ -98,11 +99,11 @@ Popup {
     // Canonical section id from the (localized) heading, for color assignment.
     function sectionKind(name) {
         const n = name.toLowerCase()
-        if (n === "new" || n.startsWith("now")) return "new"                       // Nowe / Nowości
-        if (n === "fixed" || n.startsWith("napraw") || n.startsWith("popraw")) return "fixed"
-        if (n === "improved" || n.startsWith("ulepsz")) return "improved"
-        if (n === "changed" || n.startsWith("zmien") || n.startsWith("zmian")) return "changed"
-        if (n === "removed" || n.startsWith("usun")) return "removed"
+        if (n === "new" || n.startsWith("now") || n.startsWith("新增")) return "new"       // Nowe / Nowości / 新增
+        if (n === "fixed" || n.startsWith("napraw") || n.startsWith("popraw") || n.startsWith("修复")) return "fixed"
+        if (n === "improved" || n.startsWith("ulepsz") || n.startsWith("改进") || n.startsWith("优化")) return "improved"
+        if (n === "changed" || n.startsWith("zmien") || n.startsWith("zmian") || n.startsWith("变更") || n.startsWith("更改")) return "changed"
+        if (n === "removed" || n.startsWith("usun") || n.startsWith("移除") || n.startsWith("删除")) return "removed"
         return "other"
     }
 
@@ -208,7 +209,8 @@ Popup {
                     id: langRow
                     anchors.centerIn: parent
                     Repeater {
-                        model: [{ code: "en", label: qsTr("EN") },
+                        model: [{ code: "zh", label: "中文" },
+                                { code: "en", label: qsTr("EN") },
                                 { code: "pl", label: qsTr("PL") }]
                         delegate: Rectangle {
                             id: langChip
@@ -243,7 +245,8 @@ Popup {
                             // Composed, not a separate string, so the parenthesis
                             // follows whatever the chip is translated to.
                             Accessible.name: (modelData.code === "pl" ? qsTr("Polish")
-                                                                      : qsTr("English"))
+                                             : modelData.code === "zh" ? "简体中文"
+                                                                       : qsTr("English"))
                                              + " (" + modelData.label + ")"
                             Accessible.focusable: langChip.activeFocusOnTab
                             Accessible.checkable: true

@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.1**。**0.9.2** 已进入 `dev` 和 `main`，但尚未发布。
+> 当前最新发布：**v0.9.2**（2026-12-01）。
 
 ## 来源与致谢
 
@@ -59,6 +59,7 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - 目前提供英语、波兰语、西班牙语、意大利语、法语、俄语、德语和简体中文八种界面语言。
 - 跟随系统语言自动选择；`zh_CN` 桌面直接进入中文，`zh_TW`、`zh_HK` 等繁体环境暂时回退英文，因为目前只提供简体中文目录。
 - 中文 OCR 标签、Windows 中文安装向导、中文快捷键说明都已补齐。
+- 点击左下角版本号打开的更新日志也提供中文，可在 中文 / EN / PL 之间切换；0.9.0 为中文重点摘要，0.9.1 及以后为全文翻译。
 - 中文界面在 100%、125%、150% 缩放下检查过裁切和重叠。
 
 ### 2. OCR（PaddleOCR）
@@ -102,7 +103,7 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 
 > 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
 
-最新发布是 **v0.9.1**。文件名中的 `<version>` 替换为实际版本号。
+最新发布是 **v0.9.2**。文件名中的 `<version>` 替换为实际版本号。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
@@ -166,7 +167,7 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 
 ## 版本历史
 
-### 0.9.2（开发中，尚未发布）
+### 0.9.2（2026-12-01）
 
 重点是把“录完之后等编码”这件事做得更高效。
 
@@ -175,9 +176,11 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 - **后台保存**：停止录制后立即返回，保存进入队列；可以马上开始下一次录制，录制胶囊显示编码进度和预计剩余时间。
 - **实验性“录完即存”**：设置 > 录制 > 视频加速，开启后在录制过程中用实时硬件编码器编码，停止时只需收尾。默认关闭，依赖显卡驱动；暂停过的录制会重编码一次。
 - **退出保护**：保存或录制进行中，托盘退出会被拒绝，不再丢失临时文件和半成品。
+- **更新源指向本仓库**：应用内更新检查和版本历史链接改为本分支 Releases；0.9.1 及更早版本需要手动安装一次 0.9.2。
+- **更新日志三语**：版本号入口的更新日志支持中文、EN、PL 三种语言，中文排在首位；0.9.0 为摘要，0.9.1 及以后为全文。
 - **Windows 冷启动修复**：首次运行时 ffmpeg 编码器探测不再失败。
 
-相关 commit：[`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e)（测速编码器、HEVC、后台保存）、[`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982)（Windows 冷启动编码器探测）。对比：[`v0.9.1...dev`](https://github.com/quantumblow/unisic/compare/v0.9.1...dev)。
+相关 commit：[`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e)（测速编码器、HEVC、后台保存）、[`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982)（Windows 冷启动编码器探测）、[`9f2061a`](https://github.com/quantumblow/unisic/commit/9f2061a)（更新源指向本仓库）、[`5b110d2`](https://github.com/quantumblow/unisic/commit/5b110d2)（更新日志三语）。对比：[`v0.9.1...v0.9.2`](https://github.com/quantumblow/unisic/compare/v0.9.1...v0.9.2)。版本标签：[`v0.9.2`](https://github.com/quantumblow/unisic/releases/tag/v0.9.2)。
 
 ### 0.9.1（2026-12-01）
 
@@ -238,9 +241,9 @@ ctest --test-dir build
 
 ## 已知限制
 
-- **0.9.2 尚未发布。** 上面的后台保存、H.265、实测编码器和“录完即存”目前在 `dev` 和 `main` 上；想提前体验请从源码构建，或等待正式 Release。
 - **Windows 仍是实验性预览。** 主要路径已在 Windows 11 上手工验证，但没有像 Linux 版本那样日常使用；Windows 预览版不提供“移除背景”。单窗口录制需要 Windows 10 1903 或更高版本。
 - **Ubuntu 24.04 请使用 AppImage。** `.deb` 面向 Debian 13 / Qt 6.8 构建，和 Ubuntu 24.04 的 Qt 6.4 私有 ABI 不兼容。
+- **0.9.1 及更早版本的应用内更新仍指向上游。** 请手动下载一次 0.9.2；从 0.9.2 起，后续版本可以在应用内更新。
 - **原生包的“Install now”仍使用上游安装脚本。** 应用内更新检查已指向本仓库 Releases，AppImage 和 Windows 包会从本仓库更新；deb、rpm、Arch 的原生包更新仍会调用上游 `install.sh`，升级这类安装时请从 [本仓库 Releases](https://github.com/quantumblow/unisic/releases) 手动下载。
 - **OCR 模型和翻译服务需要一次性配置。** Tiny 模型已内置，Small、Medium 和 PP-OCRv5 模型需要联网下载一次；翻译需要一个可访问的 OpenAI 兼容端点。
 

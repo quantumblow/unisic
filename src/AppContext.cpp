@@ -980,35 +980,54 @@ QString AppContext::changelog(const QString &lang) const
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return QString();
     const QString verHeading = QStringLiteral("## ") + changelogVersion();
-    const QString langHeading = QStringLiteral("### ")
-        + (lang == QLatin1String("pl") ? QStringLiteral("Polski") : QStringLiteral("English"));
+    QString langHeading;
+    if (lang == QLatin1String("pl"))
+        langHeading = QStringLiteral("### Polski");
+    else if (lang.startsWith(QLatin1String("zh")))
+        langHeading = QStringLiteral("### 简体中文");
+    else
+        langHeading = QStringLiteral("### English");
+    const QString englishHeading = QStringLiteral("### English");
     const QStringList lines = QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'));
-    QStringList body;
-    bool inVersion = false;
-    bool inLang = false;
-    for (const QString &line : lines) {
-        const QString t = line.trimmed();
-        // `### ` language sub-heading: switch language capture within the version.
-        if (t.startsWith(QLatin1String("### "))) {
-            if (inVersion)
-                inLang = (t == langHeading);
-            continue;
-        }
-        // `## ` version heading: enter our version; any later `## ` ends it.
-        if (t.startsWith(QLatin1String("## "))) {
-            if (!inVersion && t == verHeading) {
-                inVersion = true;
-                inLang = false;
+
+    // One pass over the file for one language block. Kept as a lambda because
+    // Chinese falls back to English for the versions that predate this fork's
+    // Chinese notes, and that fallback must not re-read the whole file.
+    const auto extract = [&](const QString &wanted) {
+        QStringList body;
+        bool inVersion = false;
+        bool inLang = false;
+        for (const QString &line : lines) {
+            const QString t = line.trimmed();
+            // `### ` language sub-heading: switch language capture within the version.
+            if (t.startsWith(QLatin1String("### "))) {
+                if (inVersion)
+                    inLang = (t == wanted);
                 continue;
             }
-            if (inVersion)
-                break;
-            continue;
+            // `## ` version heading: enter our version; any later `## ` ends it.
+            if (t.startsWith(QLatin1String("## "))) {
+                if (!inVersion && t == verHeading) {
+                    inVersion = true;
+                    inLang = false;
+                    continue;
+                }
+                if (inVersion)
+                    break;
+                continue;
+            }
+            if (inVersion && inLang)
+                body.append(line);
         }
-        if (inVersion && inLang)
-            body.append(line);
-    }
-    return body.join(QLatin1Char('\n')).trimmed();
+        return body.join(QLatin1Char('\n')).trimmed();
+    };
+
+    QString body = extract(langHeading);
+    // 0.9.0 has a Chinese summary and 0.9.1 and later are translated in full;
+    // anything older keeps the English text rather than opening an empty sheet.
+    if (body.isEmpty() && lang.startsWith(QLatin1String("zh")))
+        body = extract(englishHeading);
+    return body;
 }
 
 void AppContext::markPatchNotesSeen()
