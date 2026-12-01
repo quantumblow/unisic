@@ -137,15 +137,14 @@ Item {
                 // them would reflow the row), so what the button will actually
                 // produce lives in the spoken description instead - that is the
                 // one place it can change for free.
-                UButton {
-                    compact: true; iconName: "monitor"; text: qsTr("Screen")
-                    // Colour-only emphasis swap (no size change): video leads
-                    // with the whole screen, GIF leads with a region.
-                    variant: page.gifMode ? "tonal" : "filled"
+                // The screen source is a split button: the left half starts the
+                // remembered (or primary) screen, the right half lists them. Its
+                // emphasis follows the mode exactly like the plain buttons it
+                // sits next to (see USourcePicker).
+                USourcePicker {
+                    compact: true
+                    gifMode: page.gifMode
                     enabled: App.recordingAvailable && !App.recording && !App.converting
-                    accessibleDescription: page.gifMode ? qsTr("Record a whole screen to a GIF")
-                                                        : qsTr("Record a whole screen to a video")
-                    onClicked: page.gifMode ? App.startGifFullScreen() : App.startVideoScreen()
                 }
                 UButton {
                     compact: true; iconName: "region"; text: qsTr("Region")
@@ -155,17 +154,15 @@ Item {
                                                         : qsTr("Record a selected region to a video")
                     onClicked: page.gifMode ? App.startGifRegion() : App.startVideoRegion()
                 }
-                UButton {
-                    compact: true; iconName: "window"; text: qsTr("Window"); variant: "tonal"
-                    // Needs the portal/KWin window picker; the X11 backend has
-                    // no window source (it grabs a monitor rect). GIF has no
-                    // window source at all, so the button only disables.
+                // Single-window source. X11 and KWin list the windows themselves
+                // and record the chosen one directly; GNOME Wayland can only
+                // offer "Choose window..." through the system dialog, and GIF
+                // mode has no window source at all, so the button only disables.
+                USourcePicker {
+                    kind: 1
+                    gifMode: page.gifMode
                     enabled: App.recordingAvailable && !page.gifMode && App.capRecordWindowSource
                              && !App.recording && !App.converting
-                    accessibleDescription: page.gifMode
-                                           ? qsTr("Unavailable: GIF has no single-window source")
-                                           : qsTr("Record a single window to a video")
-                    onClicked: App.startVideoWindow()
                 }
                 UButton {
                     compact: true; iconName: App.recordingPaused ? "play" : "pause"

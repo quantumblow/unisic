@@ -1,6 +1,6 @@
 ; Per-user Windows installer for the folder packaging/windows/deploy.sh stages.
-; Build it with Inno Setup 6 after deploy.sh, from pwsh or cmd (an MSYS2 shell
-; rewrites the /D switches as paths):
+; Build it with Inno Setup 6.5 or newer after deploy.sh, from pwsh or cmd (an
+; MSYS2 shell rewrites the /D switches as paths):
 ;
 ;   iscc /DAppVersion=<UNISIC_VERSION_STRING> /DBundleDir=<abs path to dist-win>
 ;        /DOutputDir=<abs dir> packaging\windows\unisic.iss
@@ -14,7 +14,14 @@
 ; {app} itself is only ever written by this installer.
 ;
 ; Every wizard string comes from Inno Setup's own translations, one per
-; language Unisic ships, so the installer adds nothing to i18n/.
+; language Unisic ships, so the installer adds nothing to i18n/. The other
+; seven ship with the compiler; Simplified Chinese is vendored next to this
+; script (ChineseSimplified.isl, from Inno Setup's own source tree at tag
+; is-6_7_1) because Inno Setup 6.7.1, the version the Windows job runs, does
+; not install it yet - only 7.0.1 and newer made it an official language. A
+; relative MessagesFile is resolved against this script's directory, and a
+; newer compiler that knows more messages than this file carries falls back to
+; English for those instead of failing.
 
 #ifndef AppVersion
   #error Pass /DAppVersion=<UNISIC_VERSION_STRING>
@@ -74,6 +81,7 @@ Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "zh_CN"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

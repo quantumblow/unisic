@@ -15,6 +15,7 @@
 #include "CursorOverlayPainter.h"
 #include "CursorSmoother.h"
 #include "KeystrokeOverlayPainter.h"
+#include "RecordingTarget.h"
 
 class ScreenCastSession;
 class IScreenGrabber;
@@ -44,7 +45,10 @@ class GifRecorder : public QObject
     Q_OBJECT
 public:
     enum Output { Gif, Mp4, WebM, Replay };
-    enum SourceType { Screen, Region, Window };
+    // The source kind itself lives in RecordingTarget.h, because a target is
+    // resolved before a recorder exists (the picker, the tray, the hotkeys all
+    // name a source). The alias keeps GifRecorder::SourceType reading the same.
+    using SourceType = RecordSource;
 
     explicit GifRecorder(Settings *settings, QObject *parent = nullptr);
     ~GifRecorder() override;
@@ -92,15 +96,15 @@ public:
     static int replaySegmentCount(int seconds)
     { return qBound(3, qBound(10, seconds, 600) / 2 + 2, 302); }
 
-    // cropPhysical: region in stream (physical) pixels; empty = full stream.
-    // For Window source the portal picks the window; crop is ignored.
-    // holdForCommit: negotiate the portal immediately (so the GNOME share dialog
+    // target: the ONE source this recording captures - a monitor, a region on
+    // one, or a window (with a live id, or an empty id for the platform picker).
+    // holdForCommit: negotiate the source immediately (so the GNOME share dialog
     // is resolved first), then emit armed() when the stream is live and WAIT -
     // encoding does not begin until commit() is called. The caller runs the
     // countdown / start cue in between, so nothing (no countdown number, no start
     // sound) lands in the recording.
-    void start(Output output, SourceType source = Screen, const QRect &cropPhysical = {},
-               QScreen *screen = nullptr, bool holdForCommit = false, qreal streamScale = 0);
+    void start(Output output, const RecordingTarget &target, bool holdForCommit = false,
+               qreal streamScale = 0);
     // Keystroke-badge colors (bg, text) resolved from the ACTIVE theme when key
     // capture starts. The Theme singleton lives in QML and the recorder cannot
     // reach it; a provider dodges the engine-vs-recorder construction order -
@@ -132,6 +136,9 @@ signals:
     // alone cannot tell them apart, and history categorizes them separately.
     void finished(const QString &filePath, bool fromInstantReplay = false);
     void failed(const QString &error);
+    // A non-fatal problem the recording survived (an audio source that could
+    // not be opened and was skipped). One message per recording at most.
+    void warning(const QString &message);
     void replayExportFailed(const QString &error);
     void elapsedChanged();
     void pausedChanged();
@@ -163,6 +170,12 @@ private:
     // plays the role of the monitor stream, so beginEncoding/sampleFrame crop and
     // composite exactly as on the Wayland path.
     void openX11Session();
+    // X11 window source: capture the window's top-level frame (title bar
+    // included) through XComposite instead of the portal's picker.
+    void openX11WindowSession();
+    // Windows window source: capture the window through WGC. The item is the
+    // visible frame (title bar included); other windows are not part of it.
+    void openWindowsWindowSession();
     // Wire the shared grabber signals (formatReady/streamError/cursorShapeChanged)
     // and start the input-capture overlays. Backend-agnostic: both grabbers call
     // this before their own start(). Does NOT construct or start the grabber.
@@ -215,6 +228,8 @@ private:
     // Stop-flush watchdog (see stop()): kills a recording encoder whose drain
     // makes no progress, so a wedged ffmpeg can't hold "Encoding…" forever.
     QTimer m_stopWatchdog;
+    // Start-side counterpart: fires when no frame reaches the encoder at all.
+    QTimer m_firstFrameTimer;
     qint64 m_stallBytes = -1; // last observed bytesToWrite()
     qint64 m_stallSize = -1;  // last observed temp file size
     int m_stallMs = 0;        // how long both have been frozen
@@ -222,7 +237,7 @@ private:
 
     State m_state = Idle;
     Output m_output = Gif;
-    SourceType m_source = Screen;
+    SourceType m_source = RecordSource::Screen;
     bool m_hasAudio = false; // audio captured into the temp (video only)
     // One name per recorded audio track, in stream order; empty when the
     // sources were mixed into one stream (which no single name describes).
@@ -237,12 +252,20 @@ private:
     qint64 m_videoOriginMs = -1; // m_elapsed of the first frame: t=0 of the file
     qint64 m_lastPtsMs = -1;     // last frame timestamp written (kept strictly rising)
     QRect m_crop;
+    // Window source: the live id from the target (X11 window id / KWin uuid) and
+    // the label it was shown under. Both are session-scoped; empty id = picker.
+    QString m_windowId;
+    QString m_windowLabel;
     QRect m_encodeCrop;
     QSize m_streamSize;
     QSize m_encodeSize;
     QPointer<QScreen> m_targetScreen;
     qreal m_streamScale = 0; // the overlay's real output scale, 0 = unknown
     bool m_monitorRetryDone = false; // one wrong-monitor self-heal per start()
+    // A full-screen portal stream must be verified against the target monitor
+    // only when the user named that monitor; with no explicit choice the share
+    // dialog is the selector and its answer is authoritative.
+    bool m_screenTokenVerified = false;
     // KWin-native screencast (zkde_screencast). m_kwinCast binds the global
     // once and is reused across recordings; m_kwinStream is per-recording.
     // m_nativeStream marks the active recording as native: Region streams

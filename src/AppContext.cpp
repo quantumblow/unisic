@@ -20,15 +20,24 @@
 #include "notify/NativeSound.h"
 
 #include <csignal>
+#include <algorithm>
 #include <QTemporaryFile>
 #include "update/UpdateChecker.h"
 #include "update/VersionCompare.h"
 #include "hotkeys/PortalGlobalShortcuts.h"
 #include "hotkeys/X11Hotkeys.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "record/WindowsWindowGrabber.h"
+#include "capture/X11WindowList.h"
+#include "capture/KWinWindowList.h"
+#include "capture/WindowsWindowList.h"
+#include <QBuffer>
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
+#include "record/RecordingTarget.h"
+#include "record/RecordingTargetResolver.h"
 #include "record/VideoQuality.h"
 #include "media/FfmpegUtil.h"
 #include "record/InputPermission.h"
@@ -257,7 +266,7 @@ AppContext::AppContext(QObject *parent)
         // callback whose start() no-op'd because another recording had already
         // begun) must never frame a full-screen/window recording - that frame
         // would be baked into the output.
-        if (m_recorder->sourceType() == GifRecorder::Region && !m_pendingRecordRegion.isEmpty())
+        if (m_recorder->sourceType() == RecordSource::Region && !m_pendingRecordRegion.isEmpty())
             showRecordBorder(m_pendingRecordRegion, m_pendingRecordScreen);
         // Our own window is in frame exactly like anything else: a recording
         // started from the Record page otherwise films the page that started it.
@@ -294,6 +303,30 @@ AppContext::AppContext(QObject *parent)
         if (e != QLatin1String("cancelled"))
             showToast(tr("Recording failed: %1").arg(e), true);
     });
+    // Non-fatal: the recording is still starting or running. A normal toast,
+    // not the red failure one, and only once per recording (GifRecorder
+    // aggregates the skipped sources).
+    connect(m_recorder, &GifRecorder::warning, this, [this](const QString &w) {
+        showToast(w);
+    });
+
+    // The record page's source picker: keep the monitor list current for the
+    // whole session. refreshRecordScreens() is also callable from the picker, so
+    // a resolution change or a hot-plugged monitor shows up when it matters
+    // without a poll on the idle path.
+    refreshRecordScreens();
+    // Window enumeration is async on KWin and cheap on X11; doing it once here
+    // gives the picker a list before it is first opened and lets a remembered
+    // title resolve to a live id at startup.
+    refreshRecordWindows();
+    if (qGuiApp) {
+        connect(qGuiApp, &QGuiApplication::screenAdded, this,
+                &AppContext::refreshRecordScreens);
+        connect(qGuiApp, &QGuiApplication::screenRemoved, this,
+                &AppContext::refreshRecordScreens);
+        connect(qGuiApp, &QGuiApplication::primaryScreenChanged, this,
+                &AppContext::refreshRecordScreens);
+    }
 
     // A history file that could not be trashed still gets its entry removed;
     // let the user know the file is still on disk.
@@ -524,6 +557,183 @@ AppContext::CaptureTask AppContext::taskFromId(const QString &id)
     return {};
 }
 
+void AppContext::refreshRecordScreens()
+{
+    // "Current" is the screen recording would actually use right now, which is
+    // the remembered one when it still exists and the primary otherwise - the
+    // same rule RecordingTargets applies, so the checkmark can never disagree
+    // with where the recorder starts.
+    const QScreen *current = RecordingTargets::rememberedScreen(m_settings);
+    QScreen *primary = QGuiApplication::primaryScreen();
+    QList<QScreen *> screens = QGuiApplication::screens();
+    // Primary first: it is the default, and the list must not reshuffle when a
+    // monitor is plugged in (std::stable_sort keeps Qt's own order).
+    std::stable_sort(screens.begin(), screens.end(), [primary](QScreen *a, QScreen *b) {
+        return (a == primary) > (b == primary);
+    });
+    QVariantList out;
+    for (QScreen *s : screens) {
+        if (!s)
+            continue;
+        const qreal dpr = s->devicePixelRatio() > 0 ? s->devicePixelRatio() : 1.0;
+        QVariantMap m;
+        m.insert(QStringLiteral("name"), s->name());
+        // PHYSICAL pixels: that is what the recording contains. Qt reports a
+        // logical size on a scaled display, so multiply by the DPR.
+        m.insert(QStringLiteral("width"), qRound(s->geometry().width() * dpr));
+        m.insert(QStringLiteral("height"), qRound(s->geometry().height() * dpr));
+        m.insert(QStringLiteral("scalePercent"), qRound(dpr * 100));
+        m.insert(QStringLiteral("primary"), s == primary);
+        m.insert(QStringLiteral("current"), s == current);
+        out.append(m);
+    }
+    if (out == m_recordScreens)
+        return;
+    m_recordScreens = out;
+    emit recordScreensChanged();
+}
+
+// A QImage for a window icon as a data URL. The picker is a plain QML menu,
+// so a 32 px icon travels in the same QVariantMap as the title instead of
+// needing an image provider and a second lookup path.
+static QString windowIconUrl(const QImage &icon)
+{
+    if (icon.isNull())
+        return {};
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    if (!icon.save(&buffer, "PNG"))
+        return {};
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
+}
+
+void AppContext::refreshRecordWindows()
+{
+    if (WindowsWindowList::isAvailable()) {
+        QVariantList out;
+        const QVector<WindowsWindowInfo> windows = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &w : windows) {
+            QVariantMap m;
+            m.insert(QStringLiteral("id"), WindowsWindowList::idString(w.window));
+            m.insert(QStringLiteral("label"), w.title);
+            m.insert(QStringLiteral("application"), w.application);
+            m.insert(QStringLiteral("width"), w.frameGeometry.width());
+            m.insert(QStringLiteral("height"), w.frameGeometry.height());
+            m.insert(QStringLiteral("active"), w.active);
+            m.insert(QStringLiteral("iconSource"), windowIconUrl(w.icon));
+            out.append(m);
+        }
+        applyRecordWindows(out);
+        return;
+    }
+    if (X11WindowList::isAvailable()) {
+        QVariantList out;
+        const QVector<X11WindowInfo> windows = X11WindowList::windows();
+        for (const X11WindowInfo &w : windows) {
+            QVariantMap m;
+            m.insert(QStringLiteral("id"), X11WindowList::idString(w.window));
+            m.insert(QStringLiteral("label"), w.title);
+            m.insert(QStringLiteral("application"), w.application);
+            m.insert(QStringLiteral("width"), w.frameGeometry.width());
+            m.insert(QStringLiteral("height"), w.frameGeometry.height());
+            m.insert(QStringLiteral("active"), w.active);
+            out.append(m);
+        }
+        applyRecordWindows(out);
+        return;
+    }
+    // Wayland: KWin can enumerate through its scripting API, GNOME cannot and
+    // says so by leaving the list empty.
+    if (!KWinWindowList::isAvailable()) {
+        applyRecordWindows({});
+        return;
+    }
+    if (!m_kwinWindowList)
+        m_kwinWindowList = new KWinWindowList(this);
+    if (m_kwinWindowsInFlight)
+        return;
+    m_kwinWindowsInFlight = true;
+    m_kwinWindowList->query([this](const QVector<KWinWindowInfo> &windows, const QString &error) {
+        m_kwinWindowsInFlight = false;
+        if (!error.isEmpty()) {
+            qWarning() << "unisic: KWin window list:" << error;
+            applyRecordWindows({});
+            return;
+        }
+        QVariantList out;
+        for (const KWinWindowInfo &w : windows) {
+            QVariantMap m;
+            m.insert(QStringLiteral("id"), w.uuid);
+            m.insert(QStringLiteral("label"), w.caption);
+            m.insert(QStringLiteral("application"), w.resourceClass);
+            m.insert(QStringLiteral("width"), w.frameGeometry.width());
+            m.insert(QStringLiteral("height"), w.frameGeometry.height());
+            m.insert(QStringLiteral("active"), w.active);
+            out.append(m);
+        }
+        applyRecordWindows(out);
+    });
+}
+
+void AppContext::applyRecordWindows(const QVariantList &windows)
+{
+    const QString previousId = m_windowTargetId;
+    // The session id only means something while the window is in the list: a
+    // closed window must fall back to the picker instead of a dead uuid.
+    if (!m_windowTargetId.isEmpty()) {
+        bool found = false;
+        for (const QVariant &value : windows) {
+            if (value.toMap().value(QStringLiteral("id")).toString() == m_windowTargetId) {
+                found = true;
+                break;
+            }
+        }
+        if (!found)
+            m_windowTargetId.clear();
+    }
+    // A remembered title matches a live window again (also after a restart, on
+    // a platform that can enumerate). Exact title only: a fuzzy match would
+    // record a stranger, and the picker is one click away.
+    if (m_windowTargetId.isEmpty() && !m_settings->recordWindowLabel().isEmpty()) {
+        for (const QVariant &value : windows) {
+            const QVariantMap w = value.toMap();
+            if (w.value(QStringLiteral("label")).toString() == m_settings->recordWindowLabel()) {
+                m_windowTargetId = w.value(QStringLiteral("id")).toString();
+                break;
+            }
+        }
+    }
+    const bool idChanged = previousId != m_windowTargetId;
+    if (windows == m_recordWindows && !idChanged)
+        return;
+    m_recordWindows = windows;
+    emit recordWindowsChanged();
+}
+
+void AppContext::startVideoWindowPicker()
+{
+    if (recording()) return;
+    // Windows has a local list, not a system picker. The "Choose window..."
+    // row is not offered there; this is the guard for a tray/hotkey/dev call.
+    if (WindowsWindowGrabber::isAvailable()) {
+        showToast(tr("Pick a window from the Window menu."), true);
+        return;
+    }
+    if (!capRecordWindowSource()) {
+        showToast(tr("Recording a single window needs a window picker this desktop "
+                     "does not provide - record the screen or a region instead."), true);
+        return;
+    }
+    // Portal desktops would otherwise replay the stored window token and never
+    // show a picker at all. Dropping it is what "choose another window" means;
+    // X11 and KWin never read this key.
+    m_settings->raw()->remove(QStringLiteral("record/portalRestoreTokenWindow"));
+    RecordingTarget target;
+    target.source = RecordSource::Window; // empty id = the platform's own picker
+    beginWindowRecording(target);
+}
+
 bool AppContext::recording() const { return m_recorder->recording(); }
 bool AppContext::converting() const { return m_converting; }
 int AppContext::recordSeconds() const { return m_recorder->elapsedSeconds(); }
@@ -548,9 +758,33 @@ bool AppContext::capX11Capture() const
 
 bool AppContext::capRecordWindowSource() const
 {
-    // Window recording is resolved by the portal's window picker (or KWin's).
-    // The X11 backend records a monitor rect and has no window source, so an
-    // X11-only desktop can record screen and region but not a single window.
+    // Windows: our own EnumWindows list plus Windows Graphics Capture, so a
+    // window is a real source there with no portal and no system picker.
+    if (WindowsWindowGrabber::isAvailable())
+        return true;
+    // X11 session: our own EWMH list plus XComposite capture, so a window is a
+    // real source there now - no portal, no picker.
+    if (X11WindowGrabber::isAvailable())
+        return true;
+    // Windows without WGC (pre-1903) has no single-window source either. The
+    // DXGI screen grabber is also named X11ShmGrabber, so this catches it
+    // without a platform #ifdef.
+    if (X11ShmGrabber::isAvailable())
+        return false;
+    // Wayland: the portal's window picker, or KWin's interactive pick.
+    return m_screenCastPortalPresent;
+}
+
+bool AppContext::capWindowPicker() const
+{
+    // Away from X11 and Windows a window can only be chosen by the compositor
+    // or the portal: KWin's interactive pick, or the portal's WINDOW dialog.
+    // Both arrive through the portal probe here (KWin always has one). On X11
+    // and Windows the list the app built IS the picker, so the extra row would
+    // open a portal that is not running and fail in the user's face.
+    if (X11WindowGrabber::isAvailable() || WindowsWindowList::isAvailable()
+        || X11ShmGrabber::isAvailable())
+        return false;
     return m_screenCastPortalPresent;
 }
 
@@ -1643,27 +1877,47 @@ void AppContext::captureWindow()
 
 // ---------------------------------------------------------------- recording
 
+namespace {
+
+// An X11 window id is stored as "0x..."; a KWin uuid is not. Only the former can
+// be validated (and re-resolved) against the X11 window list.
+bool isX11WindowId(const QString &id)
+{
+    return id.startsWith(QLatin1String("0x"), Qt::CaseInsensitive);
+}
+
+// The screen whose PHYSICAL rect holds the window's frame. QScreen geometry is
+// logical on a scaled display, so compare in the grabber's own physical space.
+QScreen *screenContainingPhysical(const QRect &physical)
+{
+    for (QScreen *screen : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(screen).contains(physical.center()))
+            return screen;
+    }
+    return QGuiApplication::primaryScreen();
+}
+
+} // namespace
+
 void AppContext::startGifRegion()
 {
     if (recording()) return;
     m_overlay->pickRegion([this](const QRect &phys, QScreen *screen, qreal scale) {
         if (phys.isEmpty()) return;
-        m_pendingRecordRegion = phys;
-        m_pendingRecordScreen = screen;
-        startRecorderCountdown([this, phys, screen, scale](bool hold) {
-            m_recorder->start(GifRecorder::Gif, GifRecorder::Region, phys, screen, hold, scale);
-        });
+        const RecordingTarget target = RecordingTargets::regionTarget(phys, screen);
+        const QString error = RecordingTargets::validate(target);
+        if (!error.isEmpty()) { showToast(error, true); return; }
+        // The overlay named the monitor explicitly, so this IS the user's
+        // choice: remember it for the next plain screen recording too.
+        RecordingTargets::remember(target, m_settings);
+        beginRecording(target, GifRecorder::Gif, scale);
     }, OverlayController::Purpose::Gif);
 }
 
 void AppContext::startGifFullScreen()
 {
     if (recording()) return;
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr; // stale region target would misplace the countdown
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(GifRecorder::Gif, GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(GifRecorder::Gif);
 }
 
 GifRecorder::Output AppContext::videoOutput() const
@@ -1675,11 +1929,7 @@ GifRecorder::Output AppContext::videoOutput() const
 void AppContext::startVideoScreen()
 {
     if (recording()) return;
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr;
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(videoOutput(), GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(videoOutput());
 }
 
 void AppContext::startVideoRegion()
@@ -1687,29 +1937,219 @@ void AppContext::startVideoRegion()
     if (recording()) return;
     m_overlay->pickRegion([this](const QRect &phys, QScreen *screen, qreal scale) {
         if (phys.isEmpty()) return;
-        m_pendingRecordRegion = phys;
-        m_pendingRecordScreen = screen;
-        startRecorderCountdown([this, phys, screen, scale](bool hold) {
-            m_recorder->start(videoOutput(), GifRecorder::Region, phys, screen, hold, scale);
-        });
+        const RecordingTarget target = RecordingTargets::regionTarget(phys, screen);
+        const QString error = RecordingTargets::validate(target);
+        if (!error.isEmpty()) { showToast(error, true); return; }
+        RecordingTargets::remember(target, m_settings);
+        beginRecording(target, videoOutput(), scale);
     }, OverlayController::Purpose::Video);
 }
 
 void AppContext::startVideoWindow()
 {
     if (recording()) return;
-    // Reachable from the tray menu and the dev pane too, not just the (disabled)
-    // Window button: on an X11-only desktop there is no window picker, so say so
-    // instead of opening a portal session that fails with a raw D-Bus error.
+    // Reachable from the tray menu and the dev pane too, not just the Window
+    // button: on a desktop with no window picker, say so instead of opening a
+    // portal session that fails with a raw D-Bus error.
     if (!capRecordWindowSource()) {
         showToast(tr("Recording a single window needs a window picker this desktop "
                      "does not provide - record the screen or a region instead."), true);
         return;
     }
-    m_pendingRecordRegion = QRect();
-    m_pendingRecordScreen = nullptr; // stale target would misplace the countdown
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(videoOutput(), GifRecorder::Window, {}, nullptr, hold);
+    RecordingTarget target = RecordingTargets::windowTarget(m_settings);
+    // The id is session-scoped and lives here, never in Settings. A stale id
+    // (the window closed since it was picked) falls back to the picker instead
+    // of failing the recording the user asked for.
+    if (!m_windowTargetId.isEmpty())
+        target.windowId = m_windowTargetId;
+    if (resolveWindowTarget(target)) {
+        m_windowTargetId = target.windowId;
+    } else {
+        // Remembered but no longer there: forget the id, keep the label for the
+        // picker's "last window" entry, and let the platform picker decide.
+        m_windowTargetId.clear();
+        target.windowId.clear();
+    }
+    beginWindowRecording(target);
+}
+
+void AppContext::startVideoScreenOn(const QString &screenName)
+{
+    if (recording()) return;
+    QScreen *screen = RecordingTargets::screenByName(screenName);
+    if (!screen) {
+        showToast(tr("That screen is no longer connected - pick another one."), true);
+        return;
+    }
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = screen;
+    RecordingTargets::remember(target, m_settings);
+    beginRecording(target, videoOutput());
+}
+
+void AppContext::startGifScreenOn(const QString &screenName)
+{
+    if (recording()) return;
+    QScreen *screen = RecordingTargets::screenByName(screenName);
+    if (!screen) {
+        showToast(tr("That screen is no longer connected - pick another one."), true);
+        return;
+    }
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = screen;
+    RecordingTargets::remember(target, m_settings);
+    beginRecording(target, GifRecorder::Gif);
+}
+
+void AppContext::startVideoWindowOn(const QString &windowId, const QString &windowLabel)
+{
+    if (recording()) return;
+    if (!capRecordWindowSource()) {
+        showToast(tr("Recording a single window needs a window picker this desktop "
+                     "does not provide - record the screen or a region instead."), true);
+        return;
+    }
+    RecordingTarget target = RecordingTargets::windowTarget(m_settings);
+    target.windowId = windowId;
+    target.windowLabel = windowLabel;
+    if (!resolveWindowTarget(target)) {
+        if (isX11WindowId(windowId) || WindowsWindowList::isAvailable()) {
+            showToast(tr("%1 is no longer open - pick another window.").arg(target.displayName()), true);
+            m_windowTargetId.clear();
+            return;
+        }
+    }
+    const bool idChanged = m_windowTargetId != target.windowId;
+    m_windowTargetId = target.windowId;
+    RecordingTargets::remember(target, m_settings);
+    if (idChanged)
+        emit recordWindowsChanged();
+    beginWindowRecording(target);
+}
+
+// Fill in what the platform can say about a window target, and answer whether it
+// is still usable. An X11 id is checked against the live window list (and its
+// frame geometry gives the monitor the countdown should sit on); a KWin uuid
+// cannot be checked without the compositor, so it is accepted as-is and the
+// recorder's own stream request reports the refusal.
+bool AppContext::resolveWindowTarget(RecordingTarget &target) const
+{
+    if (WindowsWindowList::isAvailable()) {
+        if (!target.windowId.isEmpty()) {
+            bool ok = false;
+            const quintptr id = WindowsWindowList::idFromString(target.windowId, &ok);
+            if (ok) {
+                const WindowsWindowInfo info = WindowsWindowList::window(id);
+                if (info.window != 0) {
+                    if (target.windowLabel.isEmpty())
+                        target.windowLabel = info.title;
+                    target.screen = screenContainingPhysical(info.frameGeometry);
+                    return true;
+                }
+            }
+        }
+        // The id is gone; a remembered exact title may still match a live
+        // window. Fuzzy matching would record a stranger.
+        if (target.windowLabel.isEmpty())
+            return false;
+        const QVector<WindowsWindowInfo> all = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &candidate : all) {
+            if (candidate.title == target.windowLabel) {
+                target.windowId = WindowsWindowList::idString(candidate.window);
+                target.screen = screenContainingPhysical(candidate.frameGeometry);
+                return true;
+            }
+        }
+        return false;
+    }
+    const bool haveX11List = X11WindowList::isAvailable();
+    if (!target.windowId.isEmpty() && !isX11WindowId(target.windowId)) {
+        // A KWin uuid: only the compositor can say whether it still exists, and
+        // the stream request reports a refusal. Accept it as-is.
+        return true;
+    }
+    if (!target.windowId.isEmpty()) {
+        bool ok = false;
+        const unsigned long id = X11WindowList::idFromString(target.windowId, &ok);
+        if (ok) {
+            const X11WindowInfo info = X11WindowList::window(id);
+            if (info.window != 0) {
+                if (target.windowLabel.isEmpty())
+                    target.windowLabel = info.title;
+                target.screen = screenContainingPhysical(info.frameGeometry);
+                return true;
+            }
+        }
+        // The id is gone; fall through to the remembered label.
+    }
+    // No live id. A remembered LABEL may still match one live window with
+    // exactly that title; anything fuzzier would silently record a stranger,
+    // and the picker is one click away.
+    if (target.windowLabel.isEmpty() || !haveX11List)
+        return false;
+    const QVector<X11WindowInfo> all = X11WindowList::windows();
+    for (const X11WindowInfo &candidate : all) {
+        if (candidate.title == target.windowLabel) {
+            target.windowId = X11WindowList::idString(candidate.window);
+            target.screen = screenContainingPhysical(candidate.frameGeometry);
+            return true;
+        }
+    }
+    return false;
+}
+
+// One place that turns a resolved screen target into a recorder start: the
+// pending screen, the countdown and the "remembered monitor is gone" notice.
+void AppContext::beginScreenRecording(GifRecorder::Output output)
+{
+    bool fellBack = false;
+    const RecordingTarget target = RecordingTargets::screenTarget(m_settings, &fellBack);
+    if (!RecordingTargets::validate(target).isEmpty()) {
+        showToast(RecordingTargets::validate(target), true);
+        return;
+    }
+    if (fellBack && !m_recordScreenFallbackWarned) {
+        m_recordScreenFallbackWarned = true;
+        showToast(tr("The screen you recorded before is no longer connected - recording the primary screen."), true);
+    }
+    beginRecording(target, output);
+}
+
+// A window target with an empty id means "the platform's picker"; both paths
+// run the same countdown. The window's position is not knowable on Wayland, so
+// the pending screen stays empty and the countdown disc centers on the screen
+// under the cursor (see runRecordCountdownVisuals).
+void AppContext::beginWindowRecording(const RecordingTarget &target)
+{
+    const QString error = RecordingTargets::validate(target);
+    if (!error.isEmpty()) { showToast(error, true); return; }
+    // On Windows an empty id means "nobody picked a window" (there is no
+    // platform picker to fall back to). Say that instead of opening a portal
+    // that does not exist there.
+    if (target.windowId.isEmpty() && WindowsWindowGrabber::isAvailable()) {
+        showToast(tr("Pick a window from the Window menu."), true);
+        return;
+    }
+    beginRecording(target, videoOutput());
+}
+
+void AppContext::beginRecording(const RecordingTarget &target, GifRecorder::Output output,
+                                qreal streamScale)
+{
+    // One line per recording start: which source, and which window/monitor. The
+    // recorder adds its own backend line right after, so a support log names the
+    // path that ran without guessing from stdout.
+    qInfo() << "unisic: record target" << int(target.source) << target.windowId
+            << target.windowLabel << (target.screen ? target.screen->name() : QString());
+    // The pending region/screen are what the border and the countdown follow.
+    // Set them from the TARGET, not from the cursor: the pointer moves during
+    // the countdown and must not drag the frame to another monitor.
+    m_pendingRecordRegion = target.isRegion() ? target.region : QRect();
+    m_pendingRecordScreen = target.screen;
+    startRecorderCountdown([this, target, output, streamScale](bool hold) {
+        m_recorder->start(output, target, hold, streamScale);
     });
 }
 
@@ -1732,11 +2172,7 @@ void AppContext::togglePauseRecording()
 void AppContext::startInstantReplay()
 {
     if (recording()) return;
-    m_pendingRecordRegion = {};
-    m_pendingRecordScreen = nullptr;
-    startRecorderCountdown([this](bool hold) {
-        m_recorder->start(GifRecorder::Replay, GifRecorder::Screen, {}, nullptr, hold);
-    });
+    beginScreenRecording(GifRecorder::Replay);
 }
 
 void AppContext::saveInstantReplay()
@@ -1789,7 +2225,17 @@ void AppContext::runRecordCountdownVisuals(int secs)
         // full-screen recording. Show the big countdown centered on the screen
         // instead, on the same layer-shell / XWayland-helper path as the region
         // frame. It is torn down the instant recording begins.
-        QScreen *screen = QGuiApplication::screenAt(QCursor::pos());
+        //
+        // The screen is the TARGET's, not the one under the cursor: the pointer
+        // moves during the countdown, and reading it here put the countdown on
+        // the wrong monitor the moment somebody recorded screen 2 from screen 1.
+        QScreen *screen = m_pendingRecordScreen ? m_pendingRecordScreen.data() : nullptr;
+        if (!screen && m_recorder->sourceType() == RecordSource::Window) {
+            // A window's position is not knowable on Wayland (and is filled in
+            // by the platform's own enumeration where it is); until then the
+            // cursor's monitor is still the best guess, exactly as before.
+            screen = QGuiApplication::screenAt(QCursor::pos());
+        }
         if (!screen)
             screen = QGuiApplication::primaryScreen();
         if (screen) {
@@ -1804,7 +2250,7 @@ void AppContext::runRecordCountdownVisuals(int secs)
             // window's POSITION is not knowable on Wayland, so the disc stays
             // centered on the screen; only its size tracks the target.
             QSize cdRef;
-            if (m_recorder->sourceType() == GifRecorder::Window) {
+            if (m_recorder->sourceType() == RecordSource::Window) {
                 const QSize ss = m_recorder->armedStreamSize();
                 if (!ss.isEmpty())
                     cdRef = QSize(qRound(ss.width() / dpr), qRound(ss.height() / dpr));

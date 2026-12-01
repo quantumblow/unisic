@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(unisic VERSION 0.9.0 LANGUAGES CXX)
+project(unisic VERSION 0.9.1 LANGUAGES CXX)
 # Human-facing version. project(VERSION) only takes numeric tuples, so
 # pre-release suffixes live here (a letter suffix like "0.3b" -> the
 # workflow marks the GitHub release pre-release); this string
 # drives the binary footer, package versions and the GitHub release tag.
-set(UNISIC_VERSION_STRING "0.9.0")
+set(UNISIC_VERSION_STRING "0.9.1")
 
 include(GNUInstallDirs)
 
@@ -155,6 +155,8 @@ qt_add_executable(unisic
     src/capture/PortalScreenshot.h src/capture/PortalScreenshot.cpp
     src/capture/KWinScreenShot2.h src/capture/KWinScreenShot2.cpp
     src/capture/KWinWindowGeometry.h src/capture/KWinWindowGeometry.cpp
+    src/capture/KWinWindowList.h src/capture/KWinWindowList.cpp
+    src/capture/WindowsWindowList.h src/capture/WindowsWindowList.cpp
     src/capture/KWinForceBlur.h src/capture/KWinForceBlur.cpp
     src/capture/GnomeScreenshot.h src/capture/GnomeScreenshot.cpp
     src/capture/GrimScreenshot.h src/capture/GrimScreenshot.cpp
@@ -163,6 +165,9 @@ qt_add_executable(unisic
     src/capture/ScrollCaptureController.h src/capture/ScrollCaptureController.cpp
     src/capture/ScrollPreviewProvider.h src/capture/ScrollPreviewProvider.cpp
     src/record/GifRecorder.h src/record/GifRecorder.cpp
+    src/record/WindowsWindowGrabber.h src/record/WindowsWindowGrabber.cpp
+    src/record/RecordingTarget.h src/record/RecordingTarget.cpp
+    src/record/RecordingTargetResolver.h src/record/RecordingTargetResolver.cpp
     src/record/PwDump.h src/record/PwDump.cpp
     src/record/AudioCapture.h src/record/AudioCapture.cpp
     src/record/VideoQuality.h
@@ -351,6 +356,7 @@ qt_add_qml_module(unisic
         qml/components/UUpdatePrompt.qml
         qml/components/ToolPropsBar.qml
         qml/components/USplitMenuButton.qml
+        qml/components/USourcePicker.qml
 )
 
 # qmltyperegistrations includes QML_ELEMENT headers by basename
@@ -375,8 +381,9 @@ qt_add_resources(unisic "changelog" PREFIX "/" FILES resources/CHANGELOG.md)
 # docs/dev/ocr-translation-plan.md): fetching them at build time would put a
 # network step in configure, a URL plus hash in six packaging recipes and a
 # hole in every offline tarball build. The cost is these 6.3 MB here and in
-# every Linux binary; Windows embeds nothing, because PaddleOcr::available() is
-# false there and the bytes would be dead weight.
+# every binary, the Windows preview included: its zip and installer carry
+# onnxruntime.dll (packaging/windows/deploy.sh), so the same files make
+# PaddleOCR read Chinese out of the box there too.
 #
 # Both the three files and their pins are checked HERE as well as in
 # src/ocr/PaddleOcr.cpp (which is what validates the runtime downloads): a
@@ -417,10 +424,8 @@ unisic_paddleocr_pin(PP-OCRv6_rec_tiny.onnx 4489813
     e16e242de5937ad92609223f19bc2aff3727ee40b095f996907c24749bad251b)
 unisic_paddleocr_pin(ppocrv6_tiny_dict.txt 27156
     c5cbe34ef40c29c4df07ed012bf96569cb69a2d2a01a07027e9f13cb832bd9cd)
-if(NOT WIN32)
-    qt_add_resources(unisic "paddleocr_tiny" PREFIX "/paddleocr/tiny"
-        BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
-endif()
+qt_add_resources(unisic "paddleocr_tiny" PREFIX "/paddleocr/tiny"
+    BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
 
 # Bundled color themes: the non-core palettes ship as the SAME JSON format the
 # user themes folder takes (one parser, one schema); core system/unisic/dark/
@@ -738,10 +743,9 @@ if(BUILD_TESTING)
     # The bundled tiny tier and the tier-aware language routing. The qrc goes
     # into this binary too, so the test proves the model is really embedded and
     # effectiveTier() really falls back to it on an empty data dir; without the
-    # resource it would pass for the wrong reason ("no model at all").
-    # Linux only, like the feature: the model is embedded only there, and on
-    # Windows every effective-tier assertion would be about absence.
-    if(NOT WIN32)
+    # resource it would pass for the wrong reason ("no model at all"). Runs on
+    # Windows too, where the same model is embedded and the zip carries the
+    # runtime, so "works out of the box" is checked on both platforms.
     qt_add_executable(unisic_paddleocr_test
         tests/PaddleOcrTest.cpp
         src/ocr/PaddleOcr.cpp src/ocr/PaddleOcr.h
@@ -757,7 +761,6 @@ if(BUILD_TESTING)
         BASE ${UNISIC_PADDLEOCR_TINY_DIR} FILES ${UNISIC_PADDLEOCR_TINY_FILES})
     add_test(NAME unisic_paddleocr_test COMMAND unisic_paddleocr_test)
     set_tests_properties(unisic_paddleocr_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-    endif()
 
     qt_add_executable(unisic_shortcut_format_test
         tests/ShortcutFormatTest.cpp
@@ -920,6 +923,16 @@ if(BUILD_TESTING)
     target_include_directories(unisic_stream_geometry_test PRIVATE src)
     add_test(NAME unisic_stream_geometry_test COMMAND unisic_stream_geometry_test)
 
+    # X11 screen rect: native top-left + logical size at a fractional scale.
+    # Added after a 2560x1600 monitor below the primary was recorded 2560x1060.
+    qt_add_executable(unisic_x11_screen_rect_test
+        tests/X11ScreenRectTest.cpp
+        external/unisic-kit/src/record/X11ScreenRect.h
+    )
+    target_link_libraries(unisic_x11_screen_rect_test PRIVATE Qt6::Core Qt6::Test)
+    target_include_directories(unisic_x11_screen_rect_test PRIVATE src external/unisic-kit/src)
+    add_test(NAME unisic_x11_screen_rect_test COMMAND unisic_x11_screen_rect_test)
+
     # The recorder's stdin framing, read back by the real ffmpeg when present.
     qt_add_executable(unisic_matroska_raw_stream_test
         tests/MatroskaRawStreamTest.cpp
@@ -928,6 +941,21 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_matroska_raw_stream_test PRIVATE Qt6::Core Qt6::Test)
     target_include_directories(unisic_matroska_raw_stream_test PRIVATE src)
     add_test(NAME unisic_matroska_raw_stream_test COMMAND unisic_matroska_raw_stream_test)
+
+    # The recorder's real input arguments against the real ffmpeg. This is the
+    # regression guard for the Windows -22: ffmpeg 9 reclassified
+    # -thread_queue_size as an output option, and the recorder must only pass
+    # it on versions that still accept it before -i.
+    qt_add_executable(unisic_recording_args_test
+        tests/RecordingArgsTest.cpp
+        src/record/RecordingArgs.h
+        src/record/MatroskaRawStream.h
+        external/unisic-kit/src/media/FfmpegUtil.cpp
+        external/unisic-kit/src/media/FfmpegUtil.h
+    )
+    target_link_libraries(unisic_recording_args_test PRIVATE Qt6::Core Qt6::Gui Qt6::Test)
+    target_include_directories(unisic_recording_args_test PRIVATE src external/unisic-kit/src)
+    add_test(NAME unisic_recording_args_test COMMAND unisic_recording_args_test)
 
     # The percent <-> CRF scale the recorder's quality setting is stored in.
     qt_add_executable(unisic_video_quality_test

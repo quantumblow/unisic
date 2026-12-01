@@ -6,6 +6,7 @@
 #include <ctime>
 #include "Settings.h"
 #include "MatroskaRawStream.h"
+#include "RecordingArgs.h"
 #include "StreamGeometry.h"
 #include "VideoQuality.h"
 #include "capture/ScreenCastSession.h"
@@ -14,6 +15,10 @@
 #include "record/PipeWireGrabber.h"
 #include "media/FfmpegUtil.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "record/WindowsWindowGrabber.h"
+#include "capture/X11WindowList.h"
+#include "capture/WindowsWindowList.h"
 #include "record/PwDump.h"
 #include "capture/KWinScreencasting.h"
 #include <QCursor>
@@ -75,6 +80,22 @@ GifRecorder::GifRecorder(Settings *settings, QObject *parent)
     m_stopWatchdog.setInterval(5000);
     m_stopWatchdog.setTimerType(Qt::CoarseTimer);
     connect(&m_stopWatchdog, &QTimer::timeout, this, &GifRecorder::stopWatchdogTick);
+    // START-side watchdog: a source that never delivers a frame left the UI
+    // saying "Recording" while nothing was being written - the user found out
+    // when they pressed Stop and got an empty file, or never found out. 3 s is
+    // generous for a stream that was just armed (the portal dialog happens
+    // BEFORE this point, during the hold), and short enough to say so while the
+    // user is still watching the screen.
+    m_firstFrameTimer.setSingleShot(true);
+    m_firstFrameTimer.setInterval(3000);
+    m_firstFrameTimer.setTimerType(Qt::CoarseTimer);
+    connect(&m_firstFrameTimer, &QTimer::timeout, this, [this] {
+        if (m_state != Recording)
+            return;
+        qWarning() << "GifRecorder: no frame arrived within 3 s of starting the encoder";
+        fail(tr("The capture produced no frames - nothing was recorded. Check that the source "
+                "is still visible and try again."));
+    });
 }
 
 GifRecorder::~GifRecorder()
@@ -84,14 +105,24 @@ GifRecorder::~GifRecorder()
 
 static QString restoreTokenKey(GifRecorder::SourceType source, QScreen *screen)
 {
-    if (source == GifRecorder::Window)
+    if (source == RecordSource::Window)
         return QStringLiteral("record/portalRestoreTokenWindow");
-    // Region: per-monitor token. A restore token silently replays the monitor
-    // it was created with - reusing one recorded on another screen streams the
-    // WRONG monitor and the region crop lands elsewhere (dual-monitor bug).
-    if (source == GifRecorder::Region && screen && !screen->name().isEmpty())
+    // Per-monitor tokens. A restore token silently replays the monitor it was
+    // created with, so reusing one recorded on another screen streams the WRONG
+    // monitor (the dual-monitor bug) - and for a region the crop then lands
+    // elsewhere. The screen name alone is not enough for a full-screen token: a
+    // token also remembers the SIZE it was created with, so a resolution change
+    // would replay the old geometry. The size is part of the key, which orphans
+    // the stale token instead of validating it.
+    if (source == RecordSource::Screen && screen && !screen->name().isEmpty()) {
+        const QSize logical = screen->geometry().size();
+        return QStringLiteral("record/portalRestoreTokenScreen@") + screen->name()
+               + QStringLiteral("@%1x%2").arg(logical.width()).arg(logical.height());
+    }
+    if (source == RecordSource::Region && screen && !screen->name().isEmpty())
         return QStringLiteral("record/portalRestoreTokenMonitor@") + screen->name();
-    return QStringLiteral("record/portalRestoreTokenMonitor");
+    return source == RecordSource::Screen ? QStringLiteral("record/portalRestoreTokenScreen")
+                                          : QStringLiteral("record/portalRestoreTokenMonitor");
 }
 
 int GifRecorder::elapsedSeconds() const
@@ -141,8 +172,8 @@ void GifRecorder::togglePause()
     }
 }
 
-void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysical, QScreen *screen,
-                        bool holdForCommit, qreal streamScale)
+void GifRecorder::start(Output output, const RecordingTarget &target, bool holdForCommit,
+                        qreal streamScale)
 {
     if (m_state != Idle)
         return;
@@ -180,6 +211,7 @@ void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysi
         m_probeWatcher.setFuture(QtConcurrent::run([] {
             (void)FfmpegUtil::encoders();
             (void)FfmpegUtil::supportsShortestBufDuration();
+            (void)FfmpegUtil::supportsInputThreadQueueSize();
         }));
     }
     m_state = Starting;
@@ -188,24 +220,36 @@ void GifRecorder::start(Output output, SourceType source, const QRect &cropPhysi
     m_committed = false;
     m_heldStreamSize = QSize();
     m_output = output;
-    m_source = source;
-    m_crop = (source == Region) ? cropPhysical : QRect();
+    m_source = target.source;
+    m_crop = target.isRegion() ? target.region : QRect();
     m_streamScale = streamScale;
     m_encodeCrop = {};
     m_encodeSize = {};
-    m_targetScreen = screen;
+    m_targetScreen = target.screen;
+    m_windowId = target.windowId;
+    m_windowLabel = target.windowLabel;
     m_lastFrame.clear();
     m_lastSampledSeq = 0;
     m_monitorRetryDone = false;
     m_nativeStream = false;
+    m_screenTokenVerified = false;
 
-    // BOTH grabbers are compiled in; which one runs is a per-SESSION choice, not
-    // a build one. X11 session: the ScreenCast portal has no working path there,
-    // so grab the monitor directly with XShm; Windows has no portal at all and
-    // grabs the same way (DXGI, X11ShmGrabber_win.cpp). Window source is not
-    // offered on either, so it still falls through to the portal (which will
-    // just fail there).
-    if (m_source != Window && X11ShmGrabber::isAvailable()) {
+    // Every grabber is compiled in; which one runs is a per-SESSION choice, not
+    // a build one. Windows: a single window is grabbed through Windows Graphics
+    // Capture (title bar included, other windows excluded); a monitor is grabbed
+    // with DXGI (X11ShmGrabber_win.cpp). X11: a monitor with XShm, a single
+    // window through XComposite (its top-level frame, title bar included).
+    if (m_source == RecordSource::Window && !m_windowId.isEmpty()
+        && WindowsWindowGrabber::isAvailable()) {
+        openWindowsWindowSession();
+        return;
+    }
+    if (m_source == RecordSource::Window && !m_windowId.isEmpty()
+        && X11WindowGrabber::isAvailable()) {
+        openX11WindowSession();
+        return;
+    }
+    if (m_source != RecordSource::Window && X11ShmGrabber::isAvailable()) {
         openX11Session();
         return;
     }
@@ -219,6 +263,23 @@ static qint64 monoNowNs()
     struct timespec ts = {};
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return qint64(ts.tv_sec) * 1000000000LL + ts.tv_nsec;
+}
+
+// The last non-empty line ffmpeg wrote, trimmed and capped. The toast is the
+// only place a release-build user can see WHY the encoder died (the full output
+// only reaches the log), and "code -22" alone cost this project a debugging
+// round trip: the stderr line named the option and the fix.
+static QString lastFfmpegLine(const QByteArray &out)
+{
+    const QList<QByteArray> lines = out.split('\n');
+    for (auto it = lines.crbegin(); it != lines.crend(); ++it) {
+        const QByteArray line = it->trimmed();
+        if (line.isEmpty())
+            continue;
+        const QString text = QString::fromUtf8(line);
+        return text.size() > 300 ? text.left(300) + QStringLiteral("...") : text;
+    }
+    return {};
 }
 
 QByteArray GifRecorder::compositeCursorOverlay(const QByteArray &encoded, qint64 nowNs)
@@ -390,14 +451,14 @@ bool GifRecorder::tryOpenKWinStream()
         m_kwinCast = new KWinScreencasting(this);
     if (!m_kwinCast->isAvailable())
         return false;
-    if (m_source == Region && !m_kwinCast->regionStreamsSupported())
+    if (m_source == RecordSource::Region && !m_kwinCast->regionStreamsSupported())
         return false; // pre-Plasma-6 protocol: portal + ffmpeg crop still works
 
     m_nativeStream = true;
     const auto mode = KWinScreencasting::CursorMode(resolveCursorMode());
 
     KWinScreencastStream *stream = nullptr;
-    if (m_source == Region && m_targetScreen) {
+    if (m_source == RecordSource::Region && m_targetScreen) {
         // The overlay's crop is PHYSICAL pixels local to its screen; the
         // protocol wants GLOBAL logical coordinates. toAlignedRect rounds
         // OUTWARD so a fractional-scale edge can never shave the selection.
@@ -410,10 +471,17 @@ bool GifRecorder::tryOpenKWinStream()
                              m_crop.width() / dpr, m_crop.height() / dpr);
         stream = m_kwinCast->createRegionStream(logical.toAlignedRect(),
                                                 m_streamScale > 0 ? m_streamScale : dpr, mode);
-    } else if (m_source == Window) {
-        // Interactive pick: KWin's own click-a-window mode resolves the uuid.
-        openKWinWindowStream(mode);
-        return true;
+    } else if (m_source == RecordSource::Window) {
+        // A window the user picked from OUR list: name it directly, so there is
+        // no compositor picker in between. An empty id keeps the interactive
+        // pick (the "Choose window..." entry), which is the only path on a
+        // desktop that does not let the app enumerate windows.
+        if (!m_windowId.isEmpty())
+            stream = m_kwinCast->createWindowStream(m_windowId, mode);
+        else {
+            openKWinWindowStream(mode);
+            return true;
+        }
     } else {
         // Full screen: the explicit target, else the monitor under the
         // cursor - with one monitor that is simply the only one, with more it
@@ -530,19 +598,25 @@ void GifRecorder::openPortalSession()
 
 
     // Window source → portal WINDOW picker; otherwise a monitor.
-    // Full-screen recording on a multi-monitor setup: do NOT send the stored
-    // restore token. The system share dialog is the screen selector, and a
+    // Multi-monitor full-screen recording: send the stored token only when the
+    // user actually picked a monitor (Settings knows the connector name). With
+    // no explicit choice the system share dialog stays the selector, because a
     // token suppresses it while silently replaying whatever was picked when it
     // was created - including an "entire workspace" share, which recorded BOTH
-    // screens with no dialog to say otherwise (dual-monitor bug). With one
-    // monitor there is nothing to choose, so the token keeps its silent-start
-    // convenience; Region keeps its per-monitor tokens (the overlay already
-    // names the target screen and onStreamReady verifies the stream).
+    // screens with no dialog to say otherwise (dual-monitor bug). An explicit
+    // choice may reuse its per-screen token; onStreamReady verifies the stream
+    // that comes back is that monitor and heals a stale token, exactly as the
+    // region path already did.
     QString restoreToken =
         m_settings->raw()->value(restoreTokenKey(m_source, m_targetScreen)).toString();
-    if (m_source == Screen && QGuiApplication::screens().size() > 1)
+    m_screenTokenVerified = m_source == RecordSource::Screen
+                            && m_targetScreen
+                            && !m_settings->recordScreenName().isEmpty();
+    if (m_source == RecordSource::Screen && !m_screenTokenVerified
+        && QGuiApplication::screens().size() > 1) {
         restoreToken.clear();
-    m_session->start(cursorMode, m_source == Window ? 2u : 1u, restoreToken);
+    }
+    m_session->start(cursorMode, m_source == RecordSource::Window ? 2u : 1u, restoreToken);
 }
 
 void GifRecorder::commit()
@@ -564,7 +638,14 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
     // wrong entry in the portal dialog. StreamGeometry::streamMatchesScreen
     // tells a workspace/other-monitor stream apart from the one legitimate
     // mismatch, a fractional-scaling rescale of the right monitor.
-    if (m_source == Region && m_targetScreen
+    //
+    // Screen recordings verify too, but only when the user named a monitor: with
+    // no explicit choice the portal dialog is the selector and whatever the user
+    // picks there is authoritative, including a workspace share.
+    const bool verifyGeometry = m_targetScreen
+                                && (m_source == RecordSource::Region
+                                    || (m_source == RecordSource::Screen && m_screenTokenVerified));
+    if (verifyGeometry
         && !StreamGeometry::streamMatchesScreen(
                pos, portalSize, m_targetScreen->geometry(),
                m_targetScreen->devicePixelRatio(),
@@ -582,8 +663,11 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
             openPortalSession();
             return;
         }
-        fail(tr("The shared screen doesn't match the one the region was selected on - pick \"%1\" in the sharing dialog")
-                 .arg(m_targetScreen->name()));
+        fail(m_source == RecordSource::Screen
+                 ? tr("The shared stream doesn't match the screen you picked - pick \"%1\" in the sharing dialog")
+                       .arg(m_targetScreen->name())
+                 : tr("The shared screen doesn't match the one the region was selected on - pick \"%1\" in the sharing dialog")
+                       .arg(m_targetScreen->name()));
         return;
     }
     attachStream(fd, nodeId);
@@ -598,6 +682,22 @@ void GifRecorder::onStreamReady(int fd, uint nodeId, const QSize &portalSize, co
 void GifRecorder::wireGrabber(IScreenGrabber *grabber)
 {
     connect(grabber, &IScreenGrabber::formatReady, this, &GifRecorder::beginEncoding);
+    // Source trouble the recording survives (a minimized window holding its last
+    // frame, a window captured off the root because its pixmap is unavailable).
+    // The grabber emits each condition once per run; pass it through as the
+    // recorder's one non-fatal warning channel.
+    connect(grabber, &IScreenGrabber::sourceWarning, this, [this](const QString &message) {
+        if (m_state == Starting || m_state == Recording)
+            emit warning(message);
+    });
+    // The source ended on its own (the recorded window was closed). Finalize and
+    // keep what was recorded instead of throwing the file away.
+    connect(grabber, &IScreenGrabber::sourceClosed, this, [this] {
+        if (m_state == Recording)
+            stop();
+        else if (m_state == Starting)
+            fail(tr("The window was closed"));
+    });
     // Guard by state: a streamError queued from the capture thread just before
     // stop() is still delivered during Converting (disconnect doesn't cancel
     // already-posted metacalls) and would abort the finalizing recording.
@@ -630,8 +730,82 @@ void GifRecorder::attachStream(int fd, uint nodeId)
         fail(tr("Failed to connect to the PipeWire stream"));
 }
 
+void GifRecorder::openWindowsWindowSession()
+{
+    qInfo() << "GifRecorder: Windows window capture" << m_windowId;
+    bool ok = false;
+    const quintptr id = WindowsWindowList::idFromString(m_windowId, &ok);
+    if (!ok || id == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    const WindowsWindowInfo info = WindowsWindowList::window(id);
+    if (info.window == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    // The countdown disc follows the window's monitor. The frame is already in
+    // physical screen coordinates, the same space X11ShmGrabber::screenRect
+    // reports (DXGI on Windows).
+    for (QScreen *candidate : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(candidate).contains(info.frameGeometry.center())) {
+            m_targetScreen = candidate;
+            break;
+        }
+    }
+    // WGC does not embed the pointer; sampling GetCursorInfo keeps the existing
+    // halo/ripple overlay working instead of drawing a second cursor into the
+    // frame.
+    resolveCursorMode();
+    m_cursorOverlayActive = m_settings->includeCursor();
+    auto *grabber = new WindowsWindowGrabber(this);
+    m_grabber = grabber;
+    wireGrabber(grabber);
+    const int targetFps = qBound(1, m_output == Gif ? m_settings->gifFps()
+                                                    : m_settings->videoFps(), 60);
+    qInfo() << "GifRecorder: starting Windows window grabber" << id << targetFps << m_cursorOverlayActive;
+    if (!grabber->start(id, targetFps, m_cursorOverlayActive))
+        fail(tr("Failed to start the Windows window capture"));
+}
+
+void GifRecorder::openX11WindowSession()
+{
+    qInfo() << "GifRecorder: X11 window capture" << m_windowId;
+    bool ok = false;
+    const unsigned long id = X11WindowList::idFromString(m_windowId, &ok);
+    if (!ok || id == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    const X11WindowInfo info = X11WindowList::window(id);
+    if (info.window == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    // The countdown disc follows the window's monitor on a platform that can
+    // name it (X11 can: the frame geometry is in root coordinates).
+    for (QScreen *candidate : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(candidate).contains(info.frameGeometry.center())) {
+            m_targetScreen = candidate;
+            break;
+        }
+    }
+    // A window pixmap never contains the hardware cursor, exactly like the
+    // monitor grabber, so the XFixes-fed overlay is the only cursor source.
+    resolveCursorMode();
+    m_cursorOverlayActive = m_settings->includeCursor();
+    auto *grabber = new X11WindowGrabber(this);
+    m_grabber = grabber;
+    wireGrabber(grabber);
+    const int targetFps = qBound(1, m_output == Gif ? m_settings->gifFps()
+                                                    : m_settings->videoFps(), 60);
+    if (!grabber->start(id, targetFps, m_cursorOverlayActive))
+        fail(tr("Failed to start the X11 window capture"));
+}
+
 void GifRecorder::openX11Session()
 {
+    qInfo() << "GifRecorder: X11 screen capture";
     // Pick the target monitor: the explicit target, else the screen under the
     // cursor - matching the single-monitor stream the Wayland path records.
     QScreen *scr = m_targetScreen ? m_targetScreen.data() : nullptr;
@@ -701,7 +875,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     // KWin-native region streams arrive PRE-CROPPED by the compositor - the
     // stream IS the selection, so the ffmpeg crop (and the fractional-scale
     // rescale below, which compares against full-monitor sizes) must not run.
-    if (m_source == Region && !m_nativeStream) {
+    if (m_source == RecordSource::Region && !m_nativeStream) {
         QRect crop = m_crop.normalized();
         if (m_targetScreen) {
             const qreal dpr = m_targetScreen->devicePixelRatio();
@@ -728,7 +902,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     c.setWidth(c.width() & ~1);
     c.setHeight(c.height() & ~1);
     if (c.width() < 2 || c.height() < 2) {
-        fail(m_source == Region
+        fail(m_source == RecordSource::Region
                  ? tr("Selected recording region is outside the chosen screen stream")
                  : tr("Recording stream is too small"));
         return;
@@ -790,18 +964,13 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     // -nostats: with MergedChannels the progress spam would otherwise grow
     // unbounded in the QProcess read buffer for the whole recording.
     QStringList args{QStringLiteral("-y"),
-                     QStringLiteral("-nostats"), QStringLiteral("-loglevel"), QStringLiteral("error"),
-                     // Streamed Matroska, not rawvideo: each frame carries the
-                     // time it was sampled (see MatroskaRawStream.h). Size,
-                     // pixel order and nominal rate are in the header that the
-                     // started handler writes first.
-                     QStringLiteral("-f"), QStringLiteral("matroska"),
-                     // A raw packet is a whole frame. 512 here can make ffmpeg
-                     // retain tens of gigabytes independently of QProcess's
-                     // bounded writeCap; two frames absorb hand-off jitter
-                     // without recreating a second large frame reservoir.
-                     QStringLiteral("-thread_queue_size"), QStringLiteral("2"),
-                     QStringLiteral("-i"), QStringLiteral("-")};
+                     QStringLiteral("-nostats"), QStringLiteral("-loglevel"), QStringLiteral("error")};
+    // Streamed Matroska, not rawvideo: each frame carries the time it was
+    // sampled (see MatroskaRawStream.h). The input queue is two packets: a raw
+    // packet is a whole frame, and a larger queue makes ffmpeg retain frames
+    // independently of QProcess's bounded writeCap. Recorded in one helper so
+    // the real-ffmpeg test covers the exact input options.
+    args << RecordingArgs::videoInput(2);
     const QByteArray streamHeader = MatroskaRawStream::header(
         m_encodeSize.width(), m_encodeSize.height(), pixFmt, fps);
 
@@ -830,18 +999,26 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             wanted.append({AudioCapture::Source::System, tr("System audio")});
         if (m_settings->recordMicrophone())
             wanted.append({AudioCapture::Source::Microphone, tr("Microphone")});
+        QStringList skippedAudio;
         for (const Wanted &w : wanted) {
             QString error;
             auto capture = AudioCapture::open(w.source, m_settings->microphoneSource(), &error);
             if (!capture) {
-                fail(error);
-                return;
+                // A missing device, a stopped audio service or a vanished
+                // endpoint costs its track, not the recording. The user asked
+                // for a screen recording; losing the audio is a downgrade, not
+                // a failure. The reason stays in the log for diagnosis.
+                qWarning() << "GifRecorder: skipping audio source" << w.label << "-" << error;
+                skippedAudio << w.label;
+                continue;
             }
             args << capture->ffmpegInput();
             audioInputs << nextInput++;
             audioLabels << w.label;
             m_audioCaptures.push_back(std::move(capture));
         }
+        if (!skippedAudio.isEmpty())
+            emit warning(tr("An audio input is unavailable, continuing without it"));
     }
     // ffmpeg input indices of the app-audio FIFOs. The only audio inputs that
     // can end before the recording does.
@@ -872,7 +1049,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
                 continue;
             m_audioFifoPaths << fifo;
             appSerials << st.serial;
-            args << QStringLiteral("-thread_queue_size") << QStringLiteral("1024")
+            args << FfmpegUtil::inputQueueArgs(1024)
                  << QStringLiteral("-f") << QStringLiteral("s16le")
                  << QStringLiteral("-ar") << QStringLiteral("48000")
                  << QStringLiteral("-ac") << QStringLiteral("2")
@@ -1078,11 +1255,18 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         m_stopWatchdog.stop();
 
         if (m_state == Recording || m_state == Starting) {
+            qWarning() << "GifRecorder: encoder stopped early; code" << code
+                       << "status" << status << "frames" << m_framesWritten
+                       << "temp bytes" << QFileInfo(m_tempPath).size();
             if (!out.isEmpty())
                 qWarning() << out;
-            fail(status == QProcess::CrashExit
-                     ? tr("Recording encoder crashed")
-                     : tr("Recording encoder stopped unexpectedly (code %1)").arg(code));
+            QString message = status == QProcess::CrashExit
+                ? tr("Recording encoder crashed")
+                : tr("Recording encoder stopped unexpectedly (code %1)").arg(code);
+            const QString tail = lastFfmpegLine(out);
+            if (!tail.isEmpty())
+                message += QStringLiteral(": ") + tail;
+            fail(message);
             return;
         }
         if (m_state != Converting)
@@ -1099,7 +1283,11 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             const bool salvageable = m_output != Replay
                                      && QFileInfo(m_tempPath).size() > 0;
             if (!salvageable) {
-                fail(tr("Recording encoder failed (code %1)").arg(code));
+                QString message = tr("Recording encoder failed (code %1)").arg(code);
+                const QString tail = lastFfmpegLine(out);
+                if (!tail.isEmpty())
+                    message += QStringLiteral(": ") + tail;
+                fail(message);
                 return;
             }
             qWarning() << "GifRecorder: encoder exited uncleanly (code" << code
@@ -1130,6 +1318,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         m_state = Recording;
         m_elapsed.start();
         m_elapsedTick.start();
+        m_firstFrameTimer.start();
         m_sampler.start(1000 / fps);
         const int maxSec = m_output == Gif ? m_settings->gifMaxDurationSec()
                                            : m_settings->videoMaxDurationSec();
@@ -1137,6 +1326,10 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
             m_maxTimer.start(maxSec * 1000);
         emit started();
     });
+    // The full command line, once per recording: a report with the argv in the
+    // log can be reproduced without guessing which options were in force.
+    qInfo().noquote() << "GifRecorder: ffmpeg" << args.join(QLatin1Char(' '))
+                      << "size" << m_encodeSize << "fps" << fps;
     encoder->start(QStringLiteral("ffmpeg"), args);
     for (int i = 0; i < m_audioFifoPaths.size(); ++i) {
         auto *pw = new QProcess(this);
@@ -1271,6 +1464,11 @@ void GifRecorder::sampleFrame()
 
     if (m_ffmpeg->write(MatroskaRawStream::frameHeader(pts, encoded.size())) <= 0)
         return;
+    // The first frame reached the encoder: the start-side watchdog is done. It
+    // stays armed through repeated sample ticks until a frame is really written,
+    // which is what makes it catch a fetch loop that returns nothing.
+    if (m_firstFrameTimer.isActive())
+        m_firstFrameTimer.stop();
     qsizetype offset = 0;
     while (offset < encoded.size()) {
         const qint64 written = m_ffmpeg->write(encoded.constData() + offset,
@@ -2084,6 +2282,7 @@ void GifRecorder::abort()
 void GifRecorder::cleanup()
 {
     m_state = Idle;
+    m_firstFrameTimer.stop();
     // Return the exposed pause state to un-paused on EVERY termination (a fail()
     // while paused reaches here via abort() without going through togglePause),
     // so recordingPaused() can't report a stale "paused" after we go Idle.

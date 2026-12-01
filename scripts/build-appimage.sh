@@ -80,7 +80,7 @@ if ! command -v patchelf >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1 \
         desktop-file-utils patchelf libfuse2t64 python3 python3-venv \
         cmake ninja-build g++ pkg-config libpipewire-0.3-dev \
         libfontconfig1-dev libfreetype-dev \
-        libx11-dev libxext-dev libxfixes-dev libxcb1-dev \
+        libx11-dev libxext-dev libxfixes-dev libxcomposite-dev libxcb1-dev \
         libgl1-mesa-dev libxkbcommon-dev libxcb-cursor0 libxcb-cursor-dev \
         libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
         libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
@@ -177,10 +177,21 @@ require_config LayerShellQtConfig.cmake HAVE_LAYERSHELL \
 require_config KF6GuiAddonsConfig.cmake HAVE_KGUIADDONS \
     "screenshots would never enter Plasma's clipboard history"
 cd "$CACHE"
+# The flavor is passed EXPLICITLY. UNISIC_DEV_BUILD is a CMake option, so a
+# reused $BUILD (the whole point of the cache) keeps the value from whichever
+# flavor configured it first, and option() never overrides a cached value: a
+# release-flavor cache silently produced release-identity binaries on a run that
+# had UNISIC_BUILD_NUMBER unset, labelled "dev" only in the version string.
+if [ -n "${UNISIC_BUILD_NUMBER:-}" ]; then
+    DEV_BUILD=OFF
+else
+    DEV_BUILD=ON
+fi
 cmake -S "$SRC" -B "$BUILD" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING=OFF \
     -DUNISIC_DESKTOP_EXEC=unisic \
+    -DUNISIC_DEV_BUILD="$DEV_BUILD" \
     -DCMAKE_PREFIX_PATH="$QT_DIR;$PREFIX" \
     -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build "$BUILD" --parallel
@@ -299,6 +310,21 @@ done
 # Runtime helpers are programs, not linked libraries, so linuxdeploy cannot
 # discover them from Unisic. Name each one and let linuxdeploy copy its shared
 # libraries and patch its RPATH.
+# appimagetool fetches the type2 runtime from GitHub at the very END of the
+# build, after the compile and the AppDir install. A network hiccup there throws
+# away the whole run (seen: "Failed to download runtime: server returned status
+# code 0"). Reuse the copy a previous run left in $TOOLS and only fetch it when
+# it is genuinely missing; APPIMAGETOOL_RUNTIME_FILE is what appimagetool reads.
+RUNTIME="$TOOLS/runtime-x86_64"
+if [ ! -s "$RUNTIME" ]; then
+    curl -fL --retry 3 -o "$RUNTIME" \
+        https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64 \
+        || rm -f "$RUNTIME"
+fi
+if [ -s "$RUNTIME" ]; then
+    export APPIMAGETOOL_RUNTIME_FILE="$RUNTIME"
+fi
+
 HELPER_ARGS=()
 for tool in ffmpeg ffprobe wl-copy curl zip pw-record pw-dump pw-play grim; do
     helper="$(command -v "$tool" || true)"

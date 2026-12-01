@@ -10,13 +10,16 @@
 #
 # Layout of <out-dir>, the same shape as the AppImage's usr/ so OcrEngine finds
 # the language data at <exe dir>/../share/tessdata without a Windows branch:
-#   bin/    unisic.exe, ffmpeg.exe, ffprobe.exe, DLLs, Qt plugins, qml/, qt.conf
+#   bin/    unisic.exe, ffmpeg.exe, ffprobe.exe, onnxruntime.dll, DLLs, Qt
+#           plugins, qml/, qt.conf
 #   share/tessdata/{eng,pol,osd}.traineddata
+#   share/licenses/onnxruntime/{LICENSE,ThirdPartyNotices.txt}
+#   share/licenses/abseil-cpp/LICENSE
 #
 # windeployqt only knows Qt. Everything else (zxing, tesseract, leptonica and
-# their image codecs, ffmpeg's codec libraries, the gcc runtime) is collected
-# by walking ldd until no new /ucrt64 DLL turns up, because plugins pull in
-# libraries the exe does not.
+# their image codecs, ffmpeg's codec libraries, ONNX Runtime's protobuf/re2/
+# abseil/onnx DLLs, the gcc runtime) is collected by walking ldd until no new
+# /ucrt64 DLL turns up, because plugins pull in libraries the exe does not.
 set -euo pipefail
 
 build_dir="${1:?usage: deploy.sh <build-dir> <out-dir> [<zip-dir>]}"
@@ -56,6 +59,48 @@ EOF
 # configured with --enable-gpl, which GPLv3 Unisic may ship.
 cp "$prefix/bin/ffmpeg.exe" "$prefix/bin/ffprobe.exe" "$out_dir/bin/"
 
+# ONNX Runtime, for PP-OCRv6 (Settings > General > Text recognition). It is
+# dlopen()ed, never linked, so ldd cannot discover it and it has to be copied
+# by hand - exactly like the AppImage bundles it. MSYS2's 1.29.0 is above the
+# 1.17 PP-OCRv6 needs and built with the same MinGW runtime as the rest of the
+# bundle; PaddleOcr::probe() finds it beside the exe (bin/ is also first on
+# PATH). Copied before the ldd walk so its protobuf, re2, abseil and onnx DLLs
+# come along.
+cp "$prefix/bin/onnxruntime.dll" "$out_dir/bin/"
+# Its MIT notice travels with the DLL, at the same share/licenses/onnxruntime/
+# path the AppImage uses (scripts/build-appimage.sh).
+mkdir -p "$out_dir/share/licenses/onnxruntime"
+cp "$prefix/share/licenses/onnxruntime/LICENSE" \
+   "$prefix/share/licenses/onnxruntime/ThirdPartyNotices.txt" \
+   "$out_dir/share/licenses/onnxruntime/"
+
+# MSYS2's onnxruntime 1.29.0 imports abseil 2026-05 (libabsl_*-2605.0.0.dll),
+# while the abseil-cpp package in the same repository is 2026-08 (2608): the
+# package was not rebuilt after abseil changed its DLL names. ldd cannot
+# resolve the 2605 names, so without them the bundled onnxruntime.dll fails to
+# load with "The specified module could not be found", PaddleOCR quietly falls
+# back to Tesseract and the model downloads fail their runtime check. Fetch the
+# matching abseil package, pinned by URL and SHA-256, and copy its 2605 DLLs
+# beside the runtime. The 2608 copies stay: the current protobuf-lite and re2
+# link those, and the two generations have different file names, so they
+# coexist. The windows job loads the runtime after this script, which is what
+# keeps a broken import table from shipping.
+absl_pkg="https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-abseil-cpp-20260526.0-1-any.pkg.tar.zst"
+absl_sha="89803dbb88b7e1a18169fd2ecefa2b85de3d99fcd5d6899b737e4451532b691f"
+absl_tmp="$(mktemp -d)"
+trap 'rm -rf "$absl_tmp"' EXIT
+curl -fsSL "$absl_pkg" -o "$absl_tmp/abseil.pkg.tar.zst"
+( cd "$absl_tmp" && printf '%s  %s\n' "$absl_sha" "abseil.pkg.tar.zst" | sha256sum -c - )
+if command -v zstd >/dev/null 2>&1; then
+    zstd -dc "$absl_tmp/abseil.pkg.tar.zst" | tar -xf - -C "$absl_tmp"
+elif ! tar --zstd -xf "$absl_tmp/abseil.pkg.tar.zst" -C "$absl_tmp" 2>/dev/null; then
+    echo "error: zstd is missing and tar cannot unpack zstd (pacman -S zstd)" >&2
+    exit 1
+fi
+cp "$absl_tmp"/ucrt64/bin/libabsl_*-2605.0.0.dll "$out_dir/bin/"
+mkdir -p "$out_dir/share/licenses/abseil-cpp"
+cp "$absl_tmp/ucrt64/share/licenses/abseil-cpp/LICENSE" "$out_dir/share/licenses/abseil-cpp/"
+
 declare -A seen=()
 while :; do
     added=0
@@ -86,7 +131,10 @@ cp "$repo_dir/LICENSE" "$out_dir/"
 
 # Runtime-loaded pieces the linker cannot vouch for.
 for f in bin/platforms/qwindows.dll bin/qml/QtQuick/Controls bin/tls bin/ffmpeg.exe bin/ffprobe.exe \
-         share/tessdata/eng.traineddata; do
+         bin/onnxruntime.dll bin/libabsl_hash-2605.0.0.dll \
+         share/licenses/onnxruntime/LICENSE \
+         share/licenses/onnxruntime/ThirdPartyNotices.txt \
+         share/licenses/abseil-cpp/LICENSE share/tessdata/eng.traineddata; do
     [ -e "$out_dir/$f" ] || { echo "error: $f went missing from the bundle" >&2; exit 1; }
 done
 

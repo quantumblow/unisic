@@ -52,7 +52,7 @@ depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'qt6-multimedia'
          'qt6-multimedia-ffmpeg' 'pipewire' 'pipewire-audio' 'ffmpeg' 'grim' 'wl-clipboard' 'curl' 'zip'
          'xdg-desktop-portal' 'tesseract' 'leptonica' 'tesseract-data-eng' 'tesseract-data-pol'
          'tesseract-data-osd' 'layer-shell-qt' 'zxing-cpp' 'kguiaddons' 'libinput'
-         'hicolor-icon-theme' 'libx11' 'libxext' 'libxfixes' 'libxcb')
+         'hicolor-icon-theme' 'libx11' 'libxext' 'libxfixes' 'libxcomposite' 'libxcb')
 # Only the build-time-exclusive tools: everything else this links against is
 # already a runtime dependency above, and Arch's guidelines want each package
 # listed once. `wayland` is here for wayland-scanner, and

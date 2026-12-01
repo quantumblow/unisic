@@ -43,6 +43,7 @@ class GlobalHotkeys;
 class PortalGlobalShortcuts;
 class X11Hotkeys;
 class GifRecorder;
+class KWinWindowList;
 class OcrEngine;
 class PaddleOcr;
 class Translator;
@@ -105,6 +106,23 @@ class AppContext : public QObject
     // the X11 backend grabs a monitor rect and has no window source, so the
     // Window button must stay disabled on an X11-only desktop.
     Q_PROPERTY(bool capRecordWindowSource READ capRecordWindowSource NOTIFY recordingAvailableChanged)
+    // True when there is a SYSTEM-side window picker to fall back on (the portal
+    // dialog or KWin's interactive pick). On X11 the app's own list is the whole
+    // picker, so a "Choose window..." row there would open nothing.
+    Q_PROPERTY(bool capWindowPicker READ capWindowPicker NOTIFY recordingAvailableChanged)
+    // The monitor list the record page's source picker shows: one map per
+    // screen with name, PHYSICAL width/height, scale percent, and primary /
+    // current flags. Rebuilt when a screen is added, removed or the primary
+    // changes, and again whenever the picker opens.
+    Q_PROPERTY(QVariantList recordScreens READ recordScreens NOTIFY recordScreensChanged)
+    // The window list the source picker shows. X11 enumerates it directly; KWin
+    // answers through a throwaway script; GNOME Wayland cannot enumerate at all
+    // and leaves this empty, which is why the picker then offers only "Choose
+    // window..." - the portal dialog is the only legal chooser there.
+    Q_PROPERTY(QVariantList recordWindows READ recordWindows NOTIFY recordWindowsChanged)
+    // The window id the next default window recording would use, empty when the
+    // picker is the only answer. Session-scoped like the id itself.
+    Q_PROPERTY(QString recordWindowId READ recordWindowId NOTIFY recordWindowsChanged)
     // No StatusNotifier host (GNOME without the AppIndicator extension, bare
     // wlroots): close must actually close, not hide into a tray that isn't there.
     Q_PROPERTY(bool trayAvailable READ trayAvailable NOTIFY trayAvailableChanged)
@@ -249,6 +267,10 @@ public:
     bool capScreenCastPortal() const;
     bool capX11Capture() const;
     bool capRecordWindowSource() const;
+    bool capWindowPicker() const;
+    QVariantList recordScreens() const { return m_recordScreens; }
+    QVariantList recordWindows() const { return m_recordWindows; }
+    QString recordWindowId() const { return m_windowTargetId; }
     bool trayAvailable() const { return m_tray != nullptr; }
     bool shortcutRecording() const { return m_shortcutRecording; }
     bool layerShellActive() const { return m_layerNotifier != nullptr; }
@@ -370,6 +392,8 @@ public:
     // the failure), close it. Non-interactive.
     Q_INVOKABLE void devTestKWinRecord();
     Q_INVOKABLE void devTestX11Record();
+    Q_INVOKABLE void devTestRecordTargets();
+    Q_INVOKABLE void devTestX11WindowGrab();
     Q_INVOKABLE void devTestX11Hotkeys();
     Q_INVOKABLE void devTestDiagLog();
     Q_INVOKABLE void devTestCrashReport();
@@ -483,6 +507,14 @@ public:
     Q_INVOKABLE void devTestMeasureTools();
     Q_INVOKABLE void devTestHardwareEncoder();
     Q_INVOKABLE void devTestFreezeRecorder();
+    // Hidden CLI smoke for CI (--record-smoke): start a 2 s full-screen MP4
+    // through the real grabber and encoder, then exit with 0 when a non-empty
+    // file came out. Not a user feature, so it has no UI entry.
+    void recordSmoke();
+    // Hidden CLI smoke for the Windows single-window path (--record-window-smoke):
+    // open a native test window with a title bar, record two seconds of it and
+    // exit 0 only when the file contains more than the client area.
+    void recordWindowSmoke();
     Q_INVOKABLE void devTestPerAppAudio();
     Q_INVOKABLE void devTestInstantReplay();
     Q_INVOKABLE void devTestTrimRecording();
@@ -645,6 +677,24 @@ public:
     Q_INVOKABLE void startVideoScreen();
     Q_INVOKABLE void startVideoRegion();
     Q_INVOKABLE void startVideoWindow();
+    // Start on ONE named target, instead of whatever the defaults resolve to.
+    // The name/key is what the picker showed; a target that disappeared since
+    // then is reported to the user, never silently replaced by another screen
+    // or a different window.
+    Q_INVOKABLE void startGifScreenOn(const QString &screenName);
+    Q_INVOKABLE void startVideoScreenOn(const QString &screenName);
+    Q_INVOKABLE void startVideoWindowOn(const QString &windowId, const QString &windowLabel);
+    // "Choose window..." - always the platform's own picker, never the remembered
+    // window. On a portal desktop that means dropping the stored window token
+    // for this start, or the portal would silently replay it.
+    Q_INVOKABLE void startVideoWindowPicker();
+    // Re-query the screens now (the picker calls this when it opens, so a
+    // monitor plugged in after startup shows up without a restart).
+    Q_INVOKABLE void refreshRecordScreens();
+    // Re-query the window list (the picker calls this when it opens). On KWin
+    // this is asynchronous; a second call while one is in flight is ignored
+    // because the answer already on its way is at most a few hundred ms old.
+    Q_INVOKABLE void refreshRecordWindows();
     Q_INVOKABLE void stopRecording();
     Q_INVOKABLE void togglePauseRecording();
     Q_INVOKABLE void startInstantReplay();
@@ -874,6 +924,8 @@ signals:
     void audioInputDevicesReady(const QVariantList &devices);
     void recordingChanged();
     void recordSecondsChanged();
+    void recordScreensChanged();
+    void recordWindowsChanged();
     void toastChanged();
     // A fresh OCR result is in `ocrResult`; Main.qml shows the result window.
     void ocrResultReady();
@@ -1131,6 +1183,16 @@ private:
     void startRecorderCountdown(std::function<void(bool)> begin);
     // Ticks the visible countdown (region frame number or toast), then commits.
     void runRecordCountdownVisuals(int secs);
+    // Target plumbing shared by every entry point (page, tray, hotkeys, CLI):
+    // one resolved RecordingTarget travels to the recorder, and the pending
+    // screen/region the border and countdown follow come from it.
+    void beginScreenRecording(GifRecorder::Output output);
+    // Validate/enrich a window target: drop an X11 id that no longer exists,
+    // re-match a remembered title, and fill in the monitor it is on.
+    bool resolveWindowTarget(RecordingTarget &target) const;
+    void beginWindowRecording(const RecordingTarget &target);
+    void beginRecording(const RecordingTarget &target, GifRecorder::Output output,
+                        qreal streamScale = 0);
     // Clears the number, plays the start cue, then commit()s encoding after a
     // short tail (repaint settled + cue played out, so neither is recorded).
     void commitRecordingAfterCue();
@@ -1362,6 +1424,21 @@ private:
     QList<QProcess *> m_notifHelpers; // current + asynchronously retiring GNOME cards
     QRect m_pendingRecordRegion;   // physical px; set on a region record, else empty
     QPointer<QScreen> m_pendingRecordScreen;
+    // The window id last picked from the window list. Session-scoped on purpose:
+    // an X11 window id or a KWin uuid names a window only until it closes, so
+    // it is never written to Settings.
+    QString m_windowTargetId;
+    QVariantList m_recordScreens;
+    QVariantList m_recordWindows;
+    KWinWindowList *m_kwinWindowList = nullptr; // lazy: only on a KWin session
+    bool m_kwinWindowsInFlight = false;
+
+    // Store a freshly enumerated window list and keep the session target id in
+    // step with it (a closed window must fall back to the picker, a remembered
+    // title may match a window that exists again).
+    void applyRecordWindows(const QVariantList &windows);
+    // The remembered monitor was gone once; say so once, not on every start.
+    bool m_recordScreenFallbackWarned = false;
     QMenu *m_trayMenu = nullptr; // setContextMenu does not take ownership
     QString m_toast;
     bool m_screenCastPortalPresent = true; // optimistic until the async probe answers

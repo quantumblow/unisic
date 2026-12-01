@@ -51,6 +51,10 @@ jobs:
         with:
           msystem: UCRT64
           update: true
+          # deploy.sh unpacks the pinned abseil 2026-05 package with zstd (the
+          # 2605 DLLs the bundled ONNX Runtime links); tar --zstd is the
+          # fallback when this is unavailable.
+          install: zstd
           # Unisic has no optional dependencies on Windows either: every package
           # here backs a gate the configure refuses to run without, and the
           # assert-gates step below checks the result. qt6-translations is what
@@ -58,13 +62,16 @@ jobs:
           # carries osd.traineddata, the data packages add eng and pol. ffmpeg
           # backs no gate: deploy.sh bundles it for GIF export and recording,
           # and with it on PATH the StillGif test runs instead of skipping.
+          # onnxruntime backs no gate either, because PaddleOcr dlopen()s it:
+          # deploy.sh bundles it so Settings > General > Text recognition can
+          # offer PaddleOCR (and Chinese OCR) on Windows, as everywhere else.
           # libarchive writes ZIP exports; the configure stops without it.
           pacboy: >-
             cmake:p ninja:p gcc:p pkgconf:p
             qt6-base:p qt6-declarative:p qt6-svg:p qt6-imageformats:p
-            qt6-tools:p qt6-translations:p
+            qt6-tools:p qt6-translations:p cppwinrt:p
             tesseract-ocr:p tesseract-data-eng:p tesseract-data-pol:p
-            leptonica:p zxing-cpp:p ffmpeg:p libarchive:p
+            leptonica:p zxing-cpp:p ffmpeg:p libarchive:p onnxruntime:p
 
       - name: Configure
         run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNISIC_DEV_BUILD=OFF
@@ -88,6 +95,39 @@ jobs:
 
       - name: Stage the portable bundle and pack the zip
         run: packaging/windows/deploy.sh build-win dist-win release-win
+
+      # The bundle must LOAD the ONNX Runtime it carries, not merely contain
+      # the DLL. MSYS2's onnxruntime links abseil 2026-05 while the current
+      # abseil package ships 2026-08, so a missing 2605 DLL makes the runtime
+      # silently unusable (PaddleOCR falls back to Tesseract and model
+      # downloads fail their runtime check). Loading it and resolving its entry
+      # point here fails the job instead of shipping that.
+      - name: Load the bundled ONNX Runtime
+        shell: pwsh
+        run: |
+          $bin = Join-Path $PWD 'dist-win\bin'
+          # LoadLibraryEx with LOAD_WITH_ALTERED_SEARCH_PATH makes the loader
+          # resolve the runtime's dependencies from its own directory, which is
+          # exactly the layout of the bundle. A missing abseil generation fails
+          # here with error 126 instead of at the user's first OCR.
+          Add-Type -TypeDefinition @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class OrtLoadCheck {
+            [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+            public static extern IntPtr LoadLibraryEx(string path, IntPtr file, uint flags);
+            [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Ansi)]
+            public static extern IntPtr GetProcAddress(IntPtr module, string name);
+          }
+          "@
+          $handle = [OrtLoadCheck]::LoadLibraryEx((Join-Path $bin 'onnxruntime.dll'), [IntPtr]::Zero, 0x8)
+          if ($handle -eq [IntPtr]::Zero) {
+            throw "onnxruntime.dll did not load (Win32 error $([Runtime.InteropServices.Marshal]::GetLastWin32Error()))"
+          }
+          if ([OrtLoadCheck]::GetProcAddress($handle, 'OrtGetApiBase') -eq [IntPtr]::Zero) {
+            throw 'onnxruntime.dll loaded but does not export OrtGetApiBase'
+          }
+          'onnxruntime.dll loads with its dependencies and exports OrtGetApiBase'
 
       # The bundle must start on a machine with no MSYS2: unpack the zip with
       # System32\tar.exe, exactly as an update does, run it with only the
@@ -117,6 +157,25 @@ jobs:
           $magic = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $env:RUNNER_TEMP 'bundle-smoke.gif'))[0..5])
           if ($magic -notmatch '^GIF8[79]a$') { throw "bundle-smoke.gif is not a GIF (starts with '$magic')" }
 
+          # The recording path, not just screenshots. --record-smoke is a hidden
+          # CLI that records 2 s of the desktop through the real grabber and
+          # encoder and exits 0 only when a non-empty file came out. This is the
+          # check that would have caught the ffmpeg 9 -22 before release.
+          $rec = Start-Process -FilePath (Join-Path $dir 'bin\unisic.exe') -ArgumentList '--record-smoke' -PassThru
+          if (-not $rec.WaitForExit(90000)) { $rec.Kill(); throw 'record smoke did not exit within 90 s' }
+          if ($rec.ExitCode -ne 0) { throw "record smoke failed with $($rec.ExitCode)" }
+          'record smoke: GIF produced'
+
+          # Windows single-window recording: the app opens Notepad (a real
+          # external window with a system title bar), records two seconds of it
+          # through WGC, and exits 0 only when the GIF is non-empty and its
+          # height is larger than the client area. That is the title-bar
+          # assertion, not just "a file appeared".
+          $win = Start-Process -FilePath (Join-Path $dir 'bin\unisic.exe') -ArgumentList '--record-window-smoke' -PassThru
+          if (-not $win.WaitForExit(90000)) { $win.Kill(); throw 'window record smoke did not exit within 90 s' }
+          if ($win.ExitCode -ne 0) { throw "window record smoke failed with $($win.ExitCode)" }
+          'window record smoke: GIF with title bar produced'
+
       # The per-user setup wizard around the same folder. pwsh, not msys2: MSYS2
       # would rewrite iscc's /D switches as paths. The runner image ships Inno
       # Setup 6.
@@ -129,6 +188,12 @@ jobs:
           $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
           if (-not $iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
           if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found (looked on PATH and at $iscc)" }
+          # zh_CN reads a vendored translation file beside the script (the
+          # compiler itself does not carry one until Inno Setup 7.0.1), so a
+          # checkout that lost it fails here by name instead of inside iscc.
+          if (-not (Test-Path packaging\windows\ChineseSimplified.isl)) {
+            throw 'packaging\windows\ChineseSimplified.isl is missing; the Simplified Chinese wizard language needs it'
+          }
           & $iscc /Q "/DAppVersion=$version" "/DBundleDir=$PWD\dist-win" "/DOutputDir=$PWD\installer" packaging\windows\unisic.iss
           if ($LASTEXITCODE -ne 0) { throw "iscc exited with $LASTEXITCODE" }
           Get-ChildItem installer | Format-Table Name, Length

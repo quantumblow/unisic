@@ -14,23 +14,67 @@ Rectangle {
     property string iconName: ""
     property string tooltip: ""
     property string dropdownTooltip: ""
+    // Spoken description of the primary action, for callers whose button means
+    // something the label cannot carry (a disabled Window button in GIF mode).
+    property string accessibleDescription: ""
     property bool compact: false
     property var actions: []
+    // Visual emphasis, matching UButton. "tonal" is this pill's original look,
+    // so every existing call site renders exactly as before; "filled" is for the
+    // source that leads the row in the current mode.
+    property string variant: "tonal"
+    // Optional search field above the rows, for long dynamic lists (screens,
+    // windows). Off by default: the static save menu keeps its old layout.
+    property bool filterable: false
+    property string filterPlaceholder: qsTr("Filter")
+    // Rows matching the filter. Reset when the popup closes, so reopening can
+    // never hide the default entry behind a stale needle.
+    property string filterText: ""
+    // Floor for the popup width and which way it prefers to open. A source
+    // picker at the top of a page has room BELOW it, unlike the save menu.
+    property int menuMinWidth: 0
+    property bool menuOpensDown: false
+    readonly property var shownActions: _filtered()
+    readonly property color _fg: variant === "filled" ? Theme.textOnAccent : Theme.textPrimary
+    readonly property color _hover: variant === "filled" ? Theme.alpha(Theme.textOnAccent, 0.14)
+                                                         : Theme.alpha(Theme.accent, 0.12)
+    readonly property color _pressed: variant === "filled" ? Theme.alpha(Theme.textOnAccent, 0.24)
+                                                           : Theme.alpha(Theme.accent, 0.22)
     readonly property bool menuOpen: popup.opened
 
     signal clicked()
+    // The list behind this popup is dynamic (screens, windows): re-query it
+    // before showing, so an item that appeared since the page loaded is in it.
+    signal menuAboutToOpen()
+
+    function _filtered() {
+        var needle = filterText.trim().toLowerCase()
+        if (!filterable || needle === "")
+            return actions
+        var out = []
+        for (var i = 0; i < actions.length; ++i) {
+            var a = actions[i] || {}
+            if (a.separatorBefore === true)
+                continue
+            var hay = ((a.label || "") + " " + (a.hint || "")).toLowerCase()
+            if (hay.indexOf(needle) >= 0)
+                out.push(a)
+        }
+        return out
+    }
 
     implicitHeight: compact ? 34 : 42
     implicitWidth: leftPart.implicitWidth + 1 + rightPart.implicitWidth
     radius: height / 2
     opacity: root.enabled ? 1.0 : 0.4
-    color: Theme.tertiary
-    border.width: 1
+    color: variant === "filled" ? Theme.accent : Theme.tertiary
+    border.width: variant === "filled" ? 0 : 1
     border.color: Theme.divider
 
     function _openMenu(fromKeyboard) {
         if (!root.enabled)
             return
+        root.menuAboutToOpen()
         popup._kb = fromKeyboard === true
         popup.open()
     }
@@ -63,9 +107,16 @@ Rectangle {
             var lw = _tmLabel.width
             var hw = 0
             if (a.hint) { _tmHint.text = a.hint; hw = _tmHint.width + 24 }
-            var iconw = (a.iconName !== undefined && a.iconName !== "") ? 27 : 0
-            w = Math.max(w, 10 + iconw + lw + hw + 10 + 12)
+            var iconw = ((a.iconName !== undefined && a.iconName !== "")
+                         || (a.iconSource !== undefined && a.iconSource !== "")) ? 27 : 0
+            // A checked row carries a trailing checkmark; reserve it, or the
+            // label elides exactly on the row that matters most.
+            const checkw = a.checked === true ? 21 : 0
+            w = Math.max(w, 10 + iconw + lw + hw + checkw + 10 + 12)
         }
+        if (root.filterable)
+            w = Math.max(w, 240)
+        w = Math.max(w, root.menuMinWidth)
         return Math.ceil(w)
     }
 
@@ -83,8 +134,8 @@ Rectangle {
         bottomLeftRadius: Math.max(0, root.radius - 1)
         topRightRadius: 0
         bottomRightRadius: 0
-        color: lm.pressed && root.enabled ? Theme.alpha(Theme.accent, 0.22)
-             : lm.containsMouse && root.enabled ? Theme.alpha(Theme.accent, 0.12)
+        color: lm.pressed && root.enabled ? root._pressed
+             : lm.containsMouse && root.enabled ? root._hover
              : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
@@ -96,7 +147,7 @@ Rectangle {
                 visible: root.iconName !== ""
                 name: root.iconName
                 size: 18
-                color: Theme.textPrimary
+                color: root._fg
                 anchors.verticalCenter: parent.verticalCenter
             }
             Text {
@@ -104,7 +155,7 @@ Rectangle {
                 text: root.text
                 font.pixelSize: Theme.fontM
                 font.weight: Font.DemiBold
-                color: Theme.textPrimary
+                color: root._fg
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -133,6 +184,7 @@ Rectangle {
 
         Accessible.role: Accessible.Button
         Accessible.name: root.text !== "" ? root.text : root.tooltip
+        Accessible.description: root.accessibleDescription
         Accessible.focusable: activeFocusOnTab
         Accessible.onPressAction: if (root.enabled) root.clicked()
 
@@ -146,7 +198,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 1
         height: parent.height - (root.compact ? 14 : 18)
-        color: Theme.divider
+        color: root.variant === "filled" ? Theme.alpha(Theme.textOnAccent, 0.28) : Theme.divider
     }
 
     // RIGHT half - dropdown menu trigger
@@ -165,15 +217,17 @@ Rectangle {
         topLeftRadius: 0
         bottomLeftRadius: 0
         color: (popup.opened || (rm.containsMouse && !rm.pressed)) && root.enabled
-             ? Theme.alpha(Theme.accent, 0.20)
-             : (rm.pressed && root.enabled ? Theme.alpha(Theme.accent, 0.30) : "transparent")
+             ? root._hover
+             : (rm.pressed && root.enabled ? root._pressed : "transparent")
         Behavior on color { ColorAnimation { duration: Theme.animFast } }
 
         UIcon {
             anchors.centerIn: parent
             name: "chevron-down"
             size: 14
-            color: popup.opened ? Theme.accent : (rm.containsMouse ? Theme.textPrimary : Theme.textSecondary)
+            color: root.variant === "filled" ? root._fg
+                   : popup.opened ? Theme.accent
+                   : (rm.containsMouse ? Theme.textPrimary : Theme.textSecondary)
             rotation: popup.opened ? 180 : 0
             Behavior on color { ColorAnimation { duration: Theme.animFast } }
             Behavior on rotation { NumberAnimation { duration: Theme.animFast } }
@@ -201,6 +255,7 @@ Rectangle {
 
         Accessible.role: Accessible.ButtonMenu
         Accessible.name: root.dropdownTooltip !== "" ? root.dropdownTooltip : qsTr("More save options")
+        Accessible.description: root.accessibleDescription
         Accessible.focusable: activeFocusOnTab
         Accessible.onPressAction: root._toggleMenu()
 
@@ -232,7 +287,7 @@ Rectangle {
                                       ? UFlyout.rooms(root, root._overlay, popup.flyWant)
                                       : null
         onFlyFitChanged: popup.flyUp = UFlyout.sideNow(popup.flyUp, popup.flyFit,
-                                                       popup.opened, true)
+                                                       popup.opened, !root.menuOpensDown)
         height: UFlyout.fitHeight(root._overlay, popup.flyWant,
                                   UFlyout.roomOn(popup.flyFit, popup.flyUp))
         y: UFlyout.offsetY(popup, root, popup.flyUp)
@@ -243,18 +298,32 @@ Rectangle {
 
         onAboutToShow: {
             measuredWidth = root.measureContentWidth()
-            popup.flyUp = UFlyout.sideAtOpen(root, root._overlay, popup.flyWant, true)
+            popup.flyUp = UFlyout.sideAtOpen(root, root._overlay, popup.flyWant,
+                                             !root.menuOpensDown)
         }
 
         property bool _kb: false
-        onOpened: if (popup._kb) popup._focusFirst()
+        onOpened: {
+            if (root.filterable) {
+                filterField.forceActiveFocus()
+                return
+            }
+            if (popup._kb)
+                popup._focusFirst()
+        }
+        onClosed: {
+            if (root.filterable) {
+                root.filterText = ""
+                filterField.text = ""
+            }
+        }
         onAboutToHide: popup._kb = false
 
         function _rows() {
             var out = []
             for (var i = 0; i < col.children.length; ++i) {
                 var wrap = col.children[i]
-                if (!wrap || !wrap.children)
+                if (!wrap || wrap.objectName !== "menuRow" || !wrap.children)
                     continue
                 for (var j = 0; j < wrap.children.length; ++j) {
                     var it = wrap.children[j]
@@ -322,9 +391,35 @@ Rectangle {
                 id: col
                 width: menuFlick.width
                 spacing: 2
+                UTextField {
+                    id: filterField
+                    visible: root.filterable
+                    width: parent.width - 12
+                    x: 6
+                    placeholder: root.filterPlaceholder
+                    accessibleName: root.filterPlaceholder
+                    onTextChanged: root.filterText = text
+                    // Down enters the list, Escape closes: the same keys the
+                    // rows themselves answer, so the field is not a keyboard trap.
+                    Keys.onDownPressed: (e) => { if (UKeys.claim(e)) popup._walk(null, 1) }
+                    Keys.onEscapePressed: (e) => { if (UKeys.claim(e)) popup._dismiss() }
+                }
+                Text {
+                    visible: root.filterable && root.actions.length > 0
+                             && root.shownActions.length === 0
+                    width: parent.width - 24
+                    x: 12
+                    text: qsTr("Nothing matches that filter")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontM
+                    wrapMode: Text.WordWrap
+                    topPadding: 6
+                    bottomPadding: 8
+                }
                 Repeater {
-                    model: root.actions
+                    model: root.shownActions
                     delegate: Column {
+                        objectName: "menuRow"
                         width: col.width
                         spacing: 2
                         Rectangle {
@@ -368,29 +463,70 @@ Rectangle {
 
                             UFocusRing { inset: 1 }
 
-                            UIcon {
-                                id: rowIcon
-                                visible: modelData.iconName !== undefined && modelData.iconName !== ""
-                                name: modelData.iconName || ""; size: 17; color: Theme.textPrimary
+                            // A dynamic row can carry the target's own icon (a
+                            // window's HICON, as a data URL) instead of a
+                            // symbolic glyph. The two share one 17 px slot so
+                            // the label starts at the same x either way.
+                            Item {
+                                id: rowLead
+                                readonly property bool hasImage: modelData.iconSource !== undefined
+                                                                 && modelData.iconSource !== ""
+                                readonly property bool hasGlyph: modelData.iconName !== undefined
+                                                                 && modelData.iconName !== ""
+                                visible: hasImage || hasGlyph
+                                width: 17; height: 17
                                 anchors.left: parent.left; anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
+                                Image {
+                                    anchors.fill: parent
+                                    source: rowLead.hasImage ? modelData.iconSource : ""
+                                    visible: rowLead.hasImage
+                                    sourceSize.width: 17; sourceSize.height: 17
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                }
+                                UIcon {
+                                    anchors.fill: parent
+                                    visible: !rowLead.hasImage && rowLead.hasGlyph
+                                    name: rowLead.hasImage ? "" : (modelData.iconName || "")
+                                    size: 17; color: Theme.textPrimary
+                                }
                             }
-                            Text {
-                                id: rowHint
-                                visible: !!modelData.hint
-                                anchors.right: parent.right; anchors.rightMargin: 10
+                            // Hint and checkmark in ONE right-anchored row: the
+                            // two used to anchor to each other, which is an
+                            // anchor loop and left both of them at zero width.
+                            // Always present, never `visible: childA.visible || childB.visible`:
+                            // at delegate creation those bindings have not been evaluated yet,
+                            // so the Row latched hidden and no row ever showed its hint or
+                            // checkmark again. Empty children make it zero-wide instead.
+                            Row {
+                                id: rowTrail
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.hint || ""; color: Theme.textTertiary
-                                font.pixelSize: Theme.fontS
+                                spacing: 6
+                                Text {
+                                    id: rowHint
+                                    visible: !!modelData.hint
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.hint || ""; color: Theme.textTertiary
+                                    font.pixelSize: Theme.fontS
+                                }
+                                UIcon {
+                                    id: rowCheck
+                                    visible: modelData.checked === true
+                                    name: "checkmark"; size: 15; color: Theme.accent
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
                             }
                             Text {
                                 text: modelData.label; color: Theme.textPrimary
                                 font.pixelSize: Theme.fontM
                                 elide: Text.ElideRight
-                                anchors.left: rowIcon.visible ? rowIcon.right : parent.left
+                                anchors.left: rowLead.visible ? rowLead.right : parent.left
                                 anchors.leftMargin: 10
-                                anchors.right: rowHint.visible ? rowHint.left : parent.right
-                                anchors.rightMargin: rowHint.visible ? 12 : 10
+                                anchors.right: rowTrail.left
+                                anchors.rightMargin: 12
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             MouseArea {

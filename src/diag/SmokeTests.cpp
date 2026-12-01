@@ -40,6 +40,10 @@
 #include "hotkeys/PortalGlobalShortcuts.h"
 #include "hotkeys/X11Hotkeys.h"
 #include "record/X11ShmGrabber.h"
+#include "record/X11WindowGrabber.h"
+#include "record/WindowsWindowGrabber.h"
+#include "capture/X11WindowList.h"
+#include "capture/WindowsWindowList.h"
 #include <QThread>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
@@ -80,6 +84,8 @@
 #include <QMimeData>
 #include <KSystemClipboard>
 #include <QGuiApplication>
+#include <QCoreApplication>
+#include <QImageReader>
 #include <QtMath>
 #include <QScreen>
 #include <QRegion>
@@ -109,6 +115,7 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QDir>
+#include <QCoreApplication>
 #include <QBuffer>
 #include <QTimer>
 #include <QProcess>
@@ -1329,6 +1336,140 @@ void AppContext::devTestHardwareEncoder()
                        nv ? QStringLiteral("works") : QStringLiteral("no"),
                        va ? QStringLiteral("works") : QStringLiteral("no"),
                        av1 ? QStringLiteral("works") : QStringLiteral("no")));
+}
+
+// Hidden CI smoke (--record-smoke): the whole real path, not a synthetic
+// ffmpeg run. Windows CI has a desktop session, so the direct grabber can
+// capture it; a non-empty GIF after two seconds is the pass condition (GIF
+// avoids depending on a particular H.264 encoder in a minimal CI ffmpeg).
+// Exit codes: 2 recording unavailable, 3 timeout, 4 empty file, 5 failed().
+void AppContext::recordSmoke()
+{
+    if (!recordingAvailable()) {
+        qWarning() << "record-smoke: recording unavailable";
+        QCoreApplication::exit(2);
+        return;
+    }
+    auto *deadline = new QTimer(this);
+    deadline->setSingleShot(true);
+    deadline->setInterval(30000);
+    connect(deadline, &QTimer::timeout, this, [this, deadline] {
+        qWarning() << "record-smoke: timed out";
+        deadline->deleteLater();
+        if (recording())
+            m_recorder->abort();
+        QCoreApplication::exit(3);
+    });
+    deadline->start();
+    connect(m_recorder, &GifRecorder::started, this, [this] {
+        QTimer::singleShot(2000, this, [this] {
+            if (recording())
+                m_recorder->stop();
+        });
+    });
+    connect(m_recorder, &GifRecorder::finished, this, [this, deadline](const QString &path, bool) {
+        deadline->stop();
+        deadline->deleteLater();
+        const qint64 bytes = QFileInfo(path).size();
+        qInfo() << "record-smoke: finished" << path << bytes;
+        QFile::remove(path);
+        QCoreApplication::exit(bytes > 0 ? 0 : 4);
+    });
+    connect(m_recorder, &GifRecorder::failed, this, [this, deadline](const QString &e) {
+        deadline->stop();
+        deadline->deleteLater();
+        qWarning() << "record-smoke: failed" << e;
+        QCoreApplication::exit(5);
+    });
+    RecordingTarget target;
+    target.source = RecordSource::Screen;
+    target.screen = QGuiApplication::primaryScreen();
+    m_recorder->start(GifRecorder::Gif, target, false);
+}
+
+static WindowsWindowInfo launchNotepadWindow();
+
+// Hidden CI smoke (--record-window-smoke): the Windows single-window path end
+// to end. It opens a real native Win32 window with a system title bar, records two
+// seconds of it as a GIF, and checks the encoder output is both non-empty and
+// tall enough to contain the title bar. Exit codes: 2 the source is
+// unavailable, 3 timeout, 4 empty file, 5 failed(), 6 no native window id,
+// 7 the recorded frame is client-only.
+void AppContext::recordWindowSmoke()
+{
+    if (!WindowsWindowGrabber::isAvailable() || !capRecordWindowSource()) {
+        qWarning() << "record-window-smoke: Windows window recording is unavailable";
+        QCoreApplication::exit(2);
+        return;
+    }
+
+    const WindowsWindowInfo info = launchNotepadWindow();
+    if (info.window == 0) {
+        qWarning() << "record-window-smoke: could not open Notepad";
+        QCoreApplication::exit(6);
+        return;
+    }
+    const int clientHeight = info.clientSize.height();
+
+    auto *deadline = new QTimer(this);
+    deadline->setSingleShot(true);
+    deadline->setInterval(30000);
+    connect(deadline, &QTimer::timeout, this, [this, deadline, hwnd = info.window] {
+        qWarning() << "record-window-smoke: timed out";
+        deadline->deleteLater();
+        WindowsWindowList::closeWindow(hwnd);
+        if (recording())
+            m_recorder->abort();
+        QCoreApplication::exit(3);
+    });
+    deadline->start();
+
+    connect(m_recorder, &GifRecorder::started, this, [this] {
+        QTimer::singleShot(2000, this, [this] {
+            if (recording())
+                m_recorder->stop();
+        });
+    });
+    connect(m_recorder, &GifRecorder::finished, this,
+            [this, deadline, hwnd = info.window, clientHeight](const QString &path, bool) {
+                deadline->stop();
+                deadline->deleteLater();
+                const qint64 bytes = QFileInfo(path).size();
+                QImageReader reader(path);
+                const QSize frame = reader.size();
+                qInfo() << "record-window-smoke: finished" << path << bytes
+                        << "frame" << frame << "clientHeight" << clientHeight;
+                QFile::remove(path);
+                WindowsWindowList::closeWindow(hwnd);
+                if (bytes <= 0) {
+                    QCoreApplication::exit(4);
+                    return;
+                }
+                if (frame.isValid() && frame.height() <= clientHeight) {
+                    qWarning() << "record-window-smoke: frame is client-only, title bar missing";
+                    QCoreApplication::exit(7);
+                    return;
+                }
+                QCoreApplication::exit(0);
+            });
+    connect(m_recorder, &GifRecorder::failed, this,
+            [this, deadline, hwnd = info.window](const QString &e) {
+                deadline->stop();
+                deadline->deleteLater();
+                WindowsWindowList::closeWindow(hwnd);
+                qWarning() << "record-window-smoke: failed" << e;
+                QCoreApplication::exit(5);
+            });
+
+    qInfo() << "record-window-smoke: starting" << info.title << info.frameGeometry;
+    RecordingTarget target;
+    target.source = RecordSource::Window;
+    target.windowId = WindowsWindowList::idString(info.window);
+    target.windowLabel = info.title;
+    target.screen = QGuiApplication::screenAt(info.frameGeometry.center());
+    if (!target.screen)
+        target.screen = QGuiApplication::primaryScreen();
+    m_recorder->start(GifRecorder::Gif, target, false);
 }
 
 void AppContext::devTestFreezeRecorder()
@@ -6413,6 +6554,101 @@ static QString x11RecordCheck()
     return QStringLiteral("PASS (%1x%2 %3)").arg(rootRect.width()).arg(rootRect.height()).arg(fmt);
 }
 
+// Both halves of the source picker, without starting a recording: the monitor
+// list must have exactly one primary and exactly one "current", and every window
+// entry must carry an id and a title (or the picker would show blank rows). The
+// window half is SKIP on a desktop that cannot enumerate.
+static QString recordTargetsCheck(const AppContext *app)
+{
+    if (!app)
+        return QStringLiteral("FAIL (no app context)");
+    const QVariantList screens = app->recordScreens();
+    if (screens.isEmpty())
+        return QStringLiteral("FAIL (no screens listed)");
+    int primary = 0;
+    int current = 0;
+    QString firstName;
+    for (const QVariant &value : screens) {
+        const QVariantMap s = value.toMap();
+        if (s.value(QStringLiteral("name")).toString().isEmpty())
+            return QStringLiteral("FAIL (a screen has no name)");
+        if (s.value(QStringLiteral("width")).toInt() <= 0
+            || s.value(QStringLiteral("height")).toInt() <= 0)
+            return QStringLiteral("FAIL (a screen has no size)");
+        if (s.value(QStringLiteral("primary")).toBool()) {
+            ++primary;
+            firstName = s.value(QStringLiteral("name")).toString();
+        }
+        if (s.value(QStringLiteral("current")).toBool())
+            ++current;
+    }
+    if (primary != 1)
+        return QStringLiteral("FAIL (%1 primary screens)").arg(primary);
+    if (current != 1)
+        return QStringLiteral("FAIL (%1 current screens)").arg(current);
+
+    const QVariantList windows = app->recordWindows();
+    for (const QVariant &value : windows) {
+        const QVariantMap w = value.toMap();
+        if (w.value(QStringLiteral("id")).toString().isEmpty())
+            return QStringLiteral("FAIL (a window has no id)");
+        if (w.value(QStringLiteral("label")).toString().isEmpty())
+            return QStringLiteral("FAIL (a window has no title)");
+    }
+    const QString active = app->recordWindowId();
+    if (!active.isEmpty()) {
+        bool found = false;
+        for (const QVariant &value : windows)
+            found = found || value.toMap().value(QStringLiteral("id")).toString() == active;
+        if (!found)
+            return QStringLiteral("FAIL (chosen window %1 is not in the list)").arg(active);
+    }
+    return QStringLiteral("PASS (%1 screen(s), primary %2; %3 window(s)%4)")
+        .arg(screens.size())
+        .arg(firstName)
+        .arg(windows.size())
+        .arg(active.isEmpty() ? QString() : QStringLiteral(", chosen %1").arg(active));
+}
+
+// Dev/smoke: grab ONE window through XComposite and check the frame is the
+// window's frame size (title bar included). No ffmpeg, so it isolates the new
+// frame source the same way x11RecordCheck() isolates the monitor one.
+static QString x11WindowRecordCheck()
+{
+    if (!X11WindowGrabber::isAvailable())
+        return QStringLiteral("SKIP (not an X11 session)");
+    const QVector<X11WindowInfo> windows = X11WindowList::windows();
+    if (windows.isEmpty())
+        return QStringLiteral("SKIP (no recordable window on this desktop)");
+    const X11WindowInfo pick = windows.first();
+    QSize size;
+    X11WindowGrabber grab;
+    // Direct connection (no context object): formatReady arrives from the
+    // capture thread, and by the time stop() has joined it, the write is done.
+    QObject::connect(&grab, &IScreenGrabber::formatReady,
+                     [&size](const QSize &s) { size = s; });
+    if (!grab.start(pick.window, 10, false))
+        return QStringLiteral("FAIL (grabber start)");
+    QByteArray frame;
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 1500 && !grab.latestFrame(frame))
+        QThread::msleep(20);
+    grab.stop();
+    if (frame.isEmpty())
+        return QStringLiteral("FAIL (no frame in 1.5s)");
+    if (size != pick.frameGeometry.size())
+        return QStringLiteral("FAIL (frame %1x%2, window frame %3x%4)")
+            .arg(size.width()).arg(size.height())
+            .arg(pick.frameGeometry.width()).arg(pick.frameGeometry.height());
+    if (frame.size() != qsizetype(size.width()) * size.height() * 4)
+        return QStringLiteral("FAIL (buffer %1 bytes for %2x%3)")
+            .arg(frame.size()).arg(size.width()).arg(size.height());
+    return QStringLiteral("PASS (%1, %2x%3 %4)")
+        .arg(pick.title.isEmpty() ? QStringLiteral("untitled") : pick.title,
+             QString::number(size.width()), QString::number(size.height()), grab.pixelFormat());
+}
+
 // Dev/smoke: prove XGrabKey works end-to-end without disturbing the live binds -
 // grab an unlikely scratch combo through a throwaway backend (its destructor
 // ungrabs). Reports the active hotkey backend too.
@@ -6430,12 +6666,98 @@ static QString x11HotkeysCheck(const QString &backend)
                      .arg(backend.isEmpty() ? QStringLiteral("none") : backend);
 }
 
+// Dev/smoke: grab ONE window through Windows Graphics Capture and check both
+// halves of the promise: the frame is the window's DWM frame size, and it is
+// taller than the client area because the title bar is included. A temporary
+// Notepad gives the check a real external window with a system title bar,
+// without depending on whatever other applications are open.
+static WindowsWindowInfo launchNotepadWindow()
+{
+    QString notepad = qEnvironmentVariable("SystemRoot");
+    if (notepad.isEmpty())
+        notepad = QStringLiteral("C:\\Windows");
+    notepad += QStringLiteral("\\System32\\notepad.exe");
+    if (!QFileInfo::exists(notepad))
+        notepad = QStringLiteral("notepad.exe");
+    QProcess::startDetached(notepad, {});
+    for (int i = 0; i < 80; ++i) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+        QThread::msleep(100);
+        const QVector<WindowsWindowInfo> windows = WindowsWindowList::windows();
+        for (const WindowsWindowInfo &info : windows) {
+            if (info.application.compare(QLatin1String("notepad.exe"), Qt::CaseInsensitive) == 0
+                && !info.title.isEmpty())
+                return info;
+        }
+    }
+    return {};
+}
+
+static QString windowsWindowRecordCheck()
+{
+    if (!WindowsWindowGrabber::isAvailable())
+        return QStringLiteral("SKIP (not a Windows session, or no Windows Graphics Capture)");
+    const WindowsWindowInfo info = launchNotepadWindow();
+    if (info.window == 0)
+        return QStringLiteral("FAIL (could not open Notepad)");
+
+    WindowsWindowGrabber grabber;
+    if (!grabber.start(info.window, 10, false)) {
+        WindowsWindowList::closeWindow(info.window);
+        return QStringLiteral("FAIL (grabber start)");
+    }
+    QByteArray frame;
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 1500 && !grabber.latestFrame(frame))
+        QThread::msleep(20);
+    grabber.stop();
+    const QSize frameGeometry = info.frameGeometry.size();
+    const QSize clientSize = info.clientSize;
+    WindowsWindowList::closeWindow(info.window);
+
+    if (frame.isEmpty())
+        return QStringLiteral("FAIL (no frame in 1.5s)");
+    if (frameGeometry.width() < 2 || frameGeometry.height() < 2)
+        return QStringLiteral("FAIL (empty frame geometry)");
+    if (frame.size() != qsizetype(frameGeometry.width()) * frameGeometry.height() * 4)
+        return QStringLiteral("FAIL (buffer %1 bytes for %2x%3)")
+            .arg(frame.size()).arg(frameGeometry.width()).arg(frameGeometry.height());
+    if (frameGeometry.height() <= clientSize.height())
+        return QStringLiteral("FAIL (frame %1 px high, client %2 px: title bar missing)")
+            .arg(frameGeometry.height()).arg(clientSize.height());
+    return QStringLiteral("PASS (%1x%2, client %3x%4, title bar included)")
+        .arg(frameGeometry.width()).arg(frameGeometry.height())
+        .arg(clientSize.width()).arg(clientSize.height());
+}
+
 void AppContext::devTestX11Record()
 {
     if (!devBuild())
         return;
     const QString r = x11RecordCheck();
     showToast(tr("Dev: X11 record grab: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
+}
+
+void AppContext::devTestRecordTargets()
+{
+    if (!devBuild())
+        return;
+    const QString r = recordTargetsCheck(this);
+    showToast(tr("Dev: record targets: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
+}
+
+void AppContext::devTestX11WindowGrab()
+{
+    if (!devBuild())
+        return;
+    if (WindowsWindowGrabber::isAvailable()) {
+        const QString r = windowsWindowRecordCheck();
+        showToast(tr("Dev: Windows window grab: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
+        return;
+    }
+    const QString r = x11WindowRecordCheck();
+    showToast(tr("Dev: X11 window grab: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
 }
 
 void AppContext::devTestX11Hotkeys()
@@ -6490,9 +6812,21 @@ void AppContext::runSmokeTest()
                               : QStringLiteral("direct grab (XShm/DXGI) - no portal needed"))
                     : QStringLiteral("SKIP (no ScreenCast portal backend on this desktop)")));
         smokeLog(QStringLiteral("window record source: ")
-                 + (capRecordWindowSource() ? QStringLiteral("PASS")
-                                            : QStringLiteral("SKIP (no window picker - X11 grabs a monitor)")));
+                 + (X11WindowGrabber::isAvailable()
+                        ? QStringLiteral("PASS (X11 window list + XComposite frame)")
+                        : WindowsWindowGrabber::isAvailable()
+                          ? QStringLiteral("PASS (Windows window list + Windows Graphics Capture)")
+                          : capRecordWindowSource()
+                            ? QStringLiteral("PASS (portal or KWin window picker)")
+                            : QStringLiteral("SKIP (this desktop offers no window source)")));
         smokeLog(QStringLiteral("X11 record grab: ") + x11RecordCheck());
+        smokeLog(QStringLiteral("X11 window record grab: ") + x11WindowRecordCheck());
+        smokeLog(QStringLiteral("Windows window record grab: ") + windowsWindowRecordCheck());
+        smokeLog(QStringLiteral("record targets: ") + recordTargetsCheck(this));
+        smokeLog(QStringLiteral("record ffmpeg input queue: ")
+                 + (FfmpegUtil::supportsInputThreadQueueSize()
+                        ? QStringLiteral("PASS (accepted before -i)")
+                        : QStringLiteral("PASS (omitted: this ffmpeg treats it as output-only)")));
         smokeLog(QStringLiteral("KWin native record: ")
                  + (capKWinRecord() ? QStringLiteral("PASS (zkde_screencast bound - no portal dialog)")
                                     : QStringLiteral("SKIP (not KWin, or desktop file lacks the grant)")));

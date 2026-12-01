@@ -1355,11 +1355,12 @@ Item {
                         Text {
                             width: parent.width
                             wrapMode: Text.WordWrap
-                            text: App.paddleOcr.runtimeFound
+                            // Windows carries the runtime in its bundle and
+                            // never downloads one, so a missing one is just
+                            // named instead of pointing at a Linux package.
+                            text: App.paddleOcr.runtimeFound || !App.paddleOcr.canDownloadRuntime
                                   ? App.paddleOcr.runtimeInfo
-                                  : App.paddleOcr.canDownloadRuntime
-                                    ? qsTr("ONNX Runtime: not installed, it is downloaded with the models")
-                                    : qsTr("ONNX Runtime: not installed - install the onnxruntime package from your distribution")
+                                  : qsTr("ONNX Runtime: not installed, it is downloaded with the models")
                             color: Theme.textSecondary
                             font.pixelSize: Theme.fontS
                         }
@@ -1422,7 +1423,11 @@ Item {
                                 visible: App.paddleOcr.downloading
                                          || (!App.paddleOcr.tierBundled && !App.paddleOcr.tierDownloaded)
                                          || (!App.paddleOcr.runtimeFound && App.paddleOcr.canDownloadRuntime)
+                                // With no runtime and no way to fetch one (the
+                                // Windows bundle carries it), a click would only
+                                // fail; the line above says what is missing.
                                 enabled: !App.paddleOcr.downloading
+                                         && (App.paddleOcr.runtimeFound || App.paddleOcr.canDownloadRuntime)
                                 text: App.paddleOcr.downloading
                                       ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
                                       : qsTr("Download (%1)").arg(App.paddleOcr.downloadSizeText)
@@ -1504,6 +1509,7 @@ Item {
                                         iconName: "folder-cloud"
                                         visible: modelData.state !== "downloaded"
                                         enabled: !App.paddleOcr.downloading
+                                                 && (App.paddleOcr.runtimeFound || App.paddleOcr.canDownloadRuntime)
                                         text: App.paddleOcr.downloadingScript === modelData.id
                                               ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
                                               : qsTr("Download (%1)").arg(App.paddleOcr.scriptDownloadSizeText(modelData.id))
@@ -4459,7 +4465,7 @@ Item {
                     SettingRow {
                         label: qsTr("Direct screen capture")
                         help: qsTr("Whether recording can grab frames straight from the screen, without the ScreenCast portal.")
-                        helpDetail: qsTr("On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. Recording a single window still needs the portal's window picker and stays unavailable there.")
+                        helpDetail: qsTr("On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. A single window is captured locally on X11 and Windows; Wayland still uses the compositor or portal picker.")
                         Text { text: App.capX11Capture ? "✓" : "-"
                                color: App.capX11Capture ? Theme.accent : Theme.textTertiary; font.pixelSize: Theme.fontL }
                     }
@@ -4568,6 +4574,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Record border (4 s)"); onClicked: App.devTestRecordBorder() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("KWin native record probe"); onClicked: App.devTestKWinRecord() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("X11 record grab"); onClicked: App.devTestX11Record() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Record targets"); onClicked: App.devTestRecordTargets() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Grab window"); onClicked: App.devTestX11WindowGrab() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Native hotkeys probe"); onClicked: App.devTestX11Hotkeys() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Test notification"); onClicked: App.devTestNotification() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Card preview (3 s)"); onClicked: App.devTestCardPreview() }

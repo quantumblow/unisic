@@ -64,7 +64,7 @@ jobs:
             libpipewire-0.3-dev \
             libtesseract-dev libleptonica-dev libzxing-dev \
             libinput-dev libudev-dev \
-            libx11-dev libxext-dev libxfixes-dev libxcb1-dev \
+            libx11-dev libxext-dev libxfixes-dev libxcomposite-dev libxcb1-dev \
             libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 \
             libwayland-dev wayland-protocols
 

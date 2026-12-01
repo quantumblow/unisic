@@ -11,8 +11,10 @@ command: unisic
 finish-args:
   - --share=ipc
   - --socket=wayland
-  # X11 session support (XShm capture, the XWayland record-border and
-  # notification helpers). Unisic is Wayland-first but runs on Xorg too.
+  # X11 session support (XShm monitor capture, XComposite window capture, the
+  # XWayland record-border and notification helpers). Unisic is Wayland-first
+  # but runs on Xorg too. The X11 development libraries, libXcomposite included,
+  # come from the org.kde.Sdk base, so no module below builds them.
   - --socket=fallback-x11
   # Hardware video encoding (VAAPI/NVENC) and GPU rendering of the overlay.
   - --device=dri

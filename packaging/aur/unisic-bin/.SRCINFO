@@ -32,6 +32,7 @@ pkgbase = unisic-bin
 	depends = libx11
 	depends = libxext
 	depends = libxfixes
+	depends = libxcomposite
 	depends = libxcb
 	optdepends = xdg-desktop-portal-kde: KDE portal backend for screenshots and screen recording
 	optdepends = xdg-desktop-portal-gtk: generic portal backend on non-KDE desktops
