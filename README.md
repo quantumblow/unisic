@@ -1,147 +1,266 @@
 <div align="center">
 
-<p>
-  <b>English</b> · <a href="README_CN.md">简体中文</a>
-</p>
+<a href="README_EN.md">English</a> · <b>简体中文</b>
 
-<img src="resources/icons/unisic.svg" width="160" height="160" alt="Unisic" />
+<img src="resources/icons/unisic.svg" width="128" height="128" alt="Unisic" />
 
-# Unisic
+# Unisic 中文增强分支
 
-### Most snipping tools stop at a screenshot.<br />Unisic is everything that should happen after.
+### 上游 Unisic 的社区 fork：完整中文界面、PaddleOCR、翻译，以及更强的录屏。
 
-Draw on the selection before the shot is taken · polish it in the editor · record the same region as a GIF or video · read the text out of the pixels · paste the link. On Wayland, silently, with zero telemetry.
+[![Fork of unisic/unisic](https://img.shields.io/badge/fork-unisic%2Funisic-433D8B?style=for-the-badge)](https://github.com/unisic/unisic)
+[![Latest release](https://img.shields.io/github/v/release/quantumblow/unisic?include_prereleases&style=for-the-badge&label=release&color=433D8B)](https://github.com/quantumblow/unisic/releases/latest)
+[![License: GPLv3](https://img.shields.io/badge/license-GPLv3-433D8B?style=for-the-badge)](LICENSE)
 
-**[unisic.app](https://unisic.app)** · **[Documentation](https://unisic.app/docs)** · **[Discord](https://discord.gg/U2Eyw6xQBz)**
-
-[![Download latest release](https://img.shields.io/badge/Download_Latest_Release-C8ACD6?style=for-the-badge&logo=linux&logoColor=17153B)](https://github.com/unisic/unisic/releases/latest)
-
-<p>
-  <img alt="Linux Wayland and X11" src="https://img.shields.io/badge/Linux-Wayland_%2B_X11-000?style=for-the-badge&color=433D8B">
-  <a href="https://github.com/unisic/unisic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/unisic/unisic?include_prereleases&style=for-the-badge&label=release&color=433D8B"></a>
-  <a href="https://github.com/unisic/unisic/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/unisic/unisic/total?style=for-the-badge&color=433D8B"></a>
-  <img alt="License" src="https://img.shields.io/badge/license-GPLv3-000?style=for-the-badge&color=433D8B">
-  <a href="https://discord.gg/U2Eyw6xQBz"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-000?style=for-the-badge&logo=discord&logoColor=C8ACD6&color=433D8B"></a>
-</p>
-
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/unisic)
-
-<br />
-
-<img src="docs/screenshots/editor.png" width="99%" alt="Unisic post-capture editor" />
-<img src="docs/screenshots/capture.png" width="49%" alt="Unisic capture page" />
-<img src="docs/screenshots/record.png" width="49%" alt="Unisic screen recording page" />
-<img src="docs/screenshots/history.png" width="49%" alt="Unisic history page" />
-<img src="docs/screenshots/edit.png" width="49%" alt="Unisic edit page" />
+**[下载最新版本](https://github.com/quantumblow/unisic/releases/latest)** · **[版本历史](#版本历史)** · **[上游仓库](https://github.com/unisic/unisic)** · **[English](README_EN.md)**
 
 </div>
 
-## Install in one line
+> **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
+
+> 当前最新发布：**v0.9.1**。`dev` 分支正在开发 **0.9.2**，该版本尚未发布。
+
+## 来源与致谢
+
+本仓库 fork 自 **[unisic/unisic](https://github.com/unisic/unisic)**，一个优秀的 Linux 截图与录屏工具。感谢原作者 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark)，感谢所有上游贡献者、翻译者和测试者。没有他们的工作，就没有这个分支。
+
+本仓库沿用上游的名称和图标，仅用于说明来源；项目名称、图标和原始代码的版权仍归上游作者所有。本分支的修改同样以 **GNU GPL v3** 发布。
+
+上游的 [文档](https://unisic.app/docs) 和 [网站](https://unisic.app) 描述官方版本。OCR、翻译、录屏增强和本分支的安装方式，以本 README 为准。
+
+## 这个分支为什么存在
+
+Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时支持 X11，提供 Windows 预览版，截图、标注、编辑、上传和录制都在一个应用里。这个 fork 不是为了另起炉灶，而是补上中文用户和重度录屏用户最需要的几块能力，同时尽量保持上游的架构、功能和更新节奏。本分支保留上游的全部功能，只在其上叠加改动。
+
+具体来说：
+
+- **让中文用户开箱即用。** 我们完成了完整的简体中文界面，并把这份翻译提交给官方仓库（[PR #144](https://github.com/unisic/unisic/pull/144)，已合入官方仓库，将随官方 0.8.10 发布）。本分支继续维护中文文案，包括 OCR、翻译、录屏源选择等新增界面。
+- **把 OCR 做成真正可用的功能。** 上游主要使用 Tesseract；本分支接入 PP-OCRv6 与 PP-OCRv5，内置 Tiny 模型，增加结果窗口、行框选择、二维码/条码识别，以及保存、复制、在编辑器中打开。
+- **让 OCR 结果可以直接翻译。** 支持任何 OpenAI 兼容接口，包括本地 Ollama；译文可以逐行覆盖回图片，支持流式输出、选中行翻译、单词翻译、连接测试和隐私提示。
+- **把录屏做得更可靠、更高效。** 增加屏幕和窗口源选择，完善 Auto 硬件编码器选择（实测 NVENC、QSV、AMF、Media Foundation、VAAPI 和软件编码器），增加 H.265、后台保存、保存进度，以及实验性的“录完即存”。
+- **在真实系统上验证。** 主要验证环境是 Ubuntu 24.04（AppImage，100%、125%、150% 缩放）和 Windows 11；同时保留 Wayland 与 X11 的完整路径。
+
+一句话：**上游提供通用能力，这个分支补充中文体验、OCR/翻译和录屏增强。**
+
+本分支保留上游的全部功能：全屏、显示器、区域、窗口和滚动截图，截图前标注，截图后编辑，历史记录，上传，以及 GIF 和视频录制。截图可保存为 PNG、JPG 或 WebP；录制可保存为 MP4（H.264/H.265）、WebM 或 GIF。
+
+<div align="center">
+<img src="docs/screenshots/editor.png" width="49%" alt="截图后编辑器" />
+<img src="docs/screenshots/record.png" width="49%" alt="录屏页面" />
+<br />
+<sub>界面截图来自上游版本；本分支的中文界面和新增功能以实际运行效果为准。</sub>
+</div>
+
+## 相对官方仓库的主要增强
+
+### 1. 完整简体中文
+
+- 简体中文是应用的第八种界面语言，覆盖主窗口、设置、首次启动、通知、编辑器、OCR 和录屏页面。
+- 目前提供英语、波兰语、西班牙语、意大利语、法语、俄语、德语和简体中文八种界面语言。
+- 跟随系统语言自动选择；`zh_CN` 桌面直接进入中文，`zh_TW`、`zh_HK` 等繁体环境暂时回退英文，因为目前只提供简体中文目录。
+- 中文 OCR 标签、Windows 中文安装向导、中文快捷键说明都已补齐。
+- 中文界面在 100%、125%、150% 缩放下检查过裁切和重叠。
+
+### 2. OCR（PaddleOCR）
+
+- **引擎**：PP-OCRv6 检测与识别，Tesseract 保留作为兜底，Auto 模式按语言和模型状态自动路由。
+- **模型**：Tiny（约 6 MB）直接内置在二进制里，安装后无需下载即可识别中文和拉丁文字；Small（约 31 MB）增加日文和更高准确率；Medium（约 139 MB）最准确。八个 PP-OCRv5 模型分别增加韩文、阿拉伯文、西里尔文、泰文、天城文、泰米尔文、泰卢固文和希腊文，每个约 8 到 13 MB。
+- **结果窗口**：保留原始截图，文字可选中、复制，行框可点击；支持缩放、平移、拖动分隔条、保存图片、复制图片、在编辑器中打开。保存和复制始终使用截图原始分辨率，而不是窗口里缩放后的视图。
+- **入口**：截图遮罩上的“复制文本”按钮、编辑器工具栏的 OCR 按钮、默认快捷键 `Meta+Shift+T`（Windows 为 `Win+Shift+O`），以及区域 OCR。
+- **二维码/条码**：OCR 流程会先扫描二维码和条码，结果在同一窗口中打开。
+- **本地运行**：模型和 ONNX Runtime 都在本机运行，不上传图片。AppImage、Flatpak 和 Windows 包自带 ONNX Runtime；deb、rpm、Arch 可以在设置中下载一次。
+
+### 3. 翻译
+
+- 兼容任何 OpenAI 风格的 `/chat/completions` 接口，包括 OpenAI、DeepSeek 和本地 Ollama。
+- 在设置中填写 Base URL、可选的 API Key、模型名称和目标语言；结果窗口里可以直接切换目标语言。
+- 译文可以逐行覆盖在图片上，颜色从对应行采样；文字过长会换行并缩小到行框内。服务没有逐行回答时，译文会留在文本面板，并明确说明。
+- 支持流式输出、只翻译选中行、选中单词或半行、取消请求、失败分块重试、保留已经成功的分块。
+- 第一次向非本地服务发送内容时，会说明目标主机并询问一次；API Key 保存在本地配置文件中，默认不写入设置导出文件。
+- 只有按下翻译按钮才会发送请求，不会在后台自动上传。
+
+### 4. 录屏
+
+- **录制源**：全屏、指定显示器、区域、单个窗口。窗口列表在 X11 上来自 EWMH，在 KDE Wayland 上来自 KWin，在 GNOME Wayland 上受系统限制时会明确说明。选择的显示器会按连接器名称记住。
+- **平台后端**：Wayland 使用 xdg-desktop-portal 与 KWin ScreenCast，X11 使用 XShm（显示器）和 XComposite（窗口），Windows 使用 DXGI 与 Windows Graphics Capture。
+- **格式**：MP4（H.264 或 H.265/HEVC）、WebM、GIF。
+- **硬件编码**：支持 NVIDIA NVENC、Intel QSV、AMD AMF、Windows Media Foundation、Linux VAAPI。Auto 模式会在当前录制上实际测速，只有硬件编码器明显更快时才使用，并把候选从 NVENC 扩展到 QSV、AMF 和 Media Foundation，避免“有硬件编码器但比软件还慢”的情况。WebM 在支持的 NVIDIA 显卡上可以使用 AV1 NVENC。
+- **H.265/HEVC**：MP4 可选 H.265，在硬件编码器上通常比 H.264 小约 30%；文件带 `hvc1` 标签以兼容 Apple 播放器；没有可用的 HEVC 编码器时自动回退 H.264 并给出提示。
+- **后台保存**：停止录制后立即返回，保存进入队列，可以马上开始下一次录制；录制胶囊显示编码进度和预计剩余时间。
+- **实验性“录完即存”**：在设置 > 录制 > 视频加速中开启后，录制过程中就用实时硬件编码器直接编码，停止时只需要收尾。该功能默认关闭，依赖显卡驱动；暂停过的录制会在结束时重编码一次，以剪掉暂停段。
+- **音频**：系统声音、麦克风；Windows 10 2004 及以上还支持单个应用的声音。
+- **稳定性**：源在启动后一直没有出帧会立即失败并说明原因；保存或录制进行中退出应用会被拒绝，避免丢失临时文件和半成品。
+
+### 5. 平台验证与稳定性
+
+- **Linux**：Wayland（KDE Plasma/KWin 原生路径，GNOME 和 wlroots 走 portal）与 X11 都保留完整功能。Ubuntu 24.04 使用 AppImage 验证了中文界面、语言切换、125% 与 150% 缩放，以及缺少 CJK 字体时的表现。Debian 13 使用 `.deb`，Fedora、Arch、Flatpak、Nix 各有对应包。
+- **Windows 11**：截图、区域截图、窗口截图、编辑器、剪贴板、OCR、翻译、托盘、全局快捷键、全屏/区域/单窗口录制、系统声音和安装器都已实际验证。窗口录制通过 Windows Graphics Capture，标题栏包含在画面里，其他窗口挡在前面时不会进入录制。
+- **X11 细节**：主屏下方的显示器在小数缩放下保留完整高度；单窗口录制包含窗口管理器绘制的标题栏。
+- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败。
+
+## 下载与安装
+
+> 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
+
+最新发布是 **v0.9.1**。文件名中的 `<version>` 替换为实际版本号。
+
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| Ubuntu 24.04 / 大多数 Linux | `Unisic-<version>-x86_64.AppImage` | 推荐，免安装，自带 OCR 运行时 |
+| Debian 13 | `unisic_<version>_amd64.deb` | 依赖 Qt 6.8；Ubuntu 24.04 请改用 AppImage |
+| Fedora | `unisic-<version>-1.fedora.x86_64.rpm` | 使用 `dnf install ./文件` 解析依赖 |
+| Arch Linux | `unisic-<version>-1-x86_64.pkg.tar.zst` | 使用 `pacman -U` 安装 |
+| Flatpak | `unisic-<version>-x86_64.flatpak` | 沙箱内自带运行库 |
+| 便携版 | `unisic-<version>-x86_64.tar.gz` | 解压后运行 |
+| Windows 10/11 | `unisic-<version>-windows-x64-experimental-setup.exe` 或 `Unisic-<version>-windows-x86_64-experimental.zip` | 实验性预览；安装器或解压后运行 `bin\unisic.exe` |
 
 ```sh
-curl -fsSL https://unisic.app/install.sh | bash
+# AppImage
+chmod +x Unisic-<version>-x86_64.AppImage
+./Unisic-<version>-x86_64.AppImage
+
+# Debian 13
+sudo apt install ./unisic_<version>_amd64.deb
+
+# Fedora
+sudo dnf install ./unisic-<version>-1.fedora.x86_64.rpm
+
+# Arch Linux
+sudo pacman -U ./unisic-<version>-1-x86_64.pkg.tar.zst
+
+# Flatpak
+flatpak install --user ./unisic-<version>-x86_64.flatpak
 ```
 
-An arrow-key menu opens. The recommended entry installs the self-updating AppImage in `~/.local` - no password, no build. The other installs your distro's package (`.deb`, Fedora `.rpm`, Arch `.pkg.tar.zst`, the openSUSE repo) and asks for your password. The same menu updates, uninstalls, installs an older version and toggles automatic updates. Every download is checked against the SHA-256 published with the release, and a mismatch is deleted instead of installed.
+Windows 安装器和 zip 都不需要管理员权限；安装器只为当前用户安装，并带开始菜单项和卸载器。
 
-To read the script before running it: `curl -fsSLO https://unisic.app/install.sh`, then `less install.sh && bash install.sh`.
+## 默认快捷键
 
-By hand: grab the **AppImage** or a native package from the **[latest release](https://github.com/unisic/unisic/releases/latest)**. Install downloaded packages with `sudo dnf install ./unisic-*.fedora.x86_64.rpm` or `sudo apt install ./unisic_*_amd64.deb` so dependencies get resolved. Windows 11 takes `unisic-<version>-windows-x64-experimental-setup.exe` or `Unisic-<version>-windows-x86_64-experimental.zip` from the same page (see Windows below). Repo snippets for Fedora COPR, Debian/Ubuntu, openSUSE, Arch and Nix: **[unisic.app → Download](https://unisic.app/#download)** or the [installation docs](https://unisic.app/docs/installation).
+Linux 默认使用 `Meta+Shift` 组合：
 
-## Press a hotkey, go
-
-| Keys | Description |
+| 快捷键 | 动作 |
 | --- | --- |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | Capture the full screen |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | Capture a region |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>3</kbd> | Capture the active window |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | Record a GIF (region) |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Record video (region) |
-| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | OCR - copy text out of a region |
-| <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | Stop recording (fixed emergency stop) |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd> | 全屏截图 |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>2</kbd> | 区域截图 |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>3</kbd> | 当前窗口截图 |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | 录制 GIF（区域） |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | 录制视频（区域） |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> | OCR 区域 |
+| <kbd>Meta</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd> | 复制上一次截图 |
+| <kbd>Ctrl</kbd> + <kbd>Esc</kbd> | 停止录制（固定应急键） |
 
-Every hotkey is rebindable in Settings → Hotkeys. The same actions run from the command line (`unisic --region | --fullscreen | --window | --scroll | --gif`, see `unisic --help`; bash and zsh complete the options on Tab), which is how a compositor keybind should call it. Docs: [full CLI](https://unisic.app/docs/configuration#command-line-interface), [file locations](https://unisic.app/docs/configuration#file-locations), [wlroots setup](https://unisic.app/docs/compositors).
+Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Print Screen 上：
 
-## What it does
-
-- **Capture** - full screen across monitors, one named monitor, an interactive region with live dimensions, the active window, or a scrolling capture of a page taller than the screen; optional delay and cursor.
-- **Annotate before the shot** - the selection overlay is already a canvas: arrows, shapes, text, blur and numbered steps, burned into the crop on <kbd>Enter</kbd>.
-- **Edit after it** - highlight, pixelate, eraser, magnifier, spotlight, callout, crop, cut out a strip, stickers (a mouse pointer, emoji or a picture from a file), rotate, flip, resize, remove the background (on your computer, with a model downloaded once from Settings), undo/redo and zoom, then print it.
-- **Record** - region, full screen or window to GIF, MP4 or WebM, with optional system and microphone audio.
-- **Read pixels** - OCR any region or scan a QR/barcode, and copy the result. The same OCR sits on the capture overlay's toolbar (Copy text) and in the editor's labelled OCR button, so you can read without taking a shot first. PP-OCRv6's Tiny model is included, so a fresh install reads Chinese and Latin-script text with PaddleOCR straight away; Small (31 MB) in Settings adds Japanese and better accuracy, and eight 8-13 MB PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. Tesseract stays built in for everything else. OCR runs on the bundled model on every channel, the Windows preview included; the ONNX Runtime it needs is bundled in the Flatpak, the AppImage, the portable tarball and the Windows zip and installer, and where the system has none it is downloaded once from Settings (11 MB). The result opens with the untouched screenshot beside selectable text, a Copy all button, and clickable line boxes; the picture itself can be saved, copied or opened in the editor at the capture's own resolution, with zoom, pan and a split that stays where you put it.
-- **Translate it** - the OCR result window translates the text with any OpenAI-compatible endpoint, including a local Ollama, and switches the target language without leaving the window. The result window, the overlay's Translate chip and the editor's Translate button all use the same path. The translation can cover the picture line by line, in the colour sampled from each line, or stay in the text pane when the service did not answer line by line; the original picture is untouched. The first request to a non-local service names the host and asks once.
-- **Share** - captures, any file or the clipboard to custom HTTP destinations, ShareX `.sxcu` import, FTP/SFTP, Amazon S3 and S3-compatible storage and built-in hosts, plus every new file in a watched folder; when a server fails, the next one on your list can take the file, the link auto-copies (the local file can go to the trash after it), a link can be shortened, and copied text turns into a QR code.
-- **Remember** - thumbnail history of every capture; deleting moves the file to the trash.
-- **Count** - screenshots per day in a small `unisic.stats` file; drop it on [unisic.app/stats](https://unisic.app/stats/) for an activity chart and a review of your year, drawn in your browser.
-- **Make it yours** - themes (one follows your system light/dark scheme and accent color) and an interface translated into English, Polish, Spanish, Italian, French, Russian, German and Simplified Chinese.
-
-Built for **Linux Wayland** on legitimate APIs only - xdg-desktop-portal, KWin ScreenShot2, PipeWire. KDE Plasma gets the fully silent native path; GNOME and wlroots desktops go through portals ([compositor support](https://unisic.app/docs/compositors)). No telemetry, no analytics, no account: the only request Unisic makes on its own is a release check against GitHub ([details](https://unisic.app/docs/introduction#privacy)).
-
-<details>
-<summary><b>X11 also works (best-effort second target)</b></summary>
-
-<br />
-
-Screenshots, the overlay, the editor, OCR, history and uploads work the same as on Wayland. Recording grabs frames from the X server itself: a monitor through XShm and a single **window** through XComposite, so both work even on desktops with no portal backend, and a window recording includes the window's own title bar. The Record page lists the monitors and the open windows there, so no system dialog gets in the way. Global hotkeys use `XGrabKey` where KGlobalAccel is absent.
-
-Fractional scaling is handled in native pixels: at 125%, 150% and other ratios, with one monitor or several, full-screen, one-monitor and region captures (including the region overlay) keep the whole screen, and large-text setups follow the same path. Some fractional ratios can round a monitor edge by one pixel.
-
-Daily use happens on Wayland, so X11 was verified by walking through the features once, on one desktop. If something breaks, [file an issue](https://github.com/unisic/unisic/issues) with your desktop and window manager.
-
-</details>
-
-<details>
-<summary><b>Windows (experimental)</b></summary>
-
-<br />
-
-The Windows port is written entirely by AI. The author will not touch the code it takes to port Unisic to a system this poorly thought out, so everything Windows-specific, from the capture and recording paths to the installer and the CI that tests it, was written by an AI model and checked by running it, not written by hand.
-
-Screenshots (full screen, region, active window), the overlay, the editor, saving (GIF included, through the ffmpeg the build carries), the clipboard, OCR, the tray and global hotkeys work on Windows 11, and so does recording a GIF or video of the full screen or a region, with system sound, a microphone and (Windows 10 version 2004 or later) single applications' sound, plus the scrolling capture. OCR there is the same PaddleOCR as on Linux: Tiny is included, so Chinese and Latin text read out of the box, and Settings > General > Text recognition picks the engine and downloads Small, Medium and the PP-OCRv5 models. Recording a single window works there too: the Window button lists the open windows with their title, application and icon, and records the chosen one through Windows Graphics Capture with its title bar. Another window in front is not part of the recording; a minimized window holds its last frame and says so, and closing it ends the recording with the file kept. This needs Windows 10 version 1903 or later, and the editor still has no "Remove background" there. From 0.8.8 on, every [release](https://github.com/unisic/unisic/releases) carries two Windows files, both marked experimental because the port is a preview, checked by hand on Windows 11 rather than used every day like the Linux build: `unisic-<version>-windows-x64-experimental-setup.exe`, a setup wizard that installs Unisic for your user only, in the same eight languages as the app, with a Start menu entry and an uninstaller, and `Unisic-<version>-windows-x86_64-experimental.zip`, the same files to unpack anywhere and run as `bin\unisic.exe`. Neither needs administrator rights. Both update themselves: a newer release's zip is downloaded, checked against its sha256 and unpacked under `%APPDATA%\Unisic\unisic\updates`, and the installed or unpacked `unisic.exe` starts that copy from then on, so keep an unpacked folder where it is. To build it yourself, use MSYS2 ([build notes](AGENTS.md#3-build-run-and-dependencies)).
-
-Windows keeps <kbd>Win</kbd> + <kbd>Shift</kbd> with digits and most letters for itself, so the default hotkeys there sit on Print Screen:
-
-| Keys | Description |
+| 快捷键 | 动作 |
 | --- | --- |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Print</kbd> | Capture the full screen |
-| <kbd>Print</kbd> or <kbd>Ctrl</kbd> + <kbd>Print</kbd> | Capture a region |
-| <kbd>Alt</kbd> + <kbd>Print</kbd> | Capture the active window |
-| <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | Record a GIF (region) |
-| <kbd>Shift</kbd> + <kbd>Print</kbd> | Record video (region) |
-| <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> | OCR - copy text out of a region |
-| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> | Stop recording (fixed emergency stop; <kbd>Ctrl</kbd> + <kbd>Esc</kbd> is the Start menu) |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Print</kbd> | 全屏截图 |
+| <kbd>Print</kbd> 或 <kbd>Ctrl</kbd> + <kbd>Print</kbd> | 区域截图 |
+| <kbd>Alt</kbd> + <kbd>Print</kbd> | 当前窗口截图 |
+| <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> | 录制 GIF（区域） |
+| <kbd>Shift</kbd> + <kbd>Print</kbd> | 录制视频（区域） |
+| <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd> | OCR 区域 |
+| <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>L</kbd> | 复制上一次截图 |
+| <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> | 停止录制（固定应急键） |
 
-A bare <kbd>Print</kbd> opens the Snipping Tool until you turn off Settings → Accessibility → Keyboard → "Use the Print screen key to open screen capture"; <kbd>Ctrl</kbd> + <kbd>Print</kbd> works either way.
+除固定的应急停止键外，所有快捷键都可以在 **设置 > 快捷键** 中重新绑定。命令行参数和上游一致，例如 `unisic --region`、`--fullscreen`、`--window`、`--scroll`、`--gif`，见 `unisic --help`。
 
-</details>
+## 版本历史
 
-<details>
-<summary><b>Build from source</b></summary>
+### 0.9.2（开发中，`dev` 分支，尚未发布）
 
-<br />
+重点是把“录完之后等编码”这件事做得更高效。
 
-Needs **Qt 6.5+** (with QtWayland, the GUI private headers and Linguist tools), CMake, Ninja, PipeWire, Tesseract + Leptonica, zxing-cpp, LayerShellQt, KF6GuiAddons, libinput, plasma-wayland-protocols and the X11 development packages.
+- **硬件编码器实测选择**：Auto 不再只看“有没有硬件编码器”，而是在当前这段录制上实测 NVENC、QSV、AMF、Media Foundation 和软件编码器的速度，只有硬件明显更快时才使用；手动选择保持不变。
+- **H.265/HEVC**：MP4 新增编码格式选择，默认关闭。H.265 在硬件编码器上通常小约 30%，文件带 `hvc1` 标签；没有可用 HEVC 编码器时回退 H.264 并说明原因。
+- **后台保存**：停止录制后立即返回，保存进入队列；可以马上开始下一次录制，录制胶囊显示编码进度和预计剩余时间。
+- **实验性“录完即存”**：设置 > 录制 > 视频加速，开启后在录制过程中用实时硬件编码器编码，停止时只需收尾。默认关闭，依赖显卡驱动；暂停过的录制会重编码一次。
+- **退出保护**：保存或录制进行中，托盘退出会被拒绝，不再丢失临时文件和半成品。
+- **Windows 冷启动修复**：首次运行时 ffmpeg 编码器探测不再失败。
+
+相关 commit：[`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e)（测速编码器、HEVC、后台保存）、[`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982)（Windows 冷启动编码器探测）。对比：[`v0.9.1...dev`](https://github.com/quantumblow/unisic/compare/v0.9.1...dev)。
+
+### 0.9.1（2026-12-01）
+
+重点是录屏源选择和 Windows 预览版补齐。
+
+- **选择要录制的屏幕**：屏幕按钮变成拆分按钮，列出每个显示器的分辨率和缩放比例，主屏优先并标记；选择按连接器名称记住，重启后仍然有效。
+- **选择要录制的窗口**：X11 从 EWMH 读取窗口列表并通过 XComposite 直接录制，包含窗口管理器绘制的标题栏；KDE Wayland 从 KWin 获取窗口；GNOME Wayland 无法列出其他窗口时会明确提示，而不是猜测。
+- **统一录制目标**：倒计时、录制边框、托盘菜单、全局快捷键和录制页面使用同一个解析后的目标，快捷键不会再录到另一块屏幕。
+- **Windows 单窗口录制**：窗口按钮列出标题、应用和图标，通过 Windows Graphics Capture 录制可见画面；其他窗口挡在前面时不会进入录制，最小化时保持最后一帧并提示，关闭窗口会结束录制并保留文件。
+- **Windows 中文化与 OCR**：安装向导支持简体中文；Windows 包内置 PaddleOCR Tiny 模型和 ONNX Runtime，中文 OCR 与翻译开箱可用。
+- **修复**：Windows 录制的 ffmpeg `-thread_queue_size` 兼容问题（`-22`）、PaddleOCR 的 abseil DLL 加载、主屏下方显示器在小数缩放下的录制高度、源一直没有出帧时的空文件问题。
+
+相关 commit：[`2d7a920`](https://github.com/quantumblow/unisic/commit/2d7a920)（统一录制目标）、[`690462f`](https://github.com/quantumblow/unisic/commit/690462f)（屏幕列表）、[`633f99e`](https://github.com/quantumblow/unisic/commit/633f99e)（X11 单窗口）、[`c43c79b`](https://github.com/quantumblow/unisic/commit/c43c79b)（Windows 单窗口）、[`c51e31d`](https://github.com/quantumblow/unisic/commit/c51e31d)（Windows 中文与 OCR）、[`a56314b`](https://github.com/quantumblow/unisic/commit/a56314b)（Windows ffmpeg 修复）、[`ad89ba7`](https://github.com/quantumblow/unisic/commit/ad89ba7)（X11 副屏高度）。发布准备：[`2dc851a`](https://github.com/quantumblow/unisic/commit/2dc851a)。版本标签：[`v0.9.1`](https://github.com/quantumblow/unisic/releases/tag/v0.9.1)。
+
+### 0.9.0（2026-11-30）
+
+本分支的第一个正式版本，主题是中文、OCR 和翻译。
+
+- **简体中文界面**：作为第八种语言加入，覆盖全部界面字符串，支持系统语言检测和运行时切换。
+- **PP-OCRv6 引擎**：接入 PaddleOCR，Tesseract 保留兜底；Tiny 模型内置，Small 和 Medium 可下载。
+- **PP-OCRv5 多文字模型**：韩文、阿拉伯文、西里尔文、泰文、天城文、泰米尔文、泰卢固文和希腊文。
+- **OCR 结果窗口**：原始截图与可选文字并排，行框联动，支持复制、保存、复制图片、在编辑器中打开、缩放和平移。
+- **翻译**：OpenAI 兼容接口、本地 Ollama、逐行覆盖回图片、流式输出、选中行和单词翻译、连接测试、隐私提示、导出时排除密钥。
+- **截图入口**：截图遮罩上的“复制文本”和“翻译”按钮，编辑器里的 OCR 和翻译按钮。
+- **打包**：AppImage、便携包和 Windows 包自带 ONNX Runtime；模型下载支持断点续传和 SHA-256 校验。
+
+相关 commit：[`ce27784`](https://github.com/quantumblow/unisic/commit/ce27784)（简体中文界面）、[`6c5abd0`](https://github.com/quantumblow/unisic/commit/6c5abd0)（PP-OCRv6 与结果窗口）、[`b691427`](https://github.com/quantumblow/unisic/commit/b691427)（内置 Tiny 模型）、[`37f1d2e`](https://github.com/quantumblow/unisic/commit/37f1d2e)（PP-OCRv5 多文字模型）、[`b7a2081`](https://github.com/quantumblow/unisic/commit/b7a2081)（结果窗口编辑能力）、[`0622a7e`](https://github.com/quantumblow/unisic/commit/0622a7e)（译文覆盖到图片）、[`47e6c76`](https://github.com/quantumblow/unisic/commit/47e6c76)（流式翻译）、[`cf93fa9`](https://github.com/quantumblow/unisic/commit/cf93fa9)（选中行与单词翻译）、[`ce3a786`](https://github.com/quantumblow/unisic/commit/ce3a786)（连接测试、隐私提示、密钥导出）、[`ea1bbf8`](https://github.com/quantumblow/unisic/commit/ea1bbf8)（截图与编辑器入口）。版本提交：[`ff061d3`](https://github.com/quantumblow/unisic/commit/ff061d3)。版本标签：[`v0.9.0`](https://github.com/quantumblow/unisic/releases/tag/v0.9.0)。
+
+### 上游基线
+
+本仓库从官方 0.8.9 系列分叉，基线 commit 为 `82d70b8`。将随上游 0.8.10 发布的简体中文支持由本仓库通过 [PR #144](https://github.com/unisic/unisic/pull/144) 提交并合入。0.8.9 及更早版本的功能属于上游，这里不再重复列出。
+
+## 从源码构建
+
+需要 **Qt 6.5+**（含 QtWayland、GUI 私有头文件和 Linguist 工具）、CMake、Ninja、PipeWire、Tesseract + Leptonica、zxing-cpp、LayerShellQt、KF6GuiAddons、libinput、plasma-wayland-protocols 和 X11 开发包。`external/unisic-kit` 是 git submodule，必须一起初始化。
 
 ```sh
+git clone --recurse-submodules https://github.com/quantumblow/unisic.git
+cd unisic
 cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build build && ./build/unisic
+cmake --build build
+./build/unisic
 ```
 
-Every dependency is required: configure stops and names the missing package instead of building a Unisic with a feature quietly absent. The one exception is background removal: ONNX Runtime is loaded only when it is used, bundled in the Flatpak, the AppImage and the portable tarball, and elsewhere comes from your distribution or a download in Settings. Dev-package lines for Fedora, Debian/Ubuntu and Arch are in [CONTRIBUTING.md](CONTRIBUTING.md#building).
+如果已经克隆但没初始化 submodule：
 
-</details>
+```sh
+git submodule update --init --recursive
+```
 
-## Contributing
+所有依赖都是必需的：配置阶段会停下并指出缺少的包，而不是静默构建一个功能缺失的版本。唯一的例外是背景移除使用的 ONNX Runtime，它在运行时按需加载。Fedora、Debian/Ubuntu、Arch 的开发包列表见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-Issues and pull requests welcome. For a bug, [file an issue](https://github.com/unisic/unisic/issues) with your desktop, compositor, GPU and logs. [CONTRIBUTING.md](CONTRIBUTING.md) has the project layout. Unisic is developed with agentic AI assistance ([AGENTS.md](AGENTS.md)); every generated change is read line by line and reviewed by the maintainer before it lands.
+运行测试：
 
-Licensed **GNU GPL v3** - see [LICENSE](LICENSE) and [what that means](https://unisic.app/docs/introduction#license). Built by [@DeBondor](https://github.com/DeBondor) & [@D3anDark](https://github.com/D3anDark), inspired by [ShareX](https://getsharex.com/) and [Spectacle](https://apps.kde.org/spectacle/).
+```sh
+ctest --test-dir build
+```
+
+## 已知限制
+
+- **0.9.2 尚未发布。** 上面的后台保存、H.265、实测编码器和“录完即存”目前在 `dev` 分支；想提前体验请从 `dev` 构建，或等待正式 Release。
+- **Windows 仍是实验性预览。** 主要路径已在 Windows 11 上手工验证，但没有像 Linux 版本那样日常使用；Windows 预览版不提供“移除背景”。单窗口录制需要 Windows 10 1903 或更高版本。
+- **Ubuntu 24.04 请使用 AppImage。** `.deb` 面向 Debian 13 / Qt 6.8 构建，和 Ubuntu 24.04 的 Qt 6.4 私有 ABI 不兼容。
+- **原生包的“Install now”仍使用上游安装脚本。** 应用内更新检查已指向本仓库 Releases，AppImage 和 Windows 包会从本仓库更新；deb、rpm、Arch 的原生包更新仍会调用上游 `install.sh`，升级这类安装时请从 [本仓库 Releases](https://github.com/quantumblow/unisic/releases) 手动下载。
+- **OCR 模型和翻译服务需要一次性配置。** Tiny 模型已内置，Small、Medium 和 PP-OCRv5 模型需要联网下载一次；翻译需要一个可访问的 OpenAI 兼容端点。
+
+## 参与贡献
+
+欢迎在本仓库提交 issue 和 pull request。提交前请先确认问题是否也存在于上游：通用问题请到 [unisic/unisic](https://github.com/unisic/unisic/issues) 反馈，本分支特有的问题（中文、OCR、翻译、录屏增强）请在这里反馈。
+
+提交代码前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [AGENTS.md](AGENTS.md)，并保持与上游架构一致。所有用户可见的字符串都需要同时更新八种语言目录；所有用户可见的改动都需要更新 `resources/CHANGELOG.md`。
+
+## 致谢与许可
+
+- 感谢 [unisic/unisic](https://github.com/unisic/unisic) 的作者 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark)，以及所有上游贡献者。
+- 感谢 PaddleOCR、ONNX Runtime、Tesseract、Leptonica、zxing-cpp、ffmpeg、Qt、KDE、PipeWire 等开源项目。
+- 感谢所有提交 issue、测试中文界面和帮助验证 Windows 录制的用户。
+
+本仓库以 **GNU GPL v3** 发布，见 [LICENSE](LICENSE)。上游代码的版权归其原作者所有。
 
 <div align="center">
 <br />
-
-<img src="docs/uni.png" width="230" alt="Uni, the Unisic mascot - a purple cat-girl sitting on a window" />
-
-*Uni approves this capture.*
-
+<img src="docs/uni.png" width="160" alt="Uni，Unisic 的吉祥物" />
+<br />
+<sub>Uni 认可这次截图。</sub>
 </div>
