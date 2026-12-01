@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.2" date="2026-12-01">
+      <description>
+        <p>Saving a recording no longer keeps you waiting: H.265 for MP4, background saves with progress and an estimate, and an experimental encode-while-recording mode. Auto now measures the hardware encoders on the recording being saved and only keeps one when it is faster, Windows no longer loses its hardware encoders on the first launch, and the in-app update check moves to this fork's releases. The release notes now speak Chinese as well as English and Polish.</p>
+      </description>
+    </release>
     <release version="0.9.1" date="2026-12-01">
       <description>
         <p>The Screen and Window buttons now choose the exact source to record, on X11, KDE Plasma and Windows. Windows gains single-window recording through Windows Graphics Capture: the window's title bar is part of the file and another window in front is not; a minimized window holds its last frame and closing it keeps the recording. Windows recording works again after the ffmpeg 9 queue-option fix, PaddleOCR runs there from the bundled Tiny model, and the Windows setup wizard speaks Simplified Chinese. On X11 fractional scaling, a monitor below the primary screen keeps its whole height, and recording no longer leaves an empty file when a source never produces a frame.</p>

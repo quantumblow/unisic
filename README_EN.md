@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.1**. **0.9.2** is on `dev` and `main`, but it is not released yet.
+> Latest release: **v0.9.2** (2026-12-01).
 
 ## Origin and thanks
 
@@ -103,7 +103,7 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 
 > Download only from **[this fork's Releases](https://github.com/quantumblow/unisic/releases)**. The official `install.sh` installs the upstream build, without this fork's OCR, translation, or recording enhancements.
 
-The latest release is **v0.9.1**. Replace `<version>` in the file names with the actual version.
+The latest release is **v0.9.2**. Replace `<version>` in the file names with the actual version.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotk
 
 ## Version history
 
-### 0.9.2 (in development, not released)
+### 0.9.2 (2026-12-01)
 
 The focus is making the wait after recording shorter and the save more efficient.
 
@@ -176,10 +176,11 @@ The focus is making the wait after recording shorter and the save more efficient
 - **Background saving:** Stop returns immediately and the save joins a queue. The next recording can start at once, and the recording pill shows encoding progress and an estimated time left.
 - **Experimental "encode while recording":** Settings > Recording > Video acceleration uses a realtime hardware encoder during the recording, so Stop only finishes the file. It is off by default and depends on the graphics driver. A recording that was paused is re-encoded once at the end.
 - **Quit protection:** Quitting from the tray while recording or saving is refused, so temp files and half-written movies are kept.
+- **Updates come from this fork:** the in-app update check and the release-history link now use this fork's Releases; 0.9.1 and older need one manual install of 0.9.2.
 - **Release notes in three languages:** the version-label sheet offers Chinese, English, and Polish, Chinese first; 0.9.0 is a summary and 0.9.1 and later are full translations.
 - **Windows cold start:** The first ffmpeg encoder probe no longer fails.
 
-Related commits: [`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e) (measured encoders, HEVC, background saves), [`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982) (Windows cold-start encoder probe). Compare: [`v0.9.1...dev`](https://github.com/quantumblow/unisic/compare/v0.9.1...dev).
+Related commits: [`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e) (measured encoders, HEVC, background saves), [`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982) (Windows cold-start encoder probe), [`9f2061a`](https://github.com/quantumblow/unisic/commit/9f2061a) (fork release feed), [`5b110d2`](https://github.com/quantumblow/unisic/commit/5b110d2) (three-language release notes). Compare: [`v0.9.1...v0.9.2`](https://github.com/quantumblow/unisic/compare/v0.9.1...v0.9.2). Tag: [`v0.9.2`](https://github.com/quantumblow/unisic/releases/tag/v0.9.2).
 
 ### 0.9.1 (2026-12-01)
 
@@ -240,7 +241,6 @@ ctest --test-dir build
 
 ## Known limitations
 
-- **0.9.2 is not released yet.** Background saving, H.265, measured encoders, and "encode while recording" currently live on `dev` and `main`. Build either branch to try them early, or wait for a release.
 - **Windows is still an experimental preview.** The main paths were checked by hand on Windows 11 but are not daily-driven like the Linux build, and the Windows preview does not offer background removal. Single-window recording needs Windows 10 version 1903 or later.
 - **Ubuntu 24.04 should use the AppImage.** The `.deb` is built for Debian 13 / Qt 6.8 and is not compatible with Ubuntu 24.04's Qt 6.4 private ABI.
 - **0.9.1 and older still check upstream for updates.** Install 0.9.2 by hand once; from 0.9.2 on, later versions update in place.
