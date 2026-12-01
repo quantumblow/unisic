@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.1**. The `dev` branch is working on **0.9.2**, which is not released yet.
+> Latest release: **v0.9.1**. **0.9.2** is on `dev` and `main`, but it is not released yet.
 
 ## Origin and thanks
 
@@ -166,7 +166,7 @@ Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotk
 
 ## Version history
 
-### 0.9.2 (in development, `dev` branch, not released)
+### 0.9.2 (in development, not released)
 
 The focus is making the wait after recording shorter and the save more efficient.
 
@@ -238,7 +238,7 @@ ctest --test-dir build
 
 ## Known limitations
 
-- **0.9.2 is not released yet.** Background saving, H.265, measured encoders, and "encode while recording" currently live on the `dev` branch. Build `dev` to try them early, or wait for a release.
+- **0.9.2 is not released yet.** Background saving, H.265, measured encoders, and "encode while recording" currently live on `dev` and `main`. Build either branch to try them early, or wait for a release.
 - **Windows is still an experimental preview.** The main paths were checked by hand on Windows 11 but are not daily-driven like the Linux build, and the Windows preview does not offer background removal. Single-window recording needs Windows 10 version 1903 or later.
 - **Ubuntu 24.04 should use the AppImage.** The `.deb` is built for Debian 13 / Qt 6.8 and is not compatible with Ubuntu 24.04's Qt 6.4 private ABI.
 - **The native package "Install now" still uses the upstream installer.** The in-app check now points at this fork's Releases, and AppImage and Windows builds update from it; deb, rpm, and Arch package installs still call the upstream `install.sh`, so update those by hand from [this fork's Releases](https://github.com/quantumblow/unisic/releases).
