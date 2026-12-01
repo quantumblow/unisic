@@ -15,8 +15,10 @@
 
 set(_unisic_linux_only
     src/capture/KWinScreenShot2.cpp
+    src/capture/WindowsWindowList.cpp
     src/hotkeys/PrintKeyRelay.cpp
     src/record/AudioCapture.cpp
+    src/record/WindowsWindowGrabber.cpp
     src/record/ClickCapture.cpp
     src/record/KeyCapture.cpp
     src/record/InputPermission.cpp
@@ -31,8 +33,10 @@ set_source_files_properties(${_unisic_linux_only} PROPERTIES HEADER_FILE_ONLY ON
 
 target_sources(unisic PRIVATE
     src/capture/KWinScreenShot2_win.cpp
+    src/capture/WindowsWindowList_win.cpp
     src/hotkeys/PrintKeyRelay_win.cpp
     src/record/AudioCapture_win.cpp
+    src/record/WindowsWindowGrabber_win.cpp
     src/record/ClickCapture_win.cpp
     src/record/KeyCapture_win.cpp
     src/record/InputPermission_win.cpp
@@ -66,12 +70,17 @@ endif()
 # qtbase, so the same Qt install always has it.
 find_package(Qt6 REQUIRED COMPONENTS PrintSupport)
 
-# gdi32: BitBlt capture. dwmapi: window frame bounds. shcore: per-monitor DPI.
+# gdi32: BitBlt capture and the cursor bitmap. dwmapi: window frame bounds.
+# shcore: per-monitor DPI. d3d11/dxgi: the Windows Graphics Capture window
+# source. windowsapp/runtimeobject: the WinRT activation and C++/WinRT support
+# for that source. oleaut32: the BSTR helpers C++/WinRT's error type uses.
 # winmm: PlaySoundW for the capture cues. ole32: COM for the WASAPI audio
 # capture. advapi32: the security descriptor of its pipe, and the HKCU Run key
 # behind autostart. mmdevapi: ActivateAudioInterfaceAsync (application audio).
 # version: an application's display name from its version resource.
-target_link_libraries(unisic PRIVATE gdi32 user32 dwmapi shcore winmm ole32 advapi32 mmdevapi
+target_link_libraries(unisic PRIVATE gdi32 user32 dwmapi shcore d3d11 dxgi
+                      windowsapp runtimeobject oleaut32
+                      winmm ole32 advapi32 mmdevapi
                       version LibArchive::LibArchive Qt6::PrintSupport)
 # NOMINMAX keeps <windows.h> from defining min/max over std:: and Qt's.
 # WIN32_LEAN_AND_MEAN keeps it from pulling in ole2.h, whose `interface` macro

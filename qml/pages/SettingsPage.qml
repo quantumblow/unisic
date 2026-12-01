@@ -4465,7 +4465,7 @@ Item {
                     SettingRow {
                         label: qsTr("Direct screen capture")
                         help: qsTr("Whether recording can grab frames straight from the screen, without the ScreenCast portal.")
-                        helpDetail: qsTr("On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. Recording a single window still needs the portal's window picker and stays unavailable there.")
+                        helpDetail: qsTr("On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. A single window is captured locally on X11 and Windows; Wayland still uses the compositor or portal picker.")
                         Text { text: App.capX11Capture ? "✓" : "-"
                                color: App.capX11Capture ? Theme.accent : Theme.textTertiary; font.pixelSize: Theme.fontL }
                     }

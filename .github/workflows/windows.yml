@@ -69,7 +69,7 @@ jobs:
           pacboy: >-
             cmake:p ninja:p gcc:p pkgconf:p
             qt6-base:p qt6-declarative:p qt6-svg:p qt6-imageformats:p
-            qt6-tools:p qt6-translations:p
+            qt6-tools:p qt6-translations:p cppwinrt:p
             tesseract-ocr:p tesseract-data-eng:p tesseract-data-pol:p
             leptonica:p zxing-cpp:p ffmpeg:p libarchive:p onnxruntime:p
 
@@ -165,6 +165,16 @@ jobs:
           if (-not $rec.WaitForExit(90000)) { $rec.Kill(); throw 'record smoke did not exit within 90 s' }
           if ($rec.ExitCode -ne 0) { throw "record smoke failed with $($rec.ExitCode)" }
           'record smoke: GIF produced'
+
+          # Windows single-window recording: the app opens Notepad (a real
+          # external window with a system title bar), records two seconds of it
+          # through WGC, and exits 0 only when the GIF is non-empty and its
+          # height is larger than the client area. That is the title-bar
+          # assertion, not just "a file appeared".
+          $win = Start-Process -FilePath (Join-Path $dir 'bin\unisic.exe') -ArgumentList '--record-window-smoke' -PassThru
+          if (-not $win.WaitForExit(90000)) { $win.Kill(); throw 'window record smoke did not exit within 90 s' }
+          if ($win.ExitCode -ne 0) { throw "window record smoke failed with $($win.ExitCode)" }
+          'window record smoke: GIF with title bar produced'
 
       # The per-user setup wizard around the same folder. pwsh, not msys2: MSYS2
       # would rewrite iscc's /D switches as paths. The runner image ships Inno

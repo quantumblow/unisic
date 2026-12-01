@@ -9,11 +9,12 @@ import Unisic.Kit
 // Screens: every monitor, primary first, a checkmark on the one a plain start
 // would use, picked by connector name so the choice survives a restart.
 //
-// Windows: X11 enumerates through EWMH, KWin through its scripting API, and
-// GNOME Wayland cannot enumerate at all - there the list is only
-// "Choose window...", which opens the system dialog. That is the protocol, not
-// a missing feature: adding an app-side guess in front of it would be exactly
-// the duplicate picker docs/dev/pipelines.md rules out.
+// Window sources: X11 enumerates through EWMH, KWin through its scripting API,
+// Windows through EnumWindows, and GNOME Wayland cannot enumerate at all -
+// there the list is only "Choose window...", which opens the system dialog.
+// That is the protocol, not a missing feature: adding an app-side guess in
+// front of it would be exactly the duplicate picker docs/dev/pipelines.md
+// rules out.
 USplitMenuButton {
     id: root
 
@@ -133,6 +134,7 @@ USplitMenuButton {
                     hint: (w.application !== "" ? w.application + "   " : "")
                           + w.width + "x" + w.height,
                     iconName: "window",
+                    iconSource: w.iconSource || "",
                     checked: App.recordWindowId !== "" && w.id === App.recordWindowId,
                     trigger: (function(id, name) {
                         return function() { App.startVideoWindowOn(id, name) }

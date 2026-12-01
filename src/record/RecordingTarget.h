@@ -25,8 +25,9 @@ struct RecordingTarget {
     QPointer<QScreen> screen;
     // Region only, in SCREEN-LOCAL PHYSICAL pixels (the overlay's own space).
     QRect region;
-    // Window only. X11 window id in hex ("0x3600007") or a KWin window uuid -
-    // both are session-scoped, never persisted as a long-term identity.
+    // Window only. An X11 window id in hex ("0x3600007"), a KWin window uuid,
+    // or a Windows id ("win:0x..."). All are session-scoped, never persisted
+    // as a long-term identity.
     QString windowId;
     // Window only, for display and for re-matching after a restart. Not an
     // identity: the same title can belong to a different window tomorrow.

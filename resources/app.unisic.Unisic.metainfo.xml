@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.1" date="2026-12-01">
+      <description>
+        <p>The Screen and Window buttons now choose the exact source to record, on X11, KDE Plasma and Windows. Windows gains single-window recording through Windows Graphics Capture: the window's title bar is part of the file and another window in front is not; a minimized window holds its last frame and closing it keeps the recording. Windows recording works again after the ffmpeg 9 queue-option fix, PaddleOCR runs there from the bundled Tiny model, and the Windows setup wizard speaks Simplified Chinese. On X11 fractional scaling, a monitor below the primary screen keeps its whole height, and recording no longer leaves an empty file when a source never produces a frame.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-11-30">
       <description>
         <p>OCR becomes a first-class part of Unisic: PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text, and it can translate the text with any OpenAI-compatible service, including a local Ollama, and lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, screenshots, single-monitor captures and the region overlay keep the full screen instead of losing its bottom strip. The release also brings background removal, the document-style OCR result window, editor tools, sharing and upload improvements listed below.</p>

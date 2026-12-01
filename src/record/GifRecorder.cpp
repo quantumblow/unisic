@@ -16,7 +16,9 @@
 #include "media/FfmpegUtil.h"
 #include "record/X11ShmGrabber.h"
 #include "record/X11WindowGrabber.h"
+#include "record/WindowsWindowGrabber.h"
 #include "capture/X11WindowList.h"
+#include "capture/WindowsWindowList.h"
 #include "record/PwDump.h"
 #include "capture/KWinScreencasting.h"
 #include <QCursor>
@@ -232,13 +234,16 @@ void GifRecorder::start(Output output, const RecordingTarget &target, bool holdF
     m_nativeStream = false;
     m_screenTokenVerified = false;
 
-    // BOTH grabbers are compiled in; which one runs is a per-SESSION choice, not
-    // a build one. X11 session: no portal path is needed at all - a monitor is
-    // grabbed with XShm, a single window through XComposite (its top-level frame,
-    // title bar included). Windows has no portal either and grabs screens the
-    // same way (DXGI, X11ShmGrabber_win.cpp), but it offers no single-window
-    // source, so a Window target there falls through to the portal, which the UI
-    // already refuses to reach.
+    // Every grabber is compiled in; which one runs is a per-SESSION choice, not
+    // a build one. Windows: a single window is grabbed through Windows Graphics
+    // Capture (title bar included, other windows excluded); a monitor is grabbed
+    // with DXGI (X11ShmGrabber_win.cpp). X11: a monitor with XShm, a single
+    // window through XComposite (its top-level frame, title bar included).
+    if (m_source == RecordSource::Window && !m_windowId.isEmpty()
+        && WindowsWindowGrabber::isAvailable()) {
+        openWindowsWindowSession();
+        return;
+    }
     if (m_source == RecordSource::Window && !m_windowId.isEmpty()
         && X11WindowGrabber::isAvailable()) {
         openX11WindowSession();
@@ -723,6 +728,44 @@ void GifRecorder::attachStream(int fd, uint nodeId)
                                                     : m_settings->videoFps(), 60);
     if (!pw->start(fd, nodeId, targetFps, m_cursorOverlayActive))
         fail(tr("Failed to connect to the PipeWire stream"));
+}
+
+void GifRecorder::openWindowsWindowSession()
+{
+    qInfo() << "GifRecorder: Windows window capture" << m_windowId;
+    bool ok = false;
+    const quintptr id = WindowsWindowList::idFromString(m_windowId, &ok);
+    if (!ok || id == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    const WindowsWindowInfo info = WindowsWindowList::window(id);
+    if (info.window == 0) {
+        fail(tr("That window is no longer open"));
+        return;
+    }
+    // The countdown disc follows the window's monitor. The frame is already in
+    // physical screen coordinates, the same space X11ShmGrabber::screenRect
+    // reports (DXGI on Windows).
+    for (QScreen *candidate : QGuiApplication::screens()) {
+        if (X11ShmGrabber::screenRect(candidate).contains(info.frameGeometry.center())) {
+            m_targetScreen = candidate;
+            break;
+        }
+    }
+    // WGC does not embed the pointer; sampling GetCursorInfo keeps the existing
+    // halo/ripple overlay working instead of drawing a second cursor into the
+    // frame.
+    resolveCursorMode();
+    m_cursorOverlayActive = m_settings->includeCursor();
+    auto *grabber = new WindowsWindowGrabber(this);
+    m_grabber = grabber;
+    wireGrabber(grabber);
+    const int targetFps = qBound(1, m_output == Gif ? m_settings->gifFps()
+                                                    : m_settings->videoFps(), 60);
+    qInfo() << "GifRecorder: starting Windows window grabber" << id << targetFps << m_cursorOverlayActive;
+    if (!grabber->start(id, targetFps, m_cursorOverlayActive))
+        fail(tr("Failed to start the Windows window capture"));
 }
 
 void GifRecorder::openX11WindowSession()

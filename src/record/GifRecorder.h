@@ -173,6 +173,9 @@ private:
     // X11 window source: capture the window's top-level frame (title bar
     // included) through XComposite instead of the portal's picker.
     void openX11WindowSession();
+    // Windows window source: capture the window through WGC. The item is the
+    // visible frame (title bar included); other windows are not part of it.
+    void openWindowsWindowSession();
     // Wire the shared grabber signals (formatReady/streamError/cursorShapeChanged)
     // and start the input-capture overlays. Backend-agnostic: both grabbers call
     // this before their own start(). Does NOT construct or start the grabber.

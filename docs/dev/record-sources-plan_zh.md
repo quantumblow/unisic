@@ -1,7 +1,7 @@
 # 屏幕录制修复与单源体验重构计划（修订版）
 
 日期：2026-11-30
-状态：M0（Windows 修复）已实现并通过构建/测试；M1 与 M2 的窗口部分已在 `feat/record-source-picker` 实现（2026-11-30），X11 路径已在本机 Xvfb + openbox 上实抓验证，Plasma/GNOME Wayland 的实机验证见第 5 节。
+状态：M0（Windows 修复）已实现并通过构建/测试；M1 与 M2 的窗口部分已在 `feat/record-source-picker` 实现（2026-11-30），X11 路径已在本机 Xvfb + openbox 上实抓验证；Windows 单窗口源已用 Windows Graphics Capture 实现（2026-11-30，`WindowsWindowList` + `WindowsWindowGrabber`），Plasma/GNOME Wayland 的实机验证见第 5 节。
 范围：Windows 录制 -22 的修复；Ubuntu 下屏幕/窗口选择；单窗口、单屏幕录制体验的修改与重构
 不在本次范围：多屏幕/多窗口同时录制。未来最多做“单窗口 + 摄像头”两层录制，本文只预留接缝，不实现
 
@@ -433,7 +433,7 @@ R1-R6 合计 5.5-7 pd。加上测试、F8、开发者按钮、i18n 和文档，�
 - 已实机验证（Xvfb + openbox）：642x427 的窗口抓取包含 openbox 标题栏与 1 px 边框；窗口缩放到 400x300 后按固定画布加黑边；最小化给出警告并保持末帧，关闭触发 `sourceClosed`；录制页选择窗口后实际录到 `QSize(642, 426)`，从 ffmpeg 中间文件抽帧可见标题栏；屏幕/窗口下拉、筛选、勾选与“最近一次选择”均按预期工作。
 - 仍需在真实合成器上确认：Plasma 6 的 `uuid` 属性与 `stackingOrder` 行为，以及 SSD 窗口的装饰是否包含在 `createWindowStream` 的流里；GNOME Wayland 的按屏 token 复用，以及 SSD 窗口流是否包含装饰。这两项是平台行为验证，代码路径已就绪，未验证结论见第 2.4.4、2.4.5 节。
 - 实机反馈修复（20:12）：副屏 HDMI-0（2560x1600，位于主屏下方 +558+2160，系统大号文本使 Xft.dpi=120）录出 2560x1060。Qt 在 X11 分数缩放下 `QScreen::geometry()` 的左上角是原生坐标、尺寸是逻辑坐标，`X11ShmGrabber::screenRect` 把位置也乘了 DPR，y 从 2160 变成 2700，再被 3760 高的 root 裁掉 540 行。现在只缩放尺寸（kit `X11ScreenRect.h`），`tests/X11ScreenRectTest` 用这组数字锁定回归；同一矩形还用于光标映射和"窗口在哪个屏"，一并修正。
-- 未做（按约定）：GIF 窗口源、多源/画布、`FrameComposer` 摄像头接缝、Windows 窗口源。
+- 未做（按约定）：GIF 窗口源、多源/画布、`FrameComposer` 摄像头接缝。Windows 单窗口源已实现（见下方补充）。
 
 ### M3：未来摄像头两层（后续）
 
@@ -487,3 +487,5 @@ R1-R6 合计 5.5-7 pd。加上测试、F8、开发者按钮、i18n 和文档，�
 - 门户 ScreenCast 规范（`multiple`、`restore_token`、流属性）：https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.ScreenCast.html
 - 仓库说明：`docs/dev/pipelines.md:5-6`、`AGENTS.md` 第 3 节“Windows port”
 - 关键代码：`src/record/GifRecorder.cpp`、`src/record/AudioCapture_win.cpp`、`src/record/MatroskaRawStream.h`、`external/unisic-kit/src/capture/ScreenCastSession.cpp`、`src/record/StreamGeometry.h`、`qml/pages/RecordPage.qml`
+
+- 补充（2026-11-30）：Windows 单窗口源走 Windows Graphics Capture，`WindowsWindowList` 用 EnumWindows 给标题、进程名、图标和 DWM 可见外框，`WindowsWindowGrabber` 的 item 就是可见外框（含标题栏、不含其他窗口）。100% DPI 和真窗口（Notepad/Explorer/Chrome/Settings）已验证；缩放时 `ContentSize` 变化后重建 frame pool，旧尺寸帧丢弃；最小化保持末帧并提示一次，关闭触发 `sourceClosed`。WGC 需要 Windows 10 1903+。Windows 真机复验（2026-12-01）：多屏幕、多窗口、缩放和选定区域录制均正常。Windows 打包只新增构建期 `cppwinrt` 头文件，不新增运行时 DLL。
