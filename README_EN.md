@@ -59,6 +59,7 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - The app ships in English, Polish, Spanish, Italian, French, Russian, German, and Simplified Chinese.
 - The app follows the system language automatically. A `zh_CN` desktop starts in Chinese; `zh_TW`, `zh_HK`, and other Traditional Chinese locales stay in English for now because only a Simplified Chinese catalog exists.
 - Chinese OCR labels, the Windows setup wizard, and the Chinese shortcut descriptions are included.
+- The release notes opened from the version label also ship in Chinese, with a Chinese / EN / PL switch; 0.9.0 is a Chinese summary and 0.9.1 and later are translated in full.
 - The Chinese interface was checked at 100%, 125%, and 150% scale for clipping and overlap.
 
 ### 2. OCR (PaddleOCR)
@@ -175,6 +176,7 @@ The focus is making the wait after recording shorter and the save more efficient
 - **Background saving:** Stop returns immediately and the save joins a queue. The next recording can start at once, and the recording pill shows encoding progress and an estimated time left.
 - **Experimental "encode while recording":** Settings > Recording > Video acceleration uses a realtime hardware encoder during the recording, so Stop only finishes the file. It is off by default and depends on the graphics driver. A recording that was paused is re-encoded once at the end.
 - **Quit protection:** Quitting from the tray while recording or saving is refused, so temp files and half-written movies are kept.
+- **Release notes in three languages:** the version-label sheet offers Chinese, English, and Polish, Chinese first; 0.9.0 is a summary and 0.9.1 and later are full translations.
 - **Windows cold start:** The first ffmpeg encoder probe no longer fails.
 
 Related commits: [`fb0d73e`](https://github.com/quantumblow/unisic/commit/fb0d73e) (measured encoders, HEVC, background saves), [`64bc982`](https://github.com/quantumblow/unisic/commit/64bc982) (Windows cold-start encoder probe). Compare: [`v0.9.1...dev`](https://github.com/quantumblow/unisic/compare/v0.9.1...dev).
@@ -241,6 +243,7 @@ ctest --test-dir build
 - **0.9.2 is not released yet.** Background saving, H.265, measured encoders, and "encode while recording" currently live on `dev` and `main`. Build either branch to try them early, or wait for a release.
 - **Windows is still an experimental preview.** The main paths were checked by hand on Windows 11 but are not daily-driven like the Linux build, and the Windows preview does not offer background removal. Single-window recording needs Windows 10 version 1903 or later.
 - **Ubuntu 24.04 should use the AppImage.** The `.deb` is built for Debian 13 / Qt 6.8 and is not compatible with Ubuntu 24.04's Qt 6.4 private ABI.
+- **0.9.1 and older still check upstream for updates.** Install 0.9.2 by hand once; from 0.9.2 on, later versions update in place.
 - **The native package "Install now" still uses the upstream installer.** The in-app check now points at this fork's Releases, and AppImage and Windows builds update from it; deb, rpm, and Arch package installs still call the upstream `install.sh`, so update those by hand from [this fork's Releases](https://github.com/quantumblow/unisic/releases).
 - **OCR models and translation need a one-time setup.** Tiny is embedded; Small, Medium, and the PP-OCRv5 models need one download. Translation needs a reachable OpenAI-compatible endpoint.
 

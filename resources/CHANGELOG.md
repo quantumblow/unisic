@@ -2,11 +2,30 @@
 
 Per-version notes shown in-app when the version label is clicked. The section
 whose `##` heading matches the running version (see `UNISIC_VERSION`) is shown;
-within it, the `### English` / `### Polski` block for the toggled language is
-displayed. Keep the newest version at the top; each version is translated as a
-whole per release (not per individual change).
+within it, the `### 简体中文` / `### English` / `### Polski` block for the toggled
+language is displayed. Chinese comes first and is complete from 0.9.1 on; 0.9.0
+is a summary of the key points, and versions before 0.9.0 keep only English and
+Polish (the app falls back to English when Chinese is chosen). Keep the newest
+version at the top; each version is translated as a whole per release (not per
+individual change).
 
 ## 0.9.2
+
+### 简体中文
+**保存录制不再有不必要的等待。**
+
+**新增**
+- **MP4 支持 H.265 (HEVC)**: 录制页面在格式旁边新增了编解码器选择，在硬件编码器上，H.265 能让文件缩小约 30%。它需要手动开启，默认关闭：要与 H.264 一样快速地保存，需要硬件 HEVC 编码器，软件 H.265 大约慢 1.7 倍，而且部分播放器和浏览器无法打开它。文件会标记为 `hvc1`，以便 Apple 播放器接受，而没有 HEVC 编码器的机器会改为保存 H.264 并给出提示，不会直接失败。
+- **保存时会显示进度**: 保存视频期间，录制悬浮条会显示“正在编码… 42%（剩余 2:30）”，因此长时间保存 4K 录制时不再看起来像卡住了。估算值来自 ffmpeg 报告的时间戳，在没有可依据的数据时会消失。
+- **上一份保存仍在编码时也能再次录制**: 点击停止现在会把文件交给后台保存，并立即把录制器交还，因此录制页面和全局快捷键马上就能使用。第二段录制的保存会排在第一段之后，而不是被拒绝，录制悬浮条会在保存进度旁继续显示实时计时器。GIF 保存使用同一队列。
+- **快速硬件保存（实验性，默认关闭）**: 设置 > 录制 > 视频加速 中有一个开关，可在录制时用实时硬件编码器（NVENC、QSV、AMF 或 Media Foundation）编码最终的 MP4，这样点击停止只需完成文件，等待就消失了。软件、WebM、GIF 和 VAAPI 录制仍保留无损保存。被暂停的快速保存录制会在结束时重新编码一次，以剪掉暂停片段。它默认关闭，因为依赖显卡驱动且属于新功能；如果录制无法开始，请将其关闭。
+- **更新日志支持中文**: 点击左下角版本号打开的更新日志现在提供 中文 / EN / PL 三种语言，中文排在首位，并默认跟随界面语言。0.9.0 是中文重点摘要，0.9.1 及以后为全文翻译，更早的版本在中文界面下回退显示英文。
+
+**修复**
+- **自动不再选择比软件更慢的硬件编码器**: 现在会在一小段正在保存的录制上实测真正可用的编码器，只有在硬件编码器明显更快时才保留它；否则保存仍使用软件编码。在 GPU 编码器于高分辨率下比 CPU 更慢的机器上，这会大幅改变等待时间：AMD iGPU 通过 VAAPI 编码 4K H.264 约为 0.83 倍实时，而软件编码器为 2.18 倍，因此一段 10 分钟的 4K60 录制保存需要 12 分钟，而不是 4.6 分钟。手动选择的编码器仍会完全按所选使用。自动现在还会在 Windows 上覆盖 Intel QSV、AMD AMF 和 Media Foundation，而以前只考虑 NVIDIA NVENC。
+- **退出不再丢弃仍在编码的录制**: 托盘的退出过去会绕开应用内检查，杀死编码器并删除临时文件和写了一半的视频；现在在有捕获或保存进行时会拒绝退出，并使用与关闭窗口相同的提示。
+- **更新来自本分支的发布**: 应用内更新检查现在查询 `quantumblow/unisic`，而不是上游仓库，发布历史链接会打开本分支的发布页面。AppImage 和便携版安装会提供本分支的构建，而不是缺少 OCR、翻译和录制改动的上游构建。0.9.1 及更早版本的应用内检查仍指向上游，因此需要手动安装一次 0.9.2；从 0.9.2 起，后续版本可以在应用内更新。原生软件包安装仍使用上游安装器，应手动从本分支的 Releases 更新。
+- **Windows 首次启动不再漏掉硬件编码器**: 全新安装的 ffmpeg 第一次启动时可能被 Defender 拖慢，`-encoders` 探测曾以 5 秒超时并缓存空结果，导致 NVENC 等硬件编码器在本次运行中全部消失，必须重启应用才恢复。现在 `-encoders` 给 20 秒、实际编码探测给 15 秒，超时也会写入日志。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -16,11 +35,13 @@ whole per release (not per individual change).
 - **Saving shows how far along it is**: the recording pill now reads "Encoding… 42% (2:30 left)" while a video is being saved, so a long 4K recording no longer looks stuck. The estimate comes from the timestamps ffmpeg reports and disappears when there is nothing to base it on.
 - **Record again while the previous save is still encoding**: Stop now hands the file to a background save and gives the recorder back immediately, so the Record page and the global hotkeys work at once. A second recording's save queues behind the first instead of being refused, and the recording pill keeps showing the live timer next to the save's progress. GIF saves use the same queue.
 - **Fast hardware save (experimental, off by default)**: Settings > Recording > Video acceleration has a switch that encodes the final MP4 with a realtime hardware encoder (NVENC, QSV, AMF or Media Foundation) while recording, so Stop only finishes the file and the wait is gone. Software, WebM, GIF and VAAPI recordings keep the lossless save. A paused fast-save recording is re-encoded once at the end to cut the pause out. It is off by default because it depends on the graphics driver and is new; if a recording fails to start, turn it off.
+- **Release notes in Chinese**: the sheet opened from the version label now offers Chinese, English, and Polish, with Chinese first and following the interface language by default. 0.9.0 is a Chinese summary of the key points, 0.9.1 and later are translated in full, and older versions fall back to English in a Chinese interface.
 
 **Fixed**
 - **Automatic no longer picks a hardware encoder that is slower than software**: it now times the encoders that actually work on a short slice of the recording being saved and keeps a hardware one only when it is clearly faster; otherwise the save stays on software. On a machine whose GPU encoder is slower than the CPU at high resolution this changes the wait a lot: an AMD iGPU encodes 4K H.264 through VAAPI at about 0.83x realtime, against 2.18x for the software encoder, so a 10 minute 4K60 recording took 12 minutes to save instead of 4.6. A manually chosen encoder is still used exactly as picked. Automatic now also reaches Intel QSV, AMD AMF and Media Foundation on Windows, where before only NVIDIA NVENC was considered.
 - **Quit no longer throws away a recording that is still being encoded**: the tray's Quit used to bypass the in-app check, killing the encoder and deleting the temp file and the half-written movie; it now refuses while a capture or a save is running, with the same message the window close uses.
-- **Updates come from this fork's releases**: the in-app update check now asks `quantumblow/unisic` instead of the upstream repository, and the release-history link opens this fork's releases. AppImage and portable installs are offered this fork's builds, not an upstream build without the OCR, translation, and recording changes. A native package install still uses the upstream installer and should be updated by hand from the fork's Releases.
+- **Updates come from this fork's releases**: the in-app update check now asks `quantumblow/unisic` instead of the upstream repository, and the release-history link opens this fork's releases. AppImage and portable installs are offered this fork's builds, not an upstream build without the OCR, translation, and recording changes. 0.9.1 and older still check upstream, so install 0.9.2 by hand once; from 0.9.2 on, later versions update in place. A native package install still uses the upstream installer and should be updated by hand from the fork's Releases.
+- **Windows no longer loses its hardware encoders on the first launch**: the first start of a freshly installed ffmpeg can be slowed down by Defender, and the `-encoders` probe used to time out after 5 seconds and cache an empty result for the whole run, hiding NVENC and every other hardware encoder until the app was restarted. `-encoders` now gets 20 seconds and the real encode probe 15, and a timeout is logged instead of passing silently.
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -31,13 +52,32 @@ whole per release (not per individual change).
 - **Zapis pokazuje, jak daleko jest**: pasek nagrywania pokazuje podczas zapisywania filmu postęp i szacowany czas do końca, więc długie nagranie 4K nie wygląda już na zawieszone. Szacunek pochodzi ze znaczników czasu raportowanych przez ffmpeg i znika, gdy nie ma na czym go oprzeć.
 - **Można nagrywać ponownie, gdy poprzedni zapis wciąż się koduje**: zatrzymanie oddaje plik zapisowi w tle i od razu zwalnia rekorder, więc strona Nagrywaj i skróty globalne działają natychmiast. Zapis drugiego nagrania ustawia się w kolejce za pierwszym, zamiast zostać odrzucony, a pasek nagrywania pokazuje nadal bieżący czas obok postępu zapisu. Zapisy GIF korzystają z tej samej kolejki.
 - **Szybki zapis sprzętowy (eksperymentalny, domyślnie wyłączony)**: Ustawienia > Nagrywanie > Akceleracja wideo mają przełącznik, który koduje gotowy MP4 sprzętowym koderem czasu rzeczywistego (NVENC, QSV, AMF lub Media Foundation) już podczas nagrywania, więc zatrzymanie tylko kończy plik i oczekiwanie znika. Nagrania programowe, WebM, GIF i VAAPI zachowują zapis bezstratny. Wstrzymane nagranie w trybie szybkiego zapisu jest raz przekodowywane na końcu, aby wyciąć pauzę. Jest domyślnie wyłączony, bo zależy od sterownika grafiki i jest nowy; jeśli nagranie nie chce się rozpocząć, wyłącz go.
+- **Notatki o wydaniu po chińsku**: okno otwierane po kliknięciu numeru wersji ma teraz chiński, angielski i polski, chiński na początku i domyślnie zgodny z językiem interfejsu. 0.9.0 to chińskie podsumowanie najważniejszych zmian, 0.9.1 i nowsze są przetłumaczone w całości, a starsze wersje w chińskim interfejsie pokazują angielski.
 
 **Naprawione**
 - **Tryb automatyczny nie wybiera już kodera sprzętowego, który jest wolniejszy od programowego**: mierzy teraz na krótkim fragmencie zapisywanego nagrania, które działające kodery są naprawdę szybsze, i zachowuje koder sprzętowy tylko wtedy, gdy wyraźnie wygrywa; w przeciwnym razie zapis zostaje przy programowym. Na komputerze, na którym koder GPU jest przy wysokiej rozdzielczości wolniejszy od procesora, skraca to oczekiwanie znacznie: zintegrowany układ AMD koduje H.264 4K przez VAAPI z szybkością około 0,83x czasu rzeczywistego, podczas gdy koder programowy osiąga 2,18x, więc zapis 10-minutowego nagrania 4K60 trwał 12 minut zamiast 4,6. Ręcznie wybrany koder nadal jest używany dokładnie tak, jak wybrano. Tryb automatyczny sięga teraz także po Intel QSV, AMD AMF i Media Foundation w systemie Windows, gdzie wcześniej brany był pod uwagę tylko NVIDIA NVENC.
 - **Zamknięcie nie wyrzuca już nagrania, które wciąż się koduje**: pozycja Zamknij w zasobniku omijała sprawdzenie w aplikacji, zabijając koder i usuwając plik tymczasowy oraz na wpół zapisany film; teraz odmawia, gdy trwa nagrywanie lub zapis, z tym samym komunikatem co zamknięcie okna.
-- **Aktualizacje pochodzą z wydań tego forka**: sprawdzanie aktualizacji w aplikacji pyta teraz `quantumblow/unisic` zamiast repozytorium upstream, a link do historii wydań otwiera wydania tego forka. Instalacje AppImage i wersje przenośne otrzymują kompilacje tego forka, a nie kompilację upstream bez zmian OCR, tłumaczenia i nagrywania. Instalacja pakietu natywnego nadal korzysta z instalatora upstream i wymaga ręcznej aktualizacji z wydań forka.
+- **Aktualizacje pochodzą z wydań tego forka**: sprawdzanie aktualizacji w aplikacji pyta teraz `quantumblow/unisic` zamiast repozytorium upstream, a link do historii wydań otwiera wydania tego forka. Instalacje AppImage i wersje przenośne otrzymują kompilacje tego forka, a nie kompilację upstream bez zmian OCR, tłumaczenia i nagrywania. 0.9.1 i starsze nadal pytają upstream, więc 0.9.2 trzeba zainstalować raz ręcznie; od 0.9.2 kolejne wersje aktualizują się w aplikacji. Instalacja pakietu natywnego nadal korzysta z instalatora upstream i wymaga ręcznej aktualizacji z wydań forka.
+- **Windows nie traci już koderów sprzętowych przy pierwszym uruchomieniu**: pierwsze uruchomienie świeżo zainstalowanego ffmpeg może być spowolnione przez Defendera, a próba `-encoders` kończyła się po 5 sekundach i zapisywała pusty wynik na cały proces, przez co NVENC i inne kodery sprzętowe znikały do restartu aplikacji. `-encoders` ma teraz 20 sekund, a rzeczywista próba kodowania 15, a przekroczenie czasu jest zapisywane w logu zamiast milczeć.
 
 ## 0.9.1
+
+### 简体中文
+**Unisic 0.9.1 让 Windows 预览版与 Linux 版保持一致。** Windows 安装向导现在提供简体中文，Windows 上的 OCR 与 Linux 上是同一套 PaddleOCR：Tiny 模型内置于二进制文件，ONNX Runtime 随 zip 和安装程序一同分发，设置 > 通用 > 文字识别（OCR）中提供引擎选择器和模型下载。中文文本开箱即读，不必再等待 Windows 安装包从未携带的 Tesseract 语言包。
+
+**新增**
+- **选择要录制的屏幕（Linux）**: “屏幕”按钮现在是拆分按钮。它的列表显示每台显示器及其分辨率和缩放，主显示器排在首位并带有标记，普通启动会使用的屏幕上带有对勾；选择某台显示器会改变下一次录制，绝不会改变系统的主显示器。该选择按连接器名称记忆，因此重启后仍然有效；此后被拔掉的显示器会回退到主显示器并给出提示，不会悄悄录制别的内容。在 KDE Plasma 上，该选择会直接传给合成器；在 GNOME Wayland 上，系统对话框仍会授权，而被记住的显示器现在通过按显示器、按分辨率的恢复令牌静默复用。
+- **在 X11 和 KDE 上也能选择要录制的窗口**: “窗口”按钮是同样的拆分按钮，列出每个打开的窗口及其应用和大小，并随输入过滤。在 X11 上，列表来自窗口管理器（EWMH），所选窗口通过 XComposite 直接录制，因此不涉及 portal，窗口自身的标题栏也会保留在文件中：服务端装饰的窗口，其标题栏位于窗口管理器的边框内；客户端装饰的窗口则在自己的窗口内绘制标题栏；两者都按实际显示的样子被录制。在 Plasma Wayland 上，列表来自 KWin，窗口按 uuid 串流。GNOME Wayland 不允许应用列出其他窗口，因此那里的窗口来源仍只有一行“选择窗口...”，它会打开系统对话框，应用会明确说明这一点，而不是靠猜测。录制中途关闭的窗口会结束录制并保留文件；最小化的窗口会保持最后一帧并说明情况。
+- **在 Windows 上录制单个窗口**: “窗口”按钮在那里现在是真正的来源。它列出打开的窗口及其标题、应用和图标，并通过 Windows Graphics Capture 录制所选窗口。录制项是窗口的可见框架，因此它的标题栏会保留在文件中，而挡在前面的其他窗口不会；最小化的窗口会保持最后一帧并说明情况，关闭它则结束录制并保留文件。这需要 Windows 10 版本 1903 或更高版本；在更旧的版本上该来源保持禁用。
+- **各处使用同一个目标**: 倒计时、录制边框、托盘菜单、全局快捷键和录制页面现在都录制同一个解析后的来源，因此快捷键不再可能选中与页面所示不同的显示器。消失的目标会回退并给出说明，而始终不产生帧的录制会立即失败并给出原因，不会留下一个空文件。
+- **Windows 安装程序支持简体中文**: 安装向导在 English、Polish、Spanish、Italian、French、Russian 和 German 之外提供简体中文，并自动跟随 Windows 显示语言，因此中文 Windows 无需任何选择就会显示中文向导。它使用 Inno Setup 自身源代码树中维护的简体中文向导翻译，因此应用的语言文件不会新增任何内容。
+- **Windows 上的 PaddleOCR**: Windows 上的设置 > 通用 > 文字识别（OCR）现在具备 Linux 版本已有的功能：OCR 引擎选择器（Auto、Tesseract、PaddleOCR）、带已内置、已下载和未下载状态的 Tiny/Small/Medium 模型列表、下载和删除按钮，以及八个 PP-OCRv5 书写系统模型。PP-OCRv6 的 Tiny 模型（6 MB）内置于二进制文件，因此全新安装即可读取中文和拉丁书写系统文本；Small（31 MB）增加了日语并提升准确度，Medium（139 MB）最为准确，各书写系统模型则增加韩语、阿拉伯语、西里尔文、泰语、天城文、泰米尔文、泰卢固文和希腊文。下载会存到与 Linux 相同的按用户数据文件夹，会对照固定的 SHA-256 进行校验，可从部分文件续传，并可离线运行。ONNX Runtime 捆绑在两个 Windows 文件中，因此启动时不会获取任何内容，也没有单独的运行时下载。
+
+**修复**
+- **X11 分数缩放下位于主屏幕下方的显示器保持完整高度**: Qt 以原生坐标报告 X11 屏幕的左上角，却以逻辑坐标报告其尺寸，因此同时缩放两者会把位于 +558+2160 的 2560x1600 显示器下移到 y=2700，根裁剪把它的录制变成 2560x1060。现在只缩放尺寸；同一个修正后的矩形也用于光标映射和显示器上的窗口查找，`tests/X11ScreenRectTest` 固定了这些数值。
+- **Windows 上的录制恢复正常**: 此前每次 Windows 录制，无论 GIF 还是视频、全屏还是区域，都会立即以“code -22”停止。录制器把 `-thread_queue_size` 当作输入选项传入，而捆绑的 ffmpeg 9 现在将其视为输出选项，因此编码器在读取第一帧之前就退出了。现在会在 `-i` 之前先询问一次 ffmpeg 该选项是否仍被接受，只在支持的地方传入，因此 Windows 可以重新录制，而较旧的 Linux ffmpeg 保持原有的队列大小。无法打开的音频设备不再终止整个录制：它会静默继续并给出一条消息，而仍然失败的录制现在会指明编码器自身的错误，而不是只给一个数字。
+- **PaddleOCR 的 ONNX Runtime 在 Windows 上可加载**: Windows 包携带的运行时链接的是 2026 年 5 月的 abseil DLL，而当前的 MSYS2 软件包提供 2026 年 8 月的名称，因此在打包构建中运行时从未加载：设置提示 ONNX Runtime 缺失，点击 Small 和 Medium 的下载没有反应，OCR 悄悄改用了 Tesseract。现在两代 abseil 都随包分发，模型下载按钮在无法加载运行时的情况下会被禁用，而不是报错失败，并且构建会在打包前加载运行时并解析其入口点，因此无法加载的运行时不能再被发布。
+- **Windows 上的中文 OCR 与翻译**: Windows 包此前只携带英语和波兰语 Tesseract 数据，而且移植版上 PaddleOCR 被关闭，因此中文文本返回为空或乱码，翻译时也没有内容可发送。现在 PaddleOCR 在 Windows 上安装后即可读取中文，OCR 结果窗口会像任何其他语言一样翻译它。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -74,6 +114,27 @@ whole per release (not per individual change).
 - **Rozpoznawanie i tłumaczenie chińskiego w systemie Windows**: pakiet dla systemu Windows zawierał tylko angielskie i polskie dane Tesseracta, a PaddleOCR był na tej platformie wyłączony, więc chiński tekst wychodził pusty albo zniekształcony, a tłumaczenie nie miało czego wysłać. PaddleOCR czyta teraz chiński w systemie Windows od razu po instalacji, a okno wyniku tłumaczy go jak każdy inny język.
 
 ## 0.9.0
+
+### 简体中文
+（本节为 0.9.0 重点摘要，未逐条翻译。）
+
+0.9.0 是 Unisic 的 OCR 版本，本机内置 PP-OCRv6 并新增简体中文界面，OCR 结果可用任意兼容 OpenAI 的服务翻译。它还修复了 X11 分数缩放下截图底边被裁掉的问题。
+
+**新增**
+- **Unisic 现已支持简体中文**: 简体中文作为第八种语言出现在 设置 > 通用 > 语言 中，与英语、波兰语、西班牙语、意大利语、法语、俄语和德语并列，选择“跟随系统”时，桌面语言为简体中文就会自动使用它。全部 2,127 条文本都已翻译，没有残留英文，主要页面在 100%、125% 和 150% 缩放下检查过文字截断和重叠。
+- **OCR 无需下载模型即可使用**: PP-OCRv6 的 Tiny 模型（6 MB）现已内置在 Unisic 中，全新安装后可直接读取中文和拉丁文本，中文页面仍只需约 0.1 秒。设置 > 通用 > 文字识别（OCR）会列出每个档位及其状态（已内置、已下载、未下载），并标出实际运行的那个；Tiny 不支持日文，安装 Small（31 MB，兼顾准确率）或 Medium 之前，日文仍由 Tesseract 处理。只有共享的 ONNX Runtime 在系统未安装时可能需要一次性下载，Flatpak、AppImage 和便携版压缩包都已自带。
+- **中文、日文和拉丁文本的 OCR 效果更好（PaddleOCR v6）**: 设置 > 通用 > 文字识别（OCR）改用 PP-OCRv6 模型处理中文（简体和繁体）、日文以及 48 种拉丁语系语言，内置引擎读中文效果较差，而这些模型在现代 CPU 上约一秒就能读完一整页。Tiny（6 MB）已内置，推荐下载 Small（31 MB，可读日文并纠正 Tiny 读错的部分汉字），Medium（139 MB）最准确；Auto 使用 PaddleOCR，遇到不支持的文字时回退到 Tesseract。全部在本机运行，不上传任何内容，文件按固定的 SHA-256 校验，只需下载一次。
+- **支持韩文、阿拉伯文、西里尔文、泰文、印度语系文字和希腊文的 OCR**: 设置 > 通用 > 文字识别（OCR）列出八个 PP-OCRv5 识别模型：韩文、阿拉伯文、西里尔文、泰文、天城文、泰米尔文、泰卢固文和希腊文，每个约 8 到 13 MB，全部下载约 69 MB。检测仍由上面的 PP-OCRv6 模型完成，识别框和速度不变；未下载对应模型的语言继续使用 Tesseract，阿拉伯文按阅读顺序保存，下载按固定的 SHA-256 校验，中断后可续传。
+- **OCR 文本始终可见**: 识别后会打开新的结果窗口，把未改动的截图放在文本旁边（窗口较窄时放在下方）。文本区是真正可选中的面板，可拖动选择，也可用 Ctrl+C、Ctrl+A 或“全部复制”按钮；点击图片上识别出的一行会选中该行，行框随选区变化，二维码或条形码内容在同一窗口打开。
+- **用任意兼容 OpenAI 的服务翻译 OCR 结果**: 结果窗口带有翻译按钮和“原文/译文”切换，设置 > 通用 > 文本翻译 可填写 base URL、可选的 API key、模型和目标语言，因此适用于 OpenAI、DeepSeek 等托管服务，也适用于 http://localhost:11434/v1 上的本地 Ollama，文本不会离开本机。只有按下翻译时才会发送内容，key 保存在 Unisic 配置文件中；译文会逐行覆盖回图片，颜色取自对应行，过长的译文会换行并缩小直到适配原框。
+- **保存、复制、编辑和缩放 OCR 结果**: 结果窗口现在把图片当作一份文档：保存图片… 会按截图目录和相同的文件名模板写出 PNG（默认），并出现在历史记录中；复制图片 放入剪贴板；在编辑器中编辑 会在完整编辑器中打开它。三者都使用当前看到的内容（原图或叠加译文），且始终是截图的原始分辨率；图片区提供缩小、放大、回到 100% 的百分比按钮和“适应窗口”，并支持 Ctrl+滚轮按指针位置缩放、拖动平移，分隔条可拖动（双击复位）。
+- **翻译所选内容，并实时看到译文**: OCR 结果窗口的翻译按钮现在只翻译文本区中选中的行，未选中任何内容时翻译全部，按钮会分别显示“翻译所选”或“翻译全部”。译文逐行流式返回而不是最后一次性到达，取消可在中途停止，拒绝流式的接口会在后台自动重试；过长的行按句子拆分后再合并回原来的框，长页面分块发送，某块失败时已完成的块仍留在屏幕上，并在下方列出未翻译的行。
+- **在图片上翻译单个词语**: 选中一个词或一行的一部分时，译文会就地覆盖这些字形（在可读的情况下），否则在选区旁弹出主题化的标注框；跨行的选区始终使用标注框，因为把译文拆到多行只能靠猜。保存图片、复制图片和在编辑器中编辑都保留未改动的页面，结果窗口会用一行文字说明这一点；中文、日文或韩文译文会略微缩小，以免显得比页面本身更大。
+- **从截图界面直接 OCR 和翻译**: 截图遮罩的工具行末尾新增两个一次性按钮：复制文本（OCR）和翻译，位于截图和测量两个标签上，OCR 标签只显示翻译，因为它的确认按钮本身就会读取文字。点击后会确认选区、识别并关闭遮罩，不保存、不上传、也不打开编辑器；OCR 会复制文本并打开结果窗口，翻译会直接在译文层打开并开始流式请求。未设置接口和模型时翻译按钮不可用，悬停提示会指向 设置 > 通用。
+- **移除背景**: 编辑器“更多”菜单中的“移除背景”用本机运行的 BiRefNet lite 模型抠出主体，其余部分变为透明，不会上传任何内容，头发等柔和边缘会保留主体本身的颜色，而不是留下旧背景的毛边。需要在 设置 > 编辑器 > 背景移除 中一次性下载 181 MB 的模型，以及系统没有 1.25 或更新版本时所需的 11 MB ONNX Runtime（Flatpak、AppImage 和便携版压缩包已自带）；单次运行需要几秒和约 2 GB 内存，因此会等到空闲内存足够时才执行。仅支持 Linux，Windows 预览版不提供此功能。
+
+**修复**
+- **X11 分数缩放时屏幕底边不再被裁掉**: 在 125%、150% 等分数比例下，无论单显示器还是多显示器，全屏、单显示器和区域截图都可能少截底部，最后几行无法选中或截取，报告中的 4K 案例丢失了 271 行。Qt 的 X11 插件报告的显示器位置是原生像素，尺寸却按 UI 缩放，Unisic 之前用两者之比缩放工作区；现在裁剪使用每个显示器的原生矩形和各自的 DPR，因此能适应任意分辨率、布局和缩放，包括混合 DPI 和大字体设置。某些分数比例可能把显示器边缘取整一个像素，但不会再丢掉任何一条。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.

@@ -592,10 +592,12 @@ public:
     // In the .cpp: the generated unisic_build_date.h changes on every commit -
     // including it here would recompile every AppContext.h dependent each time.
     QString buildDate() const;
-    // Release notes (markdown) in `lang` ("en"/"pl"): the `### English`/
-    // `### Polski` block of the bundled CHANGELOG.md section whose `##`
-    // heading matches changelogVersion(). Empty when there is no such entry.
-    // Shown when the user clicks the version label.
+    // Release notes (markdown) in `lang` ("zh"/"en"/"pl"): the `### 简体中文`/
+    // `### English`/`### Polski` block of the bundled CHANGELOG.md section whose
+    // `##` heading matches changelogVersion(). 0.9.0 carries a Chinese summary,
+    // 0.9.1 and later are translated in full, and older versions fall back to
+    // English. Empty when there is no such entry. Shown when the user clicks the
+    // version label.
     Q_INVOKABLE QString changelog(const QString &lang) const;
     // The version whose section changelog() returns - appVersion() in a
     // release build. A dev build shows the TOP (newest) section instead: work

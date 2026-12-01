@@ -358,7 +358,7 @@ Never report "done" for an untested runtime change. If you couldn't run it, stat
 
 - **Conventional Commits:** `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, etc. Subject in imperative mood, ≤ ~72 chars. See `git log` for the house style (e.g. `fix: migrate legacy settings from "general" group to top-level keys...`).
 - **Explain the "why," especially for a landmine fix.** A one-line "fix settings reset" is useless to the next person; name the mechanism (the `[%General]` case-collision) so the fix isn't undone.
-- **Credit the bug reporter.** When a fix closes a GitHub issue, reference the issue in the commit (`Fixes #51` / `Closes #51`) so it links, AND thank the reporter by name in the `resources/CHANGELOG.md` entry ("Thanks to <handle> for reporting this (#51)") - bilingual EN/PL like everything else there. Users who report bugs are the reason we know about them; the changelog is where they get named.
+- **Credit the bug reporter.** When a fix closes a GitHub issue, reference the issue in the commit (`Fixes #51` / `Closes #51`) so it links, AND thank the reporter by name in the `resources/CHANGELOG.md` entry ("Thanks to <handle> for reporting this (#51)") - trilingual EN/PL/简体中文 like everything else there. Users who report bugs are the reason we know about them; the changelog is where they get named.
 - **Branch off `main`; don't commit or push unless the human asks.** Never force-push shared branches.
 - **One logical change per PR.** Keep it reviewable.
 - **PR description checklist** (see §12) - state what you tested and on which compositor.
@@ -379,7 +379,7 @@ Before opening a PR, confirm:
 - [ ] **Nothing moves/appears under the pointer**, no control toggles `visible` where disabling it would do, and the touched pages still fit above the fold at 1060×700.
 - [ ] **New controls are keyboard- and screen-reader-complete**: `activeFocusOnTab` + `UFocusRing`, Space/Enter through the same `_activate()` the pointer uses, `Accessible.role`/`name`/state, no blanket `Keys.onPressed`.
 - [ ] **Exercised the real flow on a live Wayland session**; compositors tested are named in the PR. No orphaned helper processes, no idle CPU/RAM growth.
-- [ ] **`resources/CHANGELOG.md` entry** (bilingual EN/PL, current beta heading) for every user-facing change, and **every README/docs count or list the change invalidates is updated in the same commit** (§9).
+- [ ] **`resources/CHANGELOG.md` entry** (trilingual EN/PL/简体中文, current beta heading) for every user-facing change, and **every README/docs count or list the change invalidates is updated in the same commit** (§9).
 - [ ] Diff is scoped - no drive-by reformatting or unrelated renames.
 - [ ] Startup / CLI-dispatch / batch-mode paths unchanged in cost (no new blocking work).
 - [ ] Feature actually belongs in Unisic (§1) - not creep.

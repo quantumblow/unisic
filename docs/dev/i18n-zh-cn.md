@@ -16,9 +16,10 @@ Non-goals for this change:
 - Traditional Chinese (`zh_TW` / `zh_HK`). The marketing site already has a
   `zh-Hant` landing page, but the app catalog is a separate translation job.
   Those locales keep falling back to English until a `unisic_zh_TW.ts` exists.
-- Chinese release notes. `CHANGELOG.md` stays English + Polish; the in-app
-  "What's new" shows English to a Chinese user, exactly as it does for German
-  and Russian today.
+- ~~Chinese release notes.~~ Done after 0.9.0: `CHANGELOG.md` carries a
+  `### 简体中文` block from 0.9.0 (key-point summary) and 0.9.1 onward (full
+  translation), and the in-app "What's new" offers 中文 / EN / PL. Versions
+  before 0.9.0 fall back to English when Chinese is selected.
 - Shipping a Tesseract `chi_sim` pack. OCR already maps the Han script to an
   installed `chi_sim` / `chi_tra` pack, so Chinese text recognition works as
   soon as the user installs the pack; bundling it is a packaging decision with
