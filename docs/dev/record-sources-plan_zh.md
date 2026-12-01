@@ -488,4 +488,4 @@ R1-R6 合计 5.5-7 pd。加上测试、F8、开发者按钮、i18n 和文档，�
 - 仓库说明：`docs/dev/pipelines.md:5-6`、`AGENTS.md` 第 3 节“Windows port”
 - 关键代码：`src/record/GifRecorder.cpp`、`src/record/AudioCapture_win.cpp`、`src/record/MatroskaRawStream.h`、`external/unisic-kit/src/capture/ScreenCastSession.cpp`、`src/record/StreamGeometry.h`、`qml/pages/RecordPage.qml`
 
-- 补充（2026-11-30）：Windows 单窗口源走 Windows Graphics Capture，`WindowsWindowList` 用 EnumWindows 给标题、进程名、图标和 DWM 可见外框，`WindowsWindowGrabber` 的 item 就是可见外框（含标题栏、不含其他窗口）。100% DPI 和真窗口（Notepad/Explorer/Chrome/Settings）已验证；缩放时 `ContentSize` 变化后重建 frame pool，旧尺寸帧丢弃；最小化保持末帧并提示一次，关闭触发 `sourceClosed`。WGC 需要 Windows 10 1903+；150% DPI 仍需 150% 真机复验。Windows 打包只新增构建期 `cppwinrt` 头文件，不新增运行时 DLL。
+- 补充（2026-11-30）：Windows 单窗口源走 Windows Graphics Capture，`WindowsWindowList` 用 EnumWindows 给标题、进程名、图标和 DWM 可见外框，`WindowsWindowGrabber` 的 item 就是可见外框（含标题栏、不含其他窗口）。100% DPI 和真窗口（Notepad/Explorer/Chrome/Settings）已验证；缩放时 `ContentSize` 变化后重建 frame pool，旧尺寸帧丢弃；最小化保持末帧并提示一次，关闭触发 `sourceClosed`。WGC 需要 Windows 10 1903+。Windows 真机复验（2026-12-01）：多屏幕、多窗口、缩放和选定区域录制均正常。Windows 打包只新增构建期 `cppwinrt` 头文件，不新增运行时 DLL。

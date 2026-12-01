@@ -1,5 +1,5 @@
 Name:           unisic
-Version:        0.9.0
+Version:        0.9.1
 Release:        1%{?dist}
 Summary:        Capture, annotate, record and share your screen on Linux Wayland
 
