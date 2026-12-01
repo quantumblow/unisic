@@ -2209,6 +2209,14 @@
         <source>Copy some text first, then make its QR code</source>
         <translation>请先复制一些文本，再生成二维码</translation>
     </message>
+    <message>
+        <source>Dev: HEVC encode: %1 (%2)</source>
+        <translation>开发：HEVC 编码：%1（%2）</translation>
+    </message>
+    <message>
+        <source>Dev: fast save: %1 (%2)</source>
+        <translation>开发：快速保存：%1（%2）</translation>
+    </message>
 </context>
 <context>
     <name>AudioCapture</name>
@@ -3758,6 +3766,10 @@
         <source>Video conversion failed</source>
         <translation>视频转换失败</translation>
     </message>
+    <message>
+        <source>HEVC encoding is unavailable here; saved as H.264</source>
+        <translation>此处无法进行 HEVC 编码；已保存为 H.264</translation>
+    </message>
 </context>
 <context>
     <name>HistoryPage</name>
@@ -4309,6 +4321,10 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <location line="+48"/>
         <source>Encoding…</source>
         <translation>正在编码…</translation>
+    </message>
+    <message>
+        <source>%1 left</source>
+        <translation>还剩 %1</translation>
     </message>
 </context>
 <context>
@@ -5538,6 +5554,18 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <source>Include mouse cursor</source>
         <translation>包含鼠标指针</translation>
     </message>
+    <message>
+        <source>Codec</source>
+        <translation>编码格式</translation>
+    </message>
+    <message>
+        <source>H.264 (compatible)</source>
+        <translation>H.264（兼容性最好）</translation>
+    </message>
+    <message>
+        <source>H.265 / HEVC (smaller files)</source>
+        <translation>H.265 / HEVC（文件更小）</translation>
+    </message>
 </context>
 <context>
     <name>RecordingTarget</name>
@@ -6333,8 +6361,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-827"/>
-        <source>Automatic uses VAAPI or NVENC when they actually encode on this machine, and falls back to software otherwise - a hardware encoder that is merely listed but broken is skipped. Hardware encoding accelerates MP4 (H.264); WebM uses AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer) and software VP9 everywhere else.</source>
-        <translation>自动模式下，VAAPI 或 NVENC 只有在当前机器上真正能编码时才会使用，否则回退到软件编码；仅在列表中但实际损坏的硬件编码器会被跳过。硬件编码可加速 MP4（H.264）；WebM 在带 AV1 编码器的 NVIDIA GPU（RTX 40 系列及更新型号）上使用 AV1，其他情况使用软件 VP9。</translation>
+        <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
+        <translation>自动模式会在正在保存的录制片段上实测 NVENC、QSV、AMF、Media Foundation 和 VAAPI，跳过只是被列出、实际损坏或比软件更慢的硬件编码器。MP4 使用录制页选择的 H.264 或 H.265；WebM 使用 VP9，NVIDIA 显卡带 AV1 编码器时（RTX 40 及更新）使用 AV1。</translation>
     </message>
     <message>
         <location line="+828"/>
@@ -8926,8 +8954,8 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+3"/>
-        <source>Automatic picks a working hardware encoder; it is much faster than software.</source>
-        <translation>自动会选择一个可用的硬件编码器，比软件编码快得多。</translation>
+        <source>Automatic measures the hardware encoders that work here and keeps one only when it is faster than software.</source>
+        <translation>自动模式会实测本机可用的硬件编码器，只有确实比软件更快时才使用硬件编码。</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9658,6 +9686,26 @@ Applies to the next capture.</source>
         <location line="+9"/>
         <source>Auto-restart gate</source>
         <translation>自动重启校验</translation>
+    </message>
+    <message>
+        <source>H.265 encode</source>
+        <translation>H.265 编码</translation>
+    </message>
+    <message>
+        <source>Fast hardware save (experimental)</source>
+        <translation>快速硬件保存（实验性）</translation>
+    </message>
+    <message>
+        <source>Writes the final MP4 while recording, so Stop finishes at once.</source>
+        <translation>录制时直接写入最终 MP4，停止后立即完成.</translation>
+    </message>
+    <message>
+        <source>Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.</source>
+        <translation>需要 NVENC、QSV、AMF 或 Media Foundation；软件、WebM、GIF 和 VAAPI 录制仍使用无损保存。如果录制过程中暂停过，暂停段会在之后用一次重新编码剪掉，会损失一点画质并多花一点时间。默认关闭，因为它依赖显卡驱动且是实验性功能：如果录制无法开始，请关闭它并使用普通保存。</translation>
+    </message>
+    <message>
+        <source>Fast save</source>
+        <translation>快速保存</translation>
     </message>
 </context>
 <context>

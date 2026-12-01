@@ -84,6 +84,10 @@ class AppContext : public QObject
     Q_PROPERTY(bool translationTestOk READ translationTestOk NOTIFY translationTestChanged)
     Q_PROPERTY(bool recording READ recording NOTIFY recordingChanged)
     Q_PROPERTY(bool converting READ converting NOTIFY recordingChanged)
+    // Live save progress: 0-100, or -1 until ffmpeg reports its first
+    // timestamp; convertEtaSec is -1 until there is enough to extrapolate.
+    Q_PROPERTY(int convertProgress READ convertProgress NOTIFY convertProgressChanged)
+    Q_PROPERTY(int convertEtaSec READ convertEtaSec NOTIFY convertProgressChanged)
     Q_PROPERTY(bool instantReplayActive READ instantReplayActive NOTIFY recordingChanged)
     // Paused mid-recording; recordingCanPause gates the pause button (off for
     // instant replay and while not actively recording).
@@ -201,6 +205,10 @@ class AppContext : public QObject
     Q_PROPERTY(QString watermarkPreviewSource READ watermarkPreviewSource NOTIFY watermarkPreviewChanged)
     Q_PROPERTY(bool vaapiAvailable READ vaapiAvailable NOTIFY recordingCapabilitiesChanged)
     Q_PROPERTY(bool nvencAvailable READ nvencAvailable NOTIFY recordingCapabilitiesChanged)
+    // Whether this ffmpeg lists any HEVC encoder (software or hardware). The
+    // conversion probes the real thing; this only decides whether Settings
+    // offers H.265 at all.
+    Q_PROPERTY(bool hevcAvailable READ hevcAvailable NOTIFY recordingCapabilitiesChanged)
     Q_PROPERTY(bool perAppAudioAvailable READ perAppAudioAvailable CONSTANT)
     Q_PROPERTY(bool audioInputListAvailable READ audioInputListAvailable CONSTANT)
     // "pipewire" | "wasapi" - lets the audio settings word their hints.
@@ -259,6 +267,8 @@ public:
 
     bool recording() const;
     bool converting() const;
+    int convertProgress() const { return m_convertProgress; }
+    int convertEtaSec() const { return m_convertEtaSec; }
     bool instantReplayActive() const { return m_recorder->instantReplayActive(); }
     bool recordingPaused() const { return m_recorder->paused(); }
     bool recordingCanPause() const { return m_recorder->canPause(); }
@@ -506,6 +516,8 @@ public:
     Q_INVOKABLE void devTestCliOutput();
     Q_INVOKABLE void devTestMeasureTools();
     Q_INVOKABLE void devTestHardwareEncoder();
+    Q_INVOKABLE void devTestHevcEncode();
+    Q_INVOKABLE void devTestLiveEncode();
     Q_INVOKABLE void devTestFreezeRecorder();
     // Hidden CLI smoke for CI (--record-smoke): start a 2 s full-screen MP4
     // through the real grabber and encoder, then exit with 0 when a non-empty
@@ -548,6 +560,7 @@ public:
     QString watermarkPreviewSource() const;
     bool vaapiAvailable() const { return m_vaapiAvailable; }
     bool nvencAvailable() const { return m_nvencAvailable; }
+    bool hevcAvailable() const { return m_hevcAvailable; }
     bool perAppAudioAvailable() const;
     QString audioBackend() const;
     Q_INVOKABLE QVariantList audioApplicationNodes() const; // synchronous (dev/smoke only)
@@ -923,6 +936,7 @@ signals:
     void audioApplicationNodesReady(const QVariantList &nodes);
     void audioInputDevicesReady(const QVariantList &devices);
     void recordingChanged();
+    void convertProgressChanged();
     void recordSecondsChanged();
     void recordScreensChanged();
     void recordWindowsChanged();
@@ -1218,6 +1232,10 @@ private:
     // entry's origin: the file is an .mp4 either way, so nothing downstream can
     // work out which clips came out of the replay ring.
     void onRecordingFinished(const QString &path, bool fromInstantReplay = false);
+    // Recompute m_converting from the recorder (a save job may outlive the
+    // capture) and tell QML, because App.recording can change while
+    // the converting flag does not (the SaveJob hand-off).
+    void refreshConverting();
     void finishRecordingEntry(const QString &path, const QImage &thumb, const QString &kind,
                               bool fromInstantReplay = false);
     // Region recording marker: a transparent, click-through fullscreen surface
@@ -1444,8 +1462,11 @@ private:
     bool m_screenCastPortalPresent = true; // optimistic until the async probe answers
     bool m_vaapiAvailable = false;
     bool m_nvencAvailable = false;
+    bool m_hevcAvailable = false;
     int m_editorWindows = 0;
     bool m_converting = false;
+    int m_convertProgress = -1;
+    int m_convertEtaSec = -1;
     bool m_shortcutRecording = false;
     // A hotkey was edited while the native grabs were released for a recorder;
     // the re-grab when it lets go then reports conflicts for the new key.

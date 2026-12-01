@@ -13,6 +13,7 @@
 #include <QGuiApplication>
 #include "record/IScreenGrabber.h"
 #include "record/PipeWireGrabber.h"
+#include "SaveJob.h"
 #include "media/FfmpegUtil.h"
 #include "record/X11ShmGrabber.h"
 #include "record/X11WindowGrabber.h"
@@ -37,6 +38,7 @@
 #include <QSet>
 #include <QDebug>
 #include <QMutex>
+#include <QHash>
 #include <QtConcurrent>
 #include <climits>
 #include <csignal>
@@ -50,17 +52,41 @@
 // gifPaletteUseFilter, hardwareEncoderAvailable/hardwareEncoderWorks and the
 // non-blocking stopProcess escalation.
 
-// "auto" (the default) picks a hardware encoder that really works, else falls
-// back to software. An explicit choice is honoured as-is - including software.
+// State shared by the conversion worker (which fills it) and the diagnostics
+// that read it. The cache is per resolution + candidate set: one session pays
+// for the measurement once, and later short clips reuse the answer.
+static QMutex g_encoderProbeMutex;
+static QHash<QString, QString> g_encoderProbeCache;
+static QString g_measuredVideoEncoder;
+
+// The encoder "auto" resolves to now: the last measured winner when there is
+// one, else the order it will try (hardware that really encodes, then
+// software). The conversion itself times the candidates on the real
+// intermediate (fastestVideoEncoder) and may keep software instead; this is
+// what the F8 line and the Developer button report. An explicit choice is
+// honoured as-is - including software.
 QString GifRecorder::resolvedVideoEncoder() const
 {
     const QString choice = m_settings->videoEncoder();
     if (choice != QLatin1String("auto"))
         return choice;
-    if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("nvenc")))
-        return QStringLiteral("nvenc");
-    if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("vaapi")))
-        return QStringLiteral("vaapi");
+    {
+        QMutexLocker lock(&g_encoderProbeMutex);
+        if (!g_measuredVideoEncoder.isEmpty())
+            return g_measuredVideoEncoder;
+    }
+    const bool hevc = m_settings->videoCodec() == QLatin1String("hevc");
+    const QStringList order = hevc
+        ? QStringList{QStringLiteral("hevc-nvenc"), QStringLiteral("hevc-qsv"),
+                      QStringLiteral("hevc-amf"), QStringLiteral("hevc-mf"),
+                      QStringLiteral("hevc-vaapi")}
+        : QStringList{QStringLiteral("nvenc"), QStringLiteral("qsv"),
+                      QStringLiteral("amf"), QStringLiteral("mf"),
+                      QStringLiteral("vaapi")};
+    for (const QString &id : order) {
+        if (FfmpegUtil::hardwareEncoderWorks(id))
+            return id;
+    }
     return QStringLiteral("software");
 }
 
@@ -206,12 +232,28 @@ void GifRecorder::start(Output output, const RecordingTarget &target, bool holdF
     // restore token can beat the warm-up) instead of touching the blocking
     // magic-static on the GUI thread. One-shot CLI invocations never reach
     // start(), so the global pool never holds process exit for the probe.
-    if (!m_probeWarmed) {
+    // With fast save the live encoder must be resolved BEFORE beginEncoding, and
+    // resolving probes each candidate with a real encode. Warm those probes here,
+    // off the GUI thread (beginEncoding waits on this watcher); re-run it when
+    // live mode is on because the setting can be flipped between recordings and
+    // the probes are cached, so after the first one it is nearly free.
+    const bool warmLive = m_settings->liveEncode() && output == Mp4;
+    if (!m_probeWarmed || warmLive) {
         m_probeWarmed = true;
-        m_probeWatcher.setFuture(QtConcurrent::run([] {
+        QStringList works;
+        if (warmLive) {
+            works = m_settings->videoCodec() == QLatin1String("hevc")
+                        ? QStringList{QStringLiteral("hevc-nvenc"), QStringLiteral("hevc-qsv"),
+                                      QStringLiteral("hevc-amf"), QStringLiteral("hevc-mf")}
+                        : QStringList{QStringLiteral("nvenc"), QStringLiteral("qsv"),
+                                      QStringLiteral("amf"), QStringLiteral("mf")};
+        }
+        m_probeWatcher.setFuture(QtConcurrent::run([works] {
             (void)FfmpegUtil::encoders();
             (void)FfmpegUtil::supportsShortestBufDuration();
             (void)FfmpegUtil::supportsInputThreadQueueSize();
+            for (const QString &id : works)
+                (void)FfmpegUtil::hardwareEncoderWorks(id);
         }));
     }
     m_state = Starting;
@@ -869,6 +911,25 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         return;
     }
     m_streamSize = streamSize;
+    // Fast save (opt-in): encode the final MP4 with a REALTIME hardware encoder
+    // while capturing. VAAPI is deliberately NOT eligible - an AMD iGPU encodes
+    // 4K at ~0.8x realtime and a live capture would drop frames; NVENC, QSV, AMF
+    // and Media Foundation are the engines built for this. Anything else keeps
+    // the lossless intermediate.
+    m_liveEncode = false;
+    m_liveEncoder.clear();
+    if (m_settings->liveEncode() && m_output == Mp4) {
+        const QString enc = resolvedVideoEncoder();
+        static const QSet<QString> realtime{
+            QStringLiteral("nvenc"), QStringLiteral("qsv"), QStringLiteral("amf"),
+            QStringLiteral("mf"), QStringLiteral("hevc-nvenc"), QStringLiteral("hevc-qsv"),
+            QStringLiteral("hevc-amf"), QStringLiteral("hevc-mf")};
+        if (realtime.contains(enc)) {
+            m_liveEncode = true;
+            m_liveEncoder = enc;
+            qInfo() << "GifRecorder: fast save, live encoder" << enc;
+        }
+    }
     QRect sourceRect(QPoint(0, 0), m_streamSize);
     QRect c = sourceRect;
 
@@ -1093,7 +1154,11 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
     // 7 min) and its audio was lost. Throughput is unchanged (98 fps at
     // 2560x1440 both ways) and the frame timestamps pass through untouched.
     const QSet<QString> &encoders = FfmpegUtil::encoders();
-    if (m_output == Replay) {
+    if (m_liveEncode) {
+        args << videoEncoderArgs(Mp4, m_liveEncoder,
+                                 UnisicVideo::crfFromPercent(m_settings->videoQualityPercent()),
+                                 m_settings->videoCodec() == QLatin1String("hevc"));
+    } else if (m_output == Replay) {
         if (encoders.contains(QStringLiteral("libx264")) || encoders.isEmpty()) {
             args << QStringLiteral("-c:v") << QStringLiteral("libx264")
                  << QStringLiteral("-preset") << QStringLiteral("ultrafast")
@@ -1177,7 +1242,7 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
 
     // Audio mux: one source maps straight through, two or more are mixed unless
     // the user asked for separate tracks. Stored as lossless FLAC in the
-    // intermediate (convertVideo re-encodes to AAC/Opus).
+    // intermediate (the SaveJob re-encodes to AAC/Opus).
     if (!audioInputs.isEmpty()) {
         if (separateTracks) {
             for (int i = 0; i < trackMaps.size(); ++i)
@@ -1190,7 +1255,13 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
                 args << QStringLiteral("-metadata:s:a:0")
                      << QStringLiteral("title=%1").arg(audioLabels.first());
         }
-        args << QStringLiteral("-c:a") << QStringLiteral("flac");
+        // Fast save encodes the audio ONCE, to the container's final codec, so
+        // the stop remux is a pure copy; the lossless path keeps FLAC.
+        if (m_liveEncode)
+            args << QStringLiteral("-c:a") << QStringLiteral("aac")
+                 << QStringLiteral("-b:a") << QStringLiteral("192k");
+        else
+            args << QStringLiteral("-c:a") << QStringLiteral("flac");
         // -shortest lets a never-EOF pulse capture end together with the video
         // pipe. But an app-audio FIFO CAN EOF early (pw-record dies / the target
         // node vanishes); with -shortest that truncates the WHOLE recording to a
@@ -1296,14 +1367,13 @@ void GifRecorder::beginEncoding(const QSize &streamSize)
         if (m_output == Replay) {
             cleanup();
             emit finished({});
-        } else {
-            maybeExcisePauses([this] {
-                if (m_output == Gif)
-                    convertToGif();
-                else
-                    convertVideo();
-            });
+            return;
         }
+        // Hand the finished intermediate to a SaveJob and go back to Idle: the
+        // next capture must not wait for this one to encode. Everything the job
+        // needs is captured now, so a settings change while it runs cannot alter
+        // the file it produces, and the job owns the temp/output from here on.
+        handOffSave();
     });
     auto *encoder = m_ffmpeg;
     // Async spawn: FailedToStart lands in the errorOccurred handler above; the
@@ -1453,7 +1523,8 @@ void GifRecorder::sampleFrame()
     // of deleting time from the file, and nothing has to be duplicated to keep
     // the clock. The gate below only keeps the rate at or under m_fps.
     // Timestamps count from the first frame because ffmpeg starts the input
-    // there; maybeExcisePauses shifts the pause spans by the same origin.
+    // there; handOffSave shifts the pause spans by the same origin before
+    // the job excises them.
     const qint64 now = m_elapsed.elapsed();
     const qint64 target = now * m_fps / 1000 + 1;
     if (target <= m_framesWritten)
@@ -1617,12 +1688,7 @@ void GifRecorder::stopWatchdogTick()
         fail(tr("Recording encoder hung and nothing could be salvaged"));
         return;
     }
-    maybeExcisePauses([this] {
-        if (m_output == Gif)
-            convertToGif();
-        else
-            convertVideo();
-    });
+    handOffSave();
 }
 
 bool GifRecorder::devFreezeEncoderForTest()
@@ -1857,9 +1923,11 @@ QStringList GifRecorder::audioRemixArgs(bool webm, const QList<double> &gains, i
     return args;
 }
 
-QStringList GifRecorder::pauseExciseArgs(const QString &input, const QString &output,
-                                         const QList<QPair<qint64, qint64>> &intervalsMs,
-                                         bool hasAudio)
+// The select/setpts expressions pauseExciseArgs and SaveJob both need. Kept in
+// one place so the lossless excise pass and the one-pass excise of an already
+// encoded (fast-save) recording cut exactly the same spans.
+static QPair<QString, QString> pauseExciseExpressions(
+    const QList<QPair<qint64, qint64>> &intervalsMs)
 {
     // keep = a frame/sample whose timestamp is NOT inside any paused [t0,t1]
     // wall-clock span. Cutting the SAME ranges from video and audio preserves
@@ -1885,14 +1953,33 @@ QStringList GifRecorder::pauseExciseArgs(const QString &input, const QString &ou
     const QString keep = inside.isEmpty()
                              ? QStringLiteral("1")
                              : QStringLiteral("not(%1)").arg(inside.join(QLatin1Char('+')));
-    const QString shiftExpr = shifts.join(QLatin1Char('+'));
-    const QString vf = shifts.isEmpty()
-                           ? QStringLiteral("select='%1',setpts=PTS-STARTPTS").arg(keep)
-                           : QStringLiteral("select='%1',setpts='PTS-STARTPTS-(%2)'").arg(keep, shiftExpr);
-    const QString af = shifts.isEmpty()
-                           ? QStringLiteral("aselect='%1',asetpts=PTS-STARTPTS").arg(keep)
-                           : QStringLiteral("aselect='%1',asetpts='PTS-STARTPTS-(%2)'").arg(keep, shiftExpr);
+    return {keep, shifts.join(QLatin1Char('+'))};
+}
 
+QString GifRecorder::pauseExciseVideoFilter(const QList<QPair<qint64, qint64>> &intervalsMs)
+{
+    const QPair<QString, QString> expr = pauseExciseExpressions(intervalsMs);
+    return expr.second.isEmpty()
+               ? QStringLiteral("select='%1',setpts=PTS-STARTPTS").arg(expr.first)
+               : QStringLiteral("select='%1',setpts='PTS-STARTPTS-(%2)'")
+                     .arg(expr.first, expr.second);
+}
+
+QString GifRecorder::pauseExciseAudioFilter(const QList<QPair<qint64, qint64>> &intervalsMs)
+{
+    const QPair<QString, QString> expr = pauseExciseExpressions(intervalsMs);
+    return expr.second.isEmpty()
+               ? QStringLiteral("aselect='%1',asetpts=PTS-STARTPTS").arg(expr.first)
+               : QStringLiteral("aselect='%1',asetpts='PTS-STARTPTS-(%2)'")
+                     .arg(expr.first, expr.second);
+}
+
+QStringList GifRecorder::pauseExciseArgs(const QString &input, const QString &output,
+                                         const QList<QPair<qint64, qint64>> &intervalsMs,
+                                         bool hasAudio)
+{
+    const QString vf = pauseExciseVideoFilter(intervalsMs);
+    const QString af = pauseExciseAudioFilter(intervalsMs);
     QStringList args{QStringLiteral("-y"), QStringLiteral("-nostats"),
                      QStringLiteral("-loglevel"), QStringLiteral("error"),
                      QStringLiteral("-i"), input,
@@ -1919,302 +2006,355 @@ QStringList GifRecorder::pauseExciseArgs(const QString &input, const QString &ou
     return args;
 }
 
-void GifRecorder::maybeExcisePauses(std::function<void()> thenConvert)
+// One place that turns a resolved encoder name into ffmpeg's video arguments,
+// used by BOTH the real conversion and the speed probe below. They must agree:
+// a probe that times different arguments would pick the wrong encoder.
+//
+// An encoder that is not usable here (a hand-edited config naming VAAPI on a
+// machine without it) falls through to software, exactly as the old inline
+// chain did. HEVC returns an empty list when nothing can encode it, so the
+// caller can fall back to H.264 instead of failing the save.
+QStringList GifRecorder::videoEncoderArgs(Output output, const QString &encoder, int crf,
+                                          bool hevc)
 {
-    if (m_pauseIntervals.isEmpty()) {
-        thenConvert();
-        return;
-    }
-
-    const QString excised = m_tempPath + QStringLiteral(".cut.mkv");
-    QFile::remove(excised);
-    // The spans are on m_elapsed, which starts with the process; the file
-    // starts at the first sampled frame (see sampleFrame), later than that.
-    QVector<QPair<qint64, qint64>> spans;
-    const qint64 origin = qMax<qint64>(0, m_videoOriginMs);
-    for (const auto &iv : std::as_const(m_pauseIntervals)) {
-        if (iv.second > origin)
-            spans.append({qMax<qint64>(0, iv.first - origin), iv.second - origin});
-    }
-    const QStringList args = pauseExciseArgs(m_tempPath, excised, spans, m_hasAudio);
-
-    auto *conv = new QProcess(this);
-    m_converter = conv;
-    conv->setProcessChannelMode(QProcess::MergedChannels);
-    connect(conv, &QProcess::finished, this,
-            [this, conv, excised, thenConvert](int code, QProcess::ExitStatus status) {
-        if (m_converter != conv)
-            return;
-        const QByteArray out = conv->readAll();
-        m_converter = nullptr;
-        conv->deleteLater();
-        if (code != 0 || status == QProcess::CrashExit || !QFile::exists(excised)) {
-            qWarning() << out;
-            QFile::remove(excised);
-            QFile::remove(m_tempPath);
-            fail(tr("Removing the paused sections failed"));
-            return;
+    if (output == GifRecorder::WebM) {
+        if (encoder == QLatin1String("av1-nvenc")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("av1-nvenc"))) {
+            // -cq shares the 0-51 CRF scale; at 20 measured SSIM 0.9996 (above
+            // VP9's 0.9984 at the same setting), file +18%. AV1 VAAPI is
+            // deliberately NOT wired as a sibling: no hardware here to verify its
+            // quality mapping on, and VAAPI listings lie (vp9_vaapi precedent).
+            return {QStringLiteral("-c:v"), QStringLiteral("av1_nvenc"),
+                    QStringLiteral("-preset"), QStringLiteral("p4"),
+                    QStringLiteral("-cq"), QString::number(crf),
+                    QStringLiteral("-b:v"), QStringLiteral("0"),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
         }
-        QFile::remove(m_tempPath);
-        m_tempPath = excised; // conversion now reads the paused-sections-removed file
-        thenConvert();
-    });
-    connect(conv, &QProcess::errorOccurred, this,
-            [this, conv, excised](QProcess::ProcessError error) {
-        if (m_converter != conv || error != QProcess::FailedToStart)
-            return;
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(excised);
-        QFile::remove(m_tempPath);
-        fail(tr("ffmpeg could not be started. Is it installed?"));
-    });
-    // FailedToStart lands in the errorOccurred handler above - no blocking wait.
-    conv->start(QStringLiteral("ffmpeg"), args);
-}
-
-void GifRecorder::convertToGif()
-{
-    // Captured at recording start (beginEncoding): the intermediate's nominal
-    // rate (its DefaultDuration) is m_fps, so reading a mid-recording gifFps() change here
-    // would quadruple/drop every frame relative to the container rate.
-    const int fps = m_fps;
-    // quality: 0 = fast/small, 1 = balanced, 2 = best. The filters themselves
-    // live in gifPaletteGenFilter/gifPaletteUseFilter - the trim editor renders
-    // a GIF cut through the same two passes.
-    const int q = qBound(0, m_settings->gifQuality(), 2);
-    const QString dither = FfmpegUtil::gifPaletteUseFilter(q);
-
-    // True two-pass. A single split-graph command (`split[a][b];[a]palettegen…`)
-    // buffers every decoded [b] frame in RAM until palettegen hits EOF - ~3 GB
-    // for 30 s of 1080p, >10 GB for 4K - driving the machine into swap. The
-    // temp file is on disk anyway; decoding the lossless intermediate twice
-    // is cheap by comparison.
-    m_palettePath = m_tempPath + QStringLiteral(".palette.png");
-    const QString vf = QStringLiteral("fps=%1,%2").arg(fps).arg(FfmpegUtil::gifPaletteGenFilter(q));
-
-    auto *conv = new QProcess(this);
-    m_converter = conv;
-    conv->setProcessChannelMode(QProcess::MergedChannels);
-    connect(conv, &QProcess::finished, this, [this, conv, fps, dither](int code, QProcess::ExitStatus) {
-        if (m_converter != conv)
-            return;
-        const QByteArray out = conv->readAll();
-        m_converter = nullptr;
-        conv->deleteLater();
-        if (code != 0) {
-            qWarning() << out;
-            QFile::remove(m_tempPath);
-            QFile::remove(m_palettePath);
-            fail(tr("GIF conversion failed"));
-            return;
-        }
-        convertToGifRender(fps, dither);
-    });
-    connect(conv, &QProcess::errorOccurred, this, [this, conv](QProcess::ProcessError error) {
-        if (m_converter != conv || error != QProcess::FailedToStart)
-            return;
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(m_tempPath);
-        fail(tr("ffmpeg could not be started. Is it installed?"));
-    });
-    conv->start(QStringLiteral("ffmpeg"),
-                {QStringLiteral("-y"), QStringLiteral("-nostats"),
-                 QStringLiteral("-loglevel"), QStringLiteral("error"),
-                 QStringLiteral("-i"), m_tempPath,
-                 QStringLiteral("-vf"), vf, m_palettePath});
-    // FailedToStart lands in the errorOccurred handler above - no blocking wait.
-}
-
-void GifRecorder::convertToGifRender(int fps, const QString &paletteUse)
-{
-    const QString lavfi = QStringLiteral("fps=%1[x];[x][1:v]%2").arg(fps).arg(paletteUse);
-
-    auto *conv = new QProcess(this);
-    m_converter = conv;
-    conv->setProcessChannelMode(QProcess::MergedChannels);
-    connect(conv, &QProcess::finished, this, [this, conv](int code, QProcess::ExitStatus) {
-        if (m_converter != conv)
-            return;
-        const QByteArray out = conv->readAll();
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(m_tempPath);
-        QFile::remove(m_palettePath);
-        if (code != 0) {
-            qWarning() << out;
-            fail(tr("GIF conversion failed"));
-            return;
-        }
-        const QString path = m_outPath;
-        cleanup();
-        emit finished(path);
-    });
-    connect(conv, &QProcess::errorOccurred, this, [this, conv](QProcess::ProcessError error) {
-        if (m_converter != conv || error != QProcess::FailedToStart)
-            return;
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(m_tempPath);
-        QFile::remove(m_palettePath);
-        fail(tr("ffmpeg could not be started. Is it installed?"));
-    });
-    conv->start(QStringLiteral("ffmpeg"),
-                {QStringLiteral("-y"), QStringLiteral("-nostats"),
-                 QStringLiteral("-loglevel"), QStringLiteral("error"),
-                 QStringLiteral("-i"), m_tempPath,
-                 QStringLiteral("-i"), m_palettePath,
-                 QStringLiteral("-lavfi"), lavfi, m_outPath});
-    // FailedToStart lands in the errorOccurred handler above - no blocking wait.
-}
-
-void GifRecorder::convertVideo()
-{
-    // Resolving the "auto" encoder can probe hardware with a blocking QProcess
-    // (up to 8 s per cold probe). The cache is warmed at startup, but a first
-    // conversion racing that warm-up would stall the GUI - resolve on a pool
-    // thread and hop back. Settings are read HERE, on the GUI thread; the
-    // worker only touches the static, mutex-guarded probe cache.
-    const QString choice = m_settings->videoEncoder();
-    auto *watcher = new QFutureWatcher<QString>(this);
-    connect(watcher, &QFutureWatcher<QString>::finished, this, [this, watcher] {
-        const QString encoder = watcher->result();
-        watcher->deleteLater();
-        if (m_state != Converting)
-            return; // aborted while the probe ran
-        convertVideoWith(encoder);
-    });
-    const Output output = m_output;
-    watcher->setFuture(QtConcurrent::run([choice, output]() -> QString {
-        if (output == WebM) {
-            // WebM carries only VP8/VP9/AV1 - the H.264 hardware paths never
-            // applied, so conversion sat on libvpx-vp9 regardless of the
-            // encoder setting. AV1 NVENC (RTX 40+) muxes into WebM fine and is
-            // the escape hatch: measured on a 30 s 1440p clip, 5.0x realtime
-            // vs libvpx's 1.4x, SSIM 0.9996 vs 0.9984. Probed HERE (pool
-            // thread) so convertVideoWith never runs a cold 8 s probe on the
-            // GUI thread. An explicit "software" (or "vaapi" - no AV1 VAAPI
-            // path, see convertVideoWith) keeps VP9.
-            if (choice != QLatin1String("software") && choice != QLatin1String("vaapi")
-                && FfmpegUtil::hardwareEncoderWorks(QStringLiteral("av1-nvenc")))
-                return QStringLiteral("av1-nvenc");
-            return QStringLiteral("software");
-        }
-        if (choice != QLatin1String("auto"))
-            return choice;
-        if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("nvenc")))
-            return QStringLiteral("nvenc");
-        if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("vaapi")))
-            return QStringLiteral("vaapi");
-        return QStringLiteral("software");
-    }));
-}
-
-void GifRecorder::convertVideoWith(const QString &encoder)
-{
-    // Re-encode the lossless temp into a shareable MP4 (H.264) or WebM (VP9).
-    const int crf = UnisicVideo::crfFromPercent(m_settings->videoQualityPercent());
-    QStringList args{QStringLiteral("-y"), QStringLiteral("-nostats"),
-                     QStringLiteral("-loglevel"), QStringLiteral("error"),
-                     QStringLiteral("-i"), m_tempPath};
-    if (m_output == WebM && encoder == QLatin1String("av1-nvenc")
-        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("av1-nvenc"))) {
-        // -cq shares the 0-51 CRF scale; at 20 measured SSIM 0.9996 (above
-        // VP9's 0.9984 at the same setting), file +18%. AV1 VAAPI is
-        // deliberately NOT wired as a sibling: no hardware here to verify its
-        // quality mapping on, and VAAPI listings lie (vp9_vaapi precedent).
-        args << QStringLiteral("-c:v") << QStringLiteral("av1_nvenc")
-             << QStringLiteral("-preset") << QStringLiteral("p4")
-             << QStringLiteral("-cq") << QString::number(crf)
-             << QStringLiteral("-b:v") << QStringLiteral("0")
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p");
-    } else if (m_output == WebM) {
         // Without -deadline/-cpu-used libvpx-vp9 defaults to good/cpu-used 0,
-        // i.e. 0.1–0.3× realtime - minutes of conversion for a 1-minute clip.
+        // i.e. 0.1-0.3x realtime - minutes of conversion for a 1-minute clip.
         // Re-tuning on a 16-thread box (30 s 1440p clip): cpu-used 5..8 and
         // tile-columns 0..3 all land within noise (19-22 s) - libvpx plateaus
         // near 4 cores here, so there is nothing further to win in these knobs.
-        args << QStringLiteral("-c:v") << QStringLiteral("libvpx-vp9")
-             << QStringLiteral("-crf") << QString::number(crf)
-             << QStringLiteral("-b:v") << QStringLiteral("0")
-             // deadline=realtime + cpu-used 5, measured on an 11 s 1440p clip:
-             // 14.5 s -> 4.8 s, SSIM 0.99866 -> 0.99844 (invisible), file +15%.
-             // Do NOT "improve" this to cpu-used 6 with deadline=good: that is
-             // reproducibly 2.4x SLOWER than cpu-used 4, not faster.
-             // There is no usable VP9 hardware path to fall back on either - a
-             // listed vp9_vaapi failed to encode at all on the box this was
-             // tuned on (AV1 NVENC above is the only hardware WebM escape).
-             << QStringLiteral("-deadline") << QStringLiteral("realtime")
-             << QStringLiteral("-cpu-used") << QStringLiteral("5")
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-row-mt") << QStringLiteral("1");
-    } else if (encoder == QLatin1String("vaapi")
-               && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("vaapi"))) {
-        const int qp = qBound(1, crf, 40);
-        args << QStringLiteral("-vaapi_device") << QStringLiteral("/dev/dri/renderD128")
-             << QStringLiteral("-vf") << QStringLiteral("format=nv12,hwupload")
-             << QStringLiteral("-c:v") << QStringLiteral("h264_vaapi")
-             << QStringLiteral("-qp") << QString::number(qp)
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
-    } else if (encoder == QLatin1String("nvenc")
-               && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("nvenc"))) {
-        args << QStringLiteral("-c:v") << QStringLiteral("h264_nvenc")
-             << QStringLiteral("-preset") << QStringLiteral("p4")
-             << QStringLiteral("-cq") << QString::number(crf)
-             << QStringLiteral("-b:v") << QStringLiteral("0")
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
-    } else if (FfmpegUtil::encoders().contains(QStringLiteral("libx264"))
-               || FfmpegUtil::encoders().isEmpty()) {
-        args << QStringLiteral("-c:v") << QStringLiteral("libx264")
-             << QStringLiteral("-preset") << QStringLiteral("veryfast")
-             << QStringLiteral("-crf") << QString::number(crf)
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
-    } else {
-        // No GPL x264: OpenH264. It has no CRF mode, so
-        // approximate the quality setting with a bitrate.
-        const int mbps = qBound(2, (51 - crf) / 3, 16);
-        args << QStringLiteral("-c:v") << QStringLiteral("libopenh264")
-             << QStringLiteral("-b:v") << QStringLiteral("%1M").arg(mbps)
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
+        //
+        // deadline=realtime + cpu-used 5, measured on an 11 s 1440p clip:
+        // 14.5 s -> 4.8 s, SSIM 0.99866 -> 0.99844 (invisible), file +15%.
+        // Do NOT "improve" this to cpu-used 6 with deadline=good: that is
+        // reproducibly 2.4x SLOWER than cpu-used 4, not faster.
+        // There is no usable VP9 hardware path to fall back on either - a
+        // listed vp9_vaapi failed to encode at all on the box this was
+        // tuned on (AV1 NVENC above is the only hardware WebM escape).
+        return {QStringLiteral("-c:v"), QStringLiteral("libvpx-vp9"),
+                QStringLiteral("-crf"), QString::number(crf),
+                QStringLiteral("-b:v"), QStringLiteral("0"),
+                QStringLiteral("-deadline"), QStringLiteral("realtime"),
+                QStringLiteral("-cpu-used"), QStringLiteral("5"),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+                QStringLiteral("-row-mt"), QStringLiteral("1")};
     }
-    if (m_hasAudio)
-        args << QStringLiteral("-map") << QStringLiteral("0:v:0")
-             << finalAudioArgs(m_output == WebM, m_audioTrackTitles);
-    args << m_outPath;
 
-    auto *conv = new QProcess(this);
-    m_converter = conv;
-    conv->setProcessChannelMode(QProcess::MergedChannels);
-    connect(conv, &QProcess::finished, this, [this, conv](int c, QProcess::ExitStatus) {
-        if (m_converter != conv)
-            return;
-        const QByteArray out = conv->readAll();
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(m_tempPath);
-        if (c != 0) {
-            qWarning() << out;
-            fail(tr("Video conversion failed"));
-            return;
+    // x265's CRF scale sits about two steps below x264's at equal quality
+    // (measured 4K60: x265 crf 22 SSIM 0.98527 against x264 crf 20 0.98544), so
+    // the same quality percent maps to a slightly higher HEVC CRF. Without the
+    // offset, choosing HEVC would just buy a bigger file at higher quality.
+    const int q = hevc ? qBound(0, crf + 2, 51) : crf;
+    // Media Foundation exposes a 0-100 quality knob instead of a CRF; invert and
+    // clamp it so the quality slider keeps moving in the right direction.
+    const int mfQuality = qBound(0, 100 - q * 2, 100);
+
+    if (hevc) {
+        if (encoder == QLatin1String("hevc-vaapi")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("hevc-vaapi"))) {
+            return {QStringLiteral("-vaapi_device"), QStringLiteral("/dev/dri/renderD128"),
+                    QStringLiteral("-vf"), QStringLiteral("format=nv12,hwupload"),
+                    QStringLiteral("-c:v"), QStringLiteral("hevc_vaapi"),
+                    QStringLiteral("-qp"), QString::number(q)};
         }
-        const QString path = m_outPath;
-        cleanup();
+        if (encoder == QLatin1String("hevc-nvenc")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("hevc-nvenc"))) {
+            return {QStringLiteral("-c:v"), QStringLiteral("hevc_nvenc"),
+                    QStringLiteral("-preset"), QStringLiteral("p4"),
+                    QStringLiteral("-cq"), QString::number(q),
+                    QStringLiteral("-b:v"), QStringLiteral("0"),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+        }
+        if (encoder == QLatin1String("hevc-qsv")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("hevc-qsv"))) {
+            return {QStringLiteral("-c:v"), QStringLiteral("hevc_qsv"),
+                    QStringLiteral("-global_quality"), QString::number(q),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("nv12")};
+        }
+        if (encoder == QLatin1String("hevc-amf")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("hevc-amf"))) {
+            return {QStringLiteral("-c:v"), QStringLiteral("hevc_amf"),
+                    QStringLiteral("-quality"), QStringLiteral("balanced"),
+                    QStringLiteral("-rc"), QStringLiteral("cqp"),
+                    QStringLiteral("-qp_i"), QString::number(q),
+                    QStringLiteral("-qp_p"), QString::number(q),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+        }
+        if (encoder == QLatin1String("hevc-mf")
+            && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("hevc-mf"))) {
+            return {QStringLiteral("-c:v"), QStringLiteral("hevc_mf"),
+                    QStringLiteral("-rate_control"), QStringLiteral("quality"),
+                    QStringLiteral("-quality"), QString::number(mfQuality),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+        }
+        if (FfmpegUtil::encoderUsable(QStringLiteral("libx265"))) {
+            return {QStringLiteral("-c:v"), QStringLiteral("libx265"),
+                    QStringLiteral("-preset"), QStringLiteral("veryfast"),
+                    QStringLiteral("-crf"), QString::number(q),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+        }
+        return {}; // asked for HEVC, nothing here can encode it
+    }
+
+    if (encoder == QLatin1String("vaapi")
+        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("vaapi"))) {
+        const int qp = qBound(1, crf, 40);
+        return {QStringLiteral("-vaapi_device"), QStringLiteral("/dev/dri/renderD128"),
+                QStringLiteral("-vf"), QStringLiteral("format=nv12,hwupload"),
+                QStringLiteral("-c:v"), QStringLiteral("h264_vaapi"),
+                QStringLiteral("-qp"), QString::number(qp)};
+    }
+    if (encoder == QLatin1String("nvenc")
+        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("nvenc"))) {
+        return {QStringLiteral("-c:v"), QStringLiteral("h264_nvenc"),
+                QStringLiteral("-preset"), QStringLiteral("p4"),
+                QStringLiteral("-cq"), QString::number(crf),
+                QStringLiteral("-b:v"), QStringLiteral("0"),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+    }
+    if (encoder == QLatin1String("qsv")
+        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("qsv"))) {
+        return {QStringLiteral("-c:v"), QStringLiteral("h264_qsv"),
+                QStringLiteral("-global_quality"), QString::number(crf),
+                QStringLiteral("-pix_fmt"), QStringLiteral("nv12")};
+    }
+    if (encoder == QLatin1String("amf")
+        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("amf"))) {
+        return {QStringLiteral("-c:v"), QStringLiteral("h264_amf"),
+                QStringLiteral("-quality"), QStringLiteral("balanced"),
+                QStringLiteral("-rc"), QStringLiteral("cqp"),
+                QStringLiteral("-qp_i"), QString::number(crf),
+                QStringLiteral("-qp_p"), QString::number(crf),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+    }
+    if (encoder == QLatin1String("mf")
+        && FfmpegUtil::hardwareEncoderAvailable(QStringLiteral("mf"))) {
+        return {QStringLiteral("-c:v"), QStringLiteral("h264_mf"),
+                QStringLiteral("-rate_control"), QStringLiteral("quality"),
+                QStringLiteral("-quality"), QString::number(mfQuality),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+    }
+    if (encoder != QLatin1String("libopenh264")
+        && (FfmpegUtil::encoders().contains(QStringLiteral("libx264"))
+            || FfmpegUtil::encoders().isEmpty())) {
+        return {QStringLiteral("-c:v"), QStringLiteral("libx264"),
+                QStringLiteral("-preset"), QStringLiteral("veryfast"),
+                QStringLiteral("-crf"), QString::number(crf),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+    }
+    // No GPL x264 (or explicitly asked): OpenH264. It has no CRF mode, so
+    // approximate the quality setting with a bitrate.
+    const int mbps = qBound(2, (51 - crf) / 3, 16);
+    return {QStringLiteral("-c:v"), QStringLiteral("libopenh264"),
+            QStringLiteral("-b:v"), QStringLiteral("%1M").arg(mbps),
+            QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p")};
+}
+
+
+namespace {
+
+// How long `encoder` needs for the first `seconds` of the REAL intermediate.
+// Returns -1 when the encoder refuses the job (a listed-but-broken driver).
+qint64 probeEncoderMs(const QString &input, GifRecorder::Output output,
+                      const QString &encoder, int crf, bool hevc, double seconds)
+{
+    const QStringList args = QStringList{
+        QStringLiteral("-hide_banner"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+        QStringLiteral("-nostdin"), QStringLiteral("-y"),
+        QStringLiteral("-i"), input,
+        QStringLiteral("-t"), QString::number(seconds, 'f', 3),
+        QStringLiteral("-map"), QStringLiteral("0:v:0"),
+        QStringLiteral("-an")}
+        + GifRecorder::videoEncoderArgs(output, encoder, crf, hevc)
+        + QStringList{QStringLiteral("-f"), QStringLiteral("null"), QStringLiteral("-")};
+
+    QProcess probe;
+    probe.setProcessChannelMode(QProcess::MergedChannels);
+    QElapsedTimer timer;
+    timer.start();
+    probe.start(QStringLiteral("ffmpeg"), args);
+    if (!probe.waitForFinished(120000)) {
+        probe.kill();
+        probe.waitForFinished(2000);
+        return -1;
+    }
+    if (probe.exitStatus() != QProcess::NormalExit || probe.exitCode() != 0) {
+        qInfo().noquote() << "GifRecorder: encoder speed probe refused" << encoder << "-"
+                          << QString::fromUtf8(probe.readAll()).right(300).trimmed();
+        return -1;
+    }
+    return timer.elapsed();
+}
+
+// "Automatic" must pick the FASTEST usable encoder, not the first one that
+// merely works. Measured necessity: on an AMD iGPU h264_vaapi encodes 4K at
+// ~0.8x realtime, 2.6x SLOWER than libx264 veryfast, and the old
+// first-working-hardware rule made every 4K save slower on such a machine.
+//
+// The probe runs on a few seconds of the real intermediate, so resolution,
+// content and filters all count. The answer is cached per resolution, codec and
+// candidate set: one session pays for it once, and the cached answer also
+// covers later short clips.
+} // namespace
+
+QString GifRecorder::fastestVideoEncoder(const QString &input, Output output,
+                                         const QSize &size, const QStringList &candidates,
+                                         int crf, bool hevc, qint64 durationMs)
+{
+    // Software is always the last candidate: it is the fallback, and hardware
+    // has to beat it clearly before it is preferred.
+    const QString software = candidates.isEmpty() ? QStringLiteral("software")
+                                                  : candidates.last();
+    if (candidates.size() < 2)
+        return software;
+
+    const QString key = QStringLiteral("%1x%2|%3|%4|%5")
+                            .arg(size.width())
+                            .arg(size.height())
+                            .arg(int(output))
+                            .arg(hevc ? 1 : 0)
+                            .arg(candidates.join(QLatin1Char(',')));
+    {
+        QMutexLocker lock(&g_encoderProbeMutex);
+        const auto it = g_encoderProbeCache.constFind(key);
+        if (it != g_encoderProbeCache.constEnd())
+            return *it;
+    }
+
+    // Nothing to win on a clip this short, and the probe would cost more than
+    // the difference: keep today's preference order until a longer clip has
+    // measured this resolution.
+    if (durationMs < 5000)
+        return candidates.first();
+
+    // 1 s for a 4 s clip, 3 s from 12 s up: long enough for the encoder's
+    // steady state to dominate process start-up, short enough to stay noise.
+    const double probeSeconds = qBound(1.0, durationMs / 4000.0, 3.0);
+    QList<QPair<QString, qint64>> measured;
+    for (const QString &candidate : candidates) {
+        measured.append(
+            {candidate, probeEncoderMs(input, output, candidate, crf, hevc, probeSeconds)});
+    }
+
+    qint64 softwareMs = -1;
+    for (const auto &m : measured) {
+        if (m.first == software)
+            softwareMs = m.second;
+    }
+    QString winner = software;
+    if (softwareMs > 0) {
+        for (const auto &m : measured) {
+            if (m.first == software || m.second <= 0)
+                continue;
+            // 15% headroom: a short probe is noisy, and an encoder that only
+            // ties is not worth changing the output for.
+            if (m.second * 100 < softwareMs * 85) {
+                winner = m.first;
+                break;
+            }
+        }
+    } else {
+        // The software probe itself failed; take the fastest candidate left.
+        qint64 best = -1;
+        for (const auto &m : measured) {
+            if (m.second > 0 && (best < 0 || m.second < best)) {
+                best = m.second;
+                winner = m.first;
+            }
+        }
+    }
+
+    QStringList report;
+    for (const auto &m : measured)
+        report << QStringLiteral("%1=%2ms").arg(m.first).arg(m.second);
+    qInfo().noquote() << "GifRecorder: encoder speed probe"
+                      << QStringLiteral("(%1x%2, %3 s of the real file)")
+                             .arg(size.width()).arg(size.height())
+                             .arg(probeSeconds, 0, 'f', 1)
+                      << report.join(QLatin1Char(' ')) << "->" << winner;
+
+    {
+        QMutexLocker lock(&g_encoderProbeMutex);
+        g_encoderProbeCache.insert(key, winner);
+        g_measuredVideoEncoder = winner;
+    }
+    return winner;
+}
+
+void GifRecorder::handOffSave()
+{
+    SaveJob::Spec spec;
+    spec.output = m_output;
+    spec.input = m_tempPath;
+    spec.outputPath = m_outPath;
+    spec.audioTitles = m_audioTrackTitles;
+    spec.encoderChoice = m_settings->videoEncoder();
+    spec.hasAudio = m_hasAudio;
+    spec.hevc = m_output == Mp4 && m_settings->videoCodec() == QLatin1String("hevc");
+    spec.copyOnly = m_liveEncode;
+    spec.encoderId = m_liveEncoder;
+    spec.qualityPercent = m_settings->videoQualityPercent();
+    spec.gifQuality = m_settings->gifQuality();
+    spec.fps = m_fps;
+    spec.size = m_encodeSize;
+    spec.videoMs = qMax<qint64>(0, m_lastPtsMs);
+    // The paused spans are on m_elapsed, which starts with the process; the
+    // file starts at the first sampled frame (see sampleFrame), later.
+    const qint64 origin = qMax<qint64>(0, m_videoOriginMs);
+    for (const auto &iv : std::as_const(m_pauseIntervals)) {
+        if (iv.second > origin)
+            spec.pauseSpansMs.append({qMax<qint64>(0, iv.first - origin), iv.second - origin});
+    }
+    auto *job = new SaveJob(spec, this);
+    connect(job, &SaveJob::progress, this, &GifRecorder::convertProgress);
+    connect(job, &SaveJob::warning, this, &GifRecorder::warning);
+    connect(job, &SaveJob::finished, this, [this, job](const QString &path) {
+        finishSave(job);
         emit finished(path);
     });
-    connect(conv, &QProcess::errorOccurred, this, [this, conv](QProcess::ProcessError error) {
-        if (m_converter != conv || error != QProcess::FailedToStart)
-            return;
-        m_converter = nullptr;
-        conv->deleteLater();
-        QFile::remove(m_tempPath);
-        fail(tr("ffmpeg could not be started. Is it installed?"));
+    connect(job, &SaveJob::failed, this, [this, job](const QString &message) {
+        finishSave(job);
+        emit failed(message);
     });
-    // FailedToStart lands in the errorOccurred handler above - no blocking wait.
-    conv->start(QStringLiteral("ffmpeg"), args);
+    m_saves.append(job);
+    cleanup(); // Idle again; the job holds its own copies of the paths
+    emit saveStateChanged();
+    pumpSaves();
+}
+
+void GifRecorder::pumpSaves()
+{
+    if (m_activeSave || m_saves.isEmpty())
+        return;
+    m_activeSave = m_saves.first();
+    // A queued save starts with a blank bar; its first timestamp fills it.
+    emit convertProgress(-1, -1);
+    m_activeSave->start();
+}
+
+void GifRecorder::finishSave(SaveJob *job)
+{
+    m_saves.removeAll(job);
+    if (m_activeSave == job)
+        m_activeSave = nullptr;
+    job->deleteLater();
+    // Tell the app about the queue first: a new recording may begin while later
+    // jobs are still queued, and the converting flag must stay on until the
+    // LAST one is done.
+    emit saveStateChanged();
+    pumpSaves();
 }
 
 void GifRecorder::abort()
@@ -2247,8 +2387,6 @@ void GifRecorder::abort()
     QStringList doomed = m_audioFifoPaths;
     if (!m_tempPath.isEmpty())
         doomed << m_tempPath;
-    if (!m_palettePath.isEmpty())
-        doomed << m_palettePath;
     // Aborting mid-conversion leaves a truncated file in the save directory.
     if (m_state == Converting && !m_outPath.isEmpty())
         doomed << m_outPath;
@@ -2256,7 +2394,6 @@ void GifRecorder::abort()
     // nothing holding the files any more, whatever order they die in.
     FfmpegUtil::stopProcess(m_ffmpeg, doomed);
     m_audioCaptures.clear();
-    FfmpegUtil::stopProcess(m_converter, doomed);
     for (QProcess *&pw : m_appAudio)
         FfmpegUtil::stopProcess(pw, doomed);
     m_appAudio.clear();
@@ -2294,8 +2431,9 @@ void GifRecorder::cleanup()
     m_pausedTotalMs = 0;
     m_maxRemainingMs = 0;
     m_pauseIntervals.clear();
+    m_liveEncode = false;
+    m_liveEncoder.clear();
     m_tempPath.clear();
-    m_palettePath.clear();
     m_outPath.clear();
     for (const QString &fifo : std::as_const(m_audioFifoPaths))
         QFile::remove(fifo);

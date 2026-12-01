@@ -165,6 +165,7 @@ qt_add_executable(unisic
     src/capture/ScrollCaptureController.h src/capture/ScrollCaptureController.cpp
     src/capture/ScrollPreviewProvider.h src/capture/ScrollPreviewProvider.cpp
     src/record/GifRecorder.h src/record/GifRecorder.cpp
+    src/record/SaveJob.h src/record/SaveJob.cpp
     src/record/WindowsWindowGrabber.h src/record/WindowsWindowGrabber.cpp
     src/record/RecordingTarget.h src/record/RecordingTarget.cpp
     src/record/RecordingTargetResolver.h src/record/RecordingTargetResolver.cpp
@@ -965,6 +966,15 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_video_quality_test PRIVATE Qt6::Core Qt6::Test)
     target_include_directories(unisic_video_quality_test PRIVATE src)
     add_test(NAME unisic_video_quality_test COMMAND unisic_video_quality_test)
+
+    # The save progress bar's `-progress pipe:1` parsing and percent arithmetic.
+    qt_add_executable(unisic_convert_progress_test
+        tests/ConvertProgressTest.cpp
+        src/record/ConvertProgress.h
+    )
+    target_link_libraries(unisic_convert_progress_test PRIVATE Qt6::Core Qt6::Test)
+    target_include_directories(unisic_convert_progress_test PRIVATE src)
+    add_test(NAME unisic_convert_progress_test COMMAND unisic_convert_progress_test)
 
     qt_add_executable(unisic_settings_persistence_test
         tests/SettingsPersistenceTest.cpp

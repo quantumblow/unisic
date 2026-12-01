@@ -2503,8 +2503,8 @@ Item {
                     SectionTitle { text: qsTr("Video acceleration") }
                     SettingRow {
                         label: qsTr("MP4 encoder")
-                        help: qsTr("Automatic picks a working hardware encoder; it is much faster than software.")
-                        helpDetail: qsTr("Automatic uses VAAPI or NVENC when they actually encode on this machine, and falls back to software otherwise - a hardware encoder that is merely listed but broken is skipped. Hardware encoding accelerates MP4 (H.264); WebM uses AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer) and software VP9 everywhere else.")
+                        help: qsTr("Automatic measures the hardware encoders that work here and keeps one only when it is faster than software.")
+                        helpDetail: qsTr("Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).")
                         UComboBox {
                             width: 240
                             property var ids: ["auto", "software", "vaapi", "nvenc"]
@@ -2518,6 +2518,15 @@ Item {
                                     return
                                 App.settings.videoEncoder = ids[i]
                             }
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Fast hardware save (experimental)")
+                        help: qsTr("Writes the final MP4 while recording, so Stop finishes at once.")
+                        helpDetail: qsTr("Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.")
+                        USwitch {
+                            checked: App.settings.liveEncode
+                            onToggled: (c) => App.settings.liveEncode = c
                         }
                     }
                     SettingRow {
@@ -4663,6 +4672,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Scrolling hand-off"); onClicked: App.devTestScrollHandoff() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Measure"); onClicked: App.devTestMeasureTools() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Hardware encoder"); onClicked: App.devTestHardwareEncoder() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("H.265 encode"); onClicked: App.devTestHevcEncode() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Fast save"); onClicked: App.devTestLiveEncode() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Freeze recorder (watchdog)"); onClicked: App.devTestFreezeRecorder() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Per-app audio"); onClicked: App.devTestPerAppAudio() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Instant replay"); enabled: App.recordingAvailable; onClicked: App.devTestInstantReplay() }

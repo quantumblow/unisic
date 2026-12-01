@@ -6,6 +6,35 @@ within it, the `### English` / `### Polski` block for the toggled language is
 displayed. Keep the newest version at the top; each version is translated as a
 whole per release (not per individual change).
 
+## 0.9.2
+
+### English
+**Saving a recording is no longer slower than it has to be.**
+
+**Added**
+- **H.265 (HEVC) for MP4**: the Record page has a Codec choice next to Format, and H.265 makes files about 30% smaller on hardware encoders. It is opt-in and off by default: it needs a hardware HEVC encoder to save as fast as H.264, software H.265 is about 1.7x slower, and some players and browsers cannot open it. The file is tagged `hvc1` so Apple players accept it, and a machine with no HEVC encoder saves H.264 with a message instead of failing.
+- **Saving shows how far along it is**: the recording pill now reads "Encoding… 42% (2:30 left)" while a video is being saved, so a long 4K recording no longer looks stuck. The estimate comes from the timestamps ffmpeg reports and disappears when there is nothing to base it on.
+- **Record again while the previous save is still encoding**: Stop now hands the file to a background save and gives the recorder back immediately, so the Record page and the global hotkeys work at once. A second recording's save queues behind the first instead of being refused, and the recording pill keeps showing the live timer next to the save's progress. GIF saves use the same queue.
+- **Fast hardware save (experimental, off by default)**: Settings > Recording > Video acceleration has a switch that encodes the final MP4 with a realtime hardware encoder (NVENC, QSV, AMF or Media Foundation) while recording, so Stop only finishes the file and the wait is gone. Software, WebM, GIF and VAAPI recordings keep the lossless save. A paused fast-save recording is re-encoded once at the end to cut the pause out. It is off by default because it depends on the graphics driver and is new; if a recording fails to start, turn it off.
+
+**Fixed**
+- **Automatic no longer picks a hardware encoder that is slower than software**: it now times the encoders that actually work on a short slice of the recording being saved and keeps a hardware one only when it is clearly faster; otherwise the save stays on software. On a machine whose GPU encoder is slower than the CPU at high resolution this changes the wait a lot: an AMD iGPU encodes 4K H.264 through VAAPI at about 0.83x realtime, against 2.18x for the software encoder, so a 10 minute 4K60 recording took 12 minutes to save instead of 4.6. A manually chosen encoder is still used exactly as picked. Automatic now also reaches Intel QSV, AMD AMF and Media Foundation on Windows, where before only NVIDIA NVENC was considered.
+- **Quit no longer throws away a recording that is still being encoded**: the tray's Quit used to bypass the in-app check, killing the encoder and deleting the temp file and the half-written movie; it now refuses while a capture or a save is running, with the same message the window close uses.
+
+### Polski
+**Zapisywanie nagrania nie trwa już dłużej, niż musi.**
+
+**Dodane**
+- **H.265 (HEVC) dla MP4**: strona Nagrywaj ma obok Format wybór Kodek, a H.265 daje około 30% mniejsze pliki na koderach sprzętowych. Jest opcjonalny i domyślnie wyłączony: do szybkiego zapisu potrzebuje sprzętowego kodera HEVC, programowy H.265 jest około 1,7x wolniejszy, a część odtwarzaczy i przeglądarek go nie otworzy. Plik dostaje znacznik `hvc1`, więc odtwarzacze Apple go przyjmą, a komputer bez kodera HEVC zapisze H.264 z komunikatem zamiast psuć zapis.
+
+- **Zapis pokazuje, jak daleko jest**: pasek nagrywania pokazuje podczas zapisywania filmu postęp i szacowany czas do końca, więc długie nagranie 4K nie wygląda już na zawieszone. Szacunek pochodzi ze znaczników czasu raportowanych przez ffmpeg i znika, gdy nie ma na czym go oprzeć.
+- **Można nagrywać ponownie, gdy poprzedni zapis wciąż się koduje**: zatrzymanie oddaje plik zapisowi w tle i od razu zwalnia rekorder, więc strona Nagrywaj i skróty globalne działają natychmiast. Zapis drugiego nagrania ustawia się w kolejce za pierwszym, zamiast zostać odrzucony, a pasek nagrywania pokazuje nadal bieżący czas obok postępu zapisu. Zapisy GIF korzystają z tej samej kolejki.
+- **Szybki zapis sprzętowy (eksperymentalny, domyślnie wyłączony)**: Ustawienia > Nagrywanie > Akceleracja wideo mają przełącznik, który koduje gotowy MP4 sprzętowym koderem czasu rzeczywistego (NVENC, QSV, AMF lub Media Foundation) już podczas nagrywania, więc zatrzymanie tylko kończy plik i oczekiwanie znika. Nagrania programowe, WebM, GIF i VAAPI zachowują zapis bezstratny. Wstrzymane nagranie w trybie szybkiego zapisu jest raz przekodowywane na końcu, aby wyciąć pauzę. Jest domyślnie wyłączony, bo zależy od sterownika grafiki i jest nowy; jeśli nagranie nie chce się rozpocząć, wyłącz go.
+
+**Naprawione**
+- **Tryb automatyczny nie wybiera już kodera sprzętowego, który jest wolniejszy od programowego**: mierzy teraz na krótkim fragmencie zapisywanego nagrania, które działające kodery są naprawdę szybsze, i zachowuje koder sprzętowy tylko wtedy, gdy wyraźnie wygrywa; w przeciwnym razie zapis zostaje przy programowym. Na komputerze, na którym koder GPU jest przy wysokiej rozdzielczości wolniejszy od procesora, skraca to oczekiwanie znacznie: zintegrowany układ AMD koduje H.264 4K przez VAAPI z szybkością około 0,83x czasu rzeczywistego, podczas gdy koder programowy osiąga 2,18x, więc zapis 10-minutowego nagrania 4K60 trwał 12 minut zamiast 4,6. Ręcznie wybrany koder nadal jest używany dokładnie tak, jak wybrano. Tryb automatyczny sięga teraz także po Intel QSV, AMD AMF i Media Foundation w systemie Windows, gdzie wcześniej brany był pod uwagę tylko NVIDIA NVENC.
+- **Zamknięcie nie wyrzuca już nagrania, które wciąż się koduje**: pozycja Zamknij w zasobniku omijała sprawdzenie w aplikacji, zabijając koder i usuwając plik tymczasowy oraz na wpół zapisany film; teraz odmawia, gdy trwa nagrywanie lub zapis, z tym samym komunikatem co zamknięcie okna.
+
 ## 0.9.1
 
 ### English

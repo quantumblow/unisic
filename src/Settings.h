@@ -151,6 +151,8 @@ class Settings : public QObject
     Q_PROPERTY(QString microphoneSource READ microphoneSource WRITE setMicrophoneSource NOTIFY microphoneSourceChanged)
     Q_PROPERTY(bool separateAudioTracks READ separateAudioTracks WRITE setSeparateAudioTracks NOTIFY separateAudioTracksChanged)
     Q_PROPERTY(QString videoEncoder READ videoEncoder WRITE setVideoEncoder NOTIFY videoEncoderChanged)
+    Q_PROPERTY(QString videoCodec READ videoCodec WRITE setVideoCodec NOTIFY videoCodecChanged)
+    Q_PROPERTY(bool liveEncode READ liveEncode WRITE setLiveEncode NOTIFY liveEncodeChanged)
     Q_PROPERTY(int instantReplaySeconds READ instantReplaySeconds WRITE setInstantReplaySeconds NOTIFY instantReplaySecondsChanged)
     Q_PROPERTY(QString hotkeyInstantReplay READ hotkeyInstantReplay WRITE setHotkeyInstantReplay NOTIFY hotkeyInstantReplayChanged)
     Q_PROPERTY(QString hotkeyRecord READ hotkeyRecord WRITE setHotkeyRecord NOTIFY hotkeyRecordChanged)
@@ -691,6 +693,17 @@ public:
     // and two tracks are only useful to someone who will edit the recording.
     U_SETTING(bool, separateAudioTracks, setSeparateAudioTracks, "audio/separateTracks", false)
     U_SETTING(QString, videoEncoder, setVideoEncoder, "video/encoder", QStringLiteral("auto"))
+    // "h264" | "hevc": the codec an MP4 recording uses. H.264 is the default
+    // because it plays everywhere; HEVC makes files roughly 30% smaller but
+    // needs a hardware HEVC encoder to stay fast, and some players and browsers
+    // cannot open it. WebM ignores this (VP9, or AV1 on NVENC).
+    U_SETTING(QString, videoCodec, setVideoCodec, "video/codec", QStringLiteral("h264"))
+    // Experimental: write the final MP4 with a REALTIME hardware encoder
+    // while capturing instead of a lossless intermediate, so Stop only
+    // finalizes the file. Off by default: it needs NVENC/QSV/AMF/MF (VAAPI
+    // is not eligible, its realtime ceiling varies wildly), and a paused
+    // recording pays one extra encode at the end. See SaveJob.
+    U_SETTING(bool, liveEncode, setLiveEncode, "video/liveEncode", false)
     U_SETTING(int, instantReplaySeconds, setInstantReplaySeconds,
               "video/instantReplaySeconds", 30)
     U_SETTING(QString, hotkeyInstantReplay, setHotkeyInstantReplay,
@@ -883,7 +896,7 @@ public:
         emit hotkeyOcrChanged();
         emit recordSystemAudioChanged(); emit recordMicrophoneChanged();
         emit recordAppAudioAppsChanged(); emit microphoneSourceChanged();
-        emit videoEncoderChanged();
+        emit videoEncoderChanged(); emit videoCodecChanged(); emit liveEncodeChanged();
         emit separateAudioTracksChanged();
         emit instantReplaySecondsChanged(); emit hotkeyInstantReplayChanged();
         emit showCapturePopupChanged(); emit capturePopupPositionChanged();
@@ -1015,6 +1028,8 @@ signals:
     void recordAppAudioAppsChanged();
     void microphoneSourceChanged();
     void videoEncoderChanged();
+    void videoCodecChanged();
+    void liveEncodeChanged();
     void separateAudioTracksChanged();
     void instantReplaySecondsChanged();
     void hotkeyInstantReplayChanged();

@@ -476,9 +476,24 @@ Window {
                         function p(v) { return (v < 10 ? "0" : "") + v }
                         return (h > 0 ? h + ":" + p(m) : p(m)) + ":" + p(sec)
                     }
-                    text: App.converting ? qsTr("Encoding…")
-                          : (fmtElapsed(App.recordSeconds)
-                             + (App.recordingPaused ? " " + qsTr("(paused)") : ""))
+                    // Percent while saving, with an estimate once there is
+                    // enough of the conversion behind it to be worth showing.
+                    function convertLabel() {
+                        var t = qsTr("Encoding…")
+                        if (App.convertProgress >= 0)
+                            t += " " + App.convertProgress + "%"
+                        if (App.convertEtaSec >= 1)
+                            t += " (" + qsTr("%1 left").arg(fmtElapsed(App.convertEtaSec)) + ")"
+                        return t
+                    }
+                    // A save can run while the NEXT recording is already live
+                    // (SaveJob queue), so the timer wins and the save rides
+                    // along beside it.
+                    text: App.recording
+                          ? fmtElapsed(App.recordSeconds)
+                            + (App.recordingPaused ? " " + qsTr("(paused)") : "")
+                            + (App.converting ? "  ·  " + convertLabel() : "")
+                          : (App.converting ? convertLabel() : "")
                     color: Theme.textPrimary
                     font.pixelSize: Theme.fontM
                     anchors.verticalCenter: parent.verticalCenter
@@ -487,7 +502,7 @@ Window {
                 // on screen), so their spoken name has to be supplied here -
                 // UIconButton otherwise names itself from `tooltip`.
                 UIconButton {
-                    visible: App.recordingCanPause && !App.converting
+                    visible: App.recordingCanPause
                     iconName: App.recordingPaused ? "play" : "pause"
                     iconSize: 15
                     width: 30; height: 30
@@ -497,7 +512,7 @@ Window {
                     onClicked: App.togglePauseRecording()
                 }
                 UIconButton {
-                    visible: App.recording && !App.converting
+                    visible: App.recording
                     iconName: "stop"
                     iconSize: 15
                     width: 30; height: 30
