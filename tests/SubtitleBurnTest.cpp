@@ -54,7 +54,7 @@ void SubtitleBurnTest::buildsTheSubtitleFilter()
 {
     const QString filter = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"));
     QVERIFY(filter.startsWith(QStringLiteral("subtitles=filename='subs.srt'")));
-    QVERIFY(filter.contains(QStringLiteral("force_style='FontSize=22")));
+    QVERIFY(filter.contains(QStringLiteral("force_style='FontSize=18")));
 }
 
 void SubtitleBurnTest::namesTheSrtBesideTheRecording()

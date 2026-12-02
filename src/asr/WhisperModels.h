@@ -56,8 +56,13 @@ public:
     static qint64 tierBytes(const QString &tier);
     // The file actually read: <AppData>/whisper/<pin file name>.
     static QString modelPath(const QString &tier);
-    // The URL a tier is fetched from: the revision-pinned official file, or the
-    // UNISIC_WHISPER_MODEL_BASE mirror layout.
+    // The hosts a tier may be fetched from, in order: the official
+    // revision-pinned Hugging Face URL, then a transport mirror with the same
+    // layout. UNISIC_WHISPER_MODEL_BASE replaces the whole list when an
+    // operator sets it. Every base is only a host; the pins still verify the
+    // bytes.
+    static QStringList downloadBases();
+    // The URL a tier is fetched from: the first base plus the pinned file.
     static QString downloadUrl(const QString &tier);
     static bool known(const QString &tier);
 
@@ -103,6 +108,7 @@ private:
     QNetworkAccessManager *m_nam = nullptr;
     QPointer<QNetworkReply> m_reply;
     QString m_downloadTier;
+    int m_baseIndex = 0;
     QString m_error;
     QByteArray m_sha;
     qint64 m_bytes = 0;

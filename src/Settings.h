@@ -761,7 +761,7 @@ public:
     // did not know without a schema migration.
     U_SETTING(QString, notificationActionOrder, setNotificationActionOrder,
               "notificationActionOrder",
-              QStringLiteral("edit,copy,link,qr,folder,upload,ocr,trim,delete"))
+              QStringLiteral("edit,copy,link,qr,folder,upload,ocr,trim,transcribe,delete"))
     // Skip the capture card while notifications are inhibited (a fullscreen app,
     // Do-Not-Disturb, or screen sharing). OFF by default — the card is feedback
     // for your own deliberate capture, so it should normally show regardless.

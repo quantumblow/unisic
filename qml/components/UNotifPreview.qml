@@ -42,6 +42,7 @@ Item {
         { id: "upload", iconName: "upload-cloud", label: qsTr("Upload") },
         { id: "ocr",    iconName: "ocr",          label: qsTr("Copy text (OCR)") },
         { id: "trim",   iconName: "cut",          label: qsTr("Trim recording") },
+        { id: "transcribe", iconName: "text-outline", label: qsTr("Transcribe") },
         { id: "delete", iconName: "edit-delete",  label: qsTr("Delete") }
     ]
     readonly property var hiddenIds: App.settings.hiddenNotifActions

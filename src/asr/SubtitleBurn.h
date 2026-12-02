@@ -41,10 +41,10 @@ inline QString quoteFilterValue(const QString &value)
 }
 
 // The `subtitles` filter with a readable default look. FontSize is in libass
-// script units (ffmpeg converts the SRT at the frame height), and 22 measured
-// about 5-6 percent of the frame height on a 720p and a 1080p test render,
-// which is the size a player's own subtitles use. Outline 2 keeps the text
-// legible over a light page; MarginV leaves it clear of the bottom edge.
+// script units (ffmpeg converts the SRT at the frame height); 18 measured
+// about 4 percent of the frame height on a 1080p render (22 was 5-6 percent,
+// and the first end-to-end test called that too large). Outline 2 keeps the
+// text legible over a light page; MarginV leaves it clear of the bottom edge.
 //
 // `fileName` is the burn's staged SRT relative to the process working
 // directory ("subs.srt"), never a user path: ffmpeg parses a filter option
@@ -52,7 +52,7 @@ inline QString quoteFilterValue(const QString &value)
 // for both levels, which is a bug waiting to happen for no gain.
 inline QString subtitleFilter(const QString &fileName)
 {
-    const QString style = QStringLiteral("FontSize=22,Outline=2,Shadow=0,MarginV=30,Alignment=2");
+    const QString style = QStringLiteral("FontSize=18,Outline=2,Shadow=0,MarginV=30,Alignment=2");
     return QStringLiteral("subtitles=filename=%1:force_style=%2")
         .arg(quoteFilterValue(fileName), quoteFilterValue(style));
 }

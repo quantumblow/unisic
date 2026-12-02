@@ -73,6 +73,10 @@ public:
     Q_INVOKABLE void showInFolder();
     Q_INVOKABLE void openCapture();   // open the saved file (saving first if needed)
     Q_INVOKABLE void trim();          // recordings only: open the trim window on this file
+    // Video recordings only: open the transcript viewer, starting a job when
+    // there is none yet. The card's "Transcribe" button, so the entry point is
+    // where the recording actually lands instead of only in History.
+    Q_INVOKABLE void transcribe();
     Q_INVOKABLE void save();
     Q_INVOKABLE void upload();
     // Exactly this server, no failure chain: it was picked by hand.

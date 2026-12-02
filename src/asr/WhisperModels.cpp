@@ -63,12 +63,21 @@ QString modelDir()
 // An operator escape hatch for an outage (Hugging Face is unreachable on some
 // networks, which is exactly why the prep round downloads stalled). Every file
 // is still checked against its pin, so a mirror cannot substitute bytes.
-QString mirrorBase()
+QString withSlash(const QString &base)
 {
-    const QString mirror = qEnvironmentVariable("UNISIC_WHISPER_MODEL_BASE");
-    if (mirror.isEmpty())
-        return {};
-    return mirror.endsWith(QLatin1Char('/')) ? mirror : mirror + QLatin1Char('/');
+    return base.endsWith(QLatin1Char('/')) ? base : base + QLatin1Char('/');
+}
+
+QString officialBase()
+{
+    return QStringLiteral("https://huggingface.co/ggerganov/whisper.cpp/resolve/")
+           + QLatin1String(kRevision) + QLatin1Char('/');
+}
+
+QString communityMirrorBase()
+{
+    return QStringLiteral("https://hf-mirror.com/ggerganov/whisper.cpp/resolve/")
+           + QLatin1String(kRevision) + QLatin1Char('/');
 }
 
 } // namespace
@@ -118,16 +127,27 @@ QString WhisperModels::modelPath(const QString &tier)
     return modelDir() + QLatin1Char('/') + QLatin1String(pin->file);
 }
 
+QStringList WhisperModels::downloadBases()
+{
+    // An operator mirror replaces the list entirely: it was set on purpose.
+    const QString override = qEnvironmentVariable("UNISIC_WHISPER_MODEL_BASE");
+    if (!override.trimmed().isEmpty())
+        return {withSlash(override.trimmed())};
+    // Hugging Face itself, then a transport mirror with the same layout. The
+    // mirror is only a HOST: every byte is still checked against the pinned
+    // size and SHA-256, so a substituted file is rejected exactly like a
+    // corrupted one. Measured need: HF is unreachable on some networks, and a
+    // failed download left the local lane unusable there.
+    return {officialBase(), communityMirrorBase()};
+}
+
 QString WhisperModels::downloadUrl(const QString &tier)
 {
     const PackPin *pin = packPin(tier);
     if (!pin)
         return {};
-    const QString mirror = mirrorBase();
-    if (!mirror.isEmpty())
-        return mirror + QLatin1String(pin->file);
-    return QStringLiteral("https://huggingface.co/ggerganov/whisper.cpp/resolve/")
-           + QLatin1String(kRevision) + QLatin1Char('/') + QLatin1String(pin->file);
+    const QStringList bases = downloadBases();
+    return (bases.isEmpty() ? officialBase() : bases.first()) + QLatin1String(pin->file);
 }
 
 QString WhisperModels::tier() const
@@ -252,6 +272,7 @@ void WhisperModels::download(const QString &tier)
     }
     m_error.clear();
     m_cancelled = false;
+    m_baseIndex = 0;
     m_downloadTier = tier;
     m_sha = QByteArray(packPin(tier)->sha256);
     m_bytes = packPin(tier)->bytes;
@@ -317,7 +338,9 @@ void WhisperModels::fetch()
             offset = 0;
         }
     }
-    QNetworkRequest req{QUrl(downloadUrl(tier))};
+    const PackPin *pin = packPin(tier);
+    const QString base = downloadBases().value(m_baseIndex, officialBase());
+    QNetworkRequest req{QUrl(base + (pin ? QLatin1String(pin->file) : QString()))};
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   QCoreApplication::applicationName()
                       + QStringLiteral("/") + QCoreApplication::applicationVersion()
@@ -382,7 +405,15 @@ void WhisperModels::fetch()
                         QFile::remove(partPath);
                         fail(*problem);
                     } else if (error != QNetworkReply::OperationCanceledError) {
-                        // Keep the part: the next Download resumes from it.
+                        // Keep the part and try the next host: the mirror is
+                        // the same revision and the same bytes, and fetch()
+                        // resumes from the .part (a host that ignores Range
+                        // simply starts over).
+                        if (m_baseIndex + 1 < downloadBases().size()) {
+                            ++m_baseIndex;
+                            fetch();
+                            return;
+                        }
                         fail(tr("Download failed: %1").arg(reply->errorString()));
                     } else if (!m_cancelled) {
                         fail(tr("Download stopped: nothing arrived for a minute"));

@@ -23,6 +23,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -36,6 +39,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -49,6 +55,9 @@ individual change).
 - **Anulowanie w wyborze ścieżek naprawdę anuluje**: przycisk Anuluj w wyborze ścieżek nic nie robił i zostawiał okno w tym stanie.
 - **Usunięcie nagrania zabiera też transkrypcję**: pliki SRT, WebVTT, czysty tekst i wewnętrzny JSON obok wideo są załącznikami tego nagrania, więc usunięcie wpisu przenosi je także do kosza. Wypalona kopia jest osobnym wpisem w historii i nic jej to nie robi.
 - **Transkrypcja zdalna pokazuje, ile audio wysłano**: po zakończeniu zadania zdalnego okno transkrypcji podaje faktycznie wysłany czas audio (na przykład "Wysłano 0:42 dźwięku"), żeby można to było porównać z rachunkiem u dostawcy. Unisic nie pokazuje ceny i nigdy niczego nie rozlicza.
+- **Pobieranie modeli nie zależy już tylko od Hugging Face**: modele Whisper są nadal pobierane z Hugging Face w przypiętej rewizji, a gdy ten host jest nieosiągalny, automatycznie używane jest lustro z tą samą rewizją. Rozmiar i SHA-256 pozostają przypięte, więc podmieniony plik jest odrzucany jak dotąd. Przerwane pobieranie nadal wznawia się z `.part`, a `UNISIC_WHISPER_MODEL_BASE` nadal zastępuje całe źródło.
+- **Transkrypcja od razu po nagraniu**: karta w rogu dostaje przycisk "Transkrybuj", więc okno transkrypcji otwiera się stamtąd, a nie tylko z historii (istniejąca transkrypcja otwiera wynik). GIF-y nie mają dźwięku i nie pokazują go; przycisk można przestawić lub ukryć w Ustawienia > Powiadomienia.
+- **Mniejszy domyślny rozmiar napisów przy wypalaniu**: domyślny rozmiar czcionki spada z 22 do 18 (około 4 procent wysokości obrazu przy 1080p), bo test end-to-end uznał poprzedni za zbyt duży; pozycja pozostaje na dole pośrodku.
 
 ## 0.9.2
 
@@ -72,6 +81,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -93,6 +105,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -134,6 +149,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -156,6 +174,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
@@ -201,6 +222,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.
@@ -250,6 +274,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Unisic 0.9.0 to wydanie OCR.** PP-OCRv6 działa na tym komputerze z wbudowanym modelem malutkim, czyta chiński, japoński i 48 języków łacińskich, a osiem opcjonalnych modeli PP-OCRv5 dodaje koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Okno wyniku trzyma nietknięty obraz obok tekstu do zaznaczania i tłumaczy go przez dowolną usługę zgodną z OpenAI, także lokalną Ollamę, a tłumaczenie kładzie z powrotem na obraz wiersz po wierszu. Interfejs mówi teraz po chińsku uproszczonym jako ósmy język. Na pulpitach X11 ze skalowaniem ułamkowym, m.in. w Ubuntu przy 125%, przy dużym tekście i mieszanych rozdzielczościach, zrzuty pełnoekranowe, jednego monitora i obszaru zachowują cały ekran, zamiast tracić dolny pas. Pozostałe zmiany tego wydania są poniżej.
@@ -301,6 +328,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -345,6 +375,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -391,6 +424,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -427,6 +463,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -465,6 +504,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -512,6 +554,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -561,6 +606,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -575,6 +623,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -591,6 +642,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Improved**
@@ -614,6 +668,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Ulepszone**
@@ -639,6 +696,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -658,6 +718,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -679,6 +742,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -712,6 +778,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -747,6 +816,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Added**
@@ -765,6 +837,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Dodane**
@@ -785,6 +860,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Fixed**
@@ -799,6 +877,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Naprawione**
@@ -815,6 +896,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Improved**
@@ -862,6 +946,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Ulepszone**
@@ -911,6 +998,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Improved**
@@ -926,6 +1016,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Ulepszone**
@@ -943,6 +1036,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -973,6 +1069,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowe**
@@ -1005,6 +1104,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1029,6 +1131,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1055,6 +1160,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1081,6 +1189,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1109,6 +1220,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1145,6 +1259,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1183,6 +1300,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1230,6 +1350,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1279,6 +1402,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1292,6 +1418,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1307,6 +1436,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Fixed**
@@ -1320,6 +1452,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Poprawki**
@@ -1335,6 +1470,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1346,6 +1484,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1359,6 +1500,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1368,6 +1512,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**
@@ -1379,6 +1526,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **Fixed**
@@ -1388,6 +1538,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Poprawki**
@@ -1399,6 +1552,9 @@ individual change).
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 - **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
 - **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
+- **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
+- **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
+- **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 
 ### English
 **New**
@@ -1409,6 +1565,9 @@ individual change).
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 - **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
 - **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
+- **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
+- **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
+- **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 
 ### Polski
 **Nowości**

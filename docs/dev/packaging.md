@@ -29,9 +29,7 @@ object or DLL changes. The ggml weights are not carried by any installer: `base`
 `<AppDataLocation>/whisper/`, pinned by revision-pinned Hugging Face URL, size and
 SHA-256 in `src/asr/WhisperModels.cpp`, and the hash is re-checked before a job loads
 the file. The pins and their revision are recorded in `dev/docs/models-manifest.json`.
-A mirror is an operator escape hatch, not a build: `UNISIC_WHISPER_MODEL_BASE` replaces
-the origin with the layout `<base><file>`, and every file is still verified against the
-same pins. Do not move a pin without changing the URL, size and hash together and
+A mirror is not a build: `UNISIC_WHISPER_MODEL_BASE` replaces the host list with the layout `<base><file>`, and every file is still verified against the same pins. Without the variable the downloader asks Hugging Face first and retries the same revision on `hf-mirror.com` when that host is unreachable (measured: HF is blocked on some networks, and the local lane was unusable there); the mirror is only a host, never a different file. Do not move a pin without changing the URL, size and hash together and
 re-running the F8 transcription step.
 **Remote transcription is a user-configured network call, not a dependency (2026-12-02).**
 The remote lane uses QtNetwork, which is already required, so no package recipe changes.

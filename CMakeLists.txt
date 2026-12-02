@@ -805,6 +805,17 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_transcript_document_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME unisic_transcript_document_test COMMAND unisic_transcript_document_test)
 
+    # The whisper model download host list: official first, mirror second,
+    # and the operator override. Pins are checked in the file itself.
+    qt_add_executable(unisic_whisper_models_test
+        tests/WhisperModelsTest.cpp
+        src/asr/WhisperModels.cpp src/asr/WhisperModels.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_whisper_models_test PRIVATE src external/unisic-kit/src)
+    target_compile_definitions(unisic_whisper_models_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_whisper_models_test PRIVATE Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+    add_test(NAME unisic_whisper_models_test COMMAND unisic_whisper_models_test)
+
     # B5's pure half: the libass availability test, the filter-graph quoting,
     # the burn's output name and ffmpeg's -progress field.
     qt_add_executable(unisic_subtitle_burn_test

@@ -171,6 +171,7 @@ Window {
         if (id === "upload") return "upload-cloud"
         if (id === "ocr") return "ocr"
         if (id === "trim") return "cut"
+        if (id === "transcribe") return "text-outline"
         if (id === "delete") return "edit-delete"
         return ""
     }
@@ -185,6 +186,7 @@ Window {
                                     : qsTr("Upload")
         if (id === "ocr") return qsTr("Copy text (OCR)")
         if (id === "trim") return qsTr("Trim recording")
+        if (id === "transcribe") return qsTr("Transcribe")
         if (id === "delete") return qsTr("Delete")
         return ""
     }
@@ -200,6 +202,9 @@ Window {
         if (id === "ocr") return notif.kind === "image"
         if (id === "trim") return notif.filePath !== ""
                                   && (notif.kind === "video" || notif.kind === "gif")
+        // A GIF carries no audio, so the action is video-only (the controller
+        // would only answer "no audio" for the rest).
+        if (id === "transcribe") return notif.filePath !== "" && notif.kind === "video"
         if (id === "delete") return notif.filePath !== ""
         return false
     }
@@ -216,6 +221,7 @@ Window {
         else if (id === "upload") notif.upload()
         else if (id === "ocr") notif.ocr()
         else if (id === "trim") notif.trim()
+        else if (id === "transcribe") notif.transcribe()
         else if (id === "delete") notif.deleteCapture()
     }
 

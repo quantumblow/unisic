@@ -251,6 +251,19 @@ void CaptureNotification::trim()
     emit closeRequested();
 }
 
+void CaptureNotification::transcribe()
+{
+    if (m_filePath.isEmpty())
+        return;
+    // A finished transcript reopens; otherwise start the job (the viewer shows
+    // the missing-model download when it is needed).
+    if (m_app->transcription()->hasTranscript(m_filePath))
+        m_app->transcription()->openTranscript(m_filePath);
+    else
+        m_app->transcription()->start(m_filePath);
+    emit closeRequested();
+}
+
 void CaptureNotification::dismiss()
 {
     emit closeRequested();
