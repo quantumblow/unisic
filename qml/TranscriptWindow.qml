@@ -32,8 +32,17 @@ Window {
         return dot > 0 ? name.substring(0, dot) : name;
     }
     function stateSummary() {
-        if (tx.state === "done")
-            return qsTr("%1, %2, %3 segments").arg(tx.modelName).arg(tx.languageName).arg(tx.totalSegmentCount);
+        if (tx.state === "done") {
+            var parts = [tx.modelName];
+            if (tx.languageName !== "")
+                parts.push(tx.languageName);
+            parts.push(qsTr("%1 segments").arg(tx.totalSegmentCount));
+            return parts.join(", ");
+        }
+        if (tx.state === "consent")
+            return qsTr("Waiting for upload permission");
+        if (tx.state === "remoteconfig")
+            return qsTr("Remote transcription is not configured");
         if (tx.state === "working")
             return tx.progressText;
         if (tx.state === "probing")
@@ -271,6 +280,52 @@ Window {
                 }
             }
 
+            // ---------- upload consent (remote, non-local host) ----------
+            ColumnLayout {
+                width: parent.width
+                visible: transcriptWindow.tx.state === "consent"
+                spacing: Theme.spacingS
+                Rectangle {
+                    width: parent.width
+                    implicitHeight: consentText.implicitHeight + 2 * Theme.spacingM
+                    radius: Theme.radiusM
+                    color: Theme.alpha(Theme.accent, 0.12)
+                    border.width: 1
+                    border.color: Theme.alpha(Theme.accent, 0.45)
+                    Text {
+                        id: consentText
+                        anchors.fill: parent
+                        anchors.margins: Theme.spacingM
+                        text: qsTr("Send the audio of the selected tracks to %1?").arg(transcriptWindow.tx.consentHost)
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontM
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.WordWrap
+                    }
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Only the extracted audio is uploaded, never the recording file or its name. The permission is remembered for this host; change the endpoint to be asked again.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+                RowLayout {
+                    width: parent.width
+                    spacing: Theme.spacingM
+                    UButton {
+                        text: qsTr("Upload and transcribe")
+                        iconName: "upload-cloud"
+                        onClicked: transcriptWindow.tx.confirmUpload()
+                    }
+                    UButton {
+                        variant: "ghost"
+                        text: qsTr("Cancel")
+                        onClicked: transcriptWindow.tx.cancelUpload()
+                    }
+                }
+            }
+
             // ---------- track picker ----------
             ColumnLayout {
                 width: parent.width
@@ -333,7 +388,7 @@ Window {
             // ---------- missing model / failure / empty states ----------
             ColumnLayout {
                 width: parent.width
-                visible: transcriptWindow.tx.state === "nomodel" || transcriptWindow.tx.state === "failed" || transcriptWindow.tx.state === "noaudio" || transcriptWindow.tx.state === "nospeech" || transcriptWindow.tx.state === "cancelled"
+                visible: transcriptWindow.tx.state === "nomodel" || transcriptWindow.tx.state === "remoteconfig" || transcriptWindow.tx.state === "failed" || transcriptWindow.tx.state === "noaudio" || transcriptWindow.tx.state === "nospeech" || transcriptWindow.tx.state === "cancelled"
                 spacing: Theme.spacingS
                 Text {
                     Layout.fillWidth: true

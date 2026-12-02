@@ -315,6 +315,10 @@ target_sources(unisic PRIVATE src/asr/AudioTracks.h src/asr/AudioTracks.cpp
                               src/asr/AudioExtractor.h src/asr/AudioExtractor.cpp
                               src/asr/WhisperAsr.h src/asr/WhisperAsr.cpp
                               src/asr/WhisperModels.h src/asr/WhisperModels.cpp
+                              src/asr/TranscriptionRemote.h
+                              src/asr/TranscriptionRemote.cpp
+                              src/asr/RemoteTranscriber.h
+                              src/asr/RemoteTranscriber.cpp
                               src/asr/TranscriptionController.h
                               src/asr/TranscriptionController.cpp)
 target_link_libraries(unisic PRIVATE whisper)
@@ -778,6 +782,16 @@ if(BUILD_TESTING)
     target_include_directories(unisic_transcript_writer_test PRIVATE src)
     target_link_libraries(unisic_transcript_writer_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME unisic_transcript_writer_test COMMAND unisic_transcript_writer_test)
+
+    # OpenAI-compatible provider table, URL/consent rules, chunk plan and the
+    # two response shapes (text-only and verbose_json).
+    qt_add_executable(unisic_transcription_remote_test
+        tests/TranscriptionRemoteTest.cpp
+        src/asr/TranscriptionRemote.cpp src/asr/TranscriptionRemote.h
+        src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h)
+    target_include_directories(unisic_transcription_remote_test PRIVATE src)
+    target_link_libraries(unisic_transcription_remote_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_transcription_remote_test COMMAND unisic_transcription_remote_test)
 
     # The internal .transcript.json the viewer reopens, and the artifact paths
     # written beside a recording.

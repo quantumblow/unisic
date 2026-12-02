@@ -16,6 +16,7 @@
 #include <QLocale>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QUrl>
 #include <QThread>
 #include <QtConcurrent>
 
@@ -42,6 +43,18 @@ bool writeTextFile(const QString &path, const QString &text, QString *error)
         return false;
     }
     return true;
+}
+
+bool writeArtifactFiles(const QString &file, const Transcript::Document &document, QString *error)
+{
+    const QString srt = Transcript::artifactPath(file, QStringLiteral("srt"));
+    const QString vtt = Transcript::artifactPath(file, QStringLiteral("vtt"));
+    const QString txt = Transcript::artifactPath(file, QStringLiteral("txt"));
+    const QString json = TranscriptionController::transcriptPath(file);
+    return writeTextFile(srt, Transcript::toSrt(document.segments), error)
+           && writeTextFile(vtt, Transcript::toVtt(document.segments), error)
+           && writeTextFile(txt, Transcript::toPlainText(document.segments), error)
+           && writeTextFile(json, Transcript::toJson(document), error);
 }
 
 QString languageNameOf(const QString &code)
@@ -118,6 +131,54 @@ TranscriptionController::TranscriptionController(Settings *settings, WhisperMode
             emit stateChanged();
         });
     }
+
+    // The remote lane. ffmpeg and the network both run asynchronously on this
+    // thread's event loop, so the controller only forwards progress and the
+    // final segment set.
+    m_remote = new RemoteTranscriber(this);
+    connect(m_remote, &RemoteTranscriber::progress, this,
+            [this](qreal value, const QString &text) {
+                if (working())
+                    setProgress(value, text);
+            });
+    connect(m_remote, &RemoteTranscriber::finished, this,
+            [this](const QVector<Transcript::Segment> &segments,
+                   const QVector<Transcript::TrackInfo> &tracks, const QString &language,
+                   const QString &error, bool cancelled) {
+                if (m_state != QLatin1String("working"))
+                    return;
+                finishRemote(segments, tracks, language, error, cancelled);
+            });
+    if (m_settings) {
+        for (auto signal : {&Settings::transcriptionModelChanged,
+                            &Settings::transcriptionApiKeyChanged,
+                            &Settings::transcriptionLanguageChanged}) {
+            connect(m_settings, signal, this, [this] {
+                emit remoteStateChanged();
+                if (m_state == QLatin1String("remoteconfig"))
+                    setError(remoteConfigurationHint());
+            });
+        }
+        // Changing which host will receive the audio invalidates a pending
+        // consent answer: the old host was the one that was asked about.
+        for (auto signal : {&Settings::transcriptionEngineChanged,
+                            &Settings::transcriptionProviderChanged,
+                            &Settings::transcriptionEndpointChanged}) {
+            connect(m_settings, signal, this, [this] {
+                emit remoteStateChanged();
+                if (m_state == QLatin1String("remoteconfig"))
+                    setError(remoteConfigurationHint());
+                if (!m_consentHost.isEmpty()) {
+                    m_consentHost.clear();
+                    m_pendingTracks.clear();
+                    emit consentChanged();
+                    setProgress(0, tr("Upload cancelled."));
+                    setError(QString());
+                    setState(QStringLiteral("cancelled"));
+                }
+            });
+        }
+    }
 }
 
 TranscriptionController::~TranscriptionController()
@@ -132,6 +193,8 @@ TranscriptionController::~TranscriptionController()
         m_probeProcess->kill();
         m_probeProcess->waitForFinished(2000);
     }
+    if (m_remote)
+        m_remote->cancel();
     if (m_watcher && m_watcher->isRunning())
         m_watcher->waitForFinished();
 }
@@ -172,6 +235,63 @@ QString TranscriptionController::selectedModelName() const
 QString TranscriptionController::languageName() const
 {
     return languageNameOf(m_document.language);
+}
+
+QString TranscriptionController::engineMode() const
+{
+    const QString engine = m_settings ? m_settings->transcriptionEngine() : QStringLiteral("local");
+    if (engine == QLatin1String("remote") || engine == QLatin1String("auto"))
+        return engine;
+    return QStringLiteral("local");
+}
+
+QVariantList TranscriptionController::providers() const
+{
+    QVariantList out;
+    for (const TranscriptionRemote::Provider &p : TranscriptionRemote::providers()) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("id"), p.id);
+        entry.insert(QStringLiteral("name"), p.name);
+        entry.insert(QStringLiteral("baseUrl"), p.baseUrl);
+        entry.insert(QStringLiteral("defaultModel"), p.defaultModel);
+        entry.insert(QStringLiteral("models"), p.models);
+        entry.insert(QStringLiteral("needsKey"), p.needsKey);
+        entry.insert(QStringLiteral("verboseJson"), p.verboseJson);
+        entry.insert(QStringLiteral("maxBytes"), p.maxBytes);
+        entry.insert(QStringLiteral("maxSeconds"), p.maxSeconds);
+        out.append(entry);
+    }
+    return out;
+}
+
+bool TranscriptionController::remoteConfigured() const
+{
+    return remoteConfigurationHint().isEmpty();
+}
+
+bool TranscriptionController::isLocalTranscriptionEndpoint() const
+{
+    if (!m_settings)
+        return true;
+    const QUrl url(TranscriptionRemote::transcriptionUrl(
+        m_settings->transcriptionEndpoint()));
+    return url.isValid() && TranscriptionRemote::isLocalHost(url.host());
+}
+
+QString TranscriptionController::remoteConfigurationHint() const
+{
+    if (!m_settings)
+        return tr("Transcription settings are unavailable");
+    const TranscriptionRemote::Provider provider =
+        TranscriptionRemote::provider(m_settings->transcriptionProvider());
+    if (m_settings->transcriptionEndpoint().trimmed().isEmpty())
+        return tr("Add the transcription endpoint in Settings > Recording > Transcription.");
+    if (m_settings->transcriptionModel().trimmed().isEmpty())
+        return tr("Add the transcription model name in Settings > Recording > Transcription.");
+    if (provider.needsKey && m_settings->transcriptionApiKey().trimmed().isEmpty())
+        return tr("Add the %1 API key in Settings > Recording > Transcription.")
+                   .arg(provider.name);
+    return {};
 }
 
 QVariantList TranscriptionController::segments() const
@@ -330,6 +450,9 @@ void TranscriptionController::reset()
     m_jobSerial++;
     if (m_cancelFlag)
         m_cancelFlag->store(true);
+    m_consentHost.clear();
+    m_pendingTracks.clear();
+    emit consentChanged();
     m_probedTracks.clear();
     m_trackChoices.clear();
     m_document = {};
@@ -491,6 +614,46 @@ void TranscriptionController::transcribeSelected()
 
 void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
 {
+    const QString engine = engineMode();
+    const bool remoteReady = remoteConfigured();
+    const bool localReady = m_models && WhisperModels::known(m_models->tier())
+                            && m_models->installed(m_models->tier());
+    if (engine == QLatin1String("remote")) {
+        if (!remoteReady) {
+            setState(QStringLiteral("remoteconfig"));
+            setError(remoteConfigurationHint());
+            setProgress(0, QString());
+            return;
+        }
+        beginRemoteJob(tracks);
+        return;
+    }
+    if (engine == QLatin1String("auto")) {
+        if (localReady) {
+            beginLocalJob(tracks);
+            return;
+        }
+        if (remoteReady) {
+            beginRemoteJob(tracks);
+            return;
+        }
+        if (!m_models || !WhisperModels::known(m_models->tier())) {
+            setState(QStringLiteral("failed"));
+            setError(tr("No Whisper model is selected"));
+            return;
+        }
+        setState(QStringLiteral("nomodel"));
+        setError(tr("The Whisper %1 model is not downloaded (%2). Download it here, or in Settings > Recording > Transcription.")
+                     .arg(WhisperModels::tierName(m_models->tier()),
+                          m_models->selectedSizeText()));
+        setProgress(0, QString());
+        return;
+    }
+    beginLocalJob(tracks);
+}
+
+void TranscriptionController::beginLocalJob(const QVector<AudioTrack> &tracks)
+{
     if (!m_models || !WhisperModels::known(m_models->tier())) {
         setState(QStringLiteral("failed"));
         setError(tr("No Whisper model is selected"));
@@ -520,6 +683,10 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
     const QString file = m_filePath;
     const QString path = m_models->selectedPath();
     const int threads = qBound(1, QThread::idealThreadCount() - 1, 8);
+    const QString requestedLanguage =
+        (m_settings && m_settings->transcriptionLanguage() != QLatin1String("auto"))
+            ? m_settings->transcriptionLanguage()
+            : QString();
 
     auto *watcher = new QFutureWatcher<TranscriptionJobResult>(this);
     m_watcher = watcher;
@@ -534,7 +701,7 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
                 finishJob(result);
             });
     watcher->setFuture(QtConcurrent::run([this, serial, file, path, tier, tracks, threads,
-                                          cancelFlag] {
+                                          requestedLanguage, cancelFlag] {
         TranscriptionJobResult result;
         auto cancelled = [&] { return cancelFlag->load(); };
         auto report = [this, serial, cancelled](qreal value, const QString &text, bool force) {
@@ -614,7 +781,7 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
             }
             QString asrError;
             const QVector<Asr::Segment> segments = asr.transcribe(
-                samples, QString(), threads, &asrError,
+                samples, requestedLanguage, threads, &asrError,
                 [&report, i, total, label](int percent) {
                     report((qreal(i) + qreal(percent) / 100.0) / total,
                            tr("Transcribing track %1 of %2 (%3), %4%")
@@ -662,15 +829,7 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
 
         if (!result.document.segments.isEmpty() && !cancelled()) {
             QString writeError;
-            const QString srt = Transcript::artifactPath(file, QStringLiteral("srt"));
-            const QString vtt = Transcript::artifactPath(file, QStringLiteral("vtt"));
-            const QString txt = Transcript::artifactPath(file, QStringLiteral("txt"));
-            const QString json = TranscriptionController::transcriptPath(file);
-            if (!writeTextFile(srt, Transcript::toSrt(result.document.segments), &writeError)
-                || !writeTextFile(vtt, Transcript::toVtt(result.document.segments), &writeError)
-                || !writeTextFile(txt, Transcript::toPlainText(result.document.segments),
-                                  &writeError)
-                || !writeTextFile(json, Transcript::toJson(result.document), &writeError)) {
+            if (!writeArtifactFiles(file, result.document, &writeError)) {
                 result.error = tr("The transcript could not be written: %1").arg(writeError);
                 return result;
             }
@@ -720,8 +879,176 @@ void TranscriptionController::finishJob(const TranscriptionJobResult &result)
                               m_filePath, QStringLiteral("srt"))).fileName()));
 }
 
+void TranscriptionController::beginRemoteJob(const QVector<AudioTrack> &tracks)
+{
+    const QString hint = remoteConfigurationHint();
+    if (!hint.isEmpty()) {
+        setState(QStringLiteral("remoteconfig"));
+        setError(hint);
+        setProgress(0, QString());
+        return;
+    }
+    const QUrl url(TranscriptionRemote::transcriptionUrl(m_settings->transcriptionEndpoint()));
+    const QString host = url.host();
+    if (!url.isValid() || host.isEmpty()) {
+        setState(QStringLiteral("failed"));
+        setError(tr("The transcription endpoint is not a valid URL"));
+        return;
+    }
+    if (TranscriptionRemote::needsConsent(host, m_settings->transcriptionPrivacyHost())) {
+        m_pendingTracks = tracks;
+        m_consentHost = host;
+        m_error.clear();
+        setProgress(0, tr("Waiting for permission to upload the audio..."));
+        setState(QStringLiteral("consent"));
+        emit consentChanged();
+        return;
+    }
+    runRemote(tracks);
+}
+
+void TranscriptionController::runRemote(const QVector<AudioTrack> &tracks)
+{
+    m_error.clear();
+    m_document = {};
+    m_trackFilter.clear();
+    m_consentHost.clear();
+    m_pendingTracks.clear();
+    emit consentChanged();
+    emit filterChanged();
+    emit segmentsChanged();
+    setState(QStringLiteral("working"));
+    setProgress(0, tr("Starting the remote transcription..."));
+
+    const TranscriptionRemote::Provider provider =
+        TranscriptionRemote::provider(m_settings->transcriptionProvider());
+    RemoteTranscriber::Request request;
+    request.filePath = m_filePath;
+    request.tracks = tracks;
+    request.baseUrl = m_settings->transcriptionEndpoint();
+    request.model = m_settings->transcriptionModel();
+    request.apiKey = m_settings->transcriptionApiKey();
+    request.language = m_settings->transcriptionLanguage();
+    request.verboseJson = provider.verboseJson;
+    request.maxChunkMs = 10 * 60 * 1000;
+    m_remote->start(request);
+}
+
+void TranscriptionController::confirmUpload()
+{
+    if (m_consentHost.isEmpty() || !m_settings)
+        return;
+    m_settings->setTranscriptionPrivacyHost(m_consentHost);
+    m_consentHost.clear();
+    emit consentChanged();
+    const QVector<AudioTrack> tracks = m_pendingTracks;
+    m_pendingTracks.clear();
+    if (!tracks.isEmpty())
+        runRemote(tracks);
+    else
+        setState(QStringLiteral("cancelled"));
+}
+
+void TranscriptionController::cancelUpload()
+{
+    if (m_consentHost.isEmpty())
+        return;
+    m_consentHost.clear();
+    m_pendingTracks.clear();
+    emit consentChanged();
+    setProgress(0, tr("Upload cancelled."));
+    setError(QString());
+    setState(QStringLiteral("cancelled"));
+    emit finished(m_filePath, false, tr("Upload cancelled"));
+}
+
+void TranscriptionController::finishRemote(const QVector<Transcript::Segment> &segments,
+                                           const QVector<Transcript::TrackInfo> &tracks,
+                                           const QString &language, const QString &error,
+                                           bool cancelled)
+{
+    if (cancelled) {
+        setProgress(0, tr("Transcription cancelled."));
+        setError(QString());
+        setState(QStringLiteral("cancelled"));
+        emit finished(m_filePath, false, tr("Transcription cancelled"));
+        return;
+    }
+
+    Transcript::Document document;
+    document.recordingPath = m_filePath;
+    document.engine = m_settings ? m_settings->transcriptionProvider() : QStringLiteral("remote");
+    document.model = m_settings ? m_settings->transcriptionModel().trimmed() : QString();
+    document.language = language;
+    document.created = QDateTime::currentDateTimeUtc();
+    document.tracks = tracks;
+    document.segments = segments;
+    const QString requested = m_settings ? m_settings->transcriptionLanguage() : QString();
+    if (document.language.isEmpty() && requested != QLatin1String("auto"))
+        document.language = requested;
+    for (Transcript::TrackInfo &track : document.tracks) {
+        if (track.language.isEmpty())
+            track.language = document.language;
+    }
+    std::sort(document.segments.begin(), document.segments.end(),
+              [](const Transcript::Segment &a, const Transcript::Segment &b) {
+                  if (a.startMs != b.startMs)
+                      return a.startMs < b.startMs;
+                  return a.track < b.track;
+              });
+
+    QString failure = error;
+    if (!document.segments.isEmpty()) {
+        QString writeError;
+        if (!writeArtifactFiles(m_filePath, document, &writeError) && failure.isEmpty())
+            failure = tr("The transcript could not be written: %1").arg(writeError);
+    }
+
+    m_document = document;
+    m_trackFilter.clear();
+    emit tracksChanged();
+    emit filterChanged();
+    emit segmentsChanged();
+    if (!document.segments.isEmpty()) {
+        ++m_transcriptRevision;
+        emit transcriptRevisionChanged();
+    }
+
+    if (!failure.isEmpty()) {
+        setProgress(0, QString());
+        setError(failure);
+        setState(QStringLiteral("failed"));
+        emit finished(m_filePath, false, failure);
+        return;
+    }
+    if (m_document.segments.isEmpty()) {
+        setProgress(0, QString());
+        setError(tr("No speech was detected in the selected audio tracks."));
+        setState(QStringLiteral("nospeech"));
+        emit finished(m_filePath, true, tr("No speech was detected"));
+        return;
+    }
+    setProgress(1, tr("Transcription finished."));
+    setError(QString());
+    setState(QStringLiteral("done"));
+    setStatus(tr("Saved %1").arg(QFileInfo(Transcript::artifactPath(
+                                 m_filePath, QStringLiteral("srt"))).fileName()));
+    emit finished(m_filePath, true,
+                  tr("Transcript saved next to the recording as %1")
+                      .arg(QFileInfo(Transcript::artifactPath(
+                              m_filePath, QStringLiteral("srt"))).fileName()));
+}
+
 void TranscriptionController::cancel()
 {
+    if (!m_consentHost.isEmpty()) {
+        cancelUpload();
+        return;
+    }
+    if (m_remote && m_remote->busy()) {
+        m_remote->cancel();
+        return;
+    }
     if (m_state == QLatin1String("probing")) {
         if (m_probeProcess) {
             m_probeProcess->kill();

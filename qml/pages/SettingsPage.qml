@@ -410,6 +410,28 @@ Item {
     // Whisper transcription models. The tiers and their sizes come from the
     // pinned store, so a pin change cannot leave the picker claiming an old
     // size; only the state wording lives here.
+    function transcriptionProvider(id) {
+        var list = App.transcription.providers
+        for (var i = 0; i < list.length; ++i)
+            if (list[i].id === id) return list[i]
+        return list.length > 0 ? list[0] : null
+    }
+    function transcriptionProviderDefaultModel() {
+        var p = page.transcriptionProvider(App.settings.transcriptionProvider)
+        return p ? p.defaultModel : ""
+    }
+    function applyTranscriptionProvider(index) {
+        var next = App.transcription.providers[index]
+        if (!next) return
+        var old = page.transcriptionProvider(App.settings.transcriptionProvider)
+        var endpoint = App.settings.transcriptionEndpoint
+        var model = App.settings.transcriptionModel
+        if (endpoint === "" || (old && endpoint === old.baseUrl))
+            App.settings.transcriptionEndpoint = next.baseUrl
+        if (model === "" || (old && model === old.defaultModel))
+            App.settings.transcriptionModel = next.defaultModel
+        App.settings.transcriptionProvider = next.id
+    }
     readonly property var whisperTiers: App.whisperModels.tierStates
     function whisperTierIndex() {
         for (var i = 0; i < whisperTiers.length; ++i)
@@ -2532,11 +2554,38 @@ Item {
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Whisper runs on this computer and nothing is uploaded; the model is a one-time download into your data folder and is checked against its pinned checksum.")
+                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.")
                         color: Theme.textSecondary
                         font.pixelSize: Theme.fontS
                     }
                     SettingRow {
+                        label: qsTr("Transcription engine")
+                        help: qsTr("Where the speech is recognized.")
+                        helpDetail: qsTr("Local runs whisper.cpp offline. Remote uploads the selected audio tracks to the configured OpenAI-compatible endpoint, one timed chunk at a time. Auto uses Local when its model is downloaded, otherwise Remote when it is configured, otherwise it offers the local model download. Localhost endpoints are treated as this machine and never ask for upload permission.")
+                        UComboBox {
+                            width: 250
+                            property var ids: ["local", "remote", "auto"]
+                            model: [qsTr("Local (Whisper)"), qsTr("Remote (OpenAI-compatible)"),
+                                    qsTr("Auto (local first)")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.transcriptionEngine))
+                            onActivated: (i) => App.settings.transcriptionEngine = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Spoken language")
+                        help: qsTr("A hint for the recognizer, or Auto-detect.")
+                        helpDetail: qsTr("Auto-detect works for both engines. Pinning a language is more reliable for short clips and code-switching; SenseVoice supports Chinese, English, Cantonese, Japanese and Korean, while Whisper accepts the same codes and its own full language set through this list.")
+                        UComboBox {
+                            width: 200
+                            property var ids: ["auto", "zh", "en", "yue", "ja", "ko"]
+                            model: [qsTr("Auto-detect"), qsTr("Chinese"), qsTr("English"),
+                                    qsTr("Cantonese"), qsTr("Japanese"), qsTr("Korean")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.transcriptionLanguage))
+                            onActivated: (i) => App.settings.transcriptionLanguage = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        visible: App.settings.transcriptionEngine !== "remote"
                         label: qsTr("Whisper model")
                         help: qsTr("Model size and accuracy trade-off for local transcription.")
                         helpDetail: qsTr("Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.")
@@ -2551,6 +2600,7 @@ Item {
                     Column {
                         width: parent.width
                         spacing: Theme.spacingS
+                        visible: App.settings.transcriptionEngine !== "remote"
                         Repeater {
                             model: page.whisperTiers
                             delegate: Row {
@@ -2624,6 +2674,77 @@ Item {
                             visible: !App.whisperModels.ready
                             text: qsTr("No model is downloaded yet, so Transcribe offers the download (%1) in its window before it starts.")
                                   .arg(App.whisperModels.selectedSizeText)
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        visible: App.settings.transcriptionEngine !== "local"
+                        SettingRow {
+                            label: qsTr("Provider")
+                            help: qsTr("A preset for the endpoint, model and key rules.")
+                            helpDetail: qsTr("SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. Local FunASR is the same OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider's defaults; both fields stay editable.")
+                            UComboBox {
+                                width: 260
+                                model: App.transcription.providers.map(function(p) { return p.name })
+                                currentIndex: {
+                                    var list = App.transcription.providers
+                                    for (var i = 0; i < list.length; ++i)
+                                        if (list[i].id === App.settings.transcriptionProvider) return i
+                                    return 0
+                                }
+                                accessibleName: qsTr("Transcription provider")
+                                onActivated: (i) => page.applyTranscriptionProvider(i)
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("Endpoint")
+                            help: qsTr("Base URL including /v1, or the full transcription URL.")
+                            UTextField {
+                                width: 300
+                                text: App.settings.transcriptionEndpoint
+                                placeholder: "https://api.siliconflow.cn/v1"
+                                onEdited: (t) => App.settings.transcriptionEndpoint = t
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("Model")
+                            help: qsTr("Model name the endpoint expects.")
+                            UTextField {
+                                width: 260
+                                text: App.settings.transcriptionModel
+                                placeholder: page.transcriptionProviderDefaultModel()
+                                onEdited: (t) => App.settings.transcriptionModel = t
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("API key")
+                            help: qsTr("Sent as a Bearer token; empty for a local service.")
+                            helpDetail: qsTr("Stored in the Unisic config file like an upload password, and left out of a settings export unless you explicitly include secrets. The key is only sent to the endpoint above.")
+                            UTextField {
+                                width: 260
+                                echoMode: TextInput.Password
+                                text: App.settings.transcriptionApiKey
+                                placeholder: "sk-..."
+                                onEdited: (t) => App.settings.transcriptionApiKey = t
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.transcription.remoteConfigured
+                            text: App.transcription.remoteConfigurationHint()
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.transcription.isLocalTranscriptionEndpoint()
+                                  ? qsTr("This endpoint is on this machine, so the audio never leaves the computer. The transcript is saved next to the recording.")
+                                  : qsTr("The selected tracks are uploaded to this endpoint, one timed chunk at a time. The first upload asks once and remembers the host; the transcript is saved next to the recording.")
                             color: Theme.textTertiary
                             font.pixelSize: Theme.fontS
                         }
@@ -4841,6 +4962,7 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR result window"); onClicked: App.devTestOcrResultWindow() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR action"); onClicked: App.devTestOcrAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription"); onClicked: App.devTestTranscription() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription (remote mock)"); onClicked: App.devTestTranscriptionRemote() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

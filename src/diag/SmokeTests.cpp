@@ -82,6 +82,7 @@
 #include "asr/AudioLevel.h"
 #include "asr/AudioTracks.h"
 #include "asr/TranscriptDocument.h"
+#include "asr/RemoteTranscriber.h"
 #include "asr/TranscriptionController.h"
 #include "asr/WhisperModels.h"
 // Clipboard offers (the KDE force-image-copy hint), clipboard reads and drop
@@ -5230,6 +5231,7 @@ QString AppContext::settingsRoundTripCheck()
     const QString path = tmp.fileName();
     tmp.close(); // exportSettings rewrites it in place; 0600 perms survive
     const QString keyBefore = m_settings->translationApiKey();
+    const QString transcriptionKeyBefore = m_settings->transcriptionApiKey();
     const QString exportErr = exportSettings(QUrl::fromLocalFile(path));
     if (!exportErr.isEmpty())
         return QStringLiteral("FAIL (export: %1)").arg(exportErr);
@@ -5246,11 +5248,14 @@ QString AppContext::settingsRoundTripCheck()
     const QJsonObject s = root.value(QStringLiteral("settings")).toObject();
     if (s.contains(QStringLiteral("translationApiKey")))
         return QStringLiteral("FAIL (the translation key left the machine by default)");
+    if (s.contains(QStringLiteral("transcriptionApiKey")))
+        return QStringLiteral("FAIL (the transcription key left the machine by default)");
     QStringList missing;
     const QMetaObject *mo = m_settings->metaObject();
     for (int i = mo->propertyOffset(); i < mo->propertyCount(); ++i) {
         const QMetaProperty p = mo->property(i);
         if (p.isWritable() && QString::fromLatin1(p.name()) != QLatin1String("translationApiKey")
+            && QString::fromLatin1(p.name()) != QLatin1String("transcriptionApiKey")
             && !s.contains(QString::fromLatin1(p.name())))
             missing << QString::fromLatin1(p.name());
     }
@@ -5263,6 +5268,8 @@ QString AppContext::settingsRoundTripCheck()
     // A secrets-free file must not wipe the key already configured.
     if (m_settings->translationApiKey() != keyBefore)
         return QStringLiteral("FAIL (a secrets-free import wiped the translation key)");
+    if (m_settings->transcriptionApiKey() != transcriptionKeyBefore)
+        return QStringLiteral("FAIL (a secrets-free import wiped the transcription key)");
 
     // The explicit include option is the other half: the key and the secrets
     // marker are both there.
@@ -5284,6 +5291,9 @@ QString AppContext::settingsRoundTripCheck()
     if (!fullRoot.value(QStringLiteral("settings")).toObject().contains(
             QStringLiteral("translationApiKey")))
         return QStringLiteral("FAIL (include-secrets export dropped the translation key)");
+    if (!fullRoot.value(QStringLiteral("settings")).toObject().contains(
+            QStringLiteral("transcriptionApiKey")))
+        return QStringLiteral("FAIL (include-secrets export dropped the transcription key)");
 
     return QStringLiteral("PASS (%1 settings + %2 destinations, secrets opt-in)")
         .arg(s.size())
@@ -6983,6 +6993,238 @@ static QString transcriptionRulesCheck()
                : QStringLiteral("FAIL (%1)").arg(issues.join(QStringLiteral(", ")));
 }
 
+// The remote lane end to end, against a local HTTP server: ffmpeg detects and
+// encodes a chunk, QNetworkAccessManager posts multipart, and the parser maps
+// the verbose answer back to segments. No external service and no key.
+static void remoteTranscriptionCheck(AppContext *app,
+                                     const std::function<void(const QString &)> &done)
+{
+    const QString fixture = asrSmokeFixture();
+    if (fixture.isEmpty()) {
+        done(QStringLiteral("SKIP (whisper.cpp sample not found)"));
+        return;
+    }
+    auto dir = std::make_shared<QTemporaryDir>();
+    const QString wav = dir->filePath(QStringLiteral("remote-smoke.wav"));
+    if (!dir->isValid() || !QFile::copy(fixture, wav)) {
+        done(QStringLiteral("FAIL (could not stage the sample)"));
+        return;
+    }
+
+    struct MockState {
+        bool requestSeen = false;
+        bool ok = false;
+        QString detail;
+    };
+    auto state = std::make_shared<MockState>();
+    auto *server = new QTcpServer(app);
+    if (!server->listen(QHostAddress::LocalHost, 0)) {
+        done(QStringLiteral("FAIL (could not start the mock server)"));
+        return;
+    }
+    const quint16 port = server->serverPort();
+
+    QObject::connect(server, &QTcpServer::newConnection, app, [server, state] {
+        QTcpSocket *socket = server->nextPendingConnection();
+        auto *buffer = new QByteArray;
+        QObject::connect(socket, &QObject::destroyed, socket, [buffer] { delete buffer; });
+        QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, state] {
+            buffer->append(socket->readAll());
+            const int headerEnd = buffer->indexOf("\r\n\r\n");
+            if (headerEnd < 0)
+                return;
+            const QByteArray head = buffer->left(headerEnd);
+            int contentLength = 0;
+            const QRegularExpression lengthRe(QStringLiteral("Content-Length:\\s*(\\d+)"),
+                                              QRegularExpression::CaseInsensitiveOption);
+            const auto match = lengthRe.match(QString::fromLatin1(head));
+            if (match.hasMatch())
+                contentLength = match.captured(1).toInt();
+            if (buffer->size() < headerEnd + 4 + contentLength)
+                return;
+            const QByteArray body = buffer->mid(headerEnd + 4, contentLength);
+            state->requestSeen = true;
+            const bool path = head.startsWith("POST /v1/audio/transcriptions ");
+            const bool auth = head.toLower().contains("authorization: bearer test-key");
+            const bool file = body.contains("name=\"file\"");
+            const bool model = body.contains("name=\"model\"") && body.contains("sensevoice");
+            const bool verbose = body.contains("response_format") && body.contains("verbose_json");
+            state->ok = path && auth && file && model && verbose;
+            state->detail = QStringLiteral("path=%1 auth=%2 file=%3 model=%4 verbose=%5")
+                                .arg(path ? "y" : "n", auth ? "y" : "n", file ? "y" : "n",
+                                     model ? "y" : "n", verbose ? "y" : "n");
+            const QByteArray reply =
+                QByteArrayLiteral("{\"language\":\"en\",\"segments\":["
+                                  "{\"start\":0.0,\"end\":1.0,\"text\":\"remote smoke\"}]}");
+            QByteArray response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "
+                                   + QByteArray::number(reply.size())
+                                   + "\r\nConnection: close\r\n\r\n" + reply;
+            socket->write(response);
+            socket->disconnectFromHost();
+        });
+    });
+
+    auto *remote = new RemoteTranscriber(app);
+    auto finished = std::make_shared<bool>(false);
+    QObject::connect(remote, &RemoteTranscriber::finished, app,
+                     [remote, server, state, finished, done, dir](
+                         const QVector<Transcript::Segment> &segments,
+                         const QVector<Transcript::TrackInfo> &tracks, const QString &language,
+                         const QString &error, bool cancelled) {
+                         if (*finished)
+                             return;
+                         *finished = true;
+                         server->close();
+                         QString result;
+                         if (cancelled) {
+                             result = QStringLiteral("FAIL (cancelled)");
+                         } else if (!error.isEmpty()) {
+                             result = QStringLiteral("FAIL (%1)").arg(error);
+                         } else if (!state->requestSeen) {
+                             result = QStringLiteral("FAIL (the mock server saw no request)");
+                         } else if (!state->ok) {
+                             result = QStringLiteral("FAIL (%1)").arg(state->detail);
+                         } else if (segments.size() != 1
+                                    || segments[0].text != QStringLiteral("remote smoke")
+                                    || tracks.size() != 1 || language != QStringLiteral("en")) {
+                             result = QStringLiteral("FAIL (parsed %1 segments, language '%2')")
+                                          .arg(segments.size())
+                                          .arg(language);
+                         } else {
+                             result = QStringLiteral("PASS (multipart, auth, verbose_json, 1 segment)");
+                         }
+                         remote->deleteLater();
+                         server->deleteLater();
+                         done(result);
+                     });
+    QTimer::singleShot(60000, app, [remote, server, finished, done, dir] {
+        if (*finished)
+            return;
+        *finished = true;
+        remote->cancel();
+        server->close();
+        remote->deleteLater();
+        server->deleteLater();
+        done(QStringLiteral("FAIL (timed out)"));
+    });
+
+    RemoteTranscriber::Request request;
+    request.filePath = wav;
+    request.tracks = {{0, QStringLiteral("Audio 1"), QStringLiteral("pcm_s16le"), 16000, 1,
+                       11000}};
+    request.baseUrl = QStringLiteral("http://127.0.0.1:%1/v1").arg(port);
+    request.model = QStringLiteral("sensevoice");
+    request.apiKey = QStringLiteral("test-key");
+    request.language = QStringLiteral("auto");
+    request.verboseJson = true;
+    remote->start(request);
+}
+
+// The remote gate before any byte leaves the machine: a missing key is named
+// and no request is made; a non-local host needs one consent answer, and
+// cancelling it leaves the recording untouched. Settings are restored.
+static void transcriptionRemoteGateCheck(AppContext *app,
+                                         const std::function<void(const QString &)> &done)
+{
+    const QString fixture = asrSmokeFixture();
+    if (fixture.isEmpty()) {
+        done(QStringLiteral("SKIP (whisper.cpp sample not found)"));
+        return;
+    }
+    auto dir = std::make_shared<QTemporaryDir>();
+    const QString wav = dir->filePath(QStringLiteral("remote-gate.wav"));
+    if (!dir->isValid() || !QFile::copy(fixture, wav)) {
+        done(QStringLiteral("FAIL (could not stage the sample)"));
+        return;
+    }
+
+    Settings *settings = app->settings();
+    TranscriptionController *tx = app->transcription();
+    const QString oldEngine = settings->transcriptionEngine();
+    const QString oldProvider = settings->transcriptionProvider();
+    const QString oldEndpoint = settings->transcriptionEndpoint();
+    const QString oldModel = settings->transcriptionModel();
+    const QString oldKey = settings->transcriptionApiKey();
+    const QString oldHost = settings->transcriptionPrivacyHost();
+    const auto restore = [settings, oldEngine, oldProvider, oldEndpoint, oldModel, oldKey, oldHost] {
+        settings->setTranscriptionEngine(oldEngine);
+        settings->setTranscriptionProvider(oldProvider);
+        settings->setTranscriptionEndpoint(oldEndpoint);
+        settings->setTranscriptionModel(oldModel);
+        settings->setTranscriptionApiKey(oldKey);
+        settings->setTranscriptionPrivacyHost(oldHost);
+    };
+
+    settings->setTranscriptionEngine(QStringLiteral("remote"));
+    settings->setTranscriptionProvider(QStringLiteral("openai"));
+    settings->setTranscriptionEndpoint(QStringLiteral("https://api.openai.com/v1"));
+    settings->setTranscriptionModel(QStringLiteral("whisper-1"));
+    settings->setTranscriptionApiKey(QString());
+    settings->setTranscriptionPrivacyHost(QString());
+
+    auto *timer = new QTimer(app);
+    timer->setInterval(100);
+    auto phase = std::make_shared<QString>(QStringLiteral("config"));
+    auto ticks = std::make_shared<int>(0);
+    QObject::connect(timer, &QTimer::timeout, app, [=, dir] {
+        ++*ticks;
+        const QString state = tx->state();
+        if (*phase == QLatin1String("config")) {
+            if (state == QLatin1String("remoteconfig")) {
+                if (!tx->remoteConfigurationHint().contains(QLatin1String("API key"))) {
+                    timer->stop();
+                    restore();
+                    tx->closeViewer();
+                    done(QStringLiteral("FAIL (missing key was not named)"));
+                    return;
+                }
+                settings->setTranscriptionApiKey(QStringLiteral("test-key"));
+                *phase = QStringLiteral("consent");
+                tx->start(wav);
+                return;
+            }
+        } else if (*phase == QLatin1String("consent")) {
+            if (state == QLatin1String("consent")) {
+                const QString host = tx->consentHost();
+                tx->cancelUpload();
+                timer->stop();
+                tx->closeViewer();
+                restore();
+                done(host == QLatin1String("api.openai.com")
+                         ? QStringLiteral("PASS (missing key named, consent asked for api.openai.com, cancelled)")
+                         : QStringLiteral("FAIL (consent host '%1')").arg(host));
+                return;
+            }
+        }
+        if (state == QLatin1String("failed") || state == QLatin1String("noaudio")) {
+            timer->stop();
+            tx->closeViewer();
+            restore();
+            done(QStringLiteral("FAIL (state '%1': %2)").arg(state, tx->error()));
+            return;
+        }
+        if (*ticks > 200) {
+            timer->stop();
+            tx->cancel();
+            tx->closeViewer();
+            restore();
+            done(QStringLiteral("FAIL (timed out in state '%1')").arg(state));
+        }
+    });
+    tx->start(wav);
+    timer->start();
+}
+
+void AppContext::devTestTranscriptionRemote()
+{
+    if (!devBuild())
+        return;
+    remoteTranscriptionCheck(this, [this](const QString &result) {
+        showToast(tr("Dev: remote transcription: %1").arg(result),
+                  result.startsWith(QLatin1String("FAIL")));
+    });
+}
+
 void AppContext::devTestTranscription()
 {
     if (!devBuild())
@@ -8564,7 +8806,8 @@ void AppContext::runSmokeTest()
             const bool files = QFileInfo(srt).size() > 0 && QFileInfo(vtt).size() > 0
                                && QFileInfo(txt).size() > 0 && QFileInfo(json).size() > 0;
             const QString text = m_transcription->plainText();
-            const bool speech = text.contains(QStringLiteral("ask not"), Qt::CaseInsensitive);
+            const bool speech = text.contains(QStringLiteral("ask not"), Qt::CaseInsensitive)
+                                && text.contains(QStringLiteral("country"), Qt::CaseInsensitive);
             smokeLog(QStringLiteral("transcription: %1 (%2 segments, %3, %4)")
                          .arg(files && speech ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
                          .arg(m_transcription->totalSegmentCount())
@@ -8574,6 +8817,24 @@ void AppContext::runSmokeTest()
         });
         m_transcription->start(copy);
         timer->start();
+    });
+
+    // 6c) The remote gate: a missing key is named without a request, and a
+    // non-local host asks for consent once. Settings are restored.
+    m_smokeSteps.append([this] {
+        transcriptionRemoteGateCheck(this, [this](const QString &result) {
+            smokeLog(QStringLiteral("remote gate: ") + result);
+            smokeNext();
+        });
+    });
+
+    // 6d) The remote lane against a local mock: ffmpeg chunking, multipart,
+    // Authorization and the verbose_json parse. No external service or key.
+    m_smokeSteps.append([this] {
+        remoteTranscriptionCheck(this, [this](const QString &result) {
+            smokeLog(QStringLiteral("remote transcription: ") + result);
+            smokeNext();
+        });
     });
 
     // 7) cleanup: close every editor/preview window the run opened and give the

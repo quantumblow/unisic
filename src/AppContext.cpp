@@ -6190,7 +6190,8 @@ QString AppContext::exportSettings(const QUrl &file, bool includeSecrets)
         if (!p.isWritable())
             continue;
         const QString name = QString::fromLatin1(p.name());
-        if (!includeSecrets && name == QLatin1String("translationApiKey"))
+        if (!includeSecrets && (name == QLatin1String("translationApiKey")
+                                || name == QLatin1String("transcriptionApiKey")))
             continue;
         s.insert(name, QJsonValue::fromVariant(p.read(m_settings)));
     }

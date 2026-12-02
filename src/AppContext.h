@@ -472,6 +472,7 @@ public:
     // Transcription: the model store, track selection, a real job with
     // progress/cancel, and the viewer's data path.
     Q_INVOKABLE void devTestTranscription();
+    Q_INVOKABLE void devTestTranscriptionRemote();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the

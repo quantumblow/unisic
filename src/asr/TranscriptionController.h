@@ -13,7 +13,9 @@
 #include <qqmlregistration.h>
 
 #include "asr/AudioTracks.h"
+#include "asr/RemoteTranscriber.h"
 #include "asr/TranscriptDocument.h"
+#include "asr/TranscriptionRemote.h"
 
 class Settings;
 class WhisperModels;
@@ -42,6 +44,9 @@ class TranscriptionController : public QObject
     // "idle" | "probing" | "choose" | "working" | "done" | "failed" |
     // "nomodel" | "noaudio" | "nospeech" | "cancelled".
     Q_PROPERTY(QString state READ state NOTIFY stateChanged)
+    // "local" | "remote" | "auto" from Settings, so the viewer can word the
+    // missing-model/download hint for the engine that will actually run.
+    Q_PROPERTY(QString engineMode READ engineMode NOTIFY stateChanged)
     // The file the viewer is showing (or the running job's file).
     Q_PROPERTY(QString filePath READ filePath NOTIFY stateChanged)
     Q_PROPERTY(QString fileName READ fileName NOTIFY stateChanged)
@@ -85,6 +90,13 @@ class TranscriptionController : public QObject
     // tile's "Transcribe"/"Open transcript" choice stays live after a job
     // finishes instead of keeping the binding it was created with.
     Q_PROPERTY(int transcriptRevision READ transcriptRevision NOTIFY transcriptRevisionChanged)
+    // The OpenAI-compatible providers, for Settings' picker.
+    Q_PROPERTY(QVariantList providers READ providers CONSTANT)
+    // "" or the non-local host a remote upload is waiting for permission for.
+    Q_PROPERTY(QString consentHost READ consentHost NOTIFY consentChanged)
+    // The remote lane has an endpoint, a model and (when the provider needs
+    // one) a key. Settings and the viewer use it to say what is missing.
+    Q_PROPERTY(bool remoteConfigured READ remoteConfigured NOTIFY remoteStateChanged)
 
 public:
     explicit TranscriptionController(Settings *settings, WhisperModels *models,
@@ -100,6 +112,12 @@ public:
     static QString exportPath(const QString &filePath, const QString &format);
 
     QString state() const { return m_state; }
+    QString engineMode() const;
+    QVariantList providers() const;
+    QString consentHost() const { return m_consentHost; }
+    bool remoteConfigured() const;
+    Q_INVOKABLE QString remoteConfigurationHint() const;
+    Q_INVOKABLE bool isLocalTranscriptionEndpoint() const;
     QString filePath() const { return m_filePath; }
     QString fileName() const;
     QString error() const { return m_error; }
@@ -143,6 +161,9 @@ public:
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void retry();
     Q_INVOKABLE void downloadModel();
+    // Upload consent for the one non-local host (localhost never asks).
+    Q_INVOKABLE void confirmUpload();
+    Q_INVOKABLE void cancelUpload();
     Q_INVOKABLE void copyPlainText();
     Q_INVOKABLE void copySegment(int row);
     Q_INVOKABLE void exportTranscript(const QString &format);
@@ -151,6 +172,8 @@ public:
 
 signals:
     void stateChanged();
+    void consentChanged();
+    void remoteStateChanged();
     void tracksChanged();
     void segmentsChanged();
     void filterChanged();
@@ -171,10 +194,15 @@ private:
     void probe(const QString &filePath);
     void onProbed(const QByteArray &json);
     void beginJob(const QVector<AudioTrack> &tracks);
+    void beginLocalJob(const QVector<AudioTrack> &tracks);
+    void beginRemoteJob(const QVector<AudioTrack> &tracks);
+    void runRemote(const QVector<AudioTrack> &tracks);
     void finishJob(const TranscriptionJobResult &result);
+    void finishRemote(const QVector<Transcript::Segment> &segments,
+                      const QVector<Transcript::TrackInfo> &tracks,
+                      const QString &language, const QString &error, bool cancelled);
     void setProgress(qreal value, const QString &text);
     void setStatus(const QString &text, bool error = false);
-    void writeArtifacts(const Transcript::Document &document, QString *error) const;
 
     Settings *m_settings = nullptr;
     WhisperModels *m_models = nullptr;
@@ -184,6 +212,8 @@ private:
     QString m_error;
     QString m_progressText;
     QString m_trackFilter;
+    QString m_consentHost;
+    QVector<AudioTrack> m_pendingTracks;
     QString m_statusText;
     bool m_statusError = false;
     bool m_viewerOpen = false;
@@ -200,6 +230,7 @@ private:
     QTimer *m_statusTimer = nullptr;
 
     QFutureWatcher<TranscriptionJobResult> *m_watcher = nullptr;
+    RemoteTranscriber *m_remote = nullptr;
     std::shared_ptr<std::atomic_bool> m_cancelFlag;
     int m_jobSerial = 0;
 };
