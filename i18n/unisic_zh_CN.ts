@@ -19,7 +19,7 @@
         <translation>无法将 %1 移到回收站，文件仍在磁盘上</translation>
     </message>
     <message>
-        <location line="+3711"/>
+        <location line="+3725"/>
         <location line="+1952"/>
         <location line="+20"/>
         <source>Copied to clipboard</source>
@@ -32,12 +32,12 @@
         <translation>没有可识别的内容</translation>
     </message>
     <message>
-        <location line="-978"/>
+        <location line="-992"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 已安装，下次启动时将使用新版本</translation>
     </message>
     <message>
-        <location line="+922"/>
+        <location line="+936"/>
         <source>Recognizing text…</source>
         <translation>正在识别文本…</translation>
     </message>
@@ -114,7 +114,7 @@
         <translation>Dev: 释放时截图：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-6755"/>
+        <location filename="../src/AppContext.cpp" line="-6769"/>
         <source>Opened a terminal to install the update.</source>
         <translation>已打开终端以安装更新。</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>无法启动更新：%1</translation>
     </message>
     <message>
-        <location line="+1256"/>
+        <location line="+1270"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>读取按键需要访问输入设备。运行 “%1”，然后注销并重新登录。</translation>
     </message>
@@ -461,7 +461,7 @@
         <translation>已上传，链接已复制</translation>
     </message>
     <message>
-        <location line="-3895"/>
+        <location line="-3909"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 已发布，正在自动更新</translation>
     </message>
@@ -476,7 +476,7 @@
         <translation>即时回放失败：%1</translation>
     </message>
     <message>
-        <location line="+1061"/>
+        <location line="+1075"/>
         <location line="+5"/>
         <source>Capture in %1…</source>
         <translation>将在 %1 秒后截图…</translation>
@@ -883,7 +883,7 @@
         <translation>开发者: 正在转写一条没有音轨的录像</translation>
     </message>
     <message>
-        <location line="+245"/>
+        <location line="+388"/>
         <location line="+48"/>
         <source>Dev: opening %1</source>
         <translation>开发：正在打开 %1</translation>
@@ -900,11 +900,17 @@
     </message>
     <message>
         <location line="+33"/>
+        <location line="+23"/>
         <source>Dev: no recording with bilingual subtitles in History</source>
         <translation>开发者：历史记录里没有带双语字幕的录像</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-3"/>
+        <source>Dev: bilingual viewer: %1</source>
+        <translation>开发：双语查看器：%1</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Dev: subtitle burn: %1</source>
         <translation>开发者: 烧录字幕: %1</translation>
     </message>
@@ -914,13 +920,13 @@
         <translation>开发者: 正在把字幕烧录进 %1</translation>
     </message>
     <message>
-        <location line="-49"/>
-        <location line="+52"/>
+        <location line="-72"/>
+        <location line="+75"/>
         <source>Dev: no recording with a transcript in History</source>
         <translation>开发者: 历史记录里没有带转写的录像</translation>
     </message>
     <message>
-        <location line="+2065"/>
+        <location line="+2073"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -955,7 +961,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-6653"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-6827"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1960,7 +1966,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+3147"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+3321"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -2002,7 +2008,7 @@
         <translation>开始/保存即时回放</translation>
     </message>
     <message>
-        <location line="-6017"/>
+        <location line="-6031"/>
         <source>Transcription failed</source>
         <translation>ASR 转写失败</translation>
     </message>
@@ -2012,7 +2018,7 @@
         <translation>ASR 转写完成</translation>
     </message>
     <message>
-        <location line="+402"/>
+        <location line="+416"/>
         <location line="+1457"/>
         <source>Pick a window from the Window menu.</source>
         <translation>请从“窗口”菜单中选择一个窗口。</translation>
@@ -2101,7 +2107,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-3176"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-3350"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -5909,34 +5915,34 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-875"/>
-        <location line="+3452"/>
+        <location line="+3463"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
     <message>
-        <location line="-3453"/>
+        <location line="-3464"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1861"/>
+        <location line="+1872"/>
         <source>Recording</source>
         <translation>录制</translation>
     </message>
     <message>
-        <location line="-1860"/>
+        <location line="-1871"/>
         <source>Hotkeys</source>
         <translation>快捷键</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+4284"/>
+        <location line="+4295"/>
         <source>Developer</source>
         <translation>开发者</translation>
     </message>
     <message>
-        <location line="-4268"/>
+        <location line="-4279"/>
         <source>System Theme</source>
         <translation>系统主题</translation>
     </message>
@@ -6040,12 +6046,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+159"/>
-        <location line="+3707"/>
+        <location line="+3719"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="-3706"/>
+        <location line="-3718"/>
         <source>Language of the Unisic interface.</source>
         <translation>Unisic 界面的语言。</translation>
     </message>
@@ -6061,7 +6067,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-885"/>
-        <location line="+3143"/>
+        <location line="+3154"/>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
@@ -6106,7 +6112,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>使用通知服务器的抑制状态（全屏应用、勿扰模式、屏幕共享）。Unisic 启动时已经卡住的抑制会被忽略，因此行为异常的第三方应用无法永久屏蔽你的截图反馈。</translation>
     </message>
     <message>
-        <location line="-2128"/>
+        <location line="-2139"/>
         <source>OCR languages</source>
         <translation>OCR 语言</translation>
     </message>
@@ -6120,7 +6126,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation type="vanished">用“+”组合语言，例如“pol+eng”；每种语言都需要安装对应的 Tesseract 语言包。OCR 也会扫描二维码和条形码：区域中找到的码会复制其内容，而不是周围的文本。</translation>
     </message>
     <message>
-        <location line="+106"/>
+        <location line="+117"/>
         <source>Closing the window minimizes to tray</source>
         <translation>关闭窗口时最小化到系统托盘</translation>
     </message>
@@ -6388,8 +6394,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>有新版本 %1 可用</translation>
     </message>
     <message>
-        <location line="-369"/>
-        <location line="+381"/>
+        <location line="-380"/>
+        <location line="+392"/>
         <location line="+810"/>
         <location line="+389"/>
         <source>Downloading… %1%</source>
@@ -6879,7 +6885,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>像素放大镜</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>Auto-redact pattern</source>
         <translation>自动遮挡图案</translation>
     </message>
@@ -6909,7 +6915,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>模拟更新</translation>
     </message>
     <message>
-        <location line="-2158"/>
+        <location line="-2159"/>
         <source>Editor defaults</source>
         <translation>编辑器默认值</translation>
     </message>
@@ -7053,7 +7059,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>GIF 最长时长</translation>
     </message>
     <message>
-        <location line="-1869"/>
+        <location line="-1880"/>
         <source>Capture</source>
         <translation>截图</translation>
     </message>
@@ -7171,7 +7177,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>极小号已内置，无需下载模型。它可识别中文和拉丁文字；小号还能识别日文，也更准确。</translation>
     </message>
     <message>
-        <location line="+238"/>
+        <location line="+249"/>
         <source>Test the connection</source>
         <translation>测试连接</translation>
     </message>
@@ -7192,12 +7198,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+0"/>
-        <location line="+3360"/>
+        <location line="+3361"/>
         <source>Test connection</source>
         <translation>测试连接</translation>
     </message>
     <message>
-        <location line="-3447"/>
+        <location line="-3459"/>
         <source>Detect languages automatically</source>
         <translation>自动检测语言</translation>
     </message>
@@ -7256,7 +7262,32 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>用“+”组合语言，例如“pol+eng”；每种语言都需要安装对应的 Tesseract 语言包。留空则跟随界面语言（%1）。OCR 也会扫描二维码和条形码：区域内找到的码会复制其内容，而不是周围的文字。</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+69"/>
+        <source>Subtitle line order</source>
+        <translation>字幕行顺序</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which line comes first when the original and its translation are shown together.</source>
+        <translation>原文和译文一起显示时，哪一行在上面。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Applies to the transcript window, and later to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.</source>
+        <translation>适用于转写窗口，以后也适用于烧录字幕。不会改写翻译侧车或双语 SRT/WebVTT 文件，这些文件仍保持写入时的顺序。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Original first</source>
+        <translation>原文在上</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Translation first</source>
+        <translation>译文在上</translation>
+    </message>
+    <message>
+        <location line="+123"/>
         <source>Update channel</source>
         <translation>更新通道</translation>
     </message>
@@ -7764,7 +7795,7 @@ Applies to the next capture.</source>
         <translation>录制前倒计时</translation>
     </message>
     <message>
-        <location line="-1673"/>
+        <location line="-1684"/>
         <source>More about %1</source>
         <translation>关于 %1 的更多信息</translation>
     </message>
@@ -7788,12 +7819,12 @@ Applies to the next capture.</source>
         <translation>没有安装任何 Tesseract 语言包，OCR 现在还无法识别任何内容。请安装一个，例如“tesseract-langpack-eng”。</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+153"/>
         <source>Open the release notes</source>
         <translation>打开更新日志</translation>
     </message>
     <message>
-        <location line="-1725"/>
+        <location line="-1736"/>
         <source>Flatpak installs are updated by Flatpak - Unisic does not check on its own.</source>
         <translation>Flatpak 安装的版本由 Flatpak 更新，Unisic 不会自行检查。</translation>
     </message>
@@ -7803,7 +7834,7 @@ Applies to the next capture.</source>
         <translation>这份副本来自 AUR，由你的 AUR 助手更新，因此 Unisic 不会自行检查。</translation>
     </message>
     <message>
-        <location line="+4024"/>
+        <location line="+4035"/>
         <source>A zoomed pixel grid follows the cursor with the hovered pixel highlighted, plus its position and colour - so a selection edge lands on exactly the pixel you mean. Scroll on the overlay to zoom it in and out; scroll all the way out to hide the loupe. Purely visual and never captured into the image.</source>
         <translation>放大的像素网格会跟随光标，高亮当前悬停的像素，并显示其位置和颜色，这样选区边缘就能准确落在你想要的那个像素上。在覆盖层上滚动可以放大或缩小网格，一直缩小到底则隐藏放大镜。它只用于显示，绝不会被截取进图像。</translation>
     </message>
@@ -8433,7 +8464,7 @@ Applies to the next capture.</source>
         <translation>全局快捷键</translation>
     </message>
     <message>
-        <location line="-4207"/>
+        <location line="-4218"/>
         <source>Delete the background removal files?</source>
         <translation>删除背景移除文件？</translation>
     </message>
@@ -8447,12 +8478,12 @@ Applies to the next capture.</source>
         <location line="+8"/>
         <location line="+10"/>
         <location line="+10"/>
-        <location line="+2426"/>
+        <location line="+2437"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="-1383"/>
+        <location line="-1394"/>
         <source>Support Unisic</source>
         <translation>支持 Unisic</translation>
     </message>
@@ -8502,7 +8533,7 @@ Applies to the next capture.</source>
         <translation>删除 %1</translation>
     </message>
     <message>
-        <location line="+605"/>
+        <location line="+616"/>
         <source>Shorten the link</source>
         <translation>缩短链接</translation>
     </message>
@@ -8614,14 +8645,14 @@ Applies to the next capture.</source>
         <translation>模型：未下载</translation>
     </message>
     <message>
-        <location line="-1557"/>
-        <location line="+1191"/>
+        <location line="-1568"/>
+        <location line="+1202"/>
         <location line="+389"/>
         <source>Download (%1)</source>
         <translation>下载（%1）</translation>
     </message>
     <message>
-        <location line="-2821"/>
+        <location line="-2832"/>
         <source>Delete the PaddleOCR models?</source>
         <translation>删除 PaddleOCR 模型？</translation>
     </message>
@@ -8719,14 +8750,14 @@ Applies to the next capture.</source>
         <location line="-1067"/>
         <location line="+1144"/>
         <location line="+78"/>
-        <location line="+1113"/>
+        <location line="+1124"/>
         <location line="+389"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-1569"/>
-        <location line="+1577"/>
+        <location line="-1580"/>
+        <location line="+1588"/>
         <source>Delete downloaded files</source>
         <translation>删除已下载的文件</translation>
     </message>
@@ -9373,7 +9404,7 @@ Applies to the next capture.</source>
         <translation>QR 预览</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+74"/>
         <source>OCR highlight + redact</source>
         <translation>OCR 高亮与遮蔽</translation>
     </message>
@@ -9418,7 +9449,7 @@ Applies to the next capture.</source>
         <translation>切换开机启动</translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-248"/>
         <source>Running…</source>
         <translation>运行中…</translation>
     </message>
@@ -9529,13 +9560,13 @@ Applies to the next capture.</source>
             sudo chown -R $USER %1</translation>
     </message>
     <message>
-        <location line="-3187"/>
-        <location line="+3411"/>
+        <location line="-3198"/>
+        <location line="+3423"/>
         <source>Translation</source>
         <translation>文本翻译</translation>
     </message>
     <message>
-        <location line="-3409"/>
+        <location line="-3421"/>
         <source>Translation endpoint</source>
         <translation>翻译端点</translation>
     </message>
@@ -9551,29 +9582,29 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+1147"/>
+        <location line="+1158"/>
         <source>API key</source>
         <translation>API 密钥</translation>
     </message>
     <message>
-        <location line="-1146"/>
+        <location line="-1157"/>
         <source>Sent as a Bearer token. Leave empty for a local service.</source>
         <translation>以 Bearer 令牌发送。本地服务可留空。</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+1126"/>
+        <location line="+1137"/>
         <source>Model</source>
         <translation>模型</translation>
     </message>
     <message>
-        <location line="-1125"/>
-        <location line="+1126"/>
+        <location line="-1136"/>
+        <location line="+1137"/>
         <source>Model name the endpoint expects.</source>
         <translation>端点所需的模型名称。</translation>
     </message>
     <message>
-        <location line="-1117"/>
+        <location line="-1128"/>
         <source>Target language</source>
         <translation>目标语言</translation>
     </message>
@@ -9588,7 +9619,7 @@ Applies to the next capture.</source>
         <translation>请使用完整名称，例如 English、Simplified Chinese 或 Japanese。只有你在结果窗口中点击“翻译”时，OCR 文本才会发送到端点；密钥保存在 Unisic 配置文件中。</translation>
     </message>
     <message>
-        <location line="+702"/>
+        <location line="+713"/>
         <source>Video quality</source>
         <translation>视频质量</translation>
     </message>
@@ -10202,6 +10233,11 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>Open bilingual viewer (last transcript)</source>
+        <translation>打开双语查看器（最近一次转写）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Transcript viewer</source>
         <translation>ASR 转写窗口</translation>
     </message>
@@ -10241,7 +10277,7 @@ Applies to the next capture.</source>
         <translation>自动重启校验</translation>
     </message>
     <message>
-        <location line="-57"/>
+        <location line="-58"/>
         <source>H.265 encode</source>
         <translation>H.265 编码</translation>
     </message>
@@ -10809,7 +10845,7 @@ Applies to the next capture.</source>
     <name>TranscriptWindow</name>
     <message>
         <location filename="../qml/TranscriptWindow.qml" line="+23"/>
-        <location line="+178"/>
+        <location line="+191"/>
         <source>Transcript</source>
         <translation>ASR 转写</translation>
     </message>
@@ -10884,19 +10920,23 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+1012"/>
+        <location line="+1109"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="-969"/>
+        <location line="-1066"/>
         <source>Copy</source>
         <translation>复制</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Copy the whole transcript as text</source>
-        <translation>复制整份转写文本（纯文本）</translation>
+        <translation type="vanished">复制整份转写文本（纯文本）</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the transcript as shown, including the translation when one is visible</source>
+        <translation>按当前显示复制转写，包括可见的译文</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -10910,12 +10950,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+940"/>
+        <location line="+1037"/>
         <source>Translate</source>
         <translation>翻译</translation>
     </message>
     <message>
-        <location line="-936"/>
+        <location line="-1033"/>
         <source>Translate the transcript into another language and save bilingual subtitles</source>
         <translation>把转写翻译成另一种语言并保存双语字幕</translation>
     </message>
@@ -10949,13 +10989,13 @@ Applies to the next capture.</source>
         <location line="+50"/>
         <location line="+54"/>
         <location line="+59"/>
-        <location line="+416"/>
+        <location line="+513"/>
         <location line="+232"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-804"/>
+        <location line="-901"/>
         <source>The original recording is not modified; the copy is saved beside it.</source>
         <translation>原录像不会被修改，副本保存在它旁边。</translation>
     </message>
@@ -11046,28 +11086,77 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+391"/>
+        <location line="+488"/>
         <source>All tracks</source>
         <translation>全部音轨</translation>
     </message>
     <message>
-        <location line="-383"/>
+        <location line="-480"/>
         <source>%1 (no speech)</source>
         <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
         <translation>%1（无语音）</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+19"/>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Original</source>
+        <translation>原文</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show only the original transcript</source>
+        <translation>只显示原文转写</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Translation</source>
+        <translation>译文</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Show only the translation; a line without one stays in the original</source>
+        <translation>只显示译文；没有译文的行仍显示原文</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Both</source>
+        <translation>双语</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Show the original and the translation together</source>
+        <translation>同时显示原文和译文</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Translation language</source>
+        <translation>翻译语言</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Original only</source>
+        <translation>仅原文</translation>
+    </message>
+    <message>
+        <location line="+60"/>
         <source>Transcript segments</source>
         <translation>转写文本分段</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
-        <translation>方向键移动，Ctrl+C 复制整份转写文本，Esc 关闭</translation>
+        <source>Arrow keys move, Ctrl+C copies the current view, Escape closes</source>
+        <translation>方向键移动，Ctrl+C 复制当前视图，Esc 关闭</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
+        <translation type="vanished">方向键移动，Ctrl+C 复制整份转写文本，Esc 关闭</translation>
+    </message>
+    <message>
+        <location line="+69"/>
         <location line="+1"/>
         <source>Copy this line</source>
         <translation>复制此行</translation>
@@ -11207,12 +11296,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+81"/>
-        <location line="+813"/>
+        <location line="+1169"/>
         <source>Upload cancelled.</source>
         <translation>上传已取消。</translation>
     </message>
     <message>
-        <location line="-704"/>
+        <location line="-1053"/>
         <source>Transcription settings are unavailable</source>
         <translation>ASR 转写设置不可用</translation>
     </message>
@@ -11232,7 +11321,43 @@ Applies to the next capture.</source>
         <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加 %1 API 密钥。</translation>
     </message>
     <message>
-        <location line="+203"/>
+        <location line="+111"/>
+        <location line="+7"/>
+        <source>The translation could not be read: %1</source>
+        <translation>无法读取译文：%1</translation>
+    </message>
+    <message>
+        <location line="+207"/>
+        <source>This translation has no translated lines.</source>
+        <translation>这份翻译没有已翻译的行。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>This translation does not match the transcript. Translate the recording again.</source>
+        <translation>这份翻译与当前转写不匹配。请重新翻译该录像。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This translation was made from the %1 audio track; %2 of %3 lines are shown in the original.</source>
+        <translation>这份翻译来自 %1 音轨；%2 / %3 行按原文显示。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 of %2 lines have no translation and are shown in the original.</source>
+        <translation>%1 / %2 行没有译文，按原文显示。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A translation file beside this recording could not be read.</source>
+        <translation>录像旁有一个翻译文件无法读取。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 translation files beside this recording could not be read.</source>
+        <translation>录像旁有 %1 个翻译文件无法读取。</translation>
+    </message>
+    <message>
+        <location line="+199"/>
         <source>This recording is already being transcribed</source>
         <translation>该录制正在 ASR 转写</translation>
     </message>
@@ -11379,13 +11504,13 @@ Applies to the next capture.</source>
     <message>
         <location line="-271"/>
         <location line="+164"/>
-        <location line="+185"/>
+        <location line="+197"/>
         <location line="+1"/>
         <source>Saved %1</source>
         <translation>已保存 %1</translation>
     </message>
     <message>
-        <location line="-347"/>
+        <location line="-359"/>
         <location line="+164"/>
         <source>Transcript saved next to the recording as %1</source>
         <translation>转写文本已作为 %1 保存在录制文件旁边</translation>
@@ -11432,7 +11557,7 @@ Applies to the next capture.</source>
         <translation>转写文本已复制</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+25"/>
         <source>Line copied</source>
         <translation>该行已复制</translation>
     </message>

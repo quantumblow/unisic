@@ -7666,6 +7666,149 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
     timer->start();
 }
 
+// The BL2 end-to-end check: a synthetic transcript with two tracks and a
+// sidecar that covers one track with one good and one failed line, loaded
+// through the real viewer model. No network, no model, no window left behind.
+QString bilingualViewerCheck(AppContext *app)
+{
+    TranscriptionController *controller = app->transcription();
+    Settings *settings = app->settings();
+    if (!controller || !settings)
+        return QStringLiteral("FAIL (no transcript controller)");
+
+    QTemporaryDir dir;
+    if (!dir.isValid())
+        return QStringLiteral("FAIL (could not create a temporary folder)");
+    const QString recording = dir.filePath(QStringLiteral("viewer.mp4"));
+    QFile clip(recording);
+    if (!clip.open(QIODevice::WriteOnly)) {
+        return QStringLiteral("FAIL (could not stage the recording)");
+    }
+    clip.close();
+
+    Transcript::Document transcript;
+    transcript.recordingPath = recording;
+    transcript.engine = QStringLiteral("test");
+    transcript.model = QStringLiteral("base");
+    transcript.language = QStringLiteral("en");
+    transcript.created = QDateTime::currentDateTimeUtc();
+    transcript.tracks = {{0, QStringLiteral("Microphone"), QStringLiteral("en")},
+                         {1, QStringLiteral("Desktop"), QStringLiteral("en")}};
+    transcript.segments = {
+        {1000, 3000, QStringLiteral("Hello"), QStringLiteral("Microphone")},
+        {3000, 5000, QStringLiteral("Failed line"), QStringLiteral("Microphone")},
+        {5000, 7000, QStringLiteral("Second track"), QStringLiteral("Desktop")}};
+    QFile source(Transcript::artifactPath(recording, QStringLiteral("transcript.json")));
+    if (!source.open(QIODevice::WriteOnly)
+        || source.write(Transcript::toJson(transcript).toUtf8()) < 0) {
+        return QStringLiteral("FAIL (could not write the transcript)");
+    }
+    source.close();
+
+    Bilingual::Document sidecar;
+    sidecar.recording = recording;
+    sidecar.sourceTranscript = Transcript::artifactPath(recording, QStringLiteral("transcript.json"));
+    sidecar.sourceLanguage = QStringLiteral("en");
+    sidecar.target = QStringLiteral("Polish");
+    sidecar.targetTag = QStringLiteral("pl");
+    sidecar.model = QStringLiteral("mock");
+    sidecar.created = QDateTime::currentDateTimeUtc();
+    sidecar.track = QStringLiteral("Microphone");
+    sidecar.segments = {
+        {1000, 3000, QStringLiteral("Hello"), QStringLiteral("Cześć"), QStringLiteral("Microphone"), true},
+        {3000, 5000, QStringLiteral("Failed line"), QString(), QStringLiteral("Microphone"), false}};
+    QFile translated(Bilingual::sidecarPath(recording, QStringLiteral("Polish")));
+    if (!translated.open(QIODevice::WriteOnly)
+        || translated.write(Bilingual::toJson(sidecar).toUtf8()) < 0) {
+        return QStringLiteral("FAIL (could not write the sidecar)");
+    }
+    translated.close();
+
+    const bool oldFirst = settings->subtitleTranslationFirst();
+    auto restore = [settings, oldFirst, controller] {
+        settings->setSubtitleTranslationFirst(oldFirst);
+        controller->clearTranscript();
+    };
+    auto fail = [restore](const QString &reason) {
+        restore();
+        return QStringLiteral("FAIL (%1)").arg(reason);
+    };
+
+    controller->openTranscript(recording);
+    controller->closeViewer();
+    if (controller->state() != QLatin1String("done"))
+        return fail(QStringLiteral("state %1: %2").arg(controller->state(), controller->error()));
+
+    const QVariantList choices = controller->translationChoices();
+    if (choices.size() != 1)
+        return fail(QStringLiteral("expected one translation, got %1").arg(choices.size()));
+    const QVariantMap choice = choices.first().toMap();
+    if (choice.value(QStringLiteral("target")).toString() != QStringLiteral("Polish")
+        || choice.value(QStringLiteral("track")).toString() != QStringLiteral("Microphone")
+        || choice.value(QStringLiteral("segmentCount")).toInt() != 2
+        || choice.value(QStringLiteral("translatedCount")).toInt() != 1) {
+        return fail(QStringLiteral("the discovered translation is wrong"));
+    }
+
+    controller->selectTranslation(choice.value(QStringLiteral("path")).toString());
+    if (controller->showMode() != QLatin1String("both"))
+        return fail(QStringLiteral("selecting a language did not switch to both"));
+    QVariantList rows = controller->segments();
+    if (rows.size() != 3)
+        return fail(QStringLiteral("expected three rows, got %1").arg(rows.size()));
+    auto lines = [&rows](int row) {
+        return rows.at(row).toMap().value(QStringLiteral("lines")).toList();
+    };
+    if (lines(0).size() != 2 || lines(1).size() != 1 || lines(2).size() != 1)
+        return fail(QStringLiteral("the bilingual row shapes are wrong"));
+    if (lines(0).at(0).toMap().value(QStringLiteral("translation")).toBool()
+        || !lines(0).at(1).toMap().value(QStringLiteral("translation")).toBool()) {
+        return fail(QStringLiteral("the source-first order is wrong"));
+    }
+    if (controller->translatedRows() != 1 || controller->untranslatedRows() != 2)
+        return fail(QStringLiteral("the translated/untranslated counts are %1/%2")
+                        .arg(controller->translatedRows())
+                        .arg(controller->untranslatedRows()));
+    if (controller->translationNotice().isEmpty())
+        return fail(QStringLiteral("no notice for the missing lines"));
+
+    settings->setSubtitleTranslationFirst(true);
+    rows = controller->segments();
+    if (lines(0).size() != 2
+        || !lines(0).at(0).toMap().value(QStringLiteral("translation")).toBool()) {
+        return fail(QStringLiteral("the translation-first order did not apply"));
+    }
+    settings->setSubtitleTranslationFirst(oldFirst);
+
+    controller->setShowMode(QStringLiteral("translation"));
+    rows = controller->segments();
+    if (lines(0).size() != 1
+        || lines(0).at(0).toMap().value(QStringLiteral("text")).toString()
+               != QStringLiteral("Cześć")) {
+        return fail(QStringLiteral("the translation-only row is wrong"));
+    }
+    if (lines(1).size() != 1
+        || lines(1).at(0).toMap().value(QStringLiteral("text")).toString()
+               != QStringLiteral("Failed line")) {
+        return fail(QStringLiteral("a failed cue did not fall back to the source"));
+    }
+    if (lines(2).size() != 1
+        || lines(2).at(0).toMap().value(QStringLiteral("text")).toString()
+               != QStringLiteral("Second track")) {
+        return fail(QStringLiteral("an uncovered track did not stay in the source"));
+    }
+
+    controller->selectTranslation(QString());
+    rows = controller->segments();
+    if (controller->showMode() != QLatin1String("source")
+        || lines(0).size() != 1) {
+        return fail(QStringLiteral("original only did not restore the source view"));
+    }
+
+    restore();
+    return QStringLiteral("PASS (discovery, both/translation order, failed fallback, counts)");
+}
+
 } // namespace
 
 void AppContext::devOpenSrtFile()
@@ -7735,6 +7878,29 @@ void AppContext::devOpenBilingualSrt()
         return;
     }
     showToast(tr("Dev: no recording with bilingual subtitles in History"));
+}
+
+void AppContext::devTestBilingualViewer()
+{
+    if (!devBuild())
+        return;
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty() || !m_transcription->hasTranscript(path))
+            continue;
+        const QVector<Bilingual::TranslationInfo> translations =
+            Bilingual::translationsFor(path);
+        if (translations.isEmpty())
+            continue;
+        m_transcription->openTranscript(path);
+        m_transcription->selectTranslation(translations.first().path);
+        showToast(tr("Dev: bilingual viewer: %1").arg(translations.first().target), false);
+        return;
+    }
+    showToast(tr("Dev: no recording with bilingual subtitles in History"), true);
 }
 
 void AppContext::devTestBurnSubtitles()
@@ -9601,6 +9767,14 @@ void AppContext::runSmokeTest()
             smokeLog(QStringLiteral("bilingual subtitles: ") + result);
             smokeNext();
         });
+    });
+
+    // 6c7b) BL2: the viewer discovers the sidecar, draws one or two lines per
+    // mode, honours the line order, and keeps a failed cue in the original.
+    // The fixture is local and the window is closed before the step returns.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("bilingual viewer: ") + bilingualViewerCheck(this));
+        smokeNext();
     });
 
     // 6b) B4: a saved recording is transcribed without opening the viewer.

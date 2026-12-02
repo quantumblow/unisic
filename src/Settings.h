@@ -168,6 +168,10 @@ class Settings : public QObject
     // Burn-in look, edited live in the transcript window's burn dialog.
     Q_PROPERTY(int burnFontSize READ burnFontSize WRITE setBurnFontSize NOTIFY burnFontSizeChanged)
     Q_PROPERTY(int burnMarginV READ burnMarginV WRITE setBurnMarginV NOTIFY burnMarginVChanged)
+    // Which line comes first when the viewer (and BL3's burn) draws the source
+    // and its translation together. False = the original above the translation.
+    // It changes only what is drawn, never a sidecar or a bilingual file.
+    Q_PROPERTY(bool subtitleTranslationFirst READ subtitleTranslationFirst WRITE setSubtitleTranslationFirst NOTIFY subtitleTranslationFirstChanged)
     Q_PROPERTY(bool ocrAutoLanguage READ ocrAutoLanguage WRITE setOcrAutoLanguage NOTIFY ocrAutoLanguageChanged)
     Q_PROPERTY(QString ocrLanguages READ ocrLanguages WRITE setOcrLanguages NOTIFY ocrLanguagesChanged)
     // False (the default) means "follow the interface language"; true means the
@@ -809,6 +813,12 @@ public:
     // libass script units for the subtitles filter (see SubtitleBurn.h).
     U_SETTING(int, burnFontSize, setBurnFontSize, "subtitle/burnFontSize", 18)
     U_SETTING(int, burnMarginV, setBurnMarginV, "subtitle/burnMarginV", 30)
+    // The viewer's two-line order, and BL3's burn order later. A display
+    // preference, not a file format: changing it never rewrites a sidecar or a
+    // bilingual SRT/VTT, which stay in the source-first order they were
+    // written with.
+    U_SETTING(bool, subtitleTranslationFirst, setSubtitleTranslationFirst,
+              "subtitle/translationFirst", false)
     U_SETTING(bool, ocrAutoLanguage, setOcrAutoLanguage, "ocr/autoLanguage", true)
     // Empty means "the language pack of the interface language" (see
     // tesseractLanguageForUi); ocrLanguagesCustom records an explicit spec.
@@ -985,6 +995,7 @@ public:
         emit capturePopupDurationSecChanged(); emit capturePopupStyleChanged(); emit capturePopupMarginChanged();
         emit hiddenNotifActionsChanged(); emit notificationActionOrderChanged();
         emit muteOnFullscreenChanged(); emit ocrLanguagesChanged();
+        emit subtitleTranslationFirstChanged();
         emit ocrEngineChanged(); emit paddleTierChanged();
         emit translationEndpointChanged(); emit translationApiKeyChanged();
         emit translationModelChanged(); emit translationTargetChanged();
@@ -1129,6 +1140,7 @@ signals:
     void ocrAutoLanguageChanged();
     void burnFontSizeChanged();
     void burnMarginVChanged();
+    void subtitleTranslationFirstChanged();
     void ocrLanguagesChanged();
     void ocrLanguagesCustomChanged();
     void ocrEngineChanged();

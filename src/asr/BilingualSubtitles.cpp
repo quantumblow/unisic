@@ -4,6 +4,7 @@
 #include "TranscriptWriter.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
@@ -347,6 +348,19 @@ QDateTime parseTime(const QString &text)
     return utc.isValid() ? utc : QDateTime::fromString(text, Qt::ISODate);
 }
 
+// The pairing keys. A cue is identified by its track and its exact timeline,
+// because BL1 writes the source cue's values unchanged.
+QString cueKey(qint64 startMs, qint64 endMs, const QString &track)
+{
+    return QString::number(startMs) + QLatin1Char(':') + QString::number(endMs)
+           + QLatin1Char(':') + track;
+}
+
+QString timeKey(qint64 startMs, qint64 endMs)
+{
+    return QString::number(startMs) + QLatin1Char(':') + QString::number(endMs);
+}
+
 QStringList translatedFiles(const QString &recordingPath, bool bilingualOnly)
 {
     const QFileInfo info(recordingPath);
@@ -586,6 +600,145 @@ QStringList companionPaths(const QString &recordingPath)
 QStringList bilingualPaths(const QString &recordingPath)
 {
     return translatedFiles(recordingPath, true);
+}
+
+QVector<TranslationInfo> translationsFor(const QString &recordingPath, int *unreadable)
+{
+    if (unreadable)
+        *unreadable = 0;
+    const QFileInfo recording(recordingPath);
+    const QString prefix = recording.completeBaseName() + QLatin1Char('.');
+    QVector<TranslationInfo> out;
+    for (const QString &path : translatedFiles(recordingPath, false)) {
+        // translatedFiles() also returns the bilingual SRT/VTT this milestone
+        // does not load; only the self-contained sidecar carries the texts.
+        if (!path.endsWith(QLatin1String(".transcript.json")))
+            continue;
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (unreadable)
+                ++*unreadable;
+            continue;
+        }
+        Document document;
+        QString error;
+        if (!fromJson(file.readAll(), &document, &error)) {
+            if (unreadable)
+                ++*unreadable;
+            continue;
+        }
+        TranslationInfo info;
+        info.path = path;
+        const QString name = QFileInfo(path).fileName();
+        const QString fileTag = name.mid(prefix.size()).section(QLatin1Char('.'), 0, 0);
+        info.tag = document.targetTag.trimmed().isEmpty() ? fileTag
+                                                          : document.targetTag.trimmed();
+        info.target = document.target.trimmed().isEmpty() ? info.tag
+                                                          : document.target.trimmed();
+        info.model = document.model;
+        info.track = document.track;
+        info.segmentCount = document.segments.size();
+        for (const Segment &segment : document.segments) {
+            if (segment.translated && !segment.translation.trimmed().isEmpty())
+                ++info.translatedCount;
+        }
+        out.append(info);
+    }
+    std::sort(out.begin(), out.end(),
+              [](const TranslationInfo &a, const TranslationInfo &b) {
+                  const int byTarget = QString::localeAwareCompare(a.target, b.target);
+                  if (byTarget != 0)
+                      return byTarget < 0;
+                  const int byTag = QString::localeAwareCompare(a.tag, b.tag);
+                  if (byTag != 0)
+                      return byTag < 0;
+                  return a.path < b.path;
+              });
+    return out;
+}
+
+QVector<DisplayRow> displayRows(const QVector<Transcript::Segment> &source,
+                                const Document *translation)
+{
+    QVector<DisplayRow> rows;
+    rows.reserve(source.size());
+
+    QHash<QString, QVector<int>> byTrackAndTime;
+    QHash<QString, QVector<int>> byTime;
+    QVector<bool> used;
+    if (translation) {
+        used = QVector<bool>(translation->segments.size(), false);
+        for (int i = 0; i < translation->segments.size(); ++i) {
+            const Segment &segment = translation->segments.at(i);
+            if (segment.track.trimmed().isEmpty())
+                byTime[timeKey(segment.startMs, segment.endMs)].append(i);
+            else
+                byTrackAndTime[cueKey(segment.startMs, segment.endMs, segment.track)].append(i);
+        }
+    }
+
+    // Consume the first unused candidate. Each sidecar cue is shown at most
+    // once, so two source cues cannot both claim one translation.
+    const auto take = [&used](QHash<QString, QVector<int>> &map,
+                              const QString &key) -> int {
+        auto it = map.find(key);
+        if (it == map.end())
+            return -1;
+        QVector<int> &candidates = it.value();
+        while (!candidates.isEmpty()) {
+            const int index = candidates.takeFirst();
+            if (!used.at(index)) {
+                used[index] = true;
+                return index;
+            }
+        }
+        return -1;
+    };
+
+    for (const Transcript::Segment &segment : source) {
+        DisplayRow row;
+        row.startMs = segment.startMs;
+        row.endMs = segment.endMs;
+        row.track = segment.track;
+        row.source = segment.text;
+        if (translation) {
+            int index = take(byTrackAndTime,
+                             cueKey(segment.startMs, segment.endMs, segment.track));
+            if (index < 0) {
+                // Only a sidecar written without a track may fall back to the
+                // timeline alone; a cue from another track must not be shown
+                // under this one.
+                index = take(byTime, timeKey(segment.startMs, segment.endMs));
+            }
+            if (index >= 0) {
+                const Segment &translated = translation->segments.at(index);
+                if (translated.translated
+                    && !translated.translation.trimmed().isEmpty()) {
+                    row.translation = translated.translation;
+                    row.translated = true;
+                }
+            }
+        }
+        rows.append(row);
+    }
+    return rows;
+}
+
+QVector<DisplayLine> displayLines(const DisplayRow &row, ViewMode mode,
+                                  bool translationFirst)
+{
+    const DisplayLine sourceLine{row.source, false};
+    if (mode == ViewMode::Source)
+        return {sourceLine};
+    const bool hasTranslation = row.translated && !row.translation.trimmed().isEmpty();
+    if (!hasTranslation)
+        return {sourceLine};
+    const DisplayLine translationLine{row.translation, true};
+    if (mode == ViewMode::Translation)
+        return {translationLine};
+    if (translationFirst)
+        return {translationLine, sourceLine};
+    return {sourceLine, translationLine};
 }
 
 } // namespace Bilingual

@@ -231,7 +231,7 @@ Window {
                     iconName: "content-copy"
                     text: qsTr("Copy")
                     enabled: transcriptWindow.tx.canExport
-                    accessibleDescription: qsTr("Copy the whole transcript as text")
+                    accessibleDescription: qsTr("Copy the transcript as shown, including the translation when one is visible")
                     onClicked: transcriptWindow.tx.copyPlainText()
                 }
                 UButton {
@@ -651,6 +651,122 @@ Window {
                 }
             }
 
+            // ---------- source / translation / both (BL2) ----------
+            // The row is always present while a transcript is loaded: a
+            // control that does not apply stays and disables, so a translation
+            // appearing never slides the list under the pointer. Picking a
+            // language switches to Both; the three chips choose the shape.
+            // A plain Row, not a RowLayout: UFilterChip sets `width` from its
+            // content, and a layout would size it from an implicit width of 0.
+            // Every child is 40 high so the chips, the label and the combo
+            // share one centre line; the chips sit in Items that carry their
+            // content width.
+            Row {
+                width: parent.width
+                height: visible ? 40 : 0
+                visible: transcriptWindow.tx.canExport
+                spacing: Theme.spacingS
+                Text {
+                    width: implicitWidth
+                    height: 40
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Show")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                Item {
+                    width: originalChip.width
+                    height: 40
+                    UFilterChip {
+                        id: originalChip
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Original")
+                        checked: transcriptWindow.tx.showMode === "source"
+                        onClicked: transcriptWindow.tx.setShowMode("source")
+                        accessibleDescription: qsTr("Show only the original transcript")
+                    }
+                }
+                Item {
+                    width: translationChip.width
+                    height: 40
+                    UFilterChip {
+                        id: translationChip
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Translation")
+                        checked: transcriptWindow.tx.showMode === "translation"
+                        enabled: transcriptWindow.tx.translationChoices.length > 0
+                        onClicked: transcriptWindow.tx.setShowMode("translation")
+                        accessibleDescription: qsTr("Show only the translation; a line without one stays in the original")
+                    }
+                }
+                Item {
+                    width: bothChip.width
+                    height: 40
+                    UFilterChip {
+                        id: bothChip
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Both")
+                        checked: transcriptWindow.tx.showMode === "both"
+                        enabled: transcriptWindow.tx.translationChoices.length > 0
+                        onClicked: transcriptWindow.tx.setShowMode("both")
+                        accessibleDescription: qsTr("Show the original and the translation together")
+                    }
+                }
+                Item {
+                    width: 220
+                    height: 40
+                    UComboBox {
+                        width: parent.width
+                        height: 40
+                        accessibleName: qsTr("Translation language")
+                        enabled: transcriptWindow.tx.translationChoices.length > 0
+                        model: {
+                            var list = [qsTr("Original only")]
+                            var choices = transcriptWindow.tx.translationChoices
+                            for (var i = 0; i < choices.length; ++i) {
+                                var label = choices[i].target
+                                if (choices[i].track !== "")
+                                    label += " (" + choices[i].track + ")"
+                                list.push(label)
+                            }
+                            return list
+                        }
+                        currentIndex: {
+                            var path = transcriptWindow.tx.selectedTranslationPath
+                            if (path === "")
+                                return 0
+                            var choices = transcriptWindow.tx.translationChoices
+                            for (var i = 0; i < choices.length; ++i) {
+                                if (choices[i].path === path)
+                                    return i + 1
+                            }
+                            return 0
+                        }
+                        onActivated: (i) => {
+                            var choices = transcriptWindow.tx.translationChoices
+                            if (i === 0) {
+                                transcriptWindow.tx.selectTranslation("")
+                            } else if (i - 1 < choices.length) {
+                                transcriptWindow.tx.selectTranslation(choices[i - 1].path)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Why a line is missing its translation, or which file is broken.
+            // The BL1 dialog still owns the 1-based failed ranges; this is the
+            // viewer's shorter version of the same fact.
+            Text {
+                width: parent.width
+                visible: transcriptWindow.tx.canExport
+                         && transcriptWindow.tx.translationNotice !== ""
+                text: transcriptWindow.tx.translationNotice
+                color: Theme.textTertiary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+
             // ---------- segments ----------
             Item {
                 width: parent.width
@@ -667,7 +783,7 @@ Window {
                     activeFocusOnTab: true
                     Accessible.role: Accessible.List
                     Accessible.name: qsTr("Transcript segments")
-                    Accessible.description: qsTr("Arrow keys move, Ctrl+C copies the whole transcript, Escape closes")
+                    Accessible.description: qsTr("Arrow keys move, Ctrl+C copies the current view, Escape closes")
                     MiddleScroll {
                         flickable: segmentList
                     }
@@ -715,12 +831,19 @@ Window {
                                 id: textColumn
                                 Layout.fillWidth: true
                                 spacing: 2
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.text
-                                    color: Theme.textPrimary
-                                    font.pixelSize: Theme.fontM
-                                    wrapMode: Text.WordWrap
+                                // One Text per displayed line: the controller
+                                // has already applied the mode and the Settings
+                                // order, so the delegate never re-decides.
+                                Repeater {
+                                    model: modelData.lines
+                                    delegate: Text {
+                                        Layout.fillWidth: true
+                                        text: modelData.text
+                                        color: modelData.translation ? Theme.accent
+                                                                     : Theme.textPrimary
+                                        font.pixelSize: Theme.fontM
+                                        wrapMode: Text.WordWrap
+                                    }
                                 }
                             }
                             UIconButton {

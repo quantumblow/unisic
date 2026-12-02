@@ -13,6 +13,7 @@
 #include <qqmlregistration.h>
 
 #include "asr/AudioTracks.h"
+#include "asr/BilingualSubtitles.h"
 #include "asr/RemoteTranscriber.h"
 #include "asr/TranscriptDocument.h"
 #include "asr/TranscriptionRemote.h"
@@ -63,7 +64,26 @@ class TranscriptionController : public QObject
     // Distinct track labels for the filter row, in first-seen order.
     Q_PROPERTY(QVariantList tracks READ tracks NOTIFY segmentsChanged)
     Q_PROPERTY(QString trackFilter READ trackFilter WRITE setTrackFilter NOTIFY filterChanged)
-    // [{startMs, endMs, time, text, track}] filtered by trackFilter.
+    // BL2: the translations discovered beside the recording, as
+    // [{path, tag, target, model, track, segmentCount, translatedCount}].
+    // `path` is the identity the window selects on.
+    Q_PROPERTY(QVariantList translationChoices READ translationChoices NOTIFY translationsChanged)
+    Q_PROPERTY(QString selectedTranslationPath READ selectedTranslationPath NOTIFY translationsChanged)
+    // "source" | "translation" | "both". Source is the default, and a finished
+    // translation for this recording switches the window to Both.
+    Q_PROPERTY(QString showMode READ showMode WRITE setShowMode NOTIFY showModeChanged)
+    // "" or the one sentence the window shows about failed/missing lines, a
+    // sidecar that no longer matches, or a file that cannot be read.
+    // Derived from the rows, so it notifies with them: rebuildRows() is the
+    // one place it changes, and a translationsChanged emitted before the
+    // rebuild would leave the window one step behind.
+    Q_PROPERTY(QString translationNotice READ translationNotice NOTIFY segmentsChanged)
+    Q_PROPERTY(int translatedRows READ translatedRows NOTIFY segmentsChanged)
+    Q_PROPERTY(int untranslatedRows READ untranslatedRows NOTIFY segmentsChanged)
+    Q_PROPERTY(int unreadableTranslations READ unreadableTranslations NOTIFY translationsChanged)
+    // [{startMs, endMs, time, text, track, translated, lines:[{text, translation}]}]
+    // filtered by trackFilter. `text` stays the source line for compatibility;
+    // `lines` is what the window draws, already in display order.
     Q_PROPERTY(QVariantList segments READ segments NOTIFY segmentsChanged)
     Q_PROPERTY(int segmentCount READ segmentCount NOTIFY segmentsChanged)
     Q_PROPERTY(int totalSegmentCount READ totalSegmentCount NOTIFY segmentsChanged)
@@ -134,6 +154,13 @@ public:
     QVariantList tracks() const;
     QString trackFilter() const { return m_trackFilter; }
     void setTrackFilter(const QString &track);
+    QVariantList translationChoices() const;
+    QString selectedTranslationPath() const { return m_selectedTranslationPath; }
+    QString showMode() const { return m_showMode; }
+    QString translationNotice() const { return m_translationNotice; }
+    int translatedRows() const { return m_translatedRows; }
+    int untranslatedRows() const { return m_untranslatedRows; }
+    int unreadableTranslations() const { return m_unreadableTranslations; }
     QVariantList segments() const;
     int segmentCount() const;
     int totalSegmentCount() const { return m_document.segments.size(); }
@@ -170,6 +197,17 @@ public:
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void retry();
     Q_INVOKABLE void downloadModel();
+    // Scans the recording's folder for translation sidecars. Called on every
+    // load and viewer open; a sidecar that disappeared fails back to Source.
+    Q_INVOKABLE void refreshTranslations();
+    // Selects one sidecar by its absolute path. An empty path is "original
+    // only"; a non-empty one switches the window to Both unless it is already
+    // showing translations.
+    Q_INVOKABLE void selectTranslation(const QString &sidecarPath);
+    Q_INVOKABLE void setShowMode(const QString &mode);
+    // F8 teardown: drops the loaded transcript and closes the viewer, so the
+    // smoke test does not leave the window pointing at a deleted fixture.
+    Q_INVOKABLE void clearTranscript();
     // Upload consent for the one non-local host (localhost never asks).
     Q_INVOKABLE void confirmUpload();
     Q_INVOKABLE void cancelUpload();
@@ -185,6 +223,8 @@ signals:
     void remoteStateChanged();
     void tracksChanged();
     void segmentsChanged();
+    void translationsChanged();
+    void showModeChanged();
     void filterChanged();
     void viewerOpenChanged();
     void progressChanged();
@@ -213,6 +253,11 @@ private:
                       const QString &language, const QString &error, bool cancelled);
     void setProgress(qreal value, const QString &text);
     void setStatus(const QString &text, bool error = false);
+    // The BL2 display half. rebuildRows() is the ONE place m_rows, the counts
+    // and translationNotice are computed; every input change calls it.
+    void rebuildRows();
+    Bilingual::ViewMode viewMode() const;
+    bool loadTranslationContent(const QString &path);
 
     Settings *m_settings = nullptr;
     WhisperModels *m_models = nullptr;
@@ -236,6 +281,20 @@ private:
     QVector<AudioTrack> m_probedTracks;
     QVariantList m_trackChoices;
     Transcript::Document m_document;
+
+    // BL2. The sidecar list is metadata only; the selected file is parsed once
+    // into m_translationDocument and the rows are cached so QML's repeated
+    // segments() reads stay a plain mapping.
+    QVector<Bilingual::TranslationInfo> m_translations;
+    int m_unreadableTranslations = 0;
+    QString m_selectedTranslationPath;
+    QString m_showMode = QStringLiteral("source");
+    Bilingual::Document m_translationDocument;
+    QString m_translationNotice;
+    QString m_translationLoadError;
+    QVector<Bilingual::DisplayRow> m_rows;
+    int m_translatedRows = 0;
+    int m_untranslatedRows = 0;
 
     QPointer<QProcess> m_probeProcess;
     QTimer *m_probeTimer = nullptr;

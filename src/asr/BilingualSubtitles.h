@@ -5,6 +5,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include "TranscriptWriter.h"
+
 // BL1's pure half: the language tag that names the sidecar, the two bilingual
 // writers, the sidecar format and the files a recording's translation owns.
 //
@@ -14,6 +16,14 @@
 // "<stem>.<tag>.bilingual.srt" and ".vtt". Everything here is string and path
 // arithmetic, so the shapes are tested without a network, a model or an
 // engine. The job that fills them lives in TranscriptTranslator.
+//
+// BL2 adds the viewing half: discovering the sidecars beside a recording and
+// turning the source segments plus one sidecar into the rows the transcript
+// window draws. A sidecar cue is matched to a source cue by track and exact
+// timestamps, never by index: BL1 filters by track, drops empty cues and joins
+// the split batches back together, so the two lists are not necessarily
+// positionally aligned. The source text always comes from the source
+// transcript; the sidecar only supplies the translation.
 namespace Bilingual {
 
 struct Segment {
@@ -74,5 +84,66 @@ QStringList companionPaths(const QString &recordingPath);
 // The bilingual SRT/VTT files alone, sorted with the SRT first per tag. The
 // developer button and a later viewer use this to find an existing translation.
 QStringList bilingualPaths(const QString &recordingPath);
+
+// ---------- BL2: discovery and the viewer's display model ----------
+
+// One translation that was found beside a recording. `path` is the identity
+// the viewer selects on: two targets can produce the same tag, and the file is
+// the contract. The counts are what the window can honestly say about it.
+struct TranslationInfo {
+    QString path;      // <stem>.<tag>.transcript.json
+    QString tag;       // targetTag from the sidecar, else the file-name tag
+    QString target;    // the name sent to the service, e.g. "Simplified Chinese"
+    QString model;
+    QString track;     // the sidecar's track filter, empty = all tracks
+    int segmentCount = 0;
+    int translatedCount = 0;
+};
+
+// Every "<stem>.<tag>.transcript.json" beside the recording, through the same
+// naming rule companionPaths() uses, so discovery and History cleanup cannot
+// drift. A sidecar that cannot be read is NOT listed (there is nothing to
+// show) and is counted in *unreadable when a non-null pointer is given, so the
+// window can say that a file is there but broken instead of hiding it.
+// Sorted by target name, then tag.
+QVector<TranslationInfo> translationsFor(const QString &recordingPath,
+                                         int *unreadable = nullptr);
+
+// What the window shows. Source is BL1's transcript view; Translation draws
+// one line per cue (the translation, or the source when it failed); Both
+// draws the two lines in the Settings order.
+enum class ViewMode { Source, Translation, Both };
+
+// One source cue plus the translation the selected sidecar has for it, if any.
+struct DisplayRow {
+    qint64 startMs = 0;
+    qint64 endMs = 0;
+    QString track;
+    QString source;
+    QString translation;
+    bool translated = false;
+};
+
+// One row per source segment, in source order. `source` is expected to be
+// already filtered by the window's track filter. A sidecar cue is matched by
+// (track, startMs, endMs); a sidecar cue without a track falls back to the
+// first unused timestamp match. Each sidecar cue is consumed at most once. A
+// cue whose translation is empty or marked `translated: false` never attaches,
+// even if a stale string survived in the file.
+QVector<DisplayRow> displayRows(const QVector<Transcript::Segment> &source,
+                                const Document *translation);
+
+// One line of a row, after the view mode and the display order were applied.
+struct DisplayLine {
+    QString text;
+    bool isTranslation = false;
+};
+
+// Source: one source line. Translation: the translation when there is one,
+// otherwise the source, so a failed cue can never vanish. Both: source and
+// translation in `translationFirst` order, or the source alone when the
+// translation failed. The returned list always has at least one entry.
+QVector<DisplayLine> displayLines(const DisplayRow &row, ViewMode mode,
+                                  bool translationFirst);
 
 } // namespace Bilingual

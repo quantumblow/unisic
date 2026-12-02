@@ -423,6 +423,20 @@ AppContext::AppContext(QObject *parent)
     // thumbnail - but its audio is the source's, so it is marked derived.
     m_subtitleBurner = new SubtitleBurner(m_settings, this);
     m_transcriptTranslator = new TranscriptTranslator(m_settings, this);
+    // BL2: a translation finished for the recording the transcript window is
+    // showing should be visible without hunting for the language. The guard
+    // keeps a background translation for another file from hijacking the view.
+    connect(m_transcriptTranslator, &TranscriptTranslator::finished, this,
+            [this](const QString &sidecar, bool ok, const QString &) {
+                if (!ok || sidecar.isEmpty() || m_transcription->filePath().isEmpty())
+                    return;
+                if (m_transcriptTranslator->recordingPath().isEmpty()
+                    || QFileInfo(m_transcriptTranslator->recordingPath()).absoluteFilePath()
+                           != QFileInfo(m_transcription->filePath()).absoluteFilePath())
+                    return;
+                m_transcription->refreshTranslations();
+                m_transcription->selectTranslation(QFileInfo(sidecar).absoluteFilePath());
+            });
     connect(m_subtitleBurner, &SubtitleBurner::finished, this,
             [this](const QString &output, bool ok, const QString &message) {
         if (ok && !output.isEmpty()) {

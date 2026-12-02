@@ -1679,6 +1679,17 @@ Item {
                         }
                     }
                     SettingRow {
+                        label: qsTr("Subtitle line order")
+                        help: qsTr("Which line comes first when the original and its translation are shown together.")
+                        helpDetail: qsTr("Applies to the transcript window, and later to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Original first"), qsTr("Translation first")]
+                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
+                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
+                        }
+                    }
+                    SettingRow {
                         label: qsTr("Test the connection")
                         help: qsTr("Sends one small request with these settings.")
                         helpDetail: qsTr("The same request path as Translate: the configured endpoint, key, model and target, with a 10 second timeout. A working service answers with the round-trip time and the model's reply; otherwise the service's own error is shown unchanged.")
@@ -5043,6 +5054,7 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open SRT file (last transcript)"); onClicked: App.devOpenSrtFile() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate last transcript (mock)"); onClicked: App.devTestBilingualSubtitles() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual SRT (last transcript)"); onClicked: App.devOpenBilingualSrt() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual viewer (last transcript)"); onClicked: App.devTestBilingualViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

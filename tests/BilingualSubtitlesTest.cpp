@@ -23,6 +23,16 @@ private slots:
     void sidecarRoundTrips();
     void sidecarRejectsOtherJson();
     void companionFilesFollowTheRecording();
+    void translationsAreDiscoveredBesideTheRecording();
+    void unreadableSidecarIsCountedNotListed();
+    void emptySidecarIsListedButContributesNoTranslation();
+    void displayRowsMatchByTrackAndTimestamps();
+    void displayRowsIgnoreAStaleTranslation();
+    void displayRowsUseTheSourceText();
+    void displayRowsConsumeEachCueOnce();
+    void displayRowsFallBackToTimestampsWithoutATrack();
+    void displayLinesFollowTheViewModeAndOrder();
+    void failedCueFallsBackToTheSourceInEveryMode();
 };
 
 namespace {
@@ -45,6 +55,30 @@ bool touch(const QString &path)
 {
     QFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write("x") == 1;
+}
+
+bool writeSidecar(const QString &path, const Bilingual::Document &document)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly)
+           && file.write(Bilingual::toJson(document).toUtf8()) >= 0;
+}
+
+Bilingual::Document sidecarDocument(const QString &target, const QString &tag,
+                                    const QString &track,
+                                    const QVector<Bilingual::Segment> &segments)
+{
+    Bilingual::Document document;
+    document.recording = QStringLiteral("/somewhere/else/talk.mp4");
+    document.sourceTranscript = QStringLiteral("/somewhere/else/talk.transcript.json");
+    document.sourceLanguage = QStringLiteral("en");
+    document.target = target;
+    document.targetTag = tag;
+    document.model = QStringLiteral("mock");
+    document.created = QDateTime::currentDateTimeUtc();
+    document.track = track;
+    document.segments = segments;
+    return document;
 }
 
 } // namespace
@@ -245,6 +279,267 @@ void BilingualSubtitlesTest::companionFilesFollowTheRecording()
 
     const QStringList bilingual = Bilingual::bilingualPaths(recording);
     QCOMPARE(bilingual, (QStringList{otherLanguage, bilingualSrt, bilingualVtt}));
+}
+
+
+void BilingualSubtitlesTest::translationsAreDiscoveredBesideTheRecording()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = dir.filePath(QStringLiteral("talk.mp4"));
+    QVERIFY(touch(recording));
+    // The source transcript is not a translation sidecar and must never be
+    // listed (or counted as broken) even when it does not parse here.
+    QVERIFY(touch(dir.filePath(QStringLiteral("talk.transcript.json"))));
+    QVERIFY(touch(dir.filePath(QStringLiteral("talk.zh.bilingual.srt"))));
+    QVERIFY(touch(dir.filePath(QStringLiteral("talk.zh.extra.transcript.json"))));
+    QVERIFY(touch(dir.filePath(QStringLiteral("other.zh.transcript.json"))));
+
+    const QVector<Bilingual::Segment> zhSegments{
+        makeSegment(1000, 3000, QStringLiteral("Hello"), QStringLiteral("你好"), true,
+                    QStringLiteral("Microphone")),
+        makeSegment(3000, 5000, QStringLiteral("Bye"), QString(), false,
+                    QStringLiteral("Microphone"))};
+    QVERIFY(writeSidecar(dir.filePath(QStringLiteral("talk.zh.transcript.json")),
+                         sidecarDocument(QStringLiteral("Simplified Chinese"),
+                                         QStringLiteral("zh"), QStringLiteral("Microphone"),
+                                         zhSegments)));
+    QVERIFY(writeSidecar(dir.filePath(QStringLiteral("talk.pl.transcript.json")),
+                         sidecarDocument(QStringLiteral("Polish"), QStringLiteral("pl"),
+                                         QString(), {makeSegment(1000, 3000,
+                                                                 QStringLiteral("Hello"),
+                                                                 QStringLiteral("Cześć"),
+                                                                 true)})));
+    // No targetTag: the file-name tag is the fallback identity.
+    QVERIFY(writeSidecar(dir.filePath(QStringLiteral("talk.ko.transcript.json")),
+                         sidecarDocument(QStringLiteral("Korean"), QString(),
+                                         QString(), {makeSegment(1000, 3000,
+                                                                 QStringLiteral("Hello"),
+                                                                 QStringLiteral("안녕"),
+                                                                 true)})));
+
+    int unreadable = -1;
+    const QVector<Bilingual::TranslationInfo> list =
+        Bilingual::translationsFor(recording, &unreadable);
+    QCOMPARE(unreadable, 0);
+    QCOMPARE(list.size(), 3);
+    QCOMPARE(list.at(0).target, QStringLiteral("Korean"));
+    QCOMPARE(list.at(0).tag, QStringLiteral("ko"));
+    QCOMPARE(list.at(0).path, dir.filePath(QStringLiteral("talk.ko.transcript.json")));
+    QCOMPARE(list.at(1).target, QStringLiteral("Polish"));
+    QCOMPARE(list.at(1).tag, QStringLiteral("pl"));
+    QCOMPARE(list.at(1).segmentCount, 1);
+    QCOMPARE(list.at(1).translatedCount, 1);
+    QCOMPARE(list.at(2).target, QStringLiteral("Simplified Chinese"));
+    QCOMPARE(list.at(2).tag, QStringLiteral("zh"));
+    QCOMPARE(list.at(2).track, QStringLiteral("Microphone"));
+    QCOMPARE(list.at(2).segmentCount, 2);
+    QCOMPARE(list.at(2).translatedCount, 1);
+    QCOMPARE(list.at(2).model, QStringLiteral("mock"));
+}
+
+void BilingualSubtitlesTest::unreadableSidecarIsCountedNotListed()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = dir.filePath(QStringLiteral("talk.mp4"));
+    QVERIFY(touch(recording));
+    QVERIFY(touch(dir.filePath(QStringLiteral("talk.zh.transcript.json"))));
+    QFile wrongFormat(dir.filePath(QStringLiteral("talk.pl.transcript.json")));
+    QVERIFY(wrongFormat.open(QIODevice::WriteOnly));
+    QVERIFY(wrongFormat.write("{\"format\":\"unisic.transcript\",\"version\":1}") > 0);
+    wrongFormat.close();
+
+    int unreadable = 0;
+    const QVector<Bilingual::TranslationInfo> list =
+        Bilingual::translationsFor(recording, &unreadable);
+    QVERIFY(list.isEmpty());
+    QCOMPARE(unreadable, 2);
+
+    // A missing recording path is not a crash and not a broken file.
+    unreadable = 0;
+    QVERIFY(Bilingual::translationsFor(QString(), &unreadable).isEmpty());
+    QCOMPARE(unreadable, 0);
+}
+
+void BilingualSubtitlesTest::emptySidecarIsListedButContributesNoTranslation()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = dir.filePath(QStringLiteral("talk.mp4"));
+    QVERIFY(touch(recording));
+    QVERIFY(writeSidecar(dir.filePath(QStringLiteral("talk.ja.transcript.json")),
+                         sidecarDocument(QStringLiteral("Japanese"), QStringLiteral("ja"),
+                                         QString(), {})));
+
+    int unreadable = 0;
+    const QVector<Bilingual::TranslationInfo> list =
+        Bilingual::translationsFor(recording, &unreadable);
+    QCOMPARE(unreadable, 0);
+    QCOMPARE(list.size(), 1);
+    QCOMPARE(list.at(0).segmentCount, 0);
+    QCOMPARE(list.at(0).translatedCount, 0);
+
+    Bilingual::Document document;
+    QString error;
+    QFile file(list.at(0).path);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY(Bilingual::fromJson(file.readAll(), &document, &error));
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("One"), QString()}}, &document);
+    QCOMPARE(rows.size(), 1);
+    QVERIFY(!rows.at(0).translated);
+    QVERIFY(rows.at(0).translation.isEmpty());
+}
+
+void BilingualSubtitlesTest::displayRowsMatchByTrackAndTimestamps()
+{
+    Bilingual::Document document;
+    document.segments = {
+        makeSegment(1000, 2000, QStringLiteral("A"), QStringLiteral("甲"), true,
+                    QStringLiteral("Microphone")),
+        // Wrong track on purpose: the timeline matches row B, the track does
+        // not, and a tracked sidecar cue must not fall back to the timeline.
+        makeSegment(2000, 3000, QStringLiteral("B"), QStringLiteral("乙"), true,
+                    QStringLiteral("Microphone")),
+        makeSegment(3000, 4000, QStringLiteral("C"), QString(), false,
+                    QStringLiteral("Microphone"))};
+
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("A"), QStringLiteral("Microphone")},
+         {2000, 3000, QStringLiteral("B"), QStringLiteral("Desktop")},
+         {3000, 4000, QStringLiteral("C"), QStringLiteral("Microphone")}},
+        &document);
+    QCOMPARE(rows.size(), 3);
+    QVERIFY(rows.at(0).translated);
+    QCOMPARE(rows.at(0).translation, QStringLiteral("甲"));
+    QVERIFY(!rows.at(1).translated);
+    QVERIFY(rows.at(1).translation.isEmpty());
+    QVERIFY(!rows.at(2).translated);
+    QVERIFY(rows.at(2).translation.isEmpty());
+}
+
+void BilingualSubtitlesTest::displayRowsIgnoreAStaleTranslation()
+{
+    Bilingual::Document document;
+    document.segments = {
+        makeSegment(1000, 2000, QStringLiteral("A"), QStringLiteral("旧译文"), false,
+                    QStringLiteral("Microphone"))};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("A"), QStringLiteral("Microphone")}}, &document);
+    QCOMPARE(rows.size(), 1);
+    QVERIFY(!rows.at(0).translated);
+    QVERIFY(rows.at(0).translation.isEmpty());
+}
+
+void BilingualSubtitlesTest::displayRowsUseTheSourceText()
+{
+    Bilingual::Document document;
+    document.segments = {
+        makeSegment(1000, 2000, QStringLiteral("old source"), QStringLiteral("译文"), true,
+                    QStringLiteral("Microphone"))};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("new source"), QStringLiteral("Microphone")}}, &document);
+    QCOMPARE(rows.size(), 1);
+    QVERIFY(rows.at(0).translated);
+    QCOMPARE(rows.at(0).source, QStringLiteral("new source"));
+    QCOMPARE(rows.at(0).translation, QStringLiteral("译文"));
+}
+
+void BilingualSubtitlesTest::displayRowsConsumeEachCueOnce()
+{
+    Bilingual::Document document;
+    document.segments = {
+        makeSegment(1000, 2000, QStringLiteral("A"), QStringLiteral("甲"), true,
+                    QStringLiteral("Microphone"))};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("A1"), QStringLiteral("Microphone")},
+         {1000, 2000, QStringLiteral("A2"), QStringLiteral("Microphone")}},
+        &document);
+    QCOMPARE(rows.size(), 2);
+    QVERIFY(rows.at(0).translated);
+    QCOMPARE(rows.at(0).translation, QStringLiteral("甲"));
+    QVERIFY(!rows.at(1).translated);
+}
+
+void BilingualSubtitlesTest::displayRowsFallBackToTimestampsWithoutATrack()
+{
+    // A sidecar written before tracks were carried has no track. It may still
+    // be shown, but only through the timeline.
+    Bilingual::Document document;
+    document.segments = {
+        makeSegment(1000, 2000, QStringLiteral("A"), QStringLiteral("甲"), true)};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::displayRows(
+        {{1000, 2000, QStringLiteral("A"), QStringLiteral("Microphone")}}, &document);
+    QCOMPARE(rows.size(), 1);
+    QVERIFY(rows.at(0).translated);
+    QCOMPARE(rows.at(0).translation, QStringLiteral("甲"));
+}
+
+void BilingualSubtitlesTest::displayLinesFollowTheViewModeAndOrder()
+{
+    Bilingual::DisplayRow row;
+    row.startMs = 1000;
+    row.endMs = 2000;
+    row.track = QStringLiteral("Microphone");
+    row.source = QStringLiteral("Source");
+    row.translation = QStringLiteral("Translation");
+    row.translated = true;
+
+    const QVector<Bilingual::DisplayLine> source =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Source, false);
+    QCOMPARE(source.size(), 1);
+    QCOMPARE(source.at(0).text, QStringLiteral("Source"));
+    QVERIFY(!source.at(0).isTranslation);
+
+    const QVector<Bilingual::DisplayLine> translation =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Translation, false);
+    QCOMPARE(translation.size(), 1);
+    QCOMPARE(translation.at(0).text, QStringLiteral("Translation"));
+    QVERIFY(translation.at(0).isTranslation);
+
+    const QVector<Bilingual::DisplayLine> sourceFirst =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Both, false);
+    QCOMPARE(sourceFirst.size(), 2);
+    QCOMPARE(sourceFirst.at(0).text, QStringLiteral("Source"));
+    QVERIFY(!sourceFirst.at(0).isTranslation);
+    QCOMPARE(sourceFirst.at(1).text, QStringLiteral("Translation"));
+    QVERIFY(sourceFirst.at(1).isTranslation);
+
+    const QVector<Bilingual::DisplayLine> translationFirst =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Both, true);
+    QCOMPARE(translationFirst.size(), 2);
+    QCOMPARE(translationFirst.at(0).text, QStringLiteral("Translation"));
+    QVERIFY(translationFirst.at(0).isTranslation);
+    QCOMPARE(translationFirst.at(1).text, QStringLiteral("Source"));
+    QVERIFY(!translationFirst.at(1).isTranslation);
+}
+
+void BilingualSubtitlesTest::failedCueFallsBackToTheSourceInEveryMode()
+{
+    Bilingual::DisplayRow row;
+    row.source = QStringLiteral("Only the source");
+    row.translated = false;
+
+    const QVector<Bilingual::DisplayLine> translation =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Translation, false);
+    QCOMPARE(translation.size(), 1);
+    QCOMPARE(translation.at(0).text, QStringLiteral("Only the source"));
+    QVERIFY(!translation.at(0).isTranslation);
+
+    const QVector<Bilingual::DisplayLine> both =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Both, true);
+    QCOMPARE(both.size(), 1);
+    QCOMPARE(both.at(0).text, QStringLiteral("Only the source"));
+    QVERIFY(!both.at(0).isTranslation);
+
+    // `translated: true` with a whitespace-only string is the same failure.
+    row.translated = true;
+    row.translation = QStringLiteral("   ");
+    const QVector<Bilingual::DisplayLine> blank =
+        Bilingual::displayLines(row, Bilingual::ViewMode::Both, false);
+    QCOMPARE(blank.size(), 1);
+    QVERIFY(!blank.at(0).isTranslation);
 }
 
 QTEST_APPLESS_MAIN(BilingualSubtitlesTest)

@@ -166,6 +166,13 @@ TranscriptionController::TranscriptionController(Settings *settings, WhisperMode
                 }
             });
         }
+        // BL2: the display order is a drawing preference. An open window must
+        // swap the two lines immediately, without reloading the sidecar or
+        // touching a file.
+        connect(m_settings, &Settings::subtitleTranslationFirstChanged, this, [this] {
+            if (viewMode() != Bilingual::ViewMode::Source)
+                rebuildRows();
+        });
     }
 }
 
@@ -284,16 +291,30 @@ QString TranscriptionController::remoteConfigurationHint() const
 
 QVariantList TranscriptionController::segments() const
 {
+    const Bilingual::ViewMode mode = viewMode();
+    const bool translationFirst =
+        m_settings && m_settings->subtitleTranslationFirst();
     QVariantList out;
-    for (const Transcript::Segment &segment : m_document.segments) {
-        if (!m_trackFilter.isEmpty() && segment.track != m_trackFilter)
-            continue;
+    out.reserve(m_rows.size());
+    for (const Bilingual::DisplayRow &row : m_rows) {
         QVariantMap entry;
-        entry.insert(QStringLiteral("startMs"), segment.startMs);
-        entry.insert(QStringLiteral("endMs"), segment.endMs);
-        entry.insert(QStringLiteral("time"), displayTime(segment.startMs));
-        entry.insert(QStringLiteral("text"), segment.text);
-        entry.insert(QStringLiteral("track"), segment.track);
+        entry.insert(QStringLiteral("startMs"), row.startMs);
+        entry.insert(QStringLiteral("endMs"), row.endMs);
+        entry.insert(QStringLiteral("time"), displayTime(row.startMs));
+        // Kept for the existing consumers (and for a caller that only wants the
+        // source line); `lines` is what the window actually draws.
+        entry.insert(QStringLiteral("text"), row.source);
+        entry.insert(QStringLiteral("track"), row.track);
+        entry.insert(QStringLiteral("translated"), row.translated);
+        QVariantList lines;
+        for (const Bilingual::DisplayLine &line :
+             Bilingual::displayLines(row, mode, translationFirst)) {
+            QVariantMap lineEntry;
+            lineEntry.insert(QStringLiteral("text"), line.text);
+            lineEntry.insert(QStringLiteral("translation"), line.isTranslation);
+            lines.append(lineEntry);
+        }
+        entry.insert(QStringLiteral("lines"), lines);
         out.append(entry);
     }
     return out;
@@ -339,6 +360,307 @@ void TranscriptionController::setTrackFilter(const QString &track)
         return;
     m_trackFilter = track;
     emit filterChanged();
+    // Rows, the failed-line counts and the notice all depend on the filter.
+    rebuildRows();
+}
+
+Bilingual::ViewMode TranscriptionController::viewMode() const
+{
+    if (m_showMode == QLatin1String("translation"))
+        return Bilingual::ViewMode::Translation;
+    if (m_showMode == QLatin1String("both"))
+        return Bilingual::ViewMode::Both;
+    return Bilingual::ViewMode::Source;
+}
+
+QVariantList TranscriptionController::translationChoices() const
+{
+    QVariantList out;
+    for (const Bilingual::TranslationInfo &info : m_translations) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("path"), info.path);
+        entry.insert(QStringLiteral("tag"), info.tag);
+        entry.insert(QStringLiteral("target"), info.target);
+        entry.insert(QStringLiteral("model"), info.model);
+        entry.insert(QStringLiteral("track"), info.track);
+        entry.insert(QStringLiteral("segmentCount"), info.segmentCount);
+        entry.insert(QStringLiteral("translatedCount"), info.translatedCount);
+        out.append(entry);
+    }
+    return out;
+}
+
+bool TranscriptionController::loadTranslationContent(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        m_translationLoadError =
+            tr("The translation could not be read: %1").arg(file.errorString());
+        return false;
+    }
+    Bilingual::Document document;
+    QString error;
+    if (!Bilingual::fromJson(file.readAll(), &document, &error)) {
+        m_translationLoadError =
+            tr("The translation could not be read: %1").arg(error);
+        return false;
+    }
+    m_selectedTranslationPath = path;
+    m_translationDocument = document;
+    m_translationLoadError.clear();
+    return true;
+}
+
+void TranscriptionController::refreshTranslations()
+{
+    if (m_filePath.isEmpty()) {
+        m_translations.clear();
+        m_unreadableTranslations = 0;
+        m_selectedTranslationPath.clear();
+        m_translationDocument = {};
+        m_translationLoadError.clear();
+        if (m_showMode != QLatin1String("source")) {
+            m_showMode = QStringLiteral("source");
+            emit showModeChanged();
+        }
+        emit translationsChanged();
+        rebuildRows();
+        return;
+    }
+
+    int unreadable = 0;
+    const QVector<Bilingual::TranslationInfo> list =
+        Bilingual::translationsFor(m_filePath, &unreadable);
+    m_translations = list;
+    m_unreadableTranslations = unreadable;
+
+    // Keep the selected language if it is still there, and reload it because a
+    // second translate run overwrites the file. A selection that disappeared
+    // (or stopped parsing) falls back to the source rather than showing a
+    // stale translation.
+    if (!m_selectedTranslationPath.isEmpty()) {
+        bool found = false;
+        for (const Bilingual::TranslationInfo &info : list) {
+            if (info.path == m_selectedTranslationPath) {
+                found = true;
+                break;
+            }
+        }
+        if (!found || !loadTranslationContent(m_selectedTranslationPath)) {
+            const QString loadError = m_translationLoadError;
+            m_selectedTranslationPath.clear();
+            m_translationDocument = {};
+            m_translationLoadError = found ? loadError : QString();
+            if (m_showMode != QLatin1String("source")) {
+                m_showMode = QStringLiteral("source");
+                emit showModeChanged();
+            }
+        }
+    }
+    emit translationsChanged();
+    rebuildRows();
+}
+
+void TranscriptionController::selectTranslation(const QString &sidecarPath)
+{
+    if (sidecarPath.trimmed().isEmpty()) {
+        const bool changed = !m_selectedTranslationPath.isEmpty();
+        m_selectedTranslationPath.clear();
+        m_translationDocument = {};
+        m_translationLoadError.clear();
+        if (changed)
+            emit translationsChanged();
+        if (m_showMode != QLatin1String("source")) {
+            m_showMode = QStringLiteral("source");
+            emit showModeChanged();
+        }
+        rebuildRows();
+        return;
+    }
+
+    if (!loadTranslationContent(sidecarPath)) {
+        m_selectedTranslationPath.clear();
+        m_translationDocument = {};
+        if (m_showMode != QLatin1String("source")) {
+            m_showMode = QStringLiteral("source");
+            emit showModeChanged();
+        }
+        emit translationsChanged();
+        rebuildRows();
+        return;
+    }
+
+    // Picking a language means "show it": a window still on the source switches
+    // to Both, while an existing Translation view stays one-line.
+    if (m_showMode == QLatin1String("source")) {
+        m_showMode = QStringLiteral("both");
+        emit showModeChanged();
+    }
+    emit translationsChanged();
+    rebuildRows();
+}
+
+void TranscriptionController::setShowMode(const QString &mode)
+{
+    const QString normalized = (mode == QLatin1String("translation")
+                                || mode == QLatin1String("both"))
+                                   ? mode
+                                   : QStringLiteral("source");
+    if (normalized == QLatin1String("source")) {
+        const bool hadSelection = !m_selectedTranslationPath.isEmpty();
+        const bool hadMode = m_showMode != QLatin1String("source");
+        m_selectedTranslationPath.clear();
+        m_translationDocument = {};
+        m_translationLoadError.clear();
+        m_showMode = QStringLiteral("source");
+        if (hadSelection)
+            emit translationsChanged();
+        if (hadMode)
+            emit showModeChanged();
+        rebuildRows();
+        return;
+    }
+
+    // Nothing to show: keep the invariant that a non-source mode always has a
+    // loaded sidecar.
+    if (m_translations.isEmpty()) {
+        if (m_showMode != QLatin1String("source")) {
+            m_showMode = QStringLiteral("source");
+            emit showModeChanged();
+        }
+        rebuildRows();
+        return;
+    }
+
+    if (m_showMode != normalized) {
+        m_showMode = normalized;
+        emit showModeChanged();
+    }
+    if (m_selectedTranslationPath.isEmpty()) {
+        // No language picked yet: prefer the Settings target when it is among
+        // the sidecars, then the first one the listing produced.
+        QString chosen;
+        if (m_settings) {
+            const QString tag = Bilingual::languageTag(m_settings->translationTarget());
+            for (const Bilingual::TranslationInfo &info : m_translations) {
+                if (info.tag == tag) {
+                    chosen = info.path;
+                    break;
+                }
+            }
+        }
+        if (chosen.isEmpty() && !m_translations.isEmpty())
+            chosen = m_translations.first().path;
+        if (!chosen.isEmpty() && !loadTranslationContent(chosen)) {
+            // The file was listed a moment ago but cannot be read now. Do not
+            // leave a Translation chip checked over a source-only list.
+            m_selectedTranslationPath.clear();
+            m_translationDocument = {};
+            m_showMode = QStringLiteral("source");
+            emit showModeChanged();
+        }
+        emit translationsChanged();
+    }
+    rebuildRows();
+}
+
+void TranscriptionController::clearTranscript()
+{
+    reset();
+    m_filePath.clear();
+    m_trackFilter.clear();
+    m_showMode = QStringLiteral("source");
+    m_error.clear();
+    m_progress = 0;
+    m_progressText.clear();
+    setState(QStringLiteral("idle"));
+    setViewerOpen(false);
+    emit showModeChanged();
+    emit translationsChanged();
+    rebuildRows();
+}
+
+void TranscriptionController::rebuildRows()
+{
+    QVector<Transcript::Segment> filtered;
+    filtered.reserve(m_document.segments.size());
+    for (const Transcript::Segment &segment : m_document.segments) {
+        if (!m_trackFilter.isEmpty() && segment.track != m_trackFilter)
+            continue;
+        filtered.append(segment);
+    }
+
+    const bool wantsTranslation =
+        viewMode() != Bilingual::ViewMode::Source && !m_selectedTranslationPath.isEmpty();
+    m_rows = Bilingual::displayRows(filtered,
+                                    wantsTranslation ? &m_translationDocument : nullptr);
+    m_translatedRows = 0;
+    for (const Bilingual::DisplayRow &row : m_rows) {
+        if (row.translated)
+            ++m_translatedRows;
+    }
+    m_untranslatedRows = m_rows.size() - m_translatedRows;
+
+    m_translationNotice.clear();
+    if (wantsTranslation) {
+        int translatedInSidecar = 0;
+        for (const Bilingual::Segment &segment : m_translationDocument.segments) {
+            if (segment.translated && !segment.translation.trimmed().isEmpty())
+                ++translatedInSidecar;
+        }
+        const QString sidecarTrack = m_translationDocument.track.trimmed();
+        const bool filteredToAnotherTrack =
+            !sidecarTrack.isEmpty() && !m_trackFilter.isEmpty()
+            && m_trackFilter != sidecarTrack;
+        if (translatedInSidecar == 0) {
+            m_translationNotice = tr("This translation has no translated lines.");
+        } else if (filteredToAnotherTrack && m_untranslatedRows > 0) {
+            // The filter, not a stale sidecar, is why nothing paired. Name the
+            // track instead of sending the reader to Translate again.
+            m_translationNotice =
+                tr("This translation was made from the %1 audio track; %2 of %3 lines are shown in the original.")
+                    .arg(sidecarTrack)
+                    .arg(m_untranslatedRows)
+                    .arg(m_rows.size());
+        } else if (m_translatedRows == 0 && !m_rows.isEmpty()) {
+            // The timestamps no longer line up with this transcript, so no cue
+            // can be trusted to pair. Say so instead of silently showing source.
+            m_translationNotice =
+                tr("This translation does not match the transcript. Translate the recording again.");
+        } else if (!sidecarTrack.isEmpty() && m_trackFilter.isEmpty()
+                   && m_untranslatedRows > 0) {
+            m_translationNotice =
+                tr("This translation was made from the %1 audio track; %2 of %3 lines are shown in the original.")
+                    .arg(sidecarTrack)
+                    .arg(m_untranslatedRows)
+                    .arg(m_rows.size());
+        } else if (m_untranslatedRows > 0) {
+            m_translationNotice =
+                tr("%1 of %2 lines have no translation and are shown in the original.")
+                    .arg(m_untranslatedRows)
+                    .arg(m_rows.size());
+        }
+    }
+    if (m_unreadableTranslations == 1) {
+        const QString broken =
+            tr("A translation file beside this recording could not be read.");
+        m_translationNotice = m_translationNotice.isEmpty()
+                                  ? broken
+                                  : m_translationNotice + QLatin1Char(' ') + broken;
+    } else if (m_unreadableTranslations > 1) {
+        const QString broken =
+            tr("%1 translation files beside this recording could not be read.")
+                .arg(m_unreadableTranslations);
+        m_translationNotice = m_translationNotice.isEmpty()
+                                  ? broken
+                                  : m_translationNotice + QLatin1Char(' ') + broken;
+    }
+    if (!m_translationLoadError.isEmpty()) {
+        m_translationNotice = m_translationNotice.isEmpty()
+                                  ? m_translationLoadError
+                                  : m_translationNotice + QLatin1Char(' ')
+                                        + m_translationLoadError;
+    }
     emit segmentsChanged();
 }
 
@@ -350,7 +672,30 @@ QString TranscriptionController::plainText() const
             continue;
         filtered.append(segment);
     }
-    return Transcript::toPlainText(filtered).trimmed();
+    // Source mode stays byte-identical to the BL1 transcript copy. The
+    // translated views copy what is drawn, so a reader who selected a language
+    // does not paste the other one.
+    if (viewMode() == Bilingual::ViewMode::Source
+        || m_selectedTranslationPath.isEmpty()) {
+        return Transcript::toPlainText(filtered).trimmed();
+    }
+    const bool translationFirst =
+        m_settings && m_settings->subtitleTranslationFirst();
+    QString out;
+    for (const Bilingual::DisplayRow &row : m_rows) {
+        const QVector<Bilingual::DisplayLine> lines =
+            Bilingual::displayLines(row, viewMode(), translationFirst);
+        if (lines.isEmpty())
+            continue;
+        const QString prefix = QStringLiteral("[%1]").arg(displayTime(row.startMs))
+                               + (row.track.trimmed().isEmpty()
+                                      ? QString()
+                                      : QStringLiteral(" [%1]").arg(row.track));
+        out += prefix + QLatin1Char(' ') + lines.first().text + QLatin1Char('\n');
+        for (int i = 1; i < lines.size(); ++i)
+            out += QStringLiteral("    ") + lines.at(i).text + QLatin1Char('\n');
+    }
+    return out.trimmed();
 }
 
 QString TranscriptionController::uploadedAudioText() const
@@ -384,6 +729,12 @@ void TranscriptionController::setViewerOpen(bool open)
         return;
     m_viewerOpen = open;
     emit viewerOpenChanged();
+    // A sidecar may have been written by another run while the window was
+    // hidden. Discovery is a folder listing plus a small JSON parse, and only
+    // happens on open, never per frame.
+    if (open && !m_filePath.isEmpty() && m_state == QLatin1String("done")
+        && !m_document.segments.isEmpty() && !working())
+        refreshTranslations();
 }
 
 void TranscriptionController::openViewer()
@@ -455,6 +806,23 @@ void TranscriptionController::reset()
     m_uploadedAudioMs = 0;
     m_progressText.clear();
     m_trackFilter.clear();
+    // BL2: the next file has its own sidecars, mode and rows.
+    const bool hadTranslations = !m_translations.isEmpty();
+    const bool hadMode = m_showMode != QLatin1String("source");
+    m_translations.clear();
+    m_unreadableTranslations = 0;
+    m_selectedTranslationPath.clear();
+    m_translationDocument = {};
+    m_translationNotice.clear();
+    m_translationLoadError.clear();
+    m_rows.clear();
+    m_translatedRows = 0;
+    m_untranslatedRows = 0;
+    m_showMode = QStringLiteral("source");
+    if (hadTranslations)
+        emit translationsChanged();
+    if (hadMode)
+        emit showModeChanged();
     emit tracksChanged();
     emit segmentsChanged();
     emit filterChanged();
@@ -686,7 +1054,7 @@ void TranscriptionController::beginLocalJob(const QVector<AudioTrack> &tracks)
     m_document = {};
     m_trackFilter.clear();
     emit filterChanged();
-    emit segmentsChanged();
+    rebuildRows();
     setState(QStringLiteral("working"));
     setProgress(0, tr("Starting the transcription..."));
 
@@ -872,9 +1240,9 @@ void TranscriptionController::finishJob(const TranscriptionJobResult &result)
     }
     m_document = result.document;
     m_trackFilter.clear();
+    refreshTranslations();
     emit filterChanged();
     emit tracksChanged();
-    emit segmentsChanged();
     if (m_document.segments.isEmpty()) {
         setProgress(0, QString());
         setError(tr("No speech was detected in the selected audio tracks."));
@@ -933,7 +1301,7 @@ void TranscriptionController::runRemote(const QVector<AudioTrack> &tracks)
     m_pendingTracks.clear();
     emit consentChanged();
     emit filterChanged();
-    emit segmentsChanged();
+    rebuildRows();
     setState(QStringLiteral("working"));
     setProgress(0, tr("Starting the remote transcription..."));
 
@@ -1024,9 +1392,9 @@ void TranscriptionController::finishRemote(const QVector<Transcript::Segment> &s
 
     m_document = document;
     m_trackFilter.clear();
+    refreshTranslations();
     emit tracksChanged();
     emit filterChanged();
-    emit segmentsChanged();
     if (!document.segments.isEmpty()) {
         ++m_transcriptRevision;
         emit transcriptRevisionChanged();
@@ -1150,9 +1518,9 @@ void TranscriptionController::openTranscript(const QString &filePath)
     }
     m_document = document;
     m_trackFilter.clear();
+    refreshTranslations();
     emit tracksChanged();
     emit filterChanged();
-    emit segmentsChanged();
     if (m_document.segments.isEmpty()) {
         setError(tr("No speech was detected in the selected audio tracks."));
         setState(QStringLiteral("nospeech"));
@@ -1183,11 +1551,23 @@ void TranscriptionController::copySegment(int row)
     const QVariantList list = segments();
     if (row < 0 || row >= list.size())
         return;
-    const QString text = list[row].toMap().value(QStringLiteral("text")).toString();
-    if (text.isEmpty())
+    const QVariantMap entry = list[row].toMap();
+    QStringList texts;
+    const QVariantList lines = entry.value(QStringLiteral("lines")).toList();
+    for (const QVariant &value : lines) {
+        const QString text = value.toMap().value(QStringLiteral("text")).toString();
+        if (!text.isEmpty())
+            texts.append(text);
+    }
+    if (texts.isEmpty()) {
+        const QString text = entry.value(QStringLiteral("text")).toString();
+        if (!text.isEmpty())
+            texts.append(text);
+    }
+    if (texts.isEmpty())
         return;
     if (auto *clipboard = QGuiApplication::clipboard())
-        clipboard->setText(text);
+        clipboard->setText(texts.join(QLatin1Char('\n')));
     setStatus(tr("Line copied"));
 }
 
