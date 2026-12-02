@@ -6,6 +6,7 @@
 #include <qqmlregistration.h>
 
 #include "BilingualSubtitles.h"
+#include "SubtitleParagraphs.h"
 #include "TranscriptWriter.h"
 
 class Settings;
@@ -115,12 +116,13 @@ signals:
     void finished(const QString &sidecar, bool ok, const QString &message);
 
 private:
-    struct Item {
-        int segment = 0;
-        QString text;
-    };
+    // A text unit of the job: a whole cue, or a piece of an over-long cue.
+    using Item = SubtitleParagraphs::Item;
+    // One request: consecutive PARAGRAPHS (sentence units), not cues. A model
+    // asked for one numbered line per cue reflows mid-sentence fragments; one
+    // line per sentence is the unit it naturally produces.
     struct Chunk {
-        QVector<int> items;
+        QVector<int> paragraphs;
         bool retried = false;
     };
 
@@ -132,6 +134,11 @@ private:
     bool holdForPrivacy();
     void startPreparedJob();
     void requestNextChunk();
+    // The provider merged or dropped lines, so it cannot keep a batch this size
+    // aligned. Re-plan the rest of the job at half the size (and everything
+    // still queued at the newly learned limit) instead of throwing the batch
+    // away: a smaller request is the one a small local model can follow.
+    void splitChunk(const Chunk &chunk);
     void markChunkFailed(const QVector<int> &itemIndexes, const QString &reason);
     void finishJob();
     void finishWithFiles(const QVector<Bilingual::Segment> &segments);
@@ -160,6 +167,7 @@ private:
 
     QVector<Transcript::Segment> m_segments;
     QVector<Item> m_items;
+    QVector<SubtitleParagraphs::Paragraph> m_paragraphs;
     QVector<QString> m_itemTranslations;
     QVector<Chunk> m_chunks;
     QVector<int> m_failedSegments;
@@ -167,8 +175,9 @@ private:
     bool m_sawEcho = false;
 
     qreal m_progress = 0;
-    int m_chunkCount = 0;
-    int m_chunkIndex = 0;
-    int m_chunksDone = 0;
+    int m_chunkCount = 0;   // the initial plan, for chunkCount()
+    int m_chunksDone = 0;   // completed requests (splits included)
+    int m_itemsDone = 0;    // items in completed requests, the real progress
+    int m_splitBudget = 0;  // extra requests a merging provider may cost us
     quint64 m_seq = 0;
 };

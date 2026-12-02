@@ -128,7 +128,11 @@ void TranscriptTranslator::setStatus(const QString &text)
 
 void TranscriptTranslator::setProgress()
 {
-    m_progress = m_chunkCount > 0 ? qreal(m_chunksDone) / qreal(m_chunkCount) : 0.0;
+    // Items, not requests: a merge or a drop makes the job re-plan its batches,
+    // so the number of requests is not known while it runs. Progress must never
+    // go backwards, and an item is the only unit that does not change.
+    m_progress = m_items.isEmpty() ? 0.0
+                                   : qreal(m_itemsDone) / qreal(m_items.size());
     emit progressChanged();
 }
 
@@ -153,6 +157,7 @@ void TranscriptTranslator::resetJob()
     m_translatedVttPath.clear();
     m_segments.clear();
     m_items.clear();
+    m_paragraphs.clear();
     m_itemTranslations.clear();
     m_chunks.clear();
     m_failedSegments.clear();
@@ -160,8 +165,9 @@ void TranscriptTranslator::resetJob()
     m_sawEcho = false;
     m_progress = 0;
     m_chunkCount = 0;
-    m_chunkIndex = 0;
     m_chunksDone = 0;
+    m_itemsDone = 0;
+    m_splitBudget = 0;
     setState(QStringLiteral("idle"));
     emit progressChanged();
     emit privacyChanged();
@@ -280,7 +286,7 @@ bool TranscriptTranslator::translate(const QString &recordingPath, const QString
         const QStringList parts = Translator::splitLongLine(
             m_segments.at(i).text.trimmed(), Translator::kItemTokenBudget);
         for (const QString &part : parts) {
-            m_items.append(Item{i, part});
+            m_items.append(Item{i, part, m_segments.at(i).track});
             itemTexts.append(part);
         }
     }
@@ -289,19 +295,34 @@ bool TranscriptTranslator::translate(const QString &recordingPath, const QString
         return false;
     }
 
-    int itemCursor = 0;
+    // One numbered line per SENTENCE, not per cue: see SubtitleParagraphs.h.
+    m_paragraphs = SubtitleParagraphs::group(m_items);
+    QStringList paragraphTexts;
+    paragraphTexts.reserve(m_paragraphs.size());
+    for (const SubtitleParagraphs::Paragraph &paragraph : m_paragraphs) {
+        QStringList parts;
+        parts.reserve(paragraph.items.size());
+        for (const int itemIndex : paragraph.items)
+            parts.append(m_items.at(itemIndex).text);
+        paragraphTexts.append(parts.join(QLatin1Char(' ')));
+    }
+    int paragraphCursor = 0;
     for (const QStringList &texts :
-         Translator::chunkTexts(itemTexts, Translator::kRequestTokenBudget)) {
+         Translator::chunkTexts(paragraphTexts, Translator::kRequestTokenBudget)) {
         Chunk chunk;
-        chunk.items.reserve(texts.size());
+        chunk.paragraphs.reserve(texts.size());
         for (int i = 0; i < texts.size(); ++i)
-            chunk.items.append(itemCursor++);
+            chunk.paragraphs.append(paragraphCursor++);
         m_chunks.append(chunk);
     }
     m_itemTranslations = QVector<QString>(m_items.size());
     m_chunkCount = m_chunks.size();
-    m_chunkIndex = 0;
     m_chunksDone = 0;
+    m_itemsDone = 0;
+    // A provider that merges lines costs extra requests until the batch size it
+    // can follow is found. One extra request per input line is the ceiling;
+    // past it a failing batch is reported instead of split again.
+    m_splitBudget = qMax(8, m_items.size());
     setProgress();
 
     if (holdForPrivacy()) {
@@ -317,7 +338,7 @@ void TranscriptTranslator::startPreparedJob()
 {
     ++m_seq;
     m_chunksDone = 0;
-    m_chunkIndex = 0;
+    m_itemsDone = 0;
     m_progress = 0;
     m_statusText = tr("Translating subtitles...");
     setState(QStringLiteral("working"));
@@ -325,40 +346,76 @@ void TranscriptTranslator::startPreparedJob()
     requestNextChunk();
 }
 
+void TranscriptTranslator::splitChunk(const Chunk &chunk)
+{
+    // The request unit is already the model's own (a sentence), so a count
+    // mismatch means it merged two SENTENCES. Halve the sentence list: a
+    // one-sentence request has nothing left to merge with.
+    const int limit = qMax(1, (chunk.paragraphs.size() + 1) / 2);
+    QVector<Chunk> replanned;
+    const auto append = [&replanned, limit](const QVector<int> &paragraphs) {
+        for (int i = 0; i < paragraphs.size(); i += limit) {
+            Chunk piece;
+            piece.paragraphs = paragraphs.mid(i, qMin(limit, paragraphs.size() - i));
+            replanned.append(piece);
+        }
+    };
+    append(chunk.paragraphs);
+    // Everything still queued is re-cut too: one merge proves the planned list
+    // is too long for this provider, and re-trying the rest at the old size
+    // would just repeat the same failure.
+    for (const Chunk &rest : m_chunks)
+        append(rest.paragraphs);
+    m_chunks = replanned;
+}
+
 void TranscriptTranslator::requestNextChunk()
 {
-    if (m_chunkIndex >= m_chunks.size()) {
+    if (m_chunks.isEmpty()) {
         finishJob();
         return;
     }
-    const Chunk chunk = m_chunks.at(m_chunkIndex);
+    // The queue head is the next request; the queue itself is the remaining
+    // plan, so a split can re-cut it without touching what already succeeded.
+    const Chunk chunk = m_chunks.takeFirst();
     QStringList texts;
-    texts.reserve(chunk.items.size());
-    for (const int itemIndex : chunk.items)
-        texts.append(m_items.at(itemIndex).text);
-    const int batch = m_chunkIndex + 1;
-    setStatus(tr("Translating batch %1 of %2...").arg(batch).arg(m_chunkCount));
+    QVector<int> chunkItems;
+    for (const int paragraphIndex : chunk.paragraphs) {
+        const SubtitleParagraphs::Paragraph &paragraph = m_paragraphs.at(paragraphIndex);
+        QStringList parts;
+        parts.reserve(paragraph.items.size());
+        for (const int itemIndex : paragraph.items) {
+            parts.append(m_items.at(itemIndex).text);
+            chunkItems.append(itemIndex);
+        }
+        texts.append(parts.join(QLatin1Char(' ')));
+    }
+    const int batch = m_chunksDone + 1;
+    const int total = m_chunksDone + 1 + int(m_chunks.size());
+    setStatus(tr("Translating batch %1 of %2...").arg(batch).arg(total));
 
     const quint64 seq = m_seq;
     m_translator->translateStreaming(
         numberedPrompt(m_target, sourceLanguageName()), Translator::numberedRequest(texts),
         Translator::Delta(),
-        [this, seq, chunk, texts](const QString &body, const QString &error, bool retryable) {
+        [this, seq, chunk, texts, chunkItems, batch,
+         total](const QString &body, const QString &error, bool retryable) {
             if (seq != m_seq)
                 return;
-            const int batch = m_chunkIndex + 1;
             if (!error.isEmpty()) {
                 if (retryable && !chunk.retried) {
-                    m_chunks[m_chunkIndex].retried = true;
-                    setStatus(tr("Retrying batch %1 of %2...").arg(batch).arg(m_chunkCount));
+                    Chunk again = chunk;
+                    again.retried = true;
+                    m_chunks.prepend(again);
+                    setStatus(tr("Retrying batch %1 of %2...").arg(batch).arg(total));
                     QTimer::singleShot(kRetryDelayMs, this, [this, seq] {
                         if (seq == m_seq)
                             requestNextChunk();
                     });
                     return;
                 }
-                markChunkFailed(chunk.items, error);
-                ++m_chunkIndex;
+                markChunkFailed(chunkItems, error);
+                m_itemsDone += chunkItems.size();
                 ++m_chunksDone;
                 setProgress();
                 requestNextChunk();
@@ -368,28 +425,51 @@ void TranscriptTranslator::requestNextChunk()
             const QStringList parsed =
                 Translator::parseNumberedLines(body, texts.size(), &parseError);
             if (parsed.size() != texts.size()) {
-                if (!chunk.retried) {
-                    m_chunks[m_chunkIndex].retried = true;
-                    setStatus(tr("Retrying batch %1 of %2...").arg(batch).arg(m_chunkCount));
-                    QTimer::singleShot(kRetryDelayMs, this, [this, seq] {
-                        if (seq == m_seq)
-                            requestNextChunk();
-                    });
+                // A merged or dropped sentence cannot be mapped back, so re-ask
+                // for a shorter list instead of guessing; transport errors keep
+                // their single retry above.
+                if (chunk.paragraphs.size() > 1 && m_splitBudget > 0) {
+                    --m_splitBudget;
+                    splitChunk(chunk);
+                    requestNextChunk();
                     return;
                 }
-                markChunkFailed(chunk.items,
+                markChunkFailed(chunkItems,
                                 parseError.isEmpty()
                                     ? tr("The translation service did not keep the line numbering")
                                     : parseError);
-                ++m_chunkIndex;
+                m_itemsDone += chunkItems.size();
                 ++m_chunksDone;
                 setProgress();
                 requestNextChunk();
                 return;
             }
-            for (int i = 0; i < chunk.items.size(); ++i)
-                m_itemTranslations[chunk.items.at(i)] = parsed.at(i);
-            ++m_chunkIndex;
+            // One translated sentence per paragraph: split it back over the cues
+            // it came from, by their share of the source text. A cue whose piece
+            // is empty (a sentence with fewer words than cues) stays untranslated
+            // and is reported, never filled with invented text.
+            for (int i = 0; i < chunk.paragraphs.size(); ++i) {
+                const SubtitleParagraphs::Paragraph &paragraph =
+                    m_paragraphs.at(chunk.paragraphs.at(i));
+                QStringList parts;
+                QVector<int> weights;
+                parts.reserve(paragraph.items.size());
+                weights.reserve(paragraph.items.size());
+                for (const int itemIndex : paragraph.items) {
+                    parts.append(m_items.at(itemIndex).text);
+                    weights.append(SubtitleParagraphs::contentWidth(m_items.at(itemIndex).text));
+                }
+                const QString sourceText = parts.join(QLatin1Char(' '));
+                const QString line = parsed.at(i);
+                if (TextGuards::looksUnchanged(sourceText, line)) {
+                    m_sawEcho = true;
+                    continue;
+                }
+                const QStringList pieces = SubtitleParagraphs::split(line, weights);
+                for (int j = 0; j < paragraph.items.size(); ++j)
+                    m_itemTranslations[paragraph.items.at(j)] = pieces.value(j);
+            }
+            m_itemsDone += chunkItems.size();
             ++m_chunksDone;
             setProgress();
             requestNextChunk();
@@ -600,14 +680,16 @@ void TranscriptTranslator::cancel()
     m_translatedVttPath.clear();
     m_segments.clear();
     m_items.clear();
+    m_paragraphs.clear();
     m_itemTranslations.clear();
     m_chunks.clear();
     m_failedSegments.clear();
     m_lastChunkError.clear();
     m_sawEcho = false;
     m_chunkCount = 0;
-    m_chunkIndex = 0;
     m_chunksDone = 0;
+    m_itemsDone = 0;
+    m_splitBudget = 0;
     m_progress = 0;
     m_statusText = tr("Translation cancelled.");
     setState(QStringLiteral("cancelled"));

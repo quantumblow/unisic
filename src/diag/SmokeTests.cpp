@@ -7451,14 +7451,19 @@ namespace {
 class BilingualMockServer : public QTcpServer
 {
 public:
-    explicit BilingualMockServer(QObject *parent = nullptr) : QTcpServer(parent)
+    // mergeFirst: answer the FIRST request with about half as many numbered
+    // lines, like a small local model that reflows subtitle fragments into
+    // paragraphs (measured with translategemma:12b on Ollama). The translator
+    // must re-ask with a smaller batch instead of failing the whole job.
+    explicit BilingualMockServer(bool mergeFirst = false, QObject *parent = nullptr)
+        : QTcpServer(parent), m_mergeFirst(mergeFirst)
     {
         connect(this, &QTcpServer::newConnection, this, [this] {
             while (QTcpSocket *socket = nextPendingConnection()) {
                 auto request = std::make_shared<QByteArray>();
                 auto handled = std::make_shared<bool>(false);
                 connect(socket, &QTcpSocket::readyRead, socket,
-                        [socket, request, handled] {
+                        [this, socket, request, handled] {
                             *request += socket->readAll();
                             const qsizetype headEnd = request->indexOf("\r\n\r\n");
                             if (headEnd < 0)
@@ -7487,9 +7492,12 @@ public:
     {
         return QStringLiteral("http://127.0.0.1:%1/v1").arg(serverPort());
     }
+    // How many numbered lines each request carried, in order. The first entry is
+    // what the sentence grouping produced for the fixture.
+    QVector<int> requestLines() const { return m_requestLines; }
 
 private:
-    static void respond(QTcpSocket *socket, const QByteArray &body)
+    void respond(QTcpSocket *socket, const QByteArray &body)
     {
         const QJsonObject payload = QJsonDocument::fromJson(body).object();
         const QJsonArray messages = payload.value(QStringLiteral("messages")).toArray();
@@ -7499,9 +7507,12 @@ private:
                 : messages.last().toObject().value(QStringLiteral("content")).toString();
         const int items = qMax(1, prompt.count(QRegularExpression(
                                             QStringLiteral("(?m)^\\d+\\. "))));
+        const bool merged = m_mergeFirst && m_requests++ == 0 && items > 1;
+        const int sendItems = merged ? (items + 1) / 2 : items;
+        m_requestLines.append(items);
         socket->write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
                       "Cache-Control: no-cache\r\nConnection: close\r\n\r\n");
-        for (int i = 1; i <= items; ++i) {
+        for (int i = 1; i <= sendItems; ++i) {
             const QJsonObject delta{
                 {QStringLiteral("content"),
                  QStringLiteral("%1. Mock translation %2\n").arg(i).arg(i)}};
@@ -7513,13 +7524,21 @@ private:
         socket->write("data: [DONE]\n\n");
         socket->disconnectFromHost();
     }
+
+    bool m_mergeFirst = false;
+    int m_requests = 0;
+    QVector<int> m_requestLines;
 };
 
 // The BL1 end-to-end check: a synthetic transcript, the real translator and
 // the real writers against the mock endpoint. All four translation settings
-// are restored on every path. Reports one PASS/FAIL line.
+// are restored on every path. Reports one PASS/FAIL line. `mergeFirst` makes
+// the mock answer its first request with half as many numbered lines, so the
+// run also proves the translator re-asks with a smaller batch instead of
+// failing the job.
 void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
-                             std::function<void(const QString &)> done)
+                             std::function<void(const QString &)> done,
+                             bool mergeFirst = false)
 {
     Settings *settings = app->settings();
     TranscriptTranslator *translator = app->transcriptTranslator();
@@ -7527,7 +7546,7 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
         done(QStringLiteral("FAIL (no translator)"));
         return;
     }
-    auto server = std::make_shared<BilingualMockServer>();
+    auto server = std::make_shared<BilingualMockServer>(mergeFirst);
     if (!server->start()) {
         done(QStringLiteral("FAIL (the mock endpoint did not start)"));
         return;
@@ -7575,9 +7594,13 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
         document.model = QStringLiteral("base");
         document.language = QStringLiteral("en");
         document.created = QDateTime::currentDateTimeUtc();
+        // Mid-sentence cues on purpose: ASR cuts them this way, and the
+        // translator has to group them into sentences (two here) instead of
+        // asking the model for one line per cue.
         document.segments = {
-            {1000, 3000, QStringLiteral("The model learns a representation."), QString()},
-            {4000, 6000, QStringLiteral("We call this training."), QString()},
+            {1000, 3000, QStringLiteral("The model learns a"), QString()},
+            {4000, 6000, QStringLiteral("representation. We call this training."),
+             QString()},
             {6500, 7900, QStringLiteral("That is all for today."), QString()}};
         QFile json(Transcript::artifactPath(recording, QStringLiteral("transcript.json")));
         if (!json.open(QIODevice::WriteOnly)
@@ -7671,8 +7694,12 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
                                                   .arg(parseError);
                              }
                              verdict = ok
-                                           ? QStringLiteral("PASS (%1 segments, sidecar + bilingual/translated SRT/VTT)")
+                                           ? QStringLiteral("PASS (%1 segments as %2 sentences, sidecar + bilingual/translated SRT/VTT%3)")
                                                  .arg(parsed.segments.size())
+                                                 .arg(server->requestLines().value(0, 0))
+                                                 .arg(mergeFirst
+                                                          ? QStringLiteral(", recovered from a merged first answer")
+                                                          : QString())
                                            : QStringLiteral("FAIL (%1)").arg(detail);
                          }
                          translator->clearResult();
@@ -10296,12 +10323,18 @@ void AppContext::runSmokeTest()
     });
 
     // 6c7) BL1: translate a synthetic transcript against a local mock endpoint
-    // and verify the sidecar plus both bilingual files. Settings are restored.
+    // and verify the sidecar plus both bilingual files. The mock merges its
+    // first answer, so this also proves a merging provider is re-asked with a
+    // smaller batch instead of failing the job (the dev button runs it plain).
+    // Settings are restored.
     m_smokeSteps.append([this] {
-        bilingualSubtitlesCheck(this, QString(), [this](const QString &result) {
-            smokeLog(QStringLiteral("bilingual subtitles: ") + result);
-            smokeNext();
-        });
+        bilingualSubtitlesCheck(
+            this, QString(),
+            [this](const QString &result) {
+                smokeLog(QStringLiteral("bilingual subtitles: ") + result);
+                smokeNext();
+            },
+            /*mergeFirst=*/true);
     });
 
     // 6c7b) BL2: the viewer discovers the sidecar, draws one or two lines per

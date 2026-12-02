@@ -32,7 +32,11 @@ private slots:
     void translatesInBatches();
     void retriesOnceThenFinishes();
     void partialFailureKeepsTheFirstChunk();
-    void shortAnswerIsABatchFailure();
+    void paragraphsUnitIsTheSentence();
+    void splitKeepsWordsAndCjk();
+    void sentenceGroupsMatchTheModelUnit();
+    void shortAnswerSplitsDownToSingleLines();
+    void mergingProviderSplitsTheBatch();
     void echoIsNotATranslation();
     void cancelWritesNothing();
     void missingConfigurationFails();
@@ -70,7 +74,8 @@ QString makeRecording(const QTemporaryDir &dir, const QString &name,
     return recording;
 }
 
-QVector<Transcript::Segment> makeSegments(int count, const QString &track = QString())
+QVector<Transcript::Segment> makeSegments(int count, const QString &track = QString(),
+                                            bool sentences = false)
 {
     QVector<Transcript::Segment> segments;
     segments.reserve(count);
@@ -79,6 +84,25 @@ QVector<Transcript::Segment> makeSegments(int count, const QString &track = QStr
         segment.startMs = i * 1000;
         segment.endMs = (i + 1) * 1000;
         segment.text = QStringLiteral("line %1").arg(i + 1);
+        if (sentences)
+            segment.text += QLatin1Char('.');
+        segment.track = track;
+        segments.append(segment);
+    }
+    return segments;
+}
+
+// Cues whose text is given verbatim, for the shapes that are not uniform.
+QVector<Transcript::Segment> makeTextSegments(const QStringList &texts,
+                                              const QString &track = QString())
+{
+    QVector<Transcript::Segment> segments;
+    segments.reserve(texts.size());
+    for (int i = 0; i < texts.size(); ++i) {
+        Transcript::Segment segment;
+        segment.startMs = i * 1000;
+        segment.endMs = (i + 1) * 1000;
+        segment.text = texts.at(i);
         segment.track = track;
         segments.append(segment);
     }
@@ -162,7 +186,7 @@ void TranscriptTranslatorTest::translatesInBatches()
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString recording = makeRecording(dir, QStringLiteral("talk.mp4"), makeSegments(85));
+    const QString recording = makeRecording(dir, QStringLiteral("talk.mp4"), makeSegments(85, QString(), true));
     QVERIFY(!recording.isEmpty());
 
     TranscriptTranslator translator(&settings);
@@ -202,8 +226,8 @@ void TranscriptTranslatorTest::translatesInBatches()
     QFile srt(translator.bilingualSrtPath());
     QVERIFY(srt.open(QIODevice::ReadOnly));
     const QString srtText = QString::fromUtf8(srt.readAll());
-    QVERIFY(srtText.contains(QStringLiteral("line 1\nTranslated part 1")));
-    QVERIFY(srtText.contains(QStringLiteral("line 85\nTranslated part 5")));
+    QVERIFY(srtText.contains(QStringLiteral("line 1.\nTranslated part 1")));
+    QVERIFY(srtText.contains(QStringLiteral("line 85.\nTranslated part 5")));
 }
 
 void TranscriptTranslatorTest::retriesOnceThenFinishes()
@@ -217,7 +241,7 @@ void TranscriptTranslatorTest::retriesOnceThenFinishes()
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString recording = makeRecording(dir, QStringLiteral("retry.mp4"), makeSegments(3));
+    const QString recording = makeRecording(dir, QStringLiteral("retry.mp4"), makeSegments(3, QString(), true));
 
     TranscriptTranslator translator(&settings);
     QSignalSpy finished(&translator, &TranscriptTranslator::finished);
@@ -241,7 +265,7 @@ void TranscriptTranslatorTest::partialFailureKeepsTheFirstChunk()
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString recording = makeRecording(dir, QStringLiteral("partial.mp4"), makeSegments(45));
+    const QString recording = makeRecording(dir, QStringLiteral("partial.mp4"), makeSegments(45, QString(), true));
 
     TranscriptTranslator translator(&settings);
     QSignalSpy finished(&translator, &TranscriptTranslator::finished);
@@ -275,8 +299,121 @@ void TranscriptTranslatorTest::partialFailureKeepsTheFirstChunk()
     QVERIFY(!srtText.contains(QStringLiteral("line 41\nTranslated part")));
 }
 
-void TranscriptTranslatorTest::shortAnswerIsABatchFailure()
+void TranscriptTranslatorTest::paragraphsUnitIsTheSentence()
 {
+    // The measured shape: six mid-sentence cues, three sentences. The request
+    // unit must be the sentence, because that is what the model returns.
+    const QVector<SubtitleParagraphs::Item> items{
+        {0, QStringLiteral("Welcome to the city, the future of"), QString()},
+        {1, QStringLiteral("transport. Robotaxis are everywhere."), QString()},
+        {2, QStringLiteral("The food is delivered by drone, which is"), QString()},
+        {3, QStringLiteral("honestly hard to believe, and the coffee"), QString()},
+        {4, QStringLiteral("is equally good."), QString()},
+        {5, QStringLiteral("Would you live here?"), QString()},
+    };
+    const QVector<SubtitleParagraphs::Paragraph> paragraphs =
+        SubtitleParagraphs::group(items);
+    QCOMPARE(paragraphs.size(), 3);
+    QCOMPARE(paragraphs.at(0).items.size(), 2);
+    QCOMPARE(paragraphs.at(1).items.size(), 3);
+    QCOMPARE(paragraphs.at(2).items.size(), 1);
+
+    // A run-on with no punctuation is capped by the segment count.
+    QVector<SubtitleParagraphs::Item> runOn;
+    for (int i = 0; i < 10; ++i)
+        runOn.append({i, QStringLiteral("line %1").arg(i + 1), QString()});
+    const QVector<SubtitleParagraphs::Paragraph> capped = SubtitleParagraphs::group(runOn);
+    QCOMPARE(capped.size(), 2);
+    QCOMPARE(capped.at(0).items.size(), 6);
+    QCOMPARE(capped.at(1).items.size(), 4);
+
+    // Two audio tracks never share a paragraph: they are different speakers.
+    const QVector<SubtitleParagraphs::Item> mixed{
+        {0, QStringLiteral("and the crowd"), QStringLiteral("System")},
+        {1, QStringLiteral("keeps going."), QStringLiteral("System")},
+        {2, QStringLiteral("the interpreter says"), QStringLiteral("Microphone")},
+    };
+    const QVector<SubtitleParagraphs::Paragraph> split = SubtitleParagraphs::group(mixed);
+    QCOMPARE(split.size(), 2);
+    QCOMPARE(split.at(0).items.size(), 2);
+    QCOMPARE(split.at(1).items.size(), 1);
+
+    QVERIFY(SubtitleParagraphs::endsSentence(QStringLiteral("Thanks!\"")));
+    QVERIFY(SubtitleParagraphs::endsSentence(QStringLiteral("好的。」")));
+    QVERIFY(!SubtitleParagraphs::endsSentence(QStringLiteral("and then")));
+}
+
+void TranscriptTranslatorTest::splitKeepsWordsAndCjk()
+{
+    QCOMPARE(SubtitleParagraphs::split(QStringLiteral("Mock translation 1"), {1, 1}),
+             (QStringList{QStringLiteral("Mock"), QStringLiteral("translation 1")}));
+    // Fewer words than cues: the rest stay empty instead of a half word.
+    const QStringList three =
+        SubtitleParagraphs::split(QStringLiteral("Mock translation"), {1, 1, 1});
+    QCOMPARE(three.size(), 3);
+    QCOMPARE(three.at(0), QStringLiteral("Mock"));
+    QCOMPARE(three.at(1), QStringLiteral("translation"));
+    QVERIFY(three.at(2).isEmpty());
+    // CJK has no words to protect, so it cuts at the nearest punctuation.
+    const QStringList cjk = SubtitleParagraphs::split(
+        QStringLiteral("模型会学习一种表示。我们把这叫做训练。"), {1, 1});
+    QCOMPARE(cjk.size(), 2);
+    QVERIFY(cjk.at(0).endsWith(QStringLiteral("。")));
+    QVERIFY(cjk.at(1).startsWith(QStringLiteral("我们")));
+    QCOMPARE(SubtitleParagraphs::split(QStringLiteral("only one"), {7}),
+             (QStringList{QStringLiteral("only one")}));
+}
+
+void TranscriptTranslatorTest::sentenceGroupsMatchTheModelUnit()
+{
+    // End to end on the measured failure shape: six mid-sentence cues become
+    // THREE numbered sentences in ONE request, then split back over the cues.
+    MockTranslationEndpoint server(MockTranslationEndpoint::LongNumberedSse);
+    QVERIFY(server.start());
+    Settings settings;
+    settings.setTranslationEndpoint(server.base());
+    settings.setTranslationModel(QStringLiteral("mock"));
+    settings.setTranslationApiKey(QString());
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = makeRecording(
+        dir, QStringLiteral("groups.mp4"),
+        makeTextSegments({QStringLiteral("Welcome to the city, the future of"),
+                          QStringLiteral("transport. Robotaxis are everywhere."),
+                          QStringLiteral("The food is delivered by drone, which is"),
+                          QStringLiteral("honestly hard to believe, and the coffee"),
+                          QStringLiteral("is equally good."),
+                          QStringLiteral("Would you live here?")}));
+
+    TranscriptTranslator translator(&settings);
+    QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
+    QVERIFY(waitForTerminal(translator));
+    QCOMPARE(translator.state(), QStringLiteral("done"));
+    QVERIFY(translator.warning().isEmpty());
+    QCOMPARE(translator.progress(), 1.0);
+    QCOMPARE(server.bodies.size(), 1);
+    QCOMPARE(numberedLines(server.bodies.first()), 3);
+
+    Bilingual::Document document;
+    QString error;
+    QFile file(translator.sidecarPath());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &error), qPrintable(error));
+    file.close();
+    QCOMPARE(document.segments.size(), 6);
+    for (const Bilingual::Segment &segment : document.segments) {
+        QVERIFY(segment.translated);
+        QVERIFY(!segment.translation.trimmed().isEmpty());
+    }
+}
+
+void TranscriptTranslatorTest::shortAnswerSplitsDownToSingleLines()
+{
+    // The service drops one line from every request after the first. The job
+    // cannot map that answer back, so it re-asks with smaller batches instead
+    // of discarding the whole batch; each single line is still dropped, which is
+    // the one case that has to be reported.
     MockTranslationEndpoint server(MockTranslationEndpoint::ShortSecondRequest);
     QVERIFY(server.start());
     Settings settings;
@@ -286,14 +423,68 @@ void TranscriptTranslatorTest::shortAnswerIsABatchFailure()
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const QString recording = makeRecording(dir, QStringLiteral("short.mp4"), makeSegments(45));
+    const QString recording = makeRecording(dir, QStringLiteral("short.mp4"), makeSegments(45, QString(), true));
 
     TranscriptTranslator translator(&settings);
     QVERIFY(translator.translate(recording, QStringLiteral("French")));
     QVERIFY(waitForTerminal(translator));
     QCOMPARE(translator.state(), QStringLiteral("done"));
     QVERIFY(translator.warning().contains(QStringLiteral("41-45")));
-    QCOMPARE(server.bodies.size(), 3);
+    // Splitting is bounded: a handful of re-asks, never one per line forever.
+    QVERIFY(server.bodies.size() > 3);
+    QVERIFY(server.bodies.size() < 20);
+
+    Bilingual::Document document;
+    QString error;
+    QFile file(translator.sidecarPath());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &error), qPrintable(error));
+    file.close();
+    QCOMPARE(document.segments.size(), 45);
+    for (int i = 0; i < 40; ++i)
+        QVERIFY(document.segments.at(i).translated);
+    for (int i = 40; i < 45; ++i)
+        QVERIFY(!document.segments.at(i).translated);
+}
+
+void TranscriptTranslatorTest::mergingProviderSplitsTheBatch()
+{
+    // The fallback, for a provider that merges even SENTENCES: it answers half
+    // as many lines above three. The sentence list is re-asked in smaller
+    // pieces until the answer fits; every line still lands on its own cue.
+    MockTranslationEndpoint server(MockTranslationEndpoint::MergeAboveThree);
+    QVERIFY(server.start());
+    Settings settings;
+    settings.setTranslationEndpoint(server.base());
+    settings.setTranslationModel(QStringLiteral("mock"));
+    settings.setTranslationApiKey(QString());
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = makeRecording(dir, QStringLiteral("merge.mp4"), makeSegments(20, QString(), true));
+
+    TranscriptTranslator translator(&settings);
+    QSignalSpy finished(&translator, &TranscriptTranslator::finished);
+    QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
+    QVERIFY(waitForTerminal(translator));
+    QCOMPARE(translator.state(), QStringLiteral("done"));
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(finished.first().at(1).toBool());
+    QCOMPARE(translator.progress(), 1.0);
+    QVERIFY(translator.warning().isEmpty());
+    // First request (20), the two 10s and the 5s fail; the rest fits.
+    QVERIFY(server.bodies.size() > 1);
+    QVERIFY(server.bodies.size() <= 20);
+
+    Bilingual::Document document;
+    QString error;
+    QFile file(translator.sidecarPath());
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &error), qPrintable(error));
+    file.close();
+    QCOMPARE(document.segments.size(), 20);
+    for (const Bilingual::Segment &segment : document.segments)
+        QVERIFY(segment.translated);
 }
 
 void TranscriptTranslatorTest::echoIsNotATranslation()
@@ -395,10 +586,10 @@ void TranscriptTranslatorTest::trackFilterAndSourceLanguage()
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
     QVector<Transcript::Segment> segments{
-        {0, 1000, QStringLiteral("Microphone line one"), QStringLiteral("Microphone")},
-        {1000, 2000, QStringLiteral("Microphone line two"), QStringLiteral("Microphone")},
-        {0, 1000, QStringLiteral("Desktop line one"), QStringLiteral("Desktop")},
-        {1000, 2000, QStringLiteral("Desktop line two"), QStringLiteral("Desktop")}};
+        {0, 1000, QStringLiteral("Microphone line one."), QStringLiteral("Microphone")},
+        {1000, 2000, QStringLiteral("Microphone line two."), QStringLiteral("Microphone")},
+        {0, 1000, QStringLiteral("Desktop line one."), QStringLiteral("Desktop")},
+        {1000, 2000, QStringLiteral("Desktop line two."), QStringLiteral("Desktop")}};
     const QVector<Transcript::TrackInfo> tracks{
         {0, QStringLiteral("Microphone"), QStringLiteral("en")},
         {1, QStringLiteral("Desktop"), QStringLiteral("de")}};
