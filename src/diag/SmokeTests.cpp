@@ -7215,6 +7215,104 @@ static void transcriptionRemoteGateCheck(AppContext *app,
     timer->start();
 }
 
+// B4: a background job runs to completion without opening the viewer. Forced
+// to the local engine so the check never uploads anything.
+static void backgroundTranscriptionCheck(AppContext *app,
+                                         const std::function<void(const QString &)> &done)
+{
+    Settings *settings = app->settings();
+    TranscriptionController *tx = app->transcription();
+    const QString oldEngine = settings->transcriptionEngine();
+    const auto restore = [settings, oldEngine] {
+        settings->setTranscriptionEngine(oldEngine);
+    };
+    if (!app->whisperModels() || !app->whisperModels()->ready()) {
+        done(QStringLiteral("SKIP (no local Whisper model)"));
+        return;
+    }
+    const QString fixture = asrSmokeFixture();
+    if (fixture.isEmpty()) {
+        done(QStringLiteral("SKIP (whisper.cpp sample not found)"));
+        return;
+    }
+    auto dir = std::make_shared<QTemporaryDir>();
+    const QString wav = dir->filePath(QStringLiteral("background.wav"));
+    if (!dir->isValid() || !QFile::copy(fixture, wav)) {
+        done(QStringLiteral("FAIL (could not stage the sample)"));
+        return;
+    }
+    settings->setTranscriptionEngine(QStringLiteral("local"));
+    auto *timer = new QTimer(app);
+    timer->setInterval(100);
+    auto ticks = std::make_shared<int>(0);
+    auto startedClosed = std::make_shared<bool>(false);
+    QObject::connect(timer, &QTimer::timeout, app, [=, dir] {
+        ++*ticks;
+        const QString state = tx->state();
+        if (!*startedClosed) {
+            *startedClosed = true;
+            if (tx->viewerOpen()) {
+                timer->stop();
+                tx->closeViewer();
+                restore();
+                done(QStringLiteral("FAIL (the viewer opened for a background job)"));
+                return;
+            }
+        }
+        if (state == QLatin1String("done")) {
+            timer->stop();
+            const QString srt = TranscriptionController::exportPath(wav, QStringLiteral("srt"));
+            const QString json = TranscriptionController::transcriptPath(wav);
+            const bool files = QFileInfo(srt).size() > 0 && QFileInfo(json).size() > 0;
+            const bool closed = !tx->viewerOpen();
+            tx->closeViewer();
+            restore();
+            done(files && closed
+                     ? QStringLiteral("PASS (finished in the background, artifacts written)")
+                     : QStringLiteral("FAIL (files=%1, viewerOpen=%2)")
+                           .arg(files ? QStringLiteral("y") : QStringLiteral("n"),
+                                closed ? QStringLiteral("n") : QStringLiteral("y")));
+            return;
+        }
+        if (state == QLatin1String("failed") || state == QLatin1String("nomodel")
+            || state == QLatin1String("remoteconfig") || state == QLatin1String("noaudio")) {
+            timer->stop();
+            tx->closeViewer();
+            restore();
+            done(QStringLiteral("FAIL (state '%1': %2)").arg(state, tx->error()));
+            return;
+        }
+        if (*ticks > 300) {
+            timer->stop();
+            tx->cancel();
+            tx->closeViewer();
+            restore();
+            done(QStringLiteral("FAIL (timed out in state '%1')").arg(state));
+        }
+    });
+    tx->startBackground(wav);
+    timer->start();
+}
+
+void AppContext::devTestTranscribeLast()
+{
+    if (!devBuild())
+        return;
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video"))
+            continue;
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (path.isEmpty())
+            continue;
+        m_transcription->startBackground(path);
+        showToast(tr("Dev: transcribing %1 in the background").arg(QFileInfo(path).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no saved recording in History"));
+}
+
 void AppContext::devTestTranscriptionRemote()
 {
     if (!devBuild())
@@ -8817,6 +8915,14 @@ void AppContext::runSmokeTest()
         });
         m_transcription->start(copy);
         timer->start();
+    });
+
+    // 6b) B4: a saved recording is transcribed without opening the viewer.
+    m_smokeSteps.append([this] {
+        backgroundTranscriptionCheck(this, [this](const QString &result) {
+            smokeLog(QStringLiteral("background transcription: ") + result);
+            smokeNext();
+        });
     });
 
     // 6c) The remote gate: a missing key is named without a request, and a

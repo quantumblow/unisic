@@ -150,6 +150,10 @@ public:
     int transcriptRevision() const { return m_transcriptRevision; }
 
     Q_INVOKABLE void start(const QString &filePath);
+    // Same job without opening the viewer: used after a recording is saved.
+    // A missing model/key or a consent question still opens the viewer, because
+    // the user has to act on it.
+    Q_INVOKABLE void startBackground(const QString &filePath);
     // Opens an existing <stem>.transcript.json without re-running whisper.
     Q_INVOKABLE void openTranscript(const QString &filePath);
     Q_INVOKABLE bool hasTranscript(const QString &filePath) const;
@@ -191,6 +195,7 @@ private:
     void setState(const QString &state);
     void setError(const QString &error);
     void reset();
+    void startInternal(const QString &filePath);
     void probe(const QString &filePath);
     void onProbed(const QByteArray &json);
     void beginJob(const QVector<AudioTrack> &tracks);
@@ -217,6 +222,7 @@ private:
     QString m_statusText;
     bool m_statusError = false;
     bool m_viewerOpen = false;
+    bool m_background = false;
     bool m_pendingStart = false;
     qreal m_progress = 0;
     int m_transcriptRevision = 0;

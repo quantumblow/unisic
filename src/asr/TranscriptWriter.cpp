@@ -70,4 +70,99 @@ QString toPlainText(const QVector<Segment> &segments)
     return lines.join(QLatin1Char('\n')) + QLatin1Char('\n');
 }
 
+namespace {
+
+bool isCueTerminator(QChar c)
+{
+    return c == QLatin1Char('。') || c == QLatin1Char('！') || c == QLatin1Char('？')
+           || c == QLatin1Char('；') || c == QLatin1Char('!') || c == QLatin1Char('?')
+           || c == QLatin1Char(';') || c == QLatin1Char('\n');
+}
+
+bool isAsciiLetterOrDigit(QChar c)
+{
+    const ushort u = c.unicode();
+    return (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z') || (u >= '0' && u <= '9');
+}
+
+} // namespace
+
+QVector<Segment> splitIntoCues(const QString &text, qint64 startMs, qint64 endMs,
+                               const QString &track, int maxChars, qint64 minCueMs)
+{
+    QVector<Segment> cues;
+    QString normalized = text.simplified();
+    if (normalized.isEmpty())
+        return cues;
+    if (endMs <= startMs)
+        endMs = startMs + 1;
+    const int limit = qMax(20, maxChars);
+
+    // First pass: sentence units. A "." only ends a unit after a word of at
+    // least 20 characters, so "Mr. Smith" is not cut in half.
+    QStringList units;
+    QString current;
+    for (int i = 0; i < normalized.size(); ++i) {
+        const QChar c = normalized.at(i);
+        current += c;
+        bool cut = isCueTerminator(c);
+        if (c == QLatin1Char('.')) {
+            const bool nextBreak = i + 1 >= normalized.size()
+                                   || normalized.at(i + 1).isSpace();
+            cut = nextBreak && current.size() >= 8;
+        }
+        if (cut) {
+            units << current.trimmed();
+            current.clear();
+        }
+    }
+    if (!current.trimmed().isEmpty())
+        units << current.trimmed();
+
+    // Second pass: a unit over the limit is cut at the last space before the
+    // limit, or hard at the limit for a CJK run with no spaces.
+    QStringList pieces;
+    for (const QString &unit : units) {
+        QString rest = unit;
+        while (rest.size() > limit) {
+            int cut = rest.lastIndexOf(QLatin1Char(' '), limit);
+            if (cut <= limit / 3)
+                cut = limit;
+            pieces << rest.left(cut).trimmed();
+            rest = rest.mid(cut).trimmed();
+        }
+        if (!rest.isEmpty())
+            pieces << rest;
+    }
+    if (pieces.isEmpty())
+        return cues;
+
+    const qint64 totalMs = endMs - startMs;
+    int totalChars = 0;
+    for (const QString &piece : pieces)
+        totalChars += qMax(1, piece.size());
+    qint64 cursor = startMs;
+    for (int i = 0; i < pieces.size(); ++i) {
+        const QString &piece = pieces.at(i);
+        const bool last = i + 1 == pieces.size();
+        qint64 cueMs = last ? endMs - cursor
+                            : qint64(qint64(totalMs) * piece.size() / qMax(1, totalChars));
+        if (!last)
+            cueMs = qMax(minCueMs, cueMs);
+        cueMs = qMax<qint64>(1, qMin(cueMs, endMs - cursor));
+        Segment segment;
+        segment.startMs = cursor;
+        segment.endMs = last ? endMs : cursor + cueMs;
+        segment.text = piece;
+        segment.track = track;
+        cues.append(segment);
+        cursor = segment.endMs;
+        if (cursor >= endMs && !last)
+            break;
+    }
+    if (!cues.isEmpty())
+        cues.last().endMs = endMs;
+    return cues;
+}
+
 } // namespace Transcript

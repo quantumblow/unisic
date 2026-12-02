@@ -294,12 +294,12 @@ ParsedResponse parseResponse(const QByteArray &body, int httpStatus,
             out.text = segmentTexts.join(QLatin1Char(' '));
     }
     if (out.segments.isEmpty() && !out.text.isEmpty()) {
-        Transcript::Segment segment;
-        segment.startMs = chunkStartMs;
-        segment.endMs = chunkEndMs > chunkStartMs ? chunkEndMs : chunkStartMs;
-        segment.text = out.text;
-        segment.track = track;
-        out.segments.append(segment);
+        // A text-only answer covers the whole chunk; make it readable as
+        // subtitles instead of one cue spanning ten minutes.
+        out.segments = Transcript::splitIntoCues(out.text, chunkStartMs,
+                                                 chunkEndMs > chunkStartMs ? chunkEndMs
+                                                                           : chunkStartMs + 1,
+                                                 track);
     }
     return out;
 }

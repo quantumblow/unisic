@@ -192,6 +192,9 @@ class Settings : public QObject
     // The one non-local host the user allowed audio uploads to. Empty asks on
     // the first upload; changing the endpoint to another host asks again.
     Q_PROPERTY(QString transcriptionPrivacyHost READ transcriptionPrivacyHost WRITE setTranscriptionPrivacyHost NOTIFY transcriptionPrivacyHostChanged)
+    // Run the selected engine on a saved recording without opening the viewer;
+    // the result still lands beside the recording and the finish is notified.
+    Q_PROPERTY(bool transcribeAfterRecording READ transcribeAfterRecording WRITE setTranscribeAfterRecording NOTIFY transcribeAfterRecordingChanged)
     // The OCR result window's layout: the picture's share of the split (0 means
     // "auto", derived from the picture at 100%), and the text pane's font size
     // in pixels (0 follows the theme). Both are remembered because a reader who
@@ -785,6 +788,7 @@ public:
     U_SETTING(QString, transcriptionApiKey, setTranscriptionApiKey, "transcription/apiKey", QString())
     U_SETTING(QString, transcriptionLanguage, setTranscriptionLanguage, "transcription/language", QStringLiteral("auto"))
     U_SETTING(QString, transcriptionPrivacyHost, setTranscriptionPrivacyHost, "transcription/privacyHost", QString())
+    U_SETTING(bool, transcribeAfterRecording, setTranscribeAfterRecording, "transcription/afterRecording", false)
     U_SETTING(double, ocrResultSplit, setOcrResultSplit, "ocr/resultSplit", 0.0)
     U_SETTING(int, ocrResultTextSize, setOcrResultTextSize, "ocr/resultTextSize", 0)
     // Translation is off until the user fills an endpoint and a model. The text
@@ -1087,6 +1091,7 @@ signals:
     void transcriptionApiKeyChanged();
     void transcriptionLanguageChanged();
     void transcriptionPrivacyHostChanged();
+    void transcribeAfterRecordingChanged();
     void ocrResultSplitChanged();
     void ocrResultTextSizeChanged();
     void translationEndpointChanged();

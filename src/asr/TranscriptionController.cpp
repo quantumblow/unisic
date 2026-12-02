@@ -473,6 +473,18 @@ void TranscriptionController::reset()
 
 void TranscriptionController::start(const QString &filePath)
 {
+    m_background = false;
+    startInternal(filePath);
+}
+
+void TranscriptionController::startBackground(const QString &filePath)
+{
+    m_background = true;
+    startInternal(filePath);
+}
+
+void TranscriptionController::startInternal(const QString &filePath)
+{
     if (filePath.trimmed().isEmpty())
         return;
     if (m_state == QLatin1String("probing") || working()) {
@@ -486,7 +498,8 @@ void TranscriptionController::start(const QString &filePath)
     }
     reset();
     m_filePath = QFileInfo(filePath).absoluteFilePath();
-    setViewerOpen(true);
+    if (!m_background)
+        setViewerOpen(true);
     setState(QStringLiteral("probing"));
     setProgress(0, tr("Reading the recording's audio tracks..."));
     probe(m_filePath);
@@ -628,6 +641,8 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
             setState(QStringLiteral("remoteconfig"));
             setError(remoteConfigurationHint());
             setProgress(0, QString());
+            if (m_background)
+                setViewerOpen(true);
             return;
         }
         beginRemoteJob(tracks);
@@ -652,6 +667,8 @@ void TranscriptionController::beginJob(const QVector<AudioTrack> &tracks)
                      .arg(WhisperModels::tierName(m_models->tier()),
                           m_models->selectedSizeText()));
         setProgress(0, QString());
+        if (m_background)
+            setViewerOpen(true);
         return;
     }
     beginLocalJob(tracks);
@@ -670,6 +687,8 @@ void TranscriptionController::beginLocalJob(const QVector<AudioTrack> &tracks)
         setError(tr("The Whisper %1 model is not downloaded (%2). Download it here, or in Settings > Recording > Transcription.")
                      .arg(WhisperModels::tierName(tier), m_models->selectedSizeText()));
         setProgress(0, QString());
+        if (m_background)
+            setViewerOpen(true);
         return;
     }
 
@@ -856,6 +875,8 @@ void TranscriptionController::finishJob(const TranscriptionJobResult &result)
         setProgress(0, QString());
         setError(result.error);
         setState(QStringLiteral("failed"));
+        if (m_background)
+            setViewerOpen(true);
         emit finished(m_filePath, false, result.error);
         return;
     }
@@ -906,6 +927,7 @@ void TranscriptionController::beginRemoteJob(const QVector<AudioTrack> &tracks)
         m_error.clear();
         setProgress(0, tr("Waiting for permission to upload the audio..."));
         setState(QStringLiteral("consent"));
+        setViewerOpen(true);
         emit consentChanged();
         return;
     }
@@ -1023,6 +1045,8 @@ void TranscriptionController::finishRemote(const QVector<Transcript::Segment> &s
         setProgress(0, QString());
         setError(failure);
         setState(QStringLiteral("failed"));
+        if (m_background)
+            setViewerOpen(true);
         emit finished(m_filePath, false, failure);
         return;
     }
@@ -1103,6 +1127,7 @@ void TranscriptionController::openTranscript(const QString &filePath)
             emit toast(tr("A transcription is already running. Finish or cancel it first."), false);
         return;
     }
+    m_background = false;
     reset();
     m_filePath = QFileInfo(filePath).absoluteFilePath();
     setViewerOpen(true);

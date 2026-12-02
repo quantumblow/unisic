@@ -2585,6 +2585,15 @@ Item {
                         }
                     }
                     SettingRow {
+                        label: qsTr("Transcribe after recording")
+                        help: qsTr("Runs the selected engine on every saved video, in the background.")
+                        helpDetail: qsTr("The transcript lands next to the recording and a notification says when it is ready; the transcript window stays closed unless the engine needs a model download, an API key or an upload permission. GIF recordings have no audio and are skipped. Off by default because it adds CPU or upload work to every recording.")
+                        USwitch {
+                            checked: App.settings.transcribeAfterRecording
+                            onToggled: (c) => App.settings.transcribeAfterRecording = c
+                        }
+                    }
+                    SettingRow {
                         visible: App.settings.transcriptionEngine !== "remote"
                         label: qsTr("Whisper model")
                         help: qsTr("Model size and accuracy trade-off for local transcription.")
@@ -4963,6 +4972,7 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR action"); onClicked: App.devTestOcrAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription"); onClicked: App.devTestTranscription() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription (remote mock)"); onClicked: App.devTestTranscriptionRemote() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcribe last recording"); onClicked: App.devTestTranscribeLast() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

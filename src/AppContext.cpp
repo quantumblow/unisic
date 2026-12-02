@@ -395,8 +395,22 @@ AppContext::AppContext(QObject *parent)
             [this](const QString &file, bool ok, const QString &message) {
         if (message.isEmpty())
             return;
-        if (!ok || !m_transcription->viewerOpen() || file != m_transcription->filePath())
+        const bool windowOpen = m_transcription->viewerOpen()
+                                && file == m_transcription->filePath();
+        if (windowOpen && ok)
+            return;
+        // A background job (or a viewer the user closed) still has to say it
+        // finished. Prefer the tray so a hidden main window is not the only
+        // place the news lands; fall back to the in-window toast.
+        if (m_tray && !ok) {
+            m_tray->showMessage(tr("Transcription failed"), message,
+                                QSystemTrayIcon::Warning, 6000);
+        } else if (m_tray) {
+            m_tray->showMessage(tr("Transcript ready"), message,
+                                QSystemTrayIcon::Information, 6000);
+        } else {
             showToast(message, !ok);
+        }
     });
 }
 
@@ -3773,6 +3787,11 @@ void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, 
 
     scheduleMemoryTrim();
     warnForceBlur();
+
+    // B4: a saved video can be transcribed without opening the viewer. The
+    // controller still opens it for a missing model/key or a consent question.
+    if (kind == QLatin1String("video") && m_settings->transcribeAfterRecording())
+        m_transcription->startBackground(path);
 }
 
 void AppContext::noteForceBlur()

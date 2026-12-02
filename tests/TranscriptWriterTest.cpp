@@ -15,6 +15,9 @@ private slots:
     void writesPlainText();
     void prefixesTheTrack();
     void skipsEmptyText();
+    void splitsSentencesIntoCues();
+    void hardSplitsALongSentence();
+    void keepsAShortTextInOneCue();
 };
 
 void TranscriptWriterTest::formatsTimestamps()
@@ -65,6 +68,48 @@ void TranscriptWriterTest::skipsEmptyText()
         {1000, 2000, QStringLiteral("Kept"), QString()}};
     const QString srt = Transcript::toSrt(segments);
     QCOMPARE(srt, QStringLiteral("1\n00:00:01,000 --> 00:00:02,000\nKept\n\n"));
+}
+
+void TranscriptWriterTest::splitsSentencesIntoCues()
+{
+    const auto cues = Transcript::splitIntoCues(
+        QStringLiteral("First sentence. Second sentence! Third question?"), 0, 9000,
+        QStringLiteral("Microphone"));
+    QCOMPARE(cues.size(), 3);
+    QCOMPARE(cues[0].text, QStringLiteral("First sentence."));
+    QCOMPARE(cues[1].text, QStringLiteral("Second sentence!"));
+    QCOMPARE(cues[2].text, QStringLiteral("Third question?"));
+    QCOMPARE(cues[0].startMs, 0);
+    QCOMPARE(cues.last().endMs, 9000);
+    QCOMPARE(cues[0].track, QStringLiteral("Microphone"));
+    for (int i = 1; i < cues.size(); ++i)
+        QCOMPARE(cues[i].startMs, cues[i - 1].endMs);
+}
+
+void TranscriptWriterTest::hardSplitsALongSentence()
+{
+    const QString text(300, QLatin1Char('a'));
+    const auto cues = Transcript::splitIntoCues(text, 1000, 31000, {}, 80, 500);
+    QVERIFY(cues.size() >= 4);
+    QString joined;
+    for (const auto &cue : cues) {
+        QVERIFY(!cue.text.isEmpty());
+        QVERIFY(cue.text.size() <= 80);
+        QVERIFY(cue.endMs > cue.startMs);
+        joined += cue.text;
+    }
+    QCOMPARE(joined, text);
+    QCOMPARE(cues.first().startMs, 1000);
+    QCOMPARE(cues.last().endMs, 31000);
+}
+
+void TranscriptWriterTest::keepsAShortTextInOneCue()
+{
+    const auto cues = Transcript::splitIntoCues(QStringLiteral("A short line"), 500, 2500);
+    QCOMPARE(cues.size(), 1);
+    QCOMPARE(cues[0].text, QStringLiteral("A short line"));
+    QCOMPARE(cues[0].startMs, 500);
+    QCOMPARE(cues[0].endMs, 2500);
 }
 
 QTEST_APPLESS_MAIN(TranscriptWriterTest)
