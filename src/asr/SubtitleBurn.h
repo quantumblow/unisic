@@ -69,7 +69,12 @@ inline QString subtitleFilter(const QString &fileName, int fontSize = 18, int ma
 
 // ---------- BL3: source selection and the bilingual ASS writer ----------
 
-enum class SourceMode { CurrentTrack, AllTracks, Bilingual, TrackPair };
+// BL4 adds TranslationOnly: one line per cue, drawn with the Translation style
+// (the same accent and 82% size the second line has in a bilingual burn). It is
+// a distinct mode, not "Bilingual minus a line", because a single line must sit
+// at the bottom margin instead of in the upper slot that the display order
+// decides.
+enum class SourceMode { CurrentTrack, AllTracks, TranslationOnly, Bilingual, TrackPair };
 
 struct Selection {
     SourceMode mode = SourceMode::CurrentTrack;
@@ -84,6 +89,8 @@ inline QString sourceModeId(SourceMode mode)
     switch (mode) {
     case SourceMode::AllTracks:
         return QStringLiteral("all");
+    case SourceMode::TranslationOnly:
+        return QStringLiteral("translation");
     case SourceMode::Bilingual:
         return QStringLiteral("bilingual");
     case SourceMode::TrackPair:
@@ -99,6 +106,8 @@ inline SourceMode sourceModeFromId(const QString &id)
     const QString value = id.trimmed().toLower();
     if (value == QLatin1String("all"))
         return SourceMode::AllTracks;
+    if (value == QLatin1String("translation") || value == QLatin1String("translated"))
+        return SourceMode::TranslationOnly;
     if (value == QLatin1String("bilingual"))
         return SourceMode::Bilingual;
     if (value == QLatin1String("pair") || value == QLatin1String("tracks"))

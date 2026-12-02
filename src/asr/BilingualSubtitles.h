@@ -68,6 +68,20 @@ QString bilingualPath(const QString &recordingPath, const QString &target,
 // unknown format or a name without the sidecar suffix yields "".
 QString bilingualPathForSidecar(const QString &sidecarPath, const QString &format);
 
+// The translation-ONLY portable file beside the recording:
+// "<dir>/<stem>.<tag>.translated.srt" (format "srt" or "vtt"). Deliberately not
+// "<stem>.<tag>.srt": that name is also the SOURCE transcript of a recording
+// literally called "<stem>.<tag>.mp4", so writing it would overwrite another
+// recording's subtitles. The three artifacts stay apart by suffix:
+//   <stem>.srt                     source, written by the transcription
+//   <stem>.<tag>.translated.srt    this translation only
+//   <stem>.<tag>.bilingual.srt     source line + translation line
+QString translatedPath(const QString &recordingPath, const QString &target,
+                       const QString &format);
+// The same file derived from a sidecar's OWN name, exactly like
+// bilingualPathForSidecar(). Unknown format or a non-sidecar name yields "".
+QString translatedPathForSidecar(const QString &sidecarPath, const QString &format);
+
 // One cue, at most two lines. A failed segment keeps its source line and
 // writes no translation, even if the job left a stale translation behind.
 // The source line keeps the "[Track] " prefix the source files use; the
@@ -77,6 +91,16 @@ QString toBilingualSrt(const QVector<Segment> &segments, bool translationFirst =
 // The same content with <c.source> and <c.translation> classes. Cue text is
 // VTT-escaped, so a source line containing "<b>" is shown, not parsed.
 QString toBilingualVtt(const QVector<Segment> &segments, bool translationFirst = false);
+
+// The translation-only writers: ONE line per cue, the translation, or the
+// source when that cue did not translate - the same fallback the viewer's
+// Translation view draws, through displayLines(), so the file, the viewer and
+// the burn cannot disagree. The line never carries a "[Track] " prefix (the
+// translation never does); no cue is written empty.
+QString toTranslatedSrt(const QVector<Segment> &segments);
+// The same with <c.translation> on a translated line and <c.source> on the
+// fallback, which is exactly how the viewer colours the two cases.
+QString toTranslatedVtt(const QVector<Segment> &segments);
 
 QString toJson(const Document &document);
 // False for another format, another version, or malformed segments. Missing

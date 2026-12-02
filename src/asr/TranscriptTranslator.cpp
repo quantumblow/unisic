@@ -149,6 +149,8 @@ void TranscriptTranslator::resetJob()
     m_sidecarPath.clear();
     m_srtPath.clear();
     m_vttPath.clear();
+    m_translatedSrtPath.clear();
+    m_translatedVttPath.clear();
     m_segments.clear();
     m_items.clear();
     m_itemTranslations.clear();
@@ -476,7 +478,16 @@ void TranscriptTranslator::finishWithFiles(const QVector<Bilingual::Segment> &se
     const QString sidecar = Bilingual::sidecarPath(m_recordingPath, m_target);
     const QString srt = Bilingual::bilingualPath(m_recordingPath, m_target, QStringLiteral("srt"));
     const QString vtt = Bilingual::bilingualPath(m_recordingPath, m_target, QStringLiteral("vtt"));
-    if (sidecar.isEmpty() || srt.isEmpty() || vtt.isEmpty()) {
+    // BL4: the same translation as a one-line-per-cue file, so a player can
+    // show the target language alone. "<stem>.<tag>.translated.srt" and not
+    // "<stem>.<tag>.srt", which is another recording's source transcript when
+    // a file is literally called "<stem>.<tag>.mp4".
+    const QString translatedSrt =
+        Bilingual::translatedPath(m_recordingPath, m_target, QStringLiteral("srt"));
+    const QString translatedVtt =
+        Bilingual::translatedPath(m_recordingPath, m_target, QStringLiteral("vtt"));
+    if (sidecar.isEmpty() || srt.isEmpty() || vtt.isEmpty()
+        || translatedSrt.isEmpty() || translatedVtt.isEmpty()) {
         fail(tr("Could not build the translation file names"));
         return;
     }
@@ -484,11 +495,19 @@ void TranscriptTranslator::finishWithFiles(const QVector<Bilingual::Segment> &se
     const bool hadSidecar = QFileInfo::exists(sidecar);
     const bool hadSrt = QFileInfo::exists(srt);
     const bool hadVtt = QFileInfo::exists(vtt);
+    const bool hadTranslatedSrt = QFileInfo::exists(translatedSrt);
+    const bool hadTranslatedVtt = QFileInfo::exists(translatedVtt);
     QString writeError = writeTextFile(sidecar, Bilingual::toJson(document));
     if (writeError.isEmpty())
         writeError = writeTextFile(srt, Bilingual::toBilingualSrt(document.segments));
     if (writeError.isEmpty())
         writeError = writeTextFile(vtt, Bilingual::toBilingualVtt(document.segments));
+    if (writeError.isEmpty())
+        writeError =
+            writeTextFile(translatedSrt, Bilingual::toTranslatedSrt(document.segments));
+    if (writeError.isEmpty())
+        writeError =
+            writeTextFile(translatedVtt, Bilingual::toTranslatedVtt(document.segments));
     if (!writeError.isEmpty()) {
         // Only remove what this run created; a previous good file stays.
         if (!hadSidecar)
@@ -497,6 +516,10 @@ void TranscriptTranslator::finishWithFiles(const QVector<Bilingual::Segment> &se
             QFile::remove(srt);
         if (!hadVtt)
             QFile::remove(vtt);
+        if (!hadTranslatedSrt)
+            QFile::remove(translatedSrt);
+        if (!hadTranslatedVtt)
+            QFile::remove(translatedVtt);
         fail(tr("Could not save the translation: %1").arg(writeError));
         return;
     }
@@ -504,6 +527,8 @@ void TranscriptTranslator::finishWithFiles(const QVector<Bilingual::Segment> &se
     m_sidecarPath = sidecar;
     m_srtPath = srt;
     m_vttPath = vtt;
+    m_translatedSrtPath = translatedSrt;
+    m_translatedVttPath = translatedVtt;
     m_error.clear();
     m_progress = 1.0;
     if (!m_failedSegments.isEmpty()) {
@@ -571,6 +596,8 @@ void TranscriptTranslator::cancel()
     m_sidecarPath.clear();
     m_srtPath.clear();
     m_vttPath.clear();
+    m_translatedSrtPath.clear();
+    m_translatedVttPath.clear();
     m_segments.clear();
     m_items.clear();
     m_itemTranslations.clear();

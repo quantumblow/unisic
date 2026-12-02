@@ -162,11 +162,14 @@ public:
     QVariantList translationChoices() const;
     QString selectedTranslationPath() const { return m_selectedTranslationPath; }
     QString defaultTranslationPath() const;
-    // The bilingual SRT/VTT that already sits beside the preferred sidecar, for
-    // the viewer's "Open the bilingual ..." entries. Empty when there is no
-    // translation, the format is not srt/vtt, or the file is not on disk any
-    // more, so the menu can disable the entry instead of opening nothing.
-    Q_INVOKABLE QString translationSubtitlePath(const QString &format) const;
+    // The portable files that already sit beside the preferred sidecar, for the
+    // viewer's "Open the ..." entries. Both empty when there is no translation,
+    // the format is not srt/vtt, or the file is not on disk any more, so the
+    // menu disables the entry instead of opening nothing. "bilingual" is the
+    // source-line + translation-line file; "translated" is the one-line-per-cue
+    // translation-only file.
+    Q_INVOKABLE QString bilingualSubtitlePath(const QString &format) const;
+    Q_INVOKABLE QString translatedSubtitlePath(const QString &format) const;
     QString showMode() const { return m_showMode; }
     QString translationNotice() const { return m_translationNotice; }
     int translatedRows() const { return m_translatedRows; }
@@ -248,6 +251,10 @@ signals:
     void toast(const QString &text, bool important);
 
 private:
+    // The one resolver behind bilingualSubtitlePath()/translatedSubtitlePath():
+    // the preferred sidecar's own name decides the file, and only a file that
+    // exists is reported.
+    QString sidecarPortablePath(const QString &format, bool translated) const;
     void setState(const QString &state);
     void setError(const QString &error);
     void reset();

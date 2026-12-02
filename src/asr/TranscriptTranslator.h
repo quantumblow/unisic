@@ -50,6 +50,11 @@ class TranscriptTranslator : public QObject
     Q_PROPERTY(QString sidecarPath READ sidecarPath NOTIFY stateChanged)
     Q_PROPERTY(QString bilingualSrtPath READ bilingualSrtPath NOTIFY stateChanged)
     Q_PROPERTY(QString bilingualVttPath READ bilingualVttPath NOTIFY stateChanged)
+    // The translation-only pair written by the same job
+    // ("<stem>.<tag>.translated.srt"/".vtt"), so the dialog can open either file
+    // shape without another run.
+    Q_PROPERTY(QString translatedSrtPath READ translatedSrtPath NOTIFY stateChanged)
+    Q_PROPERTY(QString translatedVttPath READ translatedVttPath NOTIFY stateChanged)
     // Endpoint and model are set. The dialog disables Translate and explains
     // the setting when this is false.
     Q_PROPERTY(bool configured READ configured NOTIFY stateChanged)
@@ -82,6 +87,8 @@ public:
     QString sidecarPath() const { return m_sidecarPath; }
     QString bilingualSrtPath() const { return m_srtPath; }
     QString bilingualVttPath() const { return m_vttPath; }
+    QString translatedSrtPath() const { return m_translatedSrtPath; }
+    QString translatedVttPath() const { return m_translatedVttPath; }
     bool configured() const;
 
     // Starts a job. Returns false when it could not start at all (not
@@ -147,6 +154,8 @@ private:
     QString m_sidecarPath;
     QString m_srtPath;
     QString m_vttPath;
+    QString m_translatedSrtPath;
+    QString m_translatedVttPath;
     QString m_track;
 
     QVector<Transcript::Segment> m_segments;

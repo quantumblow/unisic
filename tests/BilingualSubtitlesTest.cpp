@@ -5,6 +5,7 @@
 #include <QtTest>
 
 #include "asr/BilingualSubtitles.h"
+#include "asr/TranscriptDocument.h"
 
 // BL1's pure half: the language tag, the two bilingual writers, the sidecar
 // format and the files a recording's translation owns. No network, no model.
@@ -16,6 +17,8 @@ private slots:
     void languageTags();
     void pathsBesideTheRecording();
     void sidecarBilingualPaths();
+    void translatedOnlyPaths();
+    void translatedOnlyWriters();
     void bilingualSrtHasTwoLines();
     void translationFirstWritesTranslationAbove();
     void failedSegmentKeepsOnlyTheSource();
@@ -152,6 +155,60 @@ void BilingualSubtitlesTest::sidecarBilingualPaths()
     QVERIFY(Bilingual::bilingualPathForSidecar(sidecar, QStringLiteral("ass")).isEmpty());
     QVERIFY(Bilingual::bilingualPathForSidecar(recording, QStringLiteral("srt")).isEmpty());
     QVERIFY(Bilingual::bilingualPathForSidecar(QString(), QStringLiteral("srt")).isEmpty());
+}
+
+void BilingualSubtitlesTest::translatedOnlyPaths()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = dir.filePath(QStringLiteral("talk.mp4"));
+    const QString sidecar = Bilingual::sidecarPath(recording, QStringLiteral("Polish"));
+    QCOMPARE(Bilingual::translatedPath(recording, QStringLiteral("Polish"), QStringLiteral("srt")),
+             dir.filePath(QStringLiteral("talk.pl.translated.srt")));
+    QCOMPARE(Bilingual::translatedPathForSidecar(sidecar, QStringLiteral("srt")),
+             dir.filePath(QStringLiteral("talk.pl.translated.srt")));
+    QCOMPARE(Bilingual::translatedPathForSidecar(
+                 dir.filePath(QStringLiteral("talk.zh.extra.transcript.json")),
+                 QStringLiteral("VTT")),
+             dir.filePath(QStringLiteral("talk.zh.extra.translated.vtt")));
+    QVERIFY(Bilingual::translatedPath(recording, QStringLiteral("Polish"),
+                                      QStringLiteral("ass"))
+                .isEmpty());
+    QVERIFY(Bilingual::translatedPathForSidecar(recording, QStringLiteral("srt")).isEmpty());
+    // The suffix exists for this: "<stem>.<tag>.srt" is also the SOURCE
+    // subtitle of a recording literally called "<stem>.<tag>.mp4", so a
+    // translation must not be named that.
+    QCOMPARE(Transcript::artifactPath(dir.filePath(QStringLiteral("talk.pl.mp4")),
+                                      QStringLiteral("srt")),
+             dir.filePath(QStringLiteral("talk.pl.srt")));
+    QVERIFY(Bilingual::translatedPath(recording, QStringLiteral("Polish"),
+                                      QStringLiteral("srt"))
+            != dir.filePath(QStringLiteral("talk.pl.srt")));
+}
+
+void BilingualSubtitlesTest::translatedOnlyWriters()
+{
+    const QVector<Bilingual::Segment> segments{
+        makeSegment(1000, 3200, QStringLiteral("The model learns."),
+                    QStringLiteral("模型会学习。"), true, QStringLiteral("Microphone")),
+        makeSegment(3400, 5000, QStringLiteral("Failed line"), QString(), false,
+                    QStringLiteral("Microphone")),
+    };
+    const QString srt = Bilingual::toTranslatedSrt(segments);
+    QVERIFY(srt.contains(QStringLiteral("模型会学习。")));
+    QVERIFY(!srt.contains(QStringLiteral("The model learns.")));
+    // A cue without a translation falls back to the source, exactly like the
+    // viewer's Translation view, instead of writing an empty cue.
+    QVERIFY(srt.contains(QStringLiteral("Failed line")));
+    // One line per cue, and the translation never takes a [Track] prefix.
+    QCOMPARE(srt.count(QStringLiteral(" --> ")), 2);
+    QVERIFY(!srt.contains(QStringLiteral("[Microphone]")));
+
+    const QString vtt = Bilingual::toTranslatedVtt(segments);
+    QVERIFY(vtt.startsWith(QStringLiteral("WEBVTT")));
+    QVERIFY(vtt.contains(QStringLiteral("<c.translation>模型会学习。</c>")));
+    QVERIFY(vtt.contains(QStringLiteral("<c.source>Failed line</c>")));
+    QVERIFY(!vtt.contains(QStringLiteral("The model learns.")));
 }
 
 void BilingualSubtitlesTest::bilingualSrtHasTwoLines()
@@ -291,16 +348,22 @@ void BilingualSubtitlesTest::companionFilesFollowTheRecording()
     const QString sidecar = dir.filePath(QStringLiteral("talk.zh.transcript.json"));
     const QString bilingualSrt = dir.filePath(QStringLiteral("talk.zh.bilingual.srt"));
     const QString bilingualVtt = dir.filePath(QStringLiteral("talk.zh.bilingual.vtt"));
+    const QString translatedSrt = dir.filePath(QStringLiteral("talk.zh.translated.srt"));
+    const QString translatedVtt = dir.filePath(QStringLiteral("talk.zh.translated.vtt"));
     const QString otherLanguage = dir.filePath(QStringLiteral("talk.de.bilingual.srt"));
     const QString dottedTag = dir.filePath(QStringLiteral("talk.zh.extra.transcript.json"));
     const QString otherStem = dir.filePath(QStringLiteral("other.zh.bilingual.srt"));
     for (const QString &path : {recording, sourceJson, sourceSrt, sidecar, bilingualSrt,
-                                bilingualVtt, otherLanguage, dottedTag, otherStem}) {
+                                bilingualVtt, translatedSrt, translatedVtt, otherLanguage,
+                                dottedTag, otherStem}) {
         QVERIFY2(touch(path), qPrintable(path));
     }
 
     const QStringList companions = Bilingual::companionPaths(recording);
-    QCOMPARE(companions, (QStringList{otherLanguage, bilingualSrt, bilingualVtt, sidecar}));
+    // BL4's translation-only pair is an attachment of the recording too, so
+    // History's delete cleanup has to trash it with the rest.
+    QCOMPARE(companions, (QStringList{otherLanguage, bilingualSrt, bilingualVtt, sidecar,
+                                      translatedSrt, translatedVtt}));
     QVERIFY(!companions.contains(sourceJson));
     QVERIFY(!companions.contains(sourceSrt));
     QVERIFY(!companions.contains(dottedTag));

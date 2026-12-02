@@ -297,22 +297,42 @@ Window {
                         // BL4: the portable files a translation already wrote.
                         // They stay listed and disable, so a translation
                         // appearing never pushes the entries below them.
+                        // Translated = one line per cue (the target language
+                        // alone); bilingual = the source line above it.
+                        {
+                            label: qsTr("Open the translated SRT"),
+                            hint: transcriptWindow.translationTargetName(),
+                            iconName: "document-open",
+                            separatorBefore: true,
+                            enabled: transcriptWindow.tx.translatedSubtitlePath("srt") !== "",
+                            trigger: function () {
+                                App.openFile(transcriptWindow.tx.translatedSubtitlePath("srt"));
+                            }
+                        },
+                        {
+                            label: qsTr("Open the translated WebVTT"),
+                            iconName: "document-open",
+                            enabled: transcriptWindow.tx.translatedSubtitlePath("vtt") !== "",
+                            trigger: function () {
+                                App.openFile(transcriptWindow.tx.translatedSubtitlePath("vtt"));
+                            }
+                        },
                         {
                             label: qsTr("Open the bilingual SRT"),
                             hint: transcriptWindow.translationTargetName(),
                             iconName: "document-open",
                             separatorBefore: true,
-                            enabled: transcriptWindow.tx.translationSubtitlePath("srt") !== "",
+                            enabled: transcriptWindow.tx.bilingualSubtitlePath("srt") !== "",
                             trigger: function () {
-                                App.openFile(transcriptWindow.tx.translationSubtitlePath("srt"));
+                                App.openFile(transcriptWindow.tx.bilingualSubtitlePath("srt"));
                             }
                         },
                         {
                             label: qsTr("Open the bilingual WebVTT"),
                             iconName: "document-open",
-                            enabled: transcriptWindow.tx.translationSubtitlePath("vtt") !== "",
+                            enabled: transcriptWindow.tx.bilingualSubtitlePath("vtt") !== "",
                             trigger: function () {
-                                App.openFile(transcriptWindow.tx.translationSubtitlePath("vtt"));
+                                App.openFile(transcriptWindow.tx.bilingualSubtitlePath("vtt"));
                             }
                         },
                         {
@@ -1074,6 +1094,14 @@ Window {
                                               burnTrackA, burnTrackB)
         }
         function summaryText() {
+            if (burnMode === "translation") {
+                if (bilingualTrack === "") {
+                    return qsTr("Translation only: %1. The original recording is not changed.")
+                        .arg(selectedTranslationTarget)
+                }
+                return qsTr("Translation only: %1 on %2. The original recording is not changed.")
+                    .arg(selectedTranslationTarget).arg(bilingualTrack)
+            }
             if (burnMode === "bilingual") {
                 if (bilingualTrack === "") {
                     return qsTr("Original + %1. The original recording is not changed.")
@@ -1178,6 +1206,19 @@ Window {
                     accessibleDescription: qsTr("Burn every track, labelling each line with its track.")
                     onClicked: {
                         burnDialog.burnMode = "all"
+                        burnDialog.requestPreview()
+                    }
+                }
+                UFilterChip {
+                    text: qsTr("Translation only")
+                    checked: burnDialog.burnMode === "translation"
+                    enabled: burnDialog.bilingualAvailable
+                    opacity: enabled ? 1.0 : 0.5
+                    accessibleDescription: burnDialog.bilingualAvailable
+                                           ? qsTr("Burn only the translation, in one line.")
+                                           : burnDialog.bilingualReason()
+                    onClicked: {
+                        burnDialog.burnMode = "translation"
                         burnDialog.requestPreview()
                     }
                 }
@@ -1388,6 +1429,8 @@ Window {
                     enabled: transcriptWindow.tx.canExport
                              && transcriptWindow.tx.segmentCount > 0
                              && (burnDialog.burnMode !== "bilingual"
+                                 || burnDialog.bilingualAvailable)
+                             && (burnDialog.burnMode !== "translation"
                                  || burnDialog.bilingualAvailable)
                              && (burnDialog.burnMode !== "pair"
                                  || (burnDialog.pairAvailable
@@ -1607,13 +1650,27 @@ Window {
                 font.pixelSize: Theme.fontS
                 wrapMode: Text.WordWrap
             }
-            UButton {
-                compact: true
-                variant: "tonal"
-                iconName: "document-open"
-                text: qsTr("Open the bilingual SRT")
-                visible: translateDialog.translator.bilingualSrtPath !== ""
-                onClicked: App.openFile(translateDialog.translator.bilingualSrtPath)
+            // Both portable shapes the job wrote: the target language alone,
+            // and the original with the translation under it.
+            Row {
+                width: parent.width
+                spacing: Theme.spacingS
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "document-open"
+                    text: qsTr("Open the translated SRT")
+                    visible: translateDialog.translator.translatedSrtPath !== ""
+                    onClicked: App.openFile(translateDialog.translator.translatedSrtPath)
+                }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "document-open"
+                    text: qsTr("Open the bilingual SRT")
+                    visible: translateDialog.translator.bilingualSrtPath !== ""
+                    onClicked: App.openFile(translateDialog.translator.bilingualSrtPath)
+                }
             }
             RowLayout {
                 width: parent.width

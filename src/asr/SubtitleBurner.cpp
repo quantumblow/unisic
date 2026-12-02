@@ -486,7 +486,9 @@ bool SubtitleBurner::prepareSubtitles(const QString &source,
     QVector<Bilingual::AssEvent> events;
     bool includeTrackLabels = false;
 
-    if (selection.mode == SubtitleBurn::SourceMode::Bilingual) {
+    const bool translationOnly =
+        selection.mode == SubtitleBurn::SourceMode::TranslationOnly;
+    if (selection.mode == SubtitleBurn::SourceMode::Bilingual || translationOnly) {
         if (selection.sidecarPath.trimmed().isEmpty()) {
             if (error)
                 *error = tr("Choose a translation language in the transcript first.");
@@ -509,7 +511,7 @@ bool SubtitleBurner::prepareSubtitles(const QString &source,
             return false;
         }
 
-        // A bilingual burn draws one source line and one translation line.
+        // A bilingual or translation-only burn draws one track.
         // With "All tracks" in the viewer, two source tracks at the same
         // timestamp would produce two source events plus one translation event,
         // and libass would stack them on top of each other. The translation is
@@ -595,14 +597,34 @@ bool SubtitleBurner::prepareSubtitles(const QString &source,
         }
     }
 
-    events = Bilingual::assEvents(rows, Bilingual::ViewMode::Both, translationFirst,
-                                  includeTrackLabels);
+    // Translation-only draws the translation line of each cue, with the same
+    // fallback displayLines() gives the viewer (a failed cue stays the source).
+    const Bilingual::ViewMode viewMode =
+        translationOnly ? Bilingual::ViewMode::Translation : Bilingual::ViewMode::Both;
+    events = Bilingual::assEvents(rows, viewMode, translationFirst, includeTrackLabels);
     if (events.isEmpty()) {
         if (error)
             *error = tr("There is no transcript for this recording yet.");
         return false;
     }
-    prepared->bytes = SubtitleBurn::toAss(events, translationFirst, size, margin).toUtf8();
+    if (translationOnly) {
+        // ONE style for the whole copy. A cue that did not translate falls back
+        // to the source text (displayLines' rule), but it must still be drawn
+        // as the single subtitle line: left marked as the source it would take
+        // the full-size white Source style in the UPPER margin, so a translated
+        // copy would show a bigger white line floating above the accent ones.
+        for (Bilingual::AssEvent &event : events) {
+            for (Bilingual::DisplayLine &line : event.lines)
+                line.isTranslation = true;
+        }
+    }
+    // A single line has no order to apply, and toAss() places the Translation
+    // style at the BOTTOM margin only when translationFirst is false. Passing
+    // the setting through would float a one-line translation in the upper slot.
+    prepared->bytes =
+        SubtitleBurn::toAss(events, translationOnly ? false : translationFirst, size,
+                            margin)
+            .toUtf8();
     prepared->stagedName = QStringLiteral("subs.ass");
     prepared->filter = SubtitleBurn::stagedFilter(true, prepared->stagedName, size, margin);
     prepared->firstCueMs =

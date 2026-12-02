@@ -7623,11 +7623,15 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
                              const QString sidecar = translator->sidecarPath();
                              const QString srt = translator->bilingualSrtPath();
                              const QString vtt = translator->bilingualVttPath();
+                             const QString translatedSrt = translator->translatedSrtPath();
+                             const QString translatedVtt = translator->translatedVttPath();
                              bool ok = QFileInfo::exists(sidecar)
                                        && QFileInfo::exists(srt)
                                        && QFileInfo::exists(vtt)
+                                       && QFileInfo::exists(translatedSrt)
+                                       && QFileInfo::exists(translatedVtt)
                                        && translator->warning().isEmpty();
-                             QString detail = QStringLiteral("missing one of the three files");
+                             QString detail = QStringLiteral("missing one of the files");
                              QString srtText;
                              QFile srtFile(srt);
                              if (ok && srtFile.open(QIODevice::ReadOnly))
@@ -7636,6 +7640,22 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
                                             QStringLiteral("Mock translation 1"))) {
                                  ok = false;
                                  detail = QStringLiteral("the SRT lacks a translated line");
+                             }
+                             // BL4: the translation-only file is one line per
+                             // cue, the target language alone. Its suffix is
+                             // ".translated.", not the other recording's name.
+                             QString translatedText;
+                             QFile translatedFile(translatedSrt);
+                             if (ok && translatedFile.open(QIODevice::ReadOnly))
+                                 translatedText = QString::fromUtf8(translatedFile.readAll());
+                             if (ok
+                                 && (!translatedSrt.contains(QStringLiteral(".translated.srt"))
+                                     || !translatedText.contains(
+                                         QStringLiteral("Mock translation 1"))
+                                     || translatedText.contains(
+                                         QStringLiteral("The model learns")))) {
+                                 ok = false;
+                                 detail = QStringLiteral("the translated-only SRT is wrong");
                              }
                              Bilingual::Document parsed;
                              QString parseError;
@@ -7651,7 +7671,7 @@ void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
                                                   .arg(parseError);
                              }
                              verdict = ok
-                                           ? QStringLiteral("PASS (%1 segments, sidecar + SRT + VTT)")
+                                           ? QStringLiteral("PASS (%1 segments, sidecar + bilingual/translated SRT/VTT)")
                                                  .arg(parsed.segments.size())
                                            : QStringLiteral("FAIL (%1)").arg(detail);
                          }
@@ -7732,12 +7752,19 @@ QString bilingualViewerCheck(AppContext *app)
                                                           QStringLiteral("srt"));
     const QString bilingualVtt = Bilingual::bilingualPath(recording, QStringLiteral("Polish"),
                                                           QStringLiteral("vtt"));
-    for (const auto &pair : {qMakePair(bilingualSrt, Bilingual::toBilingualSrt(sidecar.segments)),
-                             qMakePair(bilingualVtt, Bilingual::toBilingualVtt(sidecar.segments))}) {
+    const QString translatedSrt = Bilingual::translatedPath(recording, QStringLiteral("Polish"),
+                                                            QStringLiteral("srt"));
+    const QString translatedVtt = Bilingual::translatedPath(recording, QStringLiteral("Polish"),
+                                                            QStringLiteral("vtt"));
+    for (const auto &pair :
+         {qMakePair(bilingualSrt, Bilingual::toBilingualSrt(sidecar.segments)),
+          qMakePair(bilingualVtt, Bilingual::toBilingualVtt(sidecar.segments)),
+          qMakePair(translatedSrt, Bilingual::toTranslatedSrt(sidecar.segments)),
+          qMakePair(translatedVtt, Bilingual::toTranslatedVtt(sidecar.segments))}) {
         QFile file(pair.first);
         if (!file.open(QIODevice::WriteOnly)
             || file.write(pair.second.toUtf8()) < 0) {
-            return QStringLiteral("FAIL (could not write the bilingual file)");
+            return QStringLiteral("FAIL (could not write a translation file)");
         }
     }
 
@@ -7838,19 +7865,26 @@ QString bilingualViewerCheck(AppContext *app)
     // The export menu's "Open the bilingual ..." entries resolve the portable
     // files from the preferred sidecar's own name, and report nothing when the
     // file is gone instead of opening an empty path.
-    if (controller->translationSubtitlePath(QStringLiteral("srt")) != bilingualSrt)
+    if (controller->bilingualSubtitlePath(QStringLiteral("srt")) != bilingualSrt)
         return fail(QStringLiteral("the bilingual SRT was not resolved"));
-    if (controller->translationSubtitlePath(QStringLiteral("vtt")) != bilingualVtt)
+    if (controller->bilingualSubtitlePath(QStringLiteral("vtt")) != bilingualVtt)
         return fail(QStringLiteral("the bilingual VTT was not resolved"));
-    if (!controller->translationSubtitlePath(QStringLiteral("txt")).isEmpty())
+    if (controller->translatedSubtitlePath(QStringLiteral("srt")) != translatedSrt)
+        return fail(QStringLiteral("the translated-only SRT was not resolved"));
+    if (controller->translatedSubtitlePath(QStringLiteral("vtt")) != translatedVtt)
+        return fail(QStringLiteral("the translated-only VTT was not resolved"));
+    if (!controller->bilingualSubtitlePath(QStringLiteral("txt")).isEmpty()
+        || !controller->translatedSubtitlePath(QStringLiteral("txt")).isEmpty())
         return fail(QStringLiteral("an unknown format resolved to a file"));
     QFile::remove(bilingualVtt);
-    if (!controller->translationSubtitlePath(QStringLiteral("vtt")).isEmpty())
-        return fail(QStringLiteral("a deleted bilingual file was still opened"));
+    QFile::remove(translatedVtt);
+    if (!controller->bilingualSubtitlePath(QStringLiteral("vtt")).isEmpty()
+        || !controller->translatedSubtitlePath(QStringLiteral("vtt")).isEmpty())
+        return fail(QStringLiteral("a deleted translation file was still opened"));
 
     restore();
     return QStringLiteral("PASS (discovery, both/translation order, failed fallback, counts, "
-                          "preferred sidecar, bilingual files)");
+                          "preferred sidecar, translated and bilingual files)");
 }
 
 // BL3 fixtures: a real clip plus the internal transcript and, for the
@@ -8046,7 +8080,7 @@ void AppContext::devOpenBilingualSrt()
     // history happens to list first.
     if (m_transcription && !m_transcription->filePath().isEmpty()) {
         for (const QString &format : {QStringLiteral("srt"), QStringLiteral("vtt")}) {
-            const QString open = m_transcription->translationSubtitlePath(format);
+            const QString open = m_transcription->bilingualSubtitlePath(format);
             if (open.isEmpty())
                 continue;
             QDesktopServices::openUrl(QUrl::fromLocalFile(open));
@@ -8153,6 +8187,74 @@ void AppContext::devTestBurnBilingual()
         return;
     }
     showToast(tr("Dev: no recording with bilingual subtitles in History"), true);
+}
+
+void AppContext::devTestBurnTranslationOnly()
+{
+    if (!devBuild())
+        return;
+    if (!m_subtitleBurner->supported()) {
+        showToast(tr("Dev: subtitle burn: %1").arg(m_subtitleBurner->unavailableReason()), true);
+        return;
+    }
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty() || !m_transcription->hasTranscript(path))
+            continue;
+        const QVector<Bilingual::TranslationInfo> translations =
+            Bilingual::translationsFor(path);
+        if (translations.isEmpty())
+            continue;
+        m_transcription->openTranscript(path);
+        m_subtitleBurner->burn(path, QString(), QStringLiteral("translation"),
+                               translations.first().path);
+        showToast(tr("Dev: burning the translation only into %1")
+                      .arg(QFileInfo(path).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with bilingual subtitles in History"), true);
+}
+
+void AppContext::devOpenTranslatedSrt()
+{
+    if (!devBuild())
+        return;
+    // Same two routes as devOpenBilingualSrt(): the viewer's resolver first,
+    // then a scan of History for a translated-only file.
+    if (m_transcription && !m_transcription->filePath().isEmpty()) {
+        for (const QString &format : {QStringLiteral("srt"), QStringLiteral("vtt")}) {
+            const QString open = m_transcription->translatedSubtitlePath(format);
+            if (open.isEmpty())
+                continue;
+            QDesktopServices::openUrl(QUrl::fromLocalFile(open));
+            showToast(tr("Dev: opening %1").arg(QFileInfo(open).fileName()));
+            return;
+        }
+    }
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty())
+            continue;
+        const QVector<Bilingual::TranslationInfo> translations =
+            Bilingual::translationsFor(path);
+        for (const Bilingual::TranslationInfo &info : translations) {
+            for (const QString &format : {QStringLiteral("srt"), QStringLiteral("vtt")}) {
+                const QString open = Bilingual::translatedPath(path, info.target, format);
+                if (open.isEmpty() || !QFileInfo::exists(open))
+                    continue;
+                QDesktopServices::openUrl(QUrl::fromLocalFile(open));
+                showToast(tr("Dev: opening %1").arg(QFileInfo(open).fileName()));
+                return;
+            }
+        }
+    }
+    showToast(tr("Dev: no recording with a translated subtitle file in History"));
 }
 
 void AppContext::devTestBurnTrackPair()
@@ -10116,7 +10218,46 @@ void AppContext::runSmokeTest()
         burner->burn(clip, QString(), QStringLiteral("bilingual"), sidecar);
     });
 
-    // 6c6e) BL3 track pairing: two real audio tracks, two cue lists that
+    // 6c6e) BL4 translation-only burn: the same sidecar, one line per cue. The
+    // frame must carry the translation style and NO source line, which is what
+    // separates this mode from the bilingual burn.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("translation burn: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        QString clip;
+        QString sidecar;
+        if (!dir->isValid() || !makeBilingualBurnFixture(dir->path(), &clip, &sidecar)) {
+            smokeLog(QStringLiteral("translation burn: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        auto *burner = new SubtitleBurner(m_settings, this);
+        connect(burner, &SubtitleBurner::finished, this,
+                [this, burner, dir](const QString &output, bool ok, const QString &message) {
+            int white = 0;
+            int accent = 0;
+            if (ok && QFileInfo(output).size() > 0) {
+                const QImage frame = burnFrameAt(
+                    output, 1.0, dir->filePath(QStringLiteral("translation-frame.png")));
+                white = countWhiteSubtitlePixels(frame);
+                accent = countAccentSubtitlePixels(frame);
+            }
+            const bool pass = ok && accent >= 10 && white < 20;
+            smokeLog(QStringLiteral("translation burn: %1 (%2, %3 white, %4 accent pixels)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                              ok ? QFileInfo(output).fileName() : message)
+                         .arg(white).arg(accent));
+            burner->deleteLater();
+            smokeNext();
+        });
+        burner->burn(clip, QString(), QStringLiteral("translation"), sidecar);
+    });
+
+    // 6c6f) BL3 track pairing: two real audio tracks, two cue lists that
     // overlap by time. The burned frame must carry both styles.
     m_smokeSteps.append([this] {
         if (!m_subtitleBurner->supported()) {

@@ -384,7 +384,12 @@ QStringList translatedFiles(const QString &recordingPath, bool bilingualOnly)
         const bool sidecar = rest.endsWith(QLatin1String(".transcript.json"));
         const bool bilingual = rest.endsWith(QLatin1String(".bilingual.srt"))
                                || rest.endsWith(QLatin1String(".bilingual.vtt"));
-        if ((!bilingualOnly && sidecar) || bilingual)
+        // BL4: the translation-only pair belongs to the recording just like the
+        // bilingual one, so History's delete cleanup has to see it. bilingualOnly
+        // stays bilingual-only: bilingualPaths() names the "both languages" file.
+        const bool translated = rest.endsWith(QLatin1String(".translated.srt"))
+                                || rest.endsWith(QLatin1String(".translated.vtt"));
+        if ((!bilingualOnly && (sidecar || translated)) || bilingual)
             out.append(file.absoluteFilePath());
     }
     std::sort(out.begin(), out.end());
@@ -437,6 +442,31 @@ QString bilingualPathForSidecar(const QString &sidecarPath, const QString &forma
     if (!path.endsWith(marker))
         return {};
     return path.left(path.size() - marker.size()) + QStringLiteral(".bilingual.") + suffix;
+}
+
+QString translatedPath(const QString &recordingPath, const QString &target,
+                       const QString &format)
+{
+    if (recordingPath.trimmed().isEmpty())
+        return {};
+    const QString suffix = format.trimmed().toLower();
+    if (suffix != QLatin1String("srt") && suffix != QLatin1String("vtt"))
+        return {};
+    return Transcript::artifactPath(recordingPath,
+                                    languageTag(target) + QStringLiteral(".translated.")
+                                        + suffix);
+}
+
+QString translatedPathForSidecar(const QString &sidecarPath, const QString &format)
+{
+    const QString suffix = format.trimmed().toLower();
+    if (suffix != QLatin1String("srt") && suffix != QLatin1String("vtt"))
+        return {};
+    const QString path = sidecarPath.trimmed();
+    const QString marker = QStringLiteral(".transcript.json");
+    if (!path.endsWith(marker))
+        return {};
+    return path.left(path.size() - marker.size()) + QStringLiteral(".translated.") + suffix;
 }
 
 QString toBilingualSrt(const QVector<Segment> &segments, bool translationFirst)
@@ -504,6 +534,75 @@ QString toBilingualVtt(const QVector<Segment> &segments, bool translationFirst)
         out += Transcript::timestamp(segment.startMs, QLatin1Char('.'))
                + QStringLiteral(" --> ")
                + Transcript::timestamp(segment.endMs, QLatin1Char('.')) + QLatin1Char('\n');
+        out += lines.join(QLatin1Char('\n')) + QStringLiteral("\n\n");
+    }
+    return out;
+}
+
+namespace {
+// One row per sidecar segment, shaped exactly like the viewer's rows, so the
+// translation-only writers reuse displayLines() for the fallback rule.
+QVector<DisplayRow> rowsFromSegments(const QVector<Segment> &segments)
+{
+    QVector<DisplayRow> rows;
+    rows.reserve(segments.size());
+    for (const Segment &segment : segments) {
+        DisplayRow row;
+        row.startMs = segment.startMs;
+        row.endMs = segment.endMs;
+        row.track = segment.track;
+        row.source = segment.source;
+        row.translation = segment.translation;
+        row.translated = segment.translated;
+        rows.append(row);
+    }
+    return rows;
+}
+} // namespace
+
+QString toTranslatedSrt(const QVector<Segment> &segments)
+{
+    QString out;
+    int index = 1;
+    for (const DisplayRow &row : rowsFromSegments(segments)) {
+        const QVector<DisplayLine> lines =
+            displayLines(row, ViewMode::Translation, false);
+        QString text;
+        for (const DisplayLine &line : lines) {
+            text = oneLine(line.text);
+            if (!text.isEmpty())
+                break;
+        }
+        if (text.isEmpty())
+            continue;
+        out += QString::number(index++) + QLatin1Char('\n');
+        out += Transcript::timestamp(row.startMs, QLatin1Char(','))
+               + QStringLiteral(" --> ")
+               + Transcript::timestamp(row.endMs, QLatin1Char(',')) + QLatin1Char('\n');
+        out += text + QStringLiteral("\n\n");
+    }
+    return out;
+}
+
+QString toTranslatedVtt(const QVector<Segment> &segments)
+{
+    QString out = QStringLiteral("WEBVTT\n\n");
+    for (const DisplayRow &row : rowsFromSegments(segments)) {
+        QStringList lines;
+        for (const DisplayLine &line : displayLines(row, ViewMode::Translation, false)) {
+            const QString text = oneLine(line.text);
+            if (text.isEmpty())
+                continue;
+            lines.append(QStringLiteral("<c.%1>%2</c>")
+                             .arg(line.isTranslation ? QStringLiteral("translation")
+                                                     : QStringLiteral("source"),
+                                  escapeVtt(text)));
+        }
+        if (lines.isEmpty())
+            continue;
+        out += Transcript::timestamp(row.startMs, QLatin1Char('.'))
+               + QStringLiteral(" --> ")
+               + Transcript::timestamp(row.endMs, QLatin1Char('.')) + QLatin1Char('\n');
         out += lines.join(QLatin1Char('\n')) + QStringLiteral("\n\n");
     }
     return out;
@@ -622,8 +721,8 @@ QVector<TranslationInfo> translationsFor(const QString &recordingPath, int *unre
     const QString prefix = recording.completeBaseName() + QLatin1Char('.');
     QVector<TranslationInfo> out;
     for (const QString &path : translatedFiles(recordingPath, false)) {
-        // translatedFiles() also returns the bilingual SRT/VTT this milestone
-        // does not load; only the self-contained sidecar carries the texts.
+        // translatedFiles() also returns the bilingual and translation-only
+        // SRT/VTT; only the self-contained sidecar carries the texts.
         if (!path.endsWith(QLatin1String(".transcript.json")))
             continue;
         QFile file(path);

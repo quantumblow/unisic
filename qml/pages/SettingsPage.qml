@@ -5054,9 +5054,11 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open SRT file (last transcript)"); onClicked: App.devOpenSrtFile() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate last transcript (mock)"); onClicked: App.devTestBilingualSubtitles() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual SRT (last transcript)"); onClicked: App.devOpenBilingualSrt() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open translated SRT (last transcript)"); onClicked: App.devOpenTranslatedSrt() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual viewer (last transcript)"); onClicked: App.devTestBilingualViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Burn bilingual subtitles (last transcript)"); onClicked: App.devTestBurnBilingual() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Burn two-track pairing (last transcript)"); onClicked: App.devTestBurnTrackPair() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn the translation only (last transcript)"); onClicked: App.devTestBurnTranslationOnly() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

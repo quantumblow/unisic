@@ -234,16 +234,21 @@ void SubtitleBurnTest::assSourceModesRoundTrip()
              QStringLiteral("track"));
     QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::AllTracks),
              QStringLiteral("all"));
+    QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::TranslationOnly),
+             QStringLiteral("translation"));
     QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::Bilingual),
              QStringLiteral("bilingual"));
     QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::TrackPair),
              QStringLiteral("pair"));
     for (const auto mode : {SubtitleBurn::SourceMode::CurrentTrack,
                             SubtitleBurn::SourceMode::AllTracks,
+                            SubtitleBurn::SourceMode::TranslationOnly,
                             SubtitleBurn::SourceMode::Bilingual,
                             SubtitleBurn::SourceMode::TrackPair}) {
         QCOMPARE(SubtitleBurn::sourceModeFromId(SubtitleBurn::sourceModeId(mode)), mode);
     }
+    QCOMPARE(SubtitleBurn::sourceModeFromId(QStringLiteral("translated")),
+             SubtitleBurn::SourceMode::TranslationOnly);
     QCOMPARE(SubtitleBurn::sourceModeFromId(QStringLiteral("tracks")),
              SubtitleBurn::SourceMode::TrackPair);
     QCOMPARE(SubtitleBurn::sourceModeFromId(QStringLiteral("nonsense")),

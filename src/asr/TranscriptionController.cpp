@@ -482,12 +482,24 @@ QString TranscriptionController::defaultTranslationPath() const
     return m_translations.first().path;
 }
 
-QString TranscriptionController::translationSubtitlePath(const QString &format) const
+QString TranscriptionController::bilingualSubtitlePath(const QString &format) const
+{
+    return sidecarPortablePath(format, false);
+}
+
+QString TranscriptionController::translatedSubtitlePath(const QString &format) const
+{
+    return sidecarPortablePath(format, true);
+}
+
+QString TranscriptionController::sidecarPortablePath(const QString &format,
+                                                     bool translated) const
 {
     const QString sidecar = defaultTranslationPath();
     if (sidecar.isEmpty())
         return {};
-    const QString path = Bilingual::bilingualPathForSidecar(sidecar, format);
+    const QString path = translated ? Bilingual::translatedPathForSidecar(sidecar, format)
+                                    : Bilingual::bilingualPathForSidecar(sidecar, format);
     if (path.isEmpty() || !QFileInfo::exists(path))
         return {};
     return path;
