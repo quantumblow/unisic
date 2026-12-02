@@ -33,4 +33,9 @@ QString restoreAcronyms(const QString &translated, const QStringList &tokens);
 // into on fragments, and the caller should retry or fall back.
 bool looksDegenerate(const QString &source, const QString &translated);
 
+// True when the answer is the source again, ignoring whitespace. A service
+// that echoes the input has not translated it; the OCR overlay and the
+// bilingual subtitle writer share this one guard so they cannot disagree.
+bool looksUnchanged(const QString &source, const QString &translation);
+
 } // namespace TextGuards

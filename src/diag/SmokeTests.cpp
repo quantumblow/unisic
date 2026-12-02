@@ -33,6 +33,7 @@
 #include <csignal>
 #include <QWheelEvent>
 #include <QTemporaryFile>
+#include <QHostAddress>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include "update/UpdateChecker.h"
@@ -85,6 +86,7 @@
 #include "asr/RemoteTranscriber.h"
 #include "asr/TranscriptionController.h"
 #include "asr/SubtitleBurn.h"
+#include "asr/BilingualSubtitles.h"
 #include "asr/WhisperModels.h"
 // Clipboard offers (the KDE force-image-copy hint), clipboard reads and drop
 // payloads all speak QMimeData; KSystemClipboard consumes the same objects.
@@ -7439,6 +7441,233 @@ void AppContext::devTestTranscriptionEdges()
     showToast(tr("Dev: transcribing a recording with no audio track"));
 }
 
+namespace {
+
+// A local OpenAI-compatible endpoint for the BL1 F8 check and the developer
+// button. It answers one numbered SSE line per requested line, so the real
+// TranscriptTranslator path runs with no key and no network.
+class BilingualMockServer : public QTcpServer
+{
+public:
+    explicit BilingualMockServer(QObject *parent = nullptr) : QTcpServer(parent)
+    {
+        connect(this, &QTcpServer::newConnection, this, [this] {
+            while (QTcpSocket *socket = nextPendingConnection()) {
+                auto request = std::make_shared<QByteArray>();
+                auto handled = std::make_shared<bool>(false);
+                connect(socket, &QTcpSocket::readyRead, socket,
+                        [socket, request, handled] {
+                            *request += socket->readAll();
+                            const qsizetype headEnd = request->indexOf("\r\n\r\n");
+                            if (headEnd < 0)
+                                return;
+                            static const QRegularExpression lengthRe(
+                                QStringLiteral("(?im)^content-length:\\s*(\\d+)"));
+                            const qsizetype bodyLength =
+                                lengthRe
+                                    .match(QString::fromLatin1(request->left(headEnd)))
+                                    .captured(1)
+                                    .toLongLong();
+                            if (request->size() < headEnd + 4 + bodyLength)
+                                return;
+                            if (*handled)
+                                return;
+                            *handled = true;
+                            respond(socket, request->mid(headEnd + 4, bodyLength));
+                        });
+                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+            }
+        });
+    }
+
+    bool start() { return listen(QHostAddress::LocalHost); }
+    QString base() const
+    {
+        return QStringLiteral("http://127.0.0.1:%1/v1").arg(serverPort());
+    }
+
+private:
+    static void respond(QTcpSocket *socket, const QByteArray &body)
+    {
+        const QJsonObject payload = QJsonDocument::fromJson(body).object();
+        const QJsonArray messages = payload.value(QStringLiteral("messages")).toArray();
+        const QString prompt =
+            messages.isEmpty()
+                ? QString()
+                : messages.last().toObject().value(QStringLiteral("content")).toString();
+        const int items = qMax(1, prompt.count(QRegularExpression(
+                                            QStringLiteral("(?m)^\\d+\\. "))));
+        socket->write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+                      "Cache-Control: no-cache\r\nConnection: close\r\n\r\n");
+        for (int i = 1; i <= items; ++i) {
+            const QJsonObject delta{
+                {QStringLiteral("content"),
+                 QStringLiteral("%1. Mock translation %2\n").arg(i).arg(i)}};
+            const QJsonObject choice{{QStringLiteral("delta"), delta}};
+            const QJsonObject frame{{QStringLiteral("choices"), QJsonArray{choice}}};
+            socket->write("data: " + QJsonDocument(frame).toJson(QJsonDocument::Compact)
+                          + "\n\n");
+        }
+        socket->write("data: [DONE]\n\n");
+        socket->disconnectFromHost();
+    }
+};
+
+// The BL1 end-to-end check: a synthetic transcript, the real translator and
+// the real writers against the mock endpoint. All four translation settings
+// are restored on every path. Reports one PASS/FAIL line.
+void bilingualSubtitlesCheck(AppContext *app, const QString &existingRecording,
+                             std::function<void(const QString &)> done)
+{
+    Settings *settings = app->settings();
+    TranscriptTranslator *translator = app->transcriptTranslator();
+    if (!settings || !translator) {
+        done(QStringLiteral("FAIL (no translator)"));
+        return;
+    }
+    auto server = std::make_shared<BilingualMockServer>();
+    if (!server->start()) {
+        done(QStringLiteral("FAIL (the mock endpoint did not start)"));
+        return;
+    }
+
+    const QString oldEndpoint = settings->translationEndpoint();
+    const QString oldModel = settings->translationModel();
+    const QString oldKey = settings->translationApiKey();
+    const QString oldHost = settings->translationPrivacyHost();
+    auto restored = std::make_shared<bool>(false);
+    const auto restore = [settings, oldEndpoint, oldModel, oldKey, oldHost, restored] {
+        if (*restored)
+            return;
+        *restored = true;
+        settings->setTranslationEndpoint(oldEndpoint);
+        settings->setTranslationModel(oldModel);
+        settings->setTranslationApiKey(oldKey);
+        settings->setTranslationPrivacyHost(oldHost);
+    };
+    settings->setTranslationEndpoint(server->base());
+    settings->setTranslationModel(QStringLiteral("mock"));
+    settings->setTranslationApiKey(QString());
+    settings->setTranslationPrivacyHost(QString());
+
+    auto dir = std::make_shared<QTemporaryDir>();
+    QString recording = existingRecording;
+    if (recording.isEmpty()) {
+        if (!dir->isValid()) {
+            restore();
+            done(QStringLiteral("FAIL (could not create a temporary folder)"));
+            return;
+        }
+        recording = dir->filePath(QStringLiteral("bilingual.mp4"));
+        QFile clip(recording);
+        if (!clip.open(QIODevice::WriteOnly)) {
+            restore();
+            done(QStringLiteral("FAIL (could not stage the recording)"));
+            return;
+        }
+        clip.close();
+
+        Transcript::Document document;
+        document.recordingPath = recording;
+        document.engine = QStringLiteral("test");
+        document.model = QStringLiteral("base");
+        document.language = QStringLiteral("en");
+        document.created = QDateTime::currentDateTimeUtc();
+        document.segments = {
+            {1000, 3000, QStringLiteral("The model learns a representation."), QString()},
+            {4000, 6000, QStringLiteral("We call this training."), QString()},
+            {6500, 7900, QStringLiteral("That is all for today."), QString()}};
+        QFile json(Transcript::artifactPath(recording, QStringLiteral("transcript.json")));
+        if (!json.open(QIODevice::WriteOnly)
+            || json.write(Transcript::toJson(document).toUtf8()) < 0) {
+            restore();
+            done(QStringLiteral("FAIL (could not write the transcript)"));
+            return;
+        }
+        json.close();
+    }
+
+    auto *timer = new QTimer(app);
+    auto elapsed = std::make_shared<QElapsedTimer>();
+    elapsed->start();
+    timer->setInterval(100);
+    QObject::connect(timer, &QTimer::timeout, app,
+                     [=] {
+                         // Keep the temporary folder and the listening mock
+                         // alive for the whole poll, even though only their
+                         // lifetime matters here.
+                         Q_UNUSED(dir);
+                         Q_UNUSED(server);
+                         const QString state = translator->state();
+                         if (state == QLatin1String("working")
+                             || state == QLatin1String("idle")) {
+                             if (elapsed->elapsed() < 12000)
+                                 return;
+                             timer->stop();
+                             timer->deleteLater();
+                             translator->cancel();
+                             translator->clearResult();
+                             restore();
+                             done(QStringLiteral("FAIL (timed out waiting for the translation)"));
+                             return;
+                         }
+                         timer->stop();
+                         timer->deleteLater();
+                         QString verdict;
+                         if (state != QLatin1String("done")) {
+                             verdict = QStringLiteral("FAIL (state %1: %2)")
+                                           .arg(state, translator->error());
+                         } else {
+                             const QString sidecar = translator->sidecarPath();
+                             const QString srt = translator->bilingualSrtPath();
+                             const QString vtt = translator->bilingualVttPath();
+                             bool ok = QFileInfo::exists(sidecar)
+                                       && QFileInfo::exists(srt)
+                                       && QFileInfo::exists(vtt)
+                                       && translator->warning().isEmpty();
+                             QString detail = QStringLiteral("missing one of the three files");
+                             QString srtText;
+                             QFile srtFile(srt);
+                             if (ok && srtFile.open(QIODevice::ReadOnly))
+                                 srtText = QString::fromUtf8(srtFile.readAll());
+                             if (ok && !srtText.contains(
+                                            QStringLiteral("Mock translation 1"))) {
+                                 ok = false;
+                                 detail = QStringLiteral("the SRT lacks a translated line");
+                             }
+                             Bilingual::Document parsed;
+                             QString parseError;
+                             QFile sidecarFile(sidecar);
+                             if (ok && sidecarFile.open(QIODevice::ReadOnly)) {
+                                 ok = Bilingual::fromJson(sidecarFile.readAll(), &parsed,
+                                                          &parseError)
+                                      && !parsed.segments.isEmpty();
+                                 for (const Bilingual::Segment &segment : parsed.segments)
+                                     ok = ok && segment.translated;
+                                 if (!ok)
+                                     detail = QStringLiteral("the sidecar did not round-trip: %1")
+                                                  .arg(parseError);
+                             }
+                             verdict = ok
+                                           ? QStringLiteral("PASS (%1 segments, sidecar + SRT + VTT)")
+                                                 .arg(parsed.segments.size())
+                                           : QStringLiteral("FAIL (%1)").arg(detail);
+                         }
+                         translator->clearResult();
+                         restore();
+                         done(verdict);
+                     });
+    if (!translator->translate(recording, QStringLiteral("Polish"))) {
+        timer->deleteLater();
+        restore();
+        done(QStringLiteral("FAIL (could not start: %1)").arg(translator->error()));
+        return;
+    }
+    timer->start();
+}
+
+} // namespace
+
 void AppContext::devOpenSrtFile()
 {
     if (!devBuild())
@@ -7458,6 +7687,54 @@ void AppContext::devOpenSrtFile()
         return;
     }
     showToast(tr("Dev: no recording with an SRT in History"));
+}
+
+void AppContext::devTestBilingualSubtitles()
+{
+    if (!devBuild())
+        return;
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty() || !m_transcription->hasTranscript(path))
+            continue;
+        bilingualSubtitlesCheck(this, path, [this](const QString &result) {
+            showToast(tr("Dev: bilingual subtitles: %1").arg(result),
+                      result.startsWith(QLatin1String("FAIL")));
+        });
+        return;
+    }
+    showToast(tr("Dev: no recording with a transcript in History"), true);
+}
+
+void AppContext::devOpenBilingualSrt()
+{
+    if (!devBuild())
+        return;
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty())
+            continue;
+        const QStringList files = Bilingual::bilingualPaths(path);
+        if (files.isEmpty())
+            continue;
+        QString open = files.first();
+        for (const QString &file : files) {
+            if (file.endsWith(QLatin1String(".srt"))) {
+                open = file;
+                break;
+            }
+        }
+        QDesktopServices::openUrl(QUrl::fromLocalFile(open));
+        showToast(tr("Dev: opening %1").arg(QFileInfo(open).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with bilingual subtitles in History"));
 }
 
 void AppContext::devTestBurnSubtitles()
@@ -9315,6 +9592,15 @@ void AppContext::runSmokeTest()
         });
         burner->requestPreview(clip, QString());
         timer->start();
+    });
+
+    // 6c7) BL1: translate a synthetic transcript against a local mock endpoint
+    // and verify the sidecar plus both bilingual files. Settings are restored.
+    m_smokeSteps.append([this] {
+        bilingualSubtitlesCheck(this, QString(), [this](const QString &result) {
+            smokeLog(QStringLiteral("bilingual subtitles: ") + result);
+            smokeNext();
+        });
     });
 
     // 6b) B4: a saved recording is transcribed without opening the viewer.

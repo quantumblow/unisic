@@ -71,6 +71,7 @@
 #include "ocr/OcrResultController.h"
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
+#include "asr/BilingualSubtitles.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/Translator.h"
 // zxing-cpp 3 removed MultiFormatWriter/BitMatrix in favour of CreateBarcode.
@@ -421,6 +422,7 @@ AppContext::AppContext(QObject *parent)
     // makes is a finished recording like a trim - one History tile, its own
     // thumbnail - but its audio is the source's, so it is marked derived.
     m_subtitleBurner = new SubtitleBurner(m_settings, this);
+    m_transcriptTranslator = new TranscriptTranslator(m_settings, this);
     connect(m_subtitleBurner, &SubtitleBurner::finished, this,
             [this](const QString &output, bool ok, const QString &message) {
         if (ok && !output.isEmpty()) {
@@ -437,10 +439,13 @@ AppContext::AppContext(QObject *parent)
     // The burned-in copy is deliberately not listed: it is its own History
     // entry and a separate asset.
     m_history->setCompanionResolver([](const QString &filePath) {
-        return QStringList{TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
-                           TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
-                           TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
-                           TranscriptionController::transcriptPath(filePath)};
+        QStringList companions{
+            TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
+            TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
+            TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
+            TranscriptionController::transcriptPath(filePath)};
+        companions += Bilingual::companionPaths(filePath);
+        return companions;
     });
 }
 

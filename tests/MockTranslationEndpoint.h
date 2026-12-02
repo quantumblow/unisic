@@ -25,6 +25,9 @@ public:
         NumberedSse,  // one "N. Translated part N" line per requested item
         FailOnceNumberedSse, // 500 once, then numbered SSE (retry test)
         FailSecondChunk,     // numbered SSE for "line 0".., 500 for "line 40"..
+        FailSecondChunkTwice, // 500 for request 2 and 3, numbered SSE otherwise
+        ShortSecondRequest,  // numbered SSE with one line missing from request 2 on
+        EchoNumbered,        // numbered SSE that returns the source lines unchanged
         Silent,              // accepts the request and never answers (timeout test)
     };
 
@@ -82,7 +85,8 @@ private:
         socket->disconnectFromHost();
     }
 
-    void sendNumbered(QTcpSocket *socket, const QByteArray &request)
+    void sendNumbered(QTcpSocket *socket, const QByteArray &request,
+                      int itemDelta = 0, bool echo = false)
     {
         const int bodyStart = int(request.indexOf("\r\n\r\n")) + 4;
         const QJsonObject payload =
@@ -92,15 +96,22 @@ private:
                                    ? QString()
                                    : messages.last().toObject()
                                          .value(QStringLiteral("content")).toString();
-        const int items = qMax(1, prompt.count(QRegularExpression(
-                                            QStringLiteral("(?m)^\\d+\\. "))));
+        QStringList sourceLines;
+        const QRegularExpression numbered(QStringLiteral("(?m)^(\\d+)\\. (.*)$"));
+        auto matches = numbered.globalMatch(prompt);
+        while (matches.hasNext())
+            sourceLines.append(matches.next().captured(2));
+        const int items = qMax(1, int(sourceLines.size()));
+        const int sendItems = qMax(0, items + itemDelta);
         socket->write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
                       "Cache-Control: no-cache\r\nConnection: close\r\n\r\n");
-        for (int i = 1; i <= items; ++i) {
+        for (int i = 1; i <= sendItems; ++i) {
+            const QString text = echo
+                                     ? sourceLines.value(i - 1,
+                                                         QStringLiteral("source line %1").arg(i))
+                                     : QStringLiteral("Translated part %1").arg(i);
             QJsonObject delta{{QStringLiteral("content"),
-                               QStringLiteral("%1. Translated part %2\n")
-                                   .arg(i)
-                                   .arg(i)}};
+                               QStringLiteral("%1. %2\n").arg(i).arg(text)}};
             QJsonObject choice{{QStringLiteral("delta"), delta}};
             QJsonObject frame{{QStringLiteral("choices"), QJsonArray{choice}}};
             socket->write("data: " + QJsonDocument(frame).toJson(QJsonDocument::Compact)
@@ -156,6 +167,18 @@ private:
                 writeJson(socket, 500, R"({"error":{"message":"server is down"}})");
             else
                 sendNumbered(socket, request);
+            break;
+        case FailSecondChunkTwice:
+            if (m_requestCount == 2 || m_requestCount == 3)
+                writeJson(socket, 500, R"({"error":{"message":"server is down"}})");
+            else
+                sendNumbered(socket, request);
+            break;
+        case ShortSecondRequest:
+            sendNumbered(socket, request, m_requestCount >= 2 ? -1 : 0);
+            break;
+        case EchoNumbered:
+            sendNumbered(socket, request, 0, true);
             break;
         case Silent:
             // Hold the connection open: the probe's own hard timeout must end

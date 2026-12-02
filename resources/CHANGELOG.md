@@ -13,6 +13,7 @@ individual change).
 
 ### 简体中文
 **新增**
+- **双语字幕（BL1）**: 转写窗口新增“翻译”。目标语言默认取“设置 > 通用 > 文本翻译”的 Target language，也可以在对话框里从预设选择或手动输入，只对本次生效。翻译按每批 40 段编号发送，单批失败重试一次，仍失败只标记该批并在结果里列出从 1 开始的行号，其余段照常写入；取消则不写任何文件。产物是录像旁的 `talk.<语言>.transcript.json` 侧车和 `talk.<语言>.bilingual.srt` / `.vtt`，源 `talk.transcript.json` 不被改写。侧车记录源语言、目标语言、模型和 endpoint。F8 增加 `bilingual subtitles` 检查，开发者面板增加“翻译最近一次转写（模拟）”和“打开双语 SRT（最近一次转写）”两个按钮；双语 ASS 烧录留到 BL3。
 - **烧录失败提示更准确**: 烧录或预览失败时不再只显示 ffmpeg 的最后一行，而是显示真正的原因（例如缺少解码器时显示 `no decoder found for: hevc`，而不是笼统的 `Invalid argument`）。
 - **烧录预览和样式调节**: 转写窗口的“烧录”现在先打开预览对话框：用真实 ffmpeg 渲染当前字幕所在的一帧，字号（12-36）和距底（10-160）滑杆拖动后实时更新，预览和成品用同一个滤镜，设置会记住，默认字号 18、距底 30。
 - **只烧选中音轨的字幕**: 多音轨录像在转写里选中某条音轨后，烧录只画该音轨的字幕（从转录 JSON 过滤后生成 SRT）；“全部音轨”仍然烧全部。
@@ -24,6 +25,7 @@ individual change).
 
 ### English
 **New**
+- **Bilingual subtitles (BL1):** the transcript window now has Translate. The target starts at Settings > General > Translation's Target language, and the dialog offers presets plus free text; the choice applies to that run only. Numbered cues are sent 40 per batch; a failed batch is retried once, then marked and reported with 1-based line ranges while the rest of the file is still written. Cancel writes nothing. The output is `talk.<language>.transcript.json` plus `talk.<language>.bilingual.srt` / `.vtt` beside the recording, and the source `talk.transcript.json` is never rewritten. The sidecar records the source language, target, model and endpoint. F8 gains a `bilingual subtitles` check and the Developer pane gains "Translate last transcript (mock)" and "Open bilingual SRT (last transcript)"; bilingual ASS burning stays in BL3.
 - **Clearer burn failures:** a failed burn or preview now names the real cause from ffmpeg (for example `no decoder found for: hevc`) instead of only the final `Invalid argument` line.
 - **Burn preview and style controls:** "Burn in" now opens a dialog that renders the frame at the first cue with the real ffmpeg filter; the size (12-36) and bottom-margin (10-160) sliders update it live, the preview and the finished burn share one filter, the values are remembered (18 and 30 by default).
 - **Burn one track only:** after picking an audio track in the transcript, the burn draws only that track's subtitles (filtered from the transcript JSON into an SRT); "all tracks" still burns everything.
@@ -35,6 +37,7 @@ individual change).
 
 ### Polski
 **Nowe**
+- **Napisy dwujęzyczne (BL1):** okno transkrypcji ma teraz „Przetłumacz”. Język docelowy pochodzi z Ustawienia > Ogólne > Tłumaczenie (Target language), a okno oferuje presety i własny tekst; wybór dotyczy tylko tego uruchomienia. Segmenty są wysyłane po 40 w partii; nieudana partia jest ponawiana raz, potem oznaczana i raportowana zakresami wierszy od 1, a reszta pliku i tak powstaje. Anulowanie nie zapisuje niczego. Wynik to `talk.<język>.transcript.json` oraz `talk.<język>.bilingual.srt` / `.vtt` obok nagrania; źródłowy `talk.transcript.json` nie jest zmieniany. Sidecar zapisuje język źródłowy, docelowy, model i endpoint. F8 dostaje sprawdzenie `bilingual subtitles`, a panel deweloperski przyciski „Przetłumacz ostatnią transkrypcję (mock)” i „Otwórz dwujęzyczny SRT (ostatnia transkrypcja)”; dwujęzyczny ASS zostaje w BL3.
 - **Czytelniejsze błędy wypalania:** nieudane wypalanie lub podgląd pokazuje teraz prawdziwą przyczynę z ffmpeg (np. `no decoder found for: hevc`) zamiast tylko końcowego `Invalid argument`.
 - **Podgląd wypalania i ustawienia stylu:** „Wypal” otwiera teraz okno, które renderuje klatkę przy pierwszej napisie prawdziwym filtrem ffmpeg; suwaki rozmiaru (12-36) i odległości od dołu (10-160) odświeżają go na żywo, podgląd i gotowy plik używają tego samego filtra, a wartości są zapamiętywane (domyślnie 18 i 30).
 - **Wypalanie tylko wybranej ścieżki:** po wybraniu ścieżki audio w transkrypcji wypalane są tylko jej napisy (filtrowane z JSON-a transkrypcji do SRT); „wszystkie ścieżki” nadal wypala wszystko.

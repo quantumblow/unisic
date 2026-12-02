@@ -24,6 +24,7 @@
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
 #include "asr/SubtitleBurner.h"
+#include "asr/TranscriptTranslator.h"
 #include "hotkeys/ShortcutBinder.h"
 #include "hotkeys/PrintKeyRelay.h"
 
@@ -84,6 +85,9 @@ class AppContext : public QObject
     // only when the running ffmpeg has libass; the viewer shows the reason
     // otherwise.
     Q_PROPERTY(SubtitleBurner *subtitleBurner READ subtitleBurner CONSTANT)
+    // BL1: translate the open transcript into a chosen language and write the
+    // sidecar plus the bilingual SRT/VTT beside the recording.
+    Q_PROPERTY(TranscriptTranslator *transcriptTranslator READ transcriptTranslator CONSTANT)
     // The last OCR result shown in the result window (image + selectable text).
     Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
     // Settings > General > Translation's Test connection probe: one small
@@ -269,6 +273,7 @@ public:
     WhisperModels *whisperModels() const { return m_whisperModels; }
     TranscriptionController *transcription() const { return m_transcription; }
     SubtitleBurner *subtitleBurner() const { return m_subtitleBurner; }
+    TranscriptTranslator *transcriptTranslator() const { return m_transcriptTranslator; }
     OcrResultController *ocrResult() const { return m_ocrResult; }
     QString translationTestStatus() const { return m_translationTestStatus; }
     bool translationTestRunning() const { return m_translationTestRunning; }
@@ -488,6 +493,10 @@ public:
     Q_INVOKABLE void devTestTranscriptionEdges();
     Q_INVOKABLE void devTestBurnSubtitles();
     Q_INVOKABLE void devOpenSrtFile();
+    // BL1: translate the newest transcript against a local mock endpoint, and
+    // open the newest bilingual SRT on disk.
+    Q_INVOKABLE void devTestBilingualSubtitles();
+    Q_INVOKABLE void devOpenBilingualSrt();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the
@@ -1429,6 +1438,7 @@ private:
     WhisperModels *m_whisperModels = nullptr;
     TranscriptionController *m_transcription = nullptr;
     SubtitleBurner *m_subtitleBurner = nullptr;
+    TranscriptTranslator *m_transcriptTranslator = nullptr;
     // Which presentation the M4.6 Developer preview opens next: false = cover,
     // true = callout. Toggled on each press so one button shows both.
     bool m_partialPreviewLong = false;

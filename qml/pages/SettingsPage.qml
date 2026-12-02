@@ -5041,6 +5041,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription edge states"); onClicked: App.devTestTranscriptionEdges() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Burn subtitles (last transcript)"); onClicked: App.devTestBurnSubtitles() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open SRT file (last transcript)"); onClicked: App.devOpenSrtFile() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translate last transcript (mock)"); onClicked: App.devTestBilingualSubtitles() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual SRT (last transcript)"); onClicked: App.devOpenBilingualSrt() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

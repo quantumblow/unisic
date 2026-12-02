@@ -13,7 +13,6 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGuiApplication>
-#include <QLocale>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QUrl>
@@ -55,22 +54,6 @@ bool writeArtifactFiles(const QString &file, const Transcript::Document &documen
            && writeTextFile(vtt, Transcript::toVtt(document.segments), error)
            && writeTextFile(txt, Transcript::toPlainText(document.segments), error)
            && writeTextFile(json, Transcript::toJson(document), error);
-}
-
-QString languageNameOf(const QString &code)
-{
-    if (code.isEmpty())
-        return {};
-    const QLocale::Language language = QLocale::codeToLanguage(code);
-    const QString name = QLocale::languageToString(language);
-    if (language == QLocale::C || name.isEmpty() || name == QLatin1String("Unknown")
-        || name == QLatin1String("Default")) {
-        // Remote services may answer with a full language name ("English")
-        // instead of an ISO code. Keep it as sent; only a short unknown code
-        // is upper-cased for a status line.
-        return (code.size() <= 3 && code == code.toLower()) ? code.toUpper() : code;
-    }
-    return name;
 }
 
 } // namespace
@@ -239,7 +222,7 @@ QString TranscriptionController::selectedModelName() const
 
 QString TranscriptionController::languageName() const
 {
-    return languageNameOf(m_document.language);
+    return Transcript::languageDisplayName(m_document.language);
 }
 
 QString TranscriptionController::engineMode() const
@@ -341,7 +324,8 @@ QVariantList TranscriptionController::tracks() const
         entry.insert(QStringLiteral("id"), track.title);
         entry.insert(QStringLiteral("title"), track.title);
         entry.insert(QStringLiteral("language"), track.language);
-        entry.insert(QStringLiteral("languageName"), languageNameOf(track.language));
+        entry.insert(QStringLiteral("languageName"),
+                     Transcript::languageDisplayName(track.language));
         entry.insert(QStringLiteral("segmentCount"), count);
         entry.insert(QStringLiteral("silent"), count == 0 && !m_document.segments.isEmpty());
         out.append(entry);

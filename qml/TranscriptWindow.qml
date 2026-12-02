@@ -26,10 +26,44 @@ Window {
     readonly property int chromeTop: App.settings.useSystemDecoration ? 0 : 38
     readonly property var tx: App.transcription
     readonly property bool busy: tx.state === "working" || tx.state === "probing"
+    // BL1 target presets. The current Settings target comes first, then the
+    // common targets; the text field stays free-form for anything else. The
+    // values are the names the prompt sends, the same ones Settings stores.
+    readonly property var translationPresetList: {
+        var list = []
+        function add(value) {
+            if (value !== "" && list.indexOf(value) < 0)
+                list.push(value)
+        }
+        add(App.settings.translationTarget)
+        add("English")
+        add("Simplified Chinese")
+        add("Spanish")
+        add("French")
+        add("German")
+        add("Italian")
+        add("Polish")
+        add("Russian")
+        add("Japanese")
+        return list
+    }
 
     function stemOf(name) {
         var dot = name.lastIndexOf(".");
         return dot > 0 ? name.substring(0, dot) : name;
+    }
+    // The source language the translate job will use: the selected track's
+    // detected language when one is filtered, the document's otherwise.
+    function sourceLanguageName() {
+        if (tx.trackFilter !== "") {
+            for (var i = 0; i < tx.tracks.length; ++i) {
+                var track = tx.tracks[i]
+                if (track.id === tx.trackFilter && track.languageName !== undefined
+                    && track.languageName !== "")
+                    return track.languageName
+            }
+        }
+        return tx.languageName
     }
     function stateSummary() {
         if (tx.state === "done") {
@@ -209,6 +243,17 @@ Window {
                              && App.subtitleBurner.supported && !App.subtitleBurner.working
                     accessibleDescription: qsTr("Save a copy of the video with the subtitles drawn into the picture")
                     onClicked: burnDialog.open()
+                }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "translate"
+                    text: qsTr("Translate")
+                    enabled: transcriptWindow.tx.canExport && transcriptWindow.tx.segmentCount > 0
+                             && !App.transcriptTranslator.working
+                             && App.transcriptTranslator.privacyHost === ""
+                    accessibleDescription: qsTr("Translate the transcript into another language and save bilingual subtitles")
+                    onClicked: translateDialog.openFor()
                 }
                 UMenuButton {
                     iconName: "document-save"
@@ -905,6 +950,257 @@ Window {
                         App.subtitleBurner.burn(transcriptWindow.tx.filePath,
                                                 transcriptWindow.tx.trackFilter)
                     }
+                }
+            }
+        }
+    }
+
+    // BL1: translate the open transcript and write the sidecar plus the
+    // bilingual SRT/VTT. The target starts at Settings > General > Translation
+    // but the choice here is one-off; only the transcript text is sent, never
+    // the recording. The dialog stays open through the job so progress, a
+    // failed batch and the Open button are all in one place.
+    Popup {
+        id: translateDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(560, transcriptWindow.width - 2 * Theme.spacingXL)
+        padding: Theme.spacingL
+        property string targetText: ""
+        readonly property var translator: App.transcriptTranslator
+        readonly property bool consenting: translator.privacyHost !== ""
+
+        function openFor() {
+            if (!translator.working && !consenting
+                && translator.recordingPath !== transcriptWindow.tx.filePath)
+                translator.clearResult()
+            targetText = App.settings.translationTarget
+            targetField.text = targetText
+            open()
+        }
+        function startTranslation() {
+            if (!translator.configured || targetText.trim() === "")
+                return
+            translator.translate(transcriptWindow.tx.filePath, targetText,
+                                 transcriptWindow.tx.trackFilter)
+        }
+        onOpened: {
+            targetField.forceFocus()
+        }
+        onClosed: {
+            if (translator.working)
+                translator.cancel()
+            else if (consenting)
+                translator.cancelPrivacy()
+        }
+        Overlay.modal: Rectangle { color: Theme.modalScrim }
+        background: Rectangle {
+            radius: Theme.radiusL
+            color: Theme.surface
+            border.width: 1
+            border.color: Theme.divider
+        }
+        contentItem: Column {
+            id: translateColumn
+            width: translateDialog.availableWidth
+            spacing: Theme.spacingM
+            Accessible.role: Accessible.Dialog
+            Accessible.name: qsTr("Translate subtitles")
+
+            Text {
+                width: parent.width
+                text: qsTr("Translate subtitles")
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontL
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                visible: text !== ""
+                text: {
+                    var parts = []
+                    if (transcriptWindow.sourceLanguageName() !== "")
+                        parts.push(qsTr("Source: %1").arg(transcriptWindow.sourceLanguageName()))
+                    if (transcriptWindow.tx.trackFilter !== "")
+                        parts.push(qsTr("Track: %1").arg(transcriptWindow.tx.trackFilter))
+                    else if (transcriptWindow.tx.tracks.length > 1)
+                        parts.push(qsTr("All tracks"))
+                    return parts.join(", ")
+                }
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                text: qsTr("Target language")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontS
+            }
+            UTextField {
+                id: targetField
+                width: parent.width
+                enabled: !translateDialog.translator.working && !translateDialog.consenting
+                placeholder: qsTr("For example Simplified Chinese")
+                accessibleName: qsTr("Target language")
+                onEdited: (t) => translateDialog.targetText = t
+                onAccepted: translateDialog.startTranslation()
+            }
+            Flow {
+                width: parent.width
+                spacing: Theme.spacingS
+                visible: !translateDialog.translator.working
+                         && !translateDialog.consenting
+                Repeater {
+                    model: transcriptWindow.translationPresetList
+                    delegate: UFilterChip {
+                        text: modelData
+                        checked: targetField.text === modelData
+                        onClicked: {
+                            targetField.text = modelData
+                            translateDialog.targetText = modelData
+                        }
+                    }
+                }
+            }
+            Text {
+                width: parent.width
+                text: qsTr("This choice is used for this translation only. Only the transcript text is sent, never the recording.")
+                color: Theme.textTertiary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                visible: !translateDialog.translator.configured
+                text: qsTr("Set the translation endpoint and model in Settings > General, then try again.")
+                color: Theme.danger
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Column {
+                width: parent.width
+                spacing: Theme.spacingS
+                visible: translateDialog.consenting
+                Text {
+                    width: parent.width
+                    text: qsTr("Send the transcript to %1?").arg(translateDialog.translator.privacyHost)
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontM
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    width: parent.width
+                    text: qsTr("Only the transcript text is sent, never the recording. This is asked once for this host.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+            }
+            Column {
+                width: parent.width
+                spacing: Theme.spacingS
+                visible: translateDialog.translator.working
+                Rectangle {
+                    width: parent.width
+                    height: 6
+                    radius: 3
+                    color: Theme.surfaceHi
+                    Rectangle {
+                        width: parent.width * Math.max(0, Math.min(1, translateDialog.translator.progress))
+                        height: parent.height
+                        radius: 3
+                        color: Theme.accent
+                        Behavior on width {
+                            NumberAnimation { duration: Theme.animFast }
+                        }
+                    }
+                }
+                Text {
+                    width: parent.width
+                    text: translateDialog.translator.statusText
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+            }
+            Text {
+                width: parent.width
+                visible: translateDialog.translator.error !== ""
+                text: translateDialog.translator.error
+                color: Theme.danger
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                visible: translateDialog.translator.warning !== ""
+                text: translateDialog.translator.warning
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                visible: (translateDialog.translator.state === "done"
+                          || translateDialog.translator.state === "cancelled")
+                         && translateDialog.translator.statusText !== ""
+                text: translateDialog.translator.statusText
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+            UButton {
+                compact: true
+                variant: "tonal"
+                iconName: "document-open"
+                text: qsTr("Open the bilingual SRT")
+                visible: translateDialog.translator.bilingualSrtPath !== ""
+                onClicked: App.openFile(translateDialog.translator.bilingualSrtPath)
+            }
+            RowLayout {
+                width: parent.width
+                spacing: Theme.spacingS
+                Item { Layout.fillWidth: true }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    text: qsTr("Cancel")
+                    visible: translateDialog.translator.working || translateDialog.consenting
+                    onClicked: {
+                        if (translateDialog.consenting)
+                            translateDialog.translator.cancelPrivacy()
+                        else
+                            translateDialog.translator.cancel()
+                    }
+                }
+                UButton {
+                    compact: true
+                    variant: "filled"
+                    text: qsTr("Send")
+                    visible: translateDialog.consenting
+                    onClicked: translateDialog.translator.confirmPrivacy()
+                }
+                UButton {
+                    compact: true
+                    variant: "filled"
+                    text: qsTr("Translate")
+                    visible: !translateDialog.translator.working && !translateDialog.consenting
+                    enabled: translateDialog.translator.configured
+                             && translateDialog.targetText.trim() !== ""
+                             && transcriptWindow.tx.canExport
+                    onClicked: translateDialog.startTranslation()
+                }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    text: qsTr("Close")
+                    visible: !translateDialog.translator.working && !translateDialog.consenting
+                    onClicked: translateDialog.close()
                 }
             }
         }

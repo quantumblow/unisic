@@ -20,6 +20,7 @@ private slots:
     void restoresSpacedWrappers();
     void flagsRepeatedUnits();
     void acceptsNormalAnswers();
+    void detectsAnEcho();
 };
 
 void TextGuardsTest::addsATerminalStop()
@@ -99,6 +100,19 @@ void TextGuardsTest::acceptsNormalAnswers()
     QVERIFY(!TextGuards::looksDegenerate(
         QStringLiteral("Your changes have been saved automatically."),
         QStringLiteral("您的更改已被自动保存。")));
+}
+
+void TextGuardsTest::detectsAnEcho()
+{
+    QVERIFY(TextGuards::looksUnchanged(QStringLiteral("Language"),
+                                       QStringLiteral("Language")));
+    // A service that re-wraps the source has still not translated it.
+    QVERIFY(TextGuards::looksUnchanged(QStringLiteral("Your changes\nwere saved"),
+                                       QStringLiteral("Yourchanges were saved")));
+    QVERIFY(!TextGuards::looksUnchanged(QStringLiteral("Language"),
+                                        QStringLiteral("语言。")));
+    QVERIFY(!TextGuards::looksUnchanged(QString(), QString()));
+    QVERIFY(!TextGuards::looksUnchanged(QStringLiteral("Language"), QString()));
 }
 
 QTEST_APPLESS_MAIN(TextGuardsTest)
