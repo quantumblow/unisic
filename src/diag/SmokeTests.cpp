@@ -7927,16 +7927,24 @@ void AppContext::runSmokeTest()
             else if (img.isNull())
                 smokeLog(QStringLiteral("  screen capture: FAIL (null image)"));
             else {
-                // One screen must not be wider than every screen combined
-                // (only meaningful on a multi-monitor layout).
-                int wsWidth = 0;
+                // One screen's capture must not be the whole workspace (only
+                // meaningful on a multi-monitor layout). AREA, not width: two
+                // 4K monitors stacked vertically share the same width, so a
+                // width comparison called a correct single-screen capture
+                // "workspace-sized" (first real F8 run on this desktop).
+                QRect workspace;
                 for (QScreen *s : QGuiApplication::screens())
-                    wsWidth = qMax(wsWidth, s->geometry().x() + s->geometry().width());
+                    workspace = workspace.united(s->geometry());
+                const qreal dpr = qMax<qreal>(1.0, img.devicePixelRatio());
+                const qreal shotArea = (img.width() / dpr) * (img.height() / dpr);
+                const qreal workspaceArea = qreal(workspace.width()) * qreal(workspace.height());
                 const bool single = QGuiApplication::screens().size() < 2
-                    || img.width() / qMax(1.0, img.devicePixelRatio()) < wsWidth;
-                smokeLog(QStringLiteral("  screen capture: %1 (%2x%3)")
-                             .arg(single ? QStringLiteral("PASS") : QStringLiteral("FAIL (workspace-sized)"))
-                             .arg(img.width()).arg(img.height()));
+                                    || shotArea < workspaceArea;
+                smokeLog(QStringLiteral("  screen capture: %1 (%2x%3, workspace %4x%5)")
+                             .arg(single ? QStringLiteral("PASS")
+                                         : QStringLiteral("FAIL (workspace-sized)"))
+                             .arg(img.width()).arg(img.height())
+                             .arg(workspace.width()).arg(workspace.height()));
             }
             smokeNext();
         });
