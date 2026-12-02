@@ -2594,9 +2594,8 @@ Item {
                         }
                     }
                     SettingRow {
-                        visible: App.settings.transcriptionEngine !== "remote"
                         label: qsTr("Whisper model")
-                        help: qsTr("Model size and accuracy trade-off for local transcription.")
+                        help: qsTr("Model size and accuracy trade-off; used when the engine is Local or Auto.")
                         helpDetail: qsTr("Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.")
                         UComboBox {
                             width: 230
@@ -2609,7 +2608,6 @@ Item {
                     Column {
                         width: parent.width
                         spacing: Theme.spacingS
-                        visible: App.settings.transcriptionEngine !== "remote"
                         Repeater {
                             model: page.whisperTiers
                             delegate: Row {
@@ -2681,10 +2679,55 @@ Item {
                             width: parent.width
                             wrapMode: Text.WordWrap
                             visible: !App.whisperModels.ready
-                            text: qsTr("No model is downloaded yet, so Transcribe offers the download (%1) in its window before it starts.")
-                                  .arg(App.whisperModels.selectedSizeText)
+                            text: qsTr("%1 is not downloaded yet. Download it above, or save the file yourself and put it in the model folder below.")
+                                  .arg(App.transcription.selectedModelName)
                             color: Theme.textTertiary
                             font.pixelSize: Theme.fontS
+                        }
+                        // Manual fallback, here as well as in the transcript
+                        // window: a blocked network must not force the user into
+                        // a recording to reach the download page.
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            text: qsTr("If the download does not work here, save %1 yourself and put it in the model folder.")
+                                  .arg(App.whisperModels.selectedFile)
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
+                        Row {
+                            spacing: Theme.spacingS
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "globe"
+                                text: qsTr("Open the download page")
+                                onClicked: App.whisperModels.openDownloadPage(App.whisperModels.tier)
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "globe"
+                                text: qsTr("Open the mirror page")
+                                onClicked: App.whisperModels.openMirrorPage()
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "folder-open"
+                                text: qsTr("Open the model folder")
+                                onClicked: App.whisperModels.openFolder()
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            text: App.whisperModels.folder
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                            elide: Text.ElideMiddle
                         }
                     }
                     Column {
