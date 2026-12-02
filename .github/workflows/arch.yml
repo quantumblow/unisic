@@ -64,11 +64,16 @@ jobs:
           fi
           version="${version_line#*VERSION }"
           version="${version%% *}"
-          # git archive skips submodules - archive the superproject and the
-          # kit separately, concatenate the (uncompressed) tars, then gzip.
+          # git archive skips submodules - archive the superproject and every
+          # submodule separately, concatenate the (uncompressed) tars, then
+          # gzip. unisic-kit and whisper.cpp are both required by configure
+          # (add_subdirectory), and this tarball is also the published source
+          # asset, so a missing submodule breaks makepkg, COPR and users.
           git -c safe.directory="$GITHUB_WORKSPACE" archive --format=tar --prefix="unisic-${version}/" -o /tmp/unisic-src.tar HEAD
-          git -C external/unisic-kit -c safe.directory="$GITHUB_WORKSPACE/external/unisic-kit" archive --format=tar --prefix="unisic-${version}/external/unisic-kit/" -o /tmp/unisic-kit-src.tar HEAD
-          tar --concatenate --file=/tmp/unisic-src.tar /tmp/unisic-kit-src.tar
+          for sub in external/unisic-kit external/whisper.cpp; do
+            git -C "$sub" -c safe.directory="$GITHUB_WORKSPACE/$sub" archive --format=tar --prefix="unisic-${version}/$sub/" -o /tmp/unisic-sub-src.tar HEAD
+            tar --concatenate --file=/tmp/unisic-src.tar /tmp/unisic-sub-src.tar
+          done
           gzip -c /tmp/unisic-src.tar > "packaging/arch/unisic-${version}.tar.gz"
           # PKGBUILD carries a literal pkgver (OBS's server-side parser can't
           # expand ${var:-default}); inject the CMakeLists version here.

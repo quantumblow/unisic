@@ -37,9 +37,14 @@ trap 'rm -rf "$tmp"' EXIT
 
 git -c safe.directory="$root" \
     archive --format=tar --prefix="${prefix}/" -o "${tmp}/src.tar" HEAD
-git -C external/unisic-kit -c safe.directory="${root}/external/unisic-kit" \
-    archive --format=tar --prefix="${prefix}/external/unisic-kit/" -o "${tmp}/kit.tar" HEAD
-tar --concatenate --file="${tmp}/src.tar" "${tmp}/kit.tar"
+# Both submodules are add_subdirectory()'d and must be in the archive: the kit
+# (0.8+) and whisper.cpp (the ASR engine). A missing one makes configure stop
+# with "does not contain a CMakeLists.txt file".
+for sub in external/unisic-kit external/whisper.cpp; do
+    git -C "$sub" -c safe.directory="${root}/$sub" \
+        archive --format=tar --prefix="${prefix}/$sub/" -o "${tmp}/sub.tar" HEAD
+    tar --concatenate --file="${tmp}/src.tar" "${tmp}/sub.tar"
+done
 gzip -c "${tmp}/src.tar" > "$archive"
 
 printf '%s\n' "$archive"

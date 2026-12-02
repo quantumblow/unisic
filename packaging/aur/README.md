@@ -168,16 +168,17 @@ CMake option, a dropped Qt module) would still land. Run
 `./sync.sh --version <ver> --check` locally when a release touched the build
 system.
 
-### Source tarballs and the kit submodule
+### Source tarballs and the submodules
 
 Up to and including 0.7.5 the tree had no submodules, so `unisic` sourced
 GitHub's tag tarball directly. From 0.8 that tarball is **incomplete** -
 GitHub's archives never contain submodules, and `CMakeLists.txt` does
-`add_subdirectory(external/unisic-kit)`, so a build from it dies at configure
-time.
+`add_subdirectory(external/unisic-kit)` (and, since 0.9.3,
+`add_subdirectory(external/whisper.cpp)`), so a build from it dies at
+configure time.
 
 Resolved by publishing the complete tarball the release workflow already builds
-(superproject + kit concatenated) as a release asset. `source=()` therefore
+(superproject + every submodule concatenated) as a release asset. `source=()` therefore
 points at `releases/download/v<ver>/unisic-<ver>.tar.gz`, not at the tag
 archive, and `sync.sh` hashes the same URL. The portable bundle is
 `unisic-<ver>-x86_64.tar.gz`, so the two assets never collide.
