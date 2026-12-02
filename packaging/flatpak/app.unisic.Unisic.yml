@@ -490,8 +490,11 @@ modules:
     sources:
       - type: git
         url: https://github.com/unisic/unisic.git
-        tag: v0.8.4
-        commit: a805afa1bca0e44e4019b7e0015689418b6a0e71
+        tag: v0.9.3
+        commit: 3842c6b7a03e0d17d494e4262522060fddf4ed25
+        # Both add_subdirectory()'d submodules (unisic-kit, whisper.cpp) must be
+        # fetched; a plain git source leaves them empty and configure stops.
+        submodules: true
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$
