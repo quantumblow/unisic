@@ -223,9 +223,17 @@ mkdir -p "$APPDIR/usr/share/tessdata"
 for lang in eng pol chi_sim osd; do
     data="$(find /usr/share/tesseract-ocr -name "$lang.traineddata" -print -quit 2>/dev/null || true)"
     if [ -z "$data" ]; then
-        echo "ERROR: $lang.traineddata is not installed on this host - the bundle would ship OCR that reads nothing" >&2
-        exit 1
+        # The engine libs can be present while a data pack is not: a
+        # provisioned image built before chi_sim was added is exactly that.
+        # Ubuntu spells the Chinese package with hyphens.
+        pkg="tesseract-ocr-${lang}"
+        [ "$lang" = chi_sim ] && pkg=tesseract-ocr-chi-sim
+        echo "ocr data: installing $pkg"
+        DEBIAN_FRONTEND=noninteractive apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$pkg"
+        data="$(find /usr/share/tesseract-ocr -name "$lang.traineddata" -print -quit 2>/dev/null || true)"
     fi
+    [ -n "$data" ] || { echo "ERROR: $lang.traineddata is not installed on this host - the bundle would ship OCR that reads nothing" >&2; exit 1; }
     cp "$data" "$APPDIR/usr/share/tessdata/"
 done
 

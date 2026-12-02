@@ -78,7 +78,7 @@ jobs:
             libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
             libwayland-client0 libwayland-cursor0 libwayland-egl1 \
             libtesseract-dev libleptonica-dev libzxing-dev \
-            tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-osd \
+            tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-chi-sim tesseract-ocr-osd \
             libinput-dev libudev-dev \
             libwayland-dev wayland-protocols
 
@@ -204,7 +204,7 @@ jobs:
           # puts it under /usr/share/tesseract-ocr/<major>/tessdata and the
           # major moves with the distro.
           mkdir -p AppDir/usr/share/tessdata
-          for lang in eng pol osd; do
+          for lang in eng pol chi_sim osd; do
             data="$(find /usr/share/tesseract-ocr -name "${lang}.traineddata" -print -quit 2>/dev/null || true)"
             if [ -z "$data" ]; then
               echo "::error::${lang}.traineddata was not installed - the bundle would ship OCR that reads nothing"
