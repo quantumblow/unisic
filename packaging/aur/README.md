@@ -1,5 +1,9 @@
 # AUR packaging
 
+> Upstream channel. This fork's release workflow does not run the AUR
+> job: the `unisic` / `unisic-bin` packages on the AUR are maintained by
+> D3anDark, and the fork has no access to that account.
+
 Two recipes, both published from here:
 
 | Package | What it does | Who it is for |
