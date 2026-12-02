@@ -48,6 +48,10 @@ public:
     void start(const Request &request);
     void cancel();
     bool busy() const { return m_busy; }
+    // Audio-time actually POSTed by the current/last job. Providers bill the
+    // audio they receive, so this is the number the viewer reports (no price:
+    // a hardcoded per-minute rate would rot, and every account differs).
+    qint64 uploadedMs() const { return m_uploadedMs; }
 
 signals:
     void progress(qreal value, const QString &text);
@@ -81,6 +85,7 @@ private:
     bool m_busy = false;
     bool m_cancelled = false;
     bool m_retried = false;
+    qint64 m_uploadedMs = 0;
     std::unique_ptr<QTemporaryDir> m_temp;
     QPointer<QProcess> m_process;
     QPointer<QNetworkReply> m_reply;

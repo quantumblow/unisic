@@ -429,6 +429,18 @@ AppContext::AppContext(QObject *parent)
         if (!message.isEmpty())
             showToast(message, true);
     });
+
+    // A transcript is a set of files ATTACHED to the recording: deleting the
+    // video takes its SRT/VTT/TXT/JSON with it, moved to the trash like the
+    // video itself (HistoryStore does the trashing, this is the naming rule).
+    // The burned-in copy is deliberately not listed: it is its own History
+    // entry and a separate asset.
+    m_history->setCompanionResolver([](const QString &filePath) {
+        return QStringList{TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
+                           TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
+                           TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
+                           TranscriptionController::transcriptPath(filePath)};
+    });
 }
 
 PaddleOcr *AppContext::paddleOcr() const
@@ -4054,6 +4066,8 @@ QString AppContext::trashAfterUpload(const QString &path, quint64 historyId, Cap
         showToast(tr("Uploaded, but %1 could not be moved to the trash").arg(path), true);
         return {};
     }
+    // The transcript artifacts belong to this recording; they go with it.
+    m_history->trashCompanionArtifacts(path);
     // Before the event loop runs again, or the directory watcher prunes the
     // entry, link and all, for its missing file.
     m_history->setFilePathById(historyId, {});

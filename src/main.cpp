@@ -28,6 +28,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QProcess>
+#include <QTextStream>
 #include <QTimer>
 #include <QDebug>
 #include <QDBusConnection>
@@ -91,7 +92,7 @@ static bool isKnownOption(const char *argument)
            || option == "--export-settings" || option == "--import-settings"
            || option == "--include-secrets"
            || option == "--hotkey" || option == "--tray-only" || option == "--record-smoke"
-           || option == "--record-window-smoke"
+           || option == "--record-window-smoke" || option == "--smoke"
            || option == "--help" || option == "--version";
 }
 
@@ -1098,6 +1099,28 @@ int main(int argc, char *argv[])
         else if (args.contains(QLatin1String("--record-window-smoke")))
             context.recordWindowSmoke();
     });
+
+    // `--smoke` (developer builds): F8's global shortcut can be taken by another
+    // application, and the Developer button needs a human pointer. This is the
+    // same runSmokeTest(), driven from the terminal: the log goes to stdout and
+    // the exit status answers "did anything fail?", so a script can use it.
+    if (args.contains(QLatin1String("--smoke"))) {
+        if (!context.devBuild()) {
+            qWarning().noquote() << "--smoke exists in developer builds only";
+            return 1;
+        }
+        QObject::connect(&context, &AppContext::smokeTestChanged, &app,
+                         [&app, &context] {
+            if (context.smokeTestRunning())
+                return;
+            const QString log = context.smokeTestLog();
+            QTextStream out(stdout);
+            out << log;
+            out.flush();
+            app.exit(log.contains(QStringLiteral("FAIL")) ? 1 : 0);
+        });
+        QTimer::singleShot(1500, &context, [&context] { context.runSmokeTest(); });
+    }
 
     // Safety net for --tray-only: if this desktop has no system-tray host AT ALL
     // (GNOME without AppIndicator, bare wlroots), a hidden start would be

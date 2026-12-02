@@ -43,6 +43,7 @@ void RemoteTranscriber::start(const Request &request)
     m_error.clear();
     m_cancelled = false;
     m_retried = false;
+    m_uploadedMs = 0;
     m_trackIndex = -1;
     m_chunkIndex = 0;
     m_chunks.clear();
@@ -440,6 +441,7 @@ void RemoteTranscriber::uploadChunk()
             complete(false);
             return;
         }
+        m_uploadedMs += qMax<qint64>(0, chunk.endMs - chunk.startMs);
         if (!parsed.segments.isEmpty()) {
             for (const Transcript::Segment &segment : parsed.segments)
                 m_segments.append(segment);

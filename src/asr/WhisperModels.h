@@ -68,7 +68,11 @@ public:
     QString selectedPath() const;
     QString selectedSizeText() const;
     QVariantList tierStates() const;
-    bool downloading() const { return m_reply != nullptr; }
+    // Out of line: QPointer::operator== needs QNetworkReply complete, and this
+    // header only forward-declares it. Qt 6.8 (Ubuntu's, and the AppImage's Qt)
+    // instantiates the comparison and refuses the header; Qt 6.10 happens not
+    // to, which is why the Fedora build never caught it.
+    bool downloading() const;
     qreal progress() const { return m_progress; }
     QString downloadingTier() const { return m_downloadTier; }
     QString error() const { return m_error; }

@@ -21,6 +21,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -32,6 +34,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -43,6 +47,8 @@ individual change).
 - **Wypalanie napisów w filmie**: okno transkrypcji ma akcję "Wypal": plik SRT zapisany obok nagrania jest rysowany w obrazie i zapisywany jako `<nazwa>.subtitled.mp4`, a oryginał pozostaje nietknięty. Zadanie pokazuje postęp, można je anulować, a kopia trafia do historii. Wszystkie ścieżki audio nagrania wielościeżkowego zostają zachowane, ponownie kodowany jest tylko obraz. Wymaga to ffmpeg z libass: manifest Flatpaka buduje teraz libass, a ffmpeg w Debianie, Fedorze, Archu, Nixie, AppImage i Windowsie ma go od zawsze. Jeśli ffmpeg danego buildu go nie ma, akcja jest wyłączona z wyjaśnieniem, eksport SRT nadal działa, a menu Eksport może otworzyć plik SRT w edytorze tekstu.
 - **Chiński długi tekst dzielony na zdania (poprawka)**: pełnoszerokie 。！？ były porównywane jako znaki jednobajtowe i nigdy nie pasowały, więc długi chiński tekst można było ciąć tylko według długości. Teraz dzieli się na tych znakach, dzięki czemu napisy są czytelniejsze.
 - **Anulowanie w wyborze ścieżek naprawdę anuluje**: przycisk Anuluj w wyborze ścieżek nic nie robił i zostawiał okno w tym stanie.
+- **Usunięcie nagrania zabiera też transkrypcję**: pliki SRT, WebVTT, czysty tekst i wewnętrzny JSON obok wideo są załącznikami tego nagrania, więc usunięcie wpisu przenosi je także do kosza. Wypalona kopia jest osobnym wpisem w historii i nic jej to nie robi.
+- **Transkrypcja zdalna pokazuje, ile audio wysłano**: po zakończeniu zadania zdalnego okno transkrypcji podaje faktycznie wysłany czas audio (na przykład "Wysłano 0:42 dźwięku"), żeby można to było porównać z rachunkiem u dostawcy. Unisic nie pokazuje ceny i nigdy niczego nie rozlicza.
 
 ## 0.9.2
 
@@ -64,6 +70,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -83,6 +91,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -122,6 +132,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -142,6 +154,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
@@ -185,6 +199,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.
@@ -232,6 +248,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Unisic 0.9.0 to wydanie OCR.** PP-OCRv6 działa na tym komputerze z wbudowanym modelem malutkim, czyta chiński, japoński i 48 języków łacińskich, a osiem opcjonalnych modeli PP-OCRv5 dodaje koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Okno wyniku trzyma nietknięty obraz obok tekstu do zaznaczania i tłumaczy go przez dowolną usługę zgodną z OpenAI, także lokalną Ollamę, a tłumaczenie kładzie z powrotem na obraz wiersz po wierszu. Interfejs mówi teraz po chińsku uproszczonym jako ósmy język. Na pulpitach X11 ze skalowaniem ułamkowym, m.in. w Ubuntu przy 125%, przy dużym tekście i mieszanych rozdzielczościach, zrzuty pełnoekranowe, jednego monitora i obszaru zachowują cały ekran, zamiast tracić dolny pas. Pozostałe zmiany tego wydania są poniżej.
@@ -281,6 +299,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -323,6 +343,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -367,6 +389,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -401,6 +425,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -437,6 +463,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -482,6 +510,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -529,6 +559,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -541,6 +573,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -555,6 +589,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Improved**
@@ -576,6 +612,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Ulepszone**
@@ -599,6 +637,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -616,6 +656,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -635,6 +677,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -666,6 +710,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -699,6 +745,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Added**
@@ -715,6 +763,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Dodane**
@@ -733,6 +783,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Fixed**
@@ -745,6 +797,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Naprawione**
@@ -759,6 +813,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Improved**
@@ -804,6 +860,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Ulepszone**
@@ -851,6 +909,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Improved**
@@ -864,6 +924,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Ulepszone**
@@ -879,6 +941,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -907,6 +971,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowe**
@@ -937,6 +1003,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -959,6 +1027,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -983,6 +1053,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1007,6 +1079,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1033,6 +1107,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1067,6 +1143,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1103,6 +1181,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1148,6 +1228,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1195,6 +1277,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1206,6 +1290,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1219,6 +1305,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Fixed**
@@ -1230,6 +1318,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Poprawki**
@@ -1243,6 +1333,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1252,6 +1344,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1263,6 +1357,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1270,6 +1366,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**
@@ -1279,6 +1377,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **Fixed**
@@ -1286,6 +1386,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Poprawki**
@@ -1295,6 +1397,8 @@ individual change).
 - **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
 - **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
 - **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
+- **删除录像会同时删除它的转写**: 转写产物是录像的附属文件，从历史记录删除一条录像时，旁边的 SRT、WebVTT、纯文本和内部 JSON 会一起移入回收站；烧录出来的副本是独立的历史条目，不受影响。
+- **远端转写会报告上传了多少音频**: 远端任务结束后，转写窗口显示本次实际上传的音频时长（例如"已上传 0:42 的音频"），方便对照自己服务商的计费。Unisic 不显示价格，也不做任何计费。
 
 ### English
 **New**
@@ -1303,6 +1407,8 @@ individual change).
 - **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
 - **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
 - **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
+- **Deleting a recording now takes its transcript with it**: the SRT, WebVTT, plain text and internal JSON beside a video are attachments of that recording, so deleting the entry moves them to the trash too. A burned-in copy is its own History entry and is unaffected.
+- **Remote transcription reports how much audio it sent**: after a remote job the transcript window says how much audio was actually uploaded (for example "Uploaded 0:42 of audio"), so it can be matched against the provider's bill. Unisic shows no price and never bills anything.
 
 ### Polski
 **Nowości**

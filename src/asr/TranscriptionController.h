@@ -76,6 +76,10 @@ class TranscriptionController : public QObject
     Q_PROPERTY(bool canExport READ canExport NOTIFY segmentsChanged)
     // The filtered transcript in the plain-text shape, for Copy.
     Q_PROPERTY(QString plainText READ plainText NOTIFY segmentsChanged)
+    // Audio time the last remote job POSTed ("h:mm:ss"), empty when the job
+    // stayed local. Providers bill the audio they receive; Unisic shows the
+    // amount and no price.
+    Q_PROPERTY(QString uploadedAudioText READ uploadedAudioText NOTIFY stateChanged)
     // The model side, so the missing-model state can offer the download inline.
     Q_PROPERTY(bool modelReady READ modelReady NOTIFY modelStateChanged)
     Q_PROPERTY(bool downloadingModel READ downloadingModel NOTIFY modelStateChanged)
@@ -140,6 +144,7 @@ public:
     void setViewerOpen(bool open);
     bool canExport() const { return !m_document.segments.isEmpty(); }
     QString plainText() const;
+    QString uploadedAudioText() const;
     bool modelReady() const;
     bool downloadingModel() const;
     qreal modelProgress() const;
@@ -225,6 +230,7 @@ private:
     bool m_background = false;
     bool m_pendingStart = false;
     qreal m_progress = 0;
+    qint64 m_uploadedAudioMs = 0;
     int m_transcriptRevision = 0;
 
     QVector<AudioTrack> m_probedTracks;

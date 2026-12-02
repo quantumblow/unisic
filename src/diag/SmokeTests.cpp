@@ -7240,11 +7240,16 @@ static void transcriptionRemoteGateCheck(AppContext *app,
         const QString state = tx->state();
         if (*phase == QLatin1String("config")) {
             if (state == QLatin1String("remoteconfig")) {
-                if (!tx->remoteConfigurationHint().contains(QLatin1String("API key"))) {
+                // The hint is TRANSLATED, so do not match an English phrase in
+                // it (the first real F8 run on a Chinese desktop failed here
+                // while the behavior was correct). The contract is: a remote
+                // job with no key reports a configuration problem and never
+                // reaches the network - which is what this state is.
+                if (tx->remoteConfigurationHint().isEmpty()) {
                     timer->stop();
                     restore();
                     tx->closeViewer();
-                    done(QStringLiteral("FAIL (missing key was not named)"));
+                    done(QStringLiteral("FAIL (configuration problem not reported)"));
                     return;
                 }
                 settings->setTranscriptionApiKey(QStringLiteral("test-key"));
@@ -7260,7 +7265,7 @@ static void transcriptionRemoteGateCheck(AppContext *app,
                 tx->closeViewer();
                 restore();
                 done(host == QLatin1String("api.openai.com")
-                         ? QStringLiteral("PASS (missing key named, consent asked for api.openai.com, cancelled)")
+                         ? QStringLiteral("PASS (configuration reported, consent asked for api.openai.com, cancelled)")
                          : QStringLiteral("FAIL (consent host '%1')").arg(host));
                 return;
             }
@@ -9040,11 +9045,13 @@ void AppContext::runSmokeTest()
             return state == QLatin1String("noaudio") || state == QLatin1String("failed")
                    || state == QLatin1String("done");
         }, 30000, [this, dir](const QString &state) {
-            const bool named = m_transcription->error().contains(QStringLiteral("no audio"));
+            // The state is the contract; the error text is TRANSLATED, so
+            // matching an English substring fails on a Chinese desktop (found
+            // by the first real F8 run of this step).
+            const bool named = state == QLatin1String("noaudio")
+                               && !m_transcription->error().isEmpty();
             smokeLog(QStringLiteral("transcription no audio: %1 (%2)")
-                         .arg(state == QLatin1String("noaudio") && named
-                                  ? QStringLiteral("PASS")
-                                  : QStringLiteral("FAIL"),
+                         .arg(named ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
                               m_transcription->error()));
             m_transcription->closeViewer();
             smokeNext();

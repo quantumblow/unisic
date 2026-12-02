@@ -673,6 +673,12 @@ Window {
                     elide: Text.ElideMiddle
                 }
                 Text {
+                    visible: transcriptWindow.tx.uploadedAudioText !== ""
+                    text: qsTr("Uploaded %1 of audio").arg(transcriptWindow.tx.uploadedAudioText)
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                }
+                Text {
                     text: transcriptWindow.tx.statusText
                     color: transcriptWindow.tx.statusIsError ? Theme.danger : Theme.accent
                     font.pixelSize: Theme.fontS

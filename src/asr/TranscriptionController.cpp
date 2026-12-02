@@ -369,6 +369,11 @@ QString TranscriptionController::plainText() const
     return Transcript::toPlainText(filtered).trimmed();
 }
 
+QString TranscriptionController::uploadedAudioText() const
+{
+    return m_uploadedAudioMs > 0 ? displayTime(m_uploadedAudioMs) : QString();
+}
+
 bool TranscriptionController::modelReady() const
 {
     return m_models && m_models->ready();
@@ -463,6 +468,7 @@ void TranscriptionController::reset()
     m_document = {};
     m_error.clear();
     m_progress = 0;
+    m_uploadedAudioMs = 0;
     m_progressText.clear();
     m_trackFilter.clear();
     emit tracksChanged();
@@ -994,6 +1000,7 @@ void TranscriptionController::finishRemote(const QVector<Transcript::Segment> &s
                                            const QString &language, const QString &error,
                                            bool cancelled)
 {
+    m_uploadedAudioMs = m_remote ? m_remote->uploadedMs() : 0;
     if (cancelled) {
         setProgress(0, tr("Transcription cancelled."));
         setError(QString());

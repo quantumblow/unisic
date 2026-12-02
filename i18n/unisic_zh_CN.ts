@@ -19,25 +19,25 @@
         <translation>无法将 %1 移到回收站，文件仍在磁盘上</translation>
     </message>
     <message>
-        <location line="+3681"/>
-        <location line="+1950"/>
+        <location line="+3694"/>
+        <location line="+1952"/>
         <location line="+20"/>
         <source>Copied to clipboard</source>
         <translation>已复制到剪贴板</translation>
     </message>
     <message>
-        <location line="-4879"/>
+        <location line="-4882"/>
         <location line="+59"/>
         <source>Nothing to recognize</source>
         <translation>没有可识别的内容</translation>
     </message>
     <message>
-        <location line="-951"/>
+        <location line="-963"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 已安装，下次启动时将使用新版本</translation>
     </message>
     <message>
-        <location line="+895"/>
+        <location line="+907"/>
         <source>Recognizing text…</source>
         <translation>正在识别文本…</translation>
     </message>
@@ -82,7 +82,7 @@
         <translation>Dev: 形状编辑：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+5558"/>
+        <location filename="../src/AppContext.cpp" line="+5561"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+810"/>
         <location line="+3451"/>
         <source>Quit</source>
@@ -114,7 +114,7 @@
         <translation>Dev: 释放时截图：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-6723"/>
+        <location filename="../src/AppContext.cpp" line="-6738"/>
         <source>Opened a terminal to install the update.</source>
         <translation>已打开终端以安装更新。</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>无法启动更新：%1</translation>
     </message>
     <message>
-        <location line="+1228"/>
+        <location line="+1240"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>读取按键需要访问输入设备。运行 “%1”，然后注销并重新登录。</translation>
     </message>
@@ -326,7 +326,7 @@
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+4030"/>
+        <location filename="../src/AppContext.cpp" line="+4033"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+8"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys, or free it in System Settings → Shortcuts.</source>
         <translation>快捷键已被其他应用占用：%1。请在 设置 → 快捷键 中换一个按键，或在 系统设置 → 快捷键 中释放它。</translation>
@@ -342,18 +342,18 @@
         <translation>快捷键：%1 项（共 %2 项）未绑定，已重新注册（详情见日志）</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-2934"/>
-        <location line="+220"/>
-        <location line="+1043"/>
+        <location filename="../src/AppContext.cpp" line="-2937"/>
+        <location line="+221"/>
+        <location line="+1045"/>
         <location line="+3"/>
         <location line="+538"/>
         <source>Saved %1</source>
         <translation>已保存 %1</translation>
     </message>
     <message>
-        <location line="-1783"/>
-        <location line="+185"/>
-        <location line="+1192"/>
+        <location line="-1786"/>
+        <location line="+186"/>
+        <location line="+1194"/>
         <location line="+17"/>
         <location line="+188"/>
         <location filename="../src/upload/UploadSources.cpp" line="+130"/>
@@ -361,12 +361,12 @@
         <translation>上传失败：%1</translation>
     </message>
     <message>
-        <location line="-1453"/>
+        <location line="-1455"/>
         <source>Could not save to %1. Check the save folder in Settings</source>
         <translation>无法保存到 %1。请检查设置中的保存文件夹</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+303"/>
         <source>Images (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</source>
         <translation>图片 (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</translation>
     </message>
@@ -461,7 +461,7 @@
         <translation>已上传，链接已复制</translation>
     </message>
     <message>
-        <location line="-3863"/>
+        <location line="-3878"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 已发布，正在自动更新</translation>
     </message>
@@ -476,7 +476,7 @@
         <translation>即时回放失败：%1</translation>
     </message>
     <message>
-        <location line="+1033"/>
+        <location line="+1045"/>
         <location line="+5"/>
         <source>Capture in %1…</source>
         <translation>将在 %1 秒后截图…</translation>
@@ -848,7 +848,7 @@
         <translation>Dev: 原生快捷键：%1</translation>
     </message>
     <message>
-        <location line="+453"/>
+        <location line="+457"/>
         <source>Dev: transcribing %1 in the background</source>
         <translation>开发：正在后台转写 %1</translation>
     </message>
@@ -898,7 +898,7 @@
         <translation>开发者: 历史记录里没有带转写的录像</translation>
     </message>
     <message>
-        <location line="+1972"/>
+        <location line="+1979"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -933,7 +933,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-6255"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-6266"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1009,8 +1009,8 @@
         <translation>保存截图（开发测试）</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+1122"/>
-        <location line="+1113"/>
+        <location filename="../src/AppContext.cpp" line="+1123"/>
+        <location line="+1115"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+2"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation>图片 (*.png *.jpg *.jpeg *.webp)</translation>
@@ -1123,14 +1123,14 @@
         <translation>Dev: Imgur Client-ID 防护：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-1115"/>
+        <location filename="../src/AppContext.cpp" line="-1117"/>
         <source>Save capture</source>
         <translation>保存截图</translation>
     </message>
     <message>
         <location line="-13"/>
         <location line="+19"/>
-        <location line="+1114"/>
+        <location line="+1116"/>
         <location line="+1"/>
         <source>Could not save to %1</source>
         <translation>无法保存到 %1</translation>
@@ -1141,12 +1141,12 @@
         <translation>Dev: 截图时隐藏：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-999"/>
+        <location filename="../src/AppContext.cpp" line="-1001"/>
         <source>No capture to copy yet</source>
         <translation>还没有可复制的截图</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>%1 failed, uploaded to %2. %3</source>
         <translation>%1 失败，已上传到 %2。%3</translation>
     </message>
@@ -1260,12 +1260,12 @@
         <translation>请先保存或上传截图，才能将其复制为链接</translation>
     </message>
     <message>
-        <location line="-2014"/>
+        <location line="-2016"/>
         <source>Could not encode the capture</source>
         <translation>无法编码截图</translation>
     </message>
     <message>
-        <location line="-2327"/>
+        <location line="-2328"/>
         <location line="+1"/>
         <source>Selection is too small for scrolling capture</source>
         <translation>选区太小，无法进行滚动截图</translation>
@@ -1283,7 +1283,7 @@
         <translation>此安装中缺少：%1。</translation>
     </message>
     <message>
-        <location line="+1481"/>
+        <location line="+1484"/>
         <source>Choose watermark image</source>
         <translation>选择水印图片</translation>
     </message>
@@ -1938,7 +1938,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+2749"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+2760"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -1980,7 +1980,7 @@
         <translation>开始/保存即时回放</translation>
     </message>
     <message>
-        <location line="-5985"/>
+        <location line="-6000"/>
         <source>Transcription failed</source>
         <translation>转写失败</translation>
     </message>
@@ -1990,7 +1990,7 @@
         <translation>转写完成</translation>
     </message>
     <message>
-        <location line="+386"/>
+        <location line="+398"/>
         <location line="+1445"/>
         <source>Pick a window from the Window menu.</source>
         <translation>请从“窗口”菜单中选择一个窗口。</translation>
@@ -2032,7 +2032,7 @@
         <translation>当前安装缺少该组件。OCR 书写系统检测需要 Tesseract 的 “osd” 语言包。</translation>
     </message>
     <message>
-        <location line="+1149"/>
+        <location line="+1150"/>
         <source>Better Blur blurs the screen under Unisic&apos;s capture frame, so this capture came out blurred. Exclude Unisic in Better Blur&apos;s window list (System Settings › Desktop Effects) or turn the effect off.</source>
         <translation>Better Blur 会模糊 Unisic 截图框下方的屏幕，因此这次截图是模糊的。请在 Better Blur 的窗口列表中排除 Unisic（系统设置 › 桌面效果），或关闭该效果。</translation>
     </message>
@@ -2042,7 +2042,7 @@
         <translation>已上传，但无法将 %1 移到回收站</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+66"/>
         <source>Uploaded, but %1 could not shorten the link (%2). The full link is used.</source>
         <translation>已上传，但 %1 无法缩短链接（%2）。已使用完整链接。</translation>
     </message>
@@ -2079,7 +2079,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-2778"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-2789"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -5707,7 +5707,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>RemoteTranscriber</name>
     <message>
-        <location filename="../src/asr/RemoteTranscriber.cpp" line="+53"/>
+        <location filename="../src/asr/RemoteTranscriber.cpp" line="+54"/>
         <source>The recording or its audio tracks could not be read</source>
         <translation>无法读取录制或其音轨</translation>
     </message>
@@ -5788,7 +5788,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>远程转写失败（HTTP %1）：%2</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Transcribed chunk %1 of %2</source>
         <translation>已转写分块 %1 / %2</translation>
     </message>
@@ -10135,7 +10135,7 @@ Applies to the next capture.</source>
 <context>
     <name>SubtitleBurner</name>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="+104"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="+109"/>
         <source>The ffmpeg on this computer was built without libass, so subtitles cannot be burned into the video. Export the SRT instead - any player shows it beside the recording.</source>
         <translation>本机的 ffmpeg 在编译时没有 libass，因此无法把字幕烧录进视频。请改为导出 SRT：任何播放器都能把它显示在录像旁边。</translation>
     </message>
@@ -10658,7 +10658,7 @@ Applies to the next capture.</source>
         <translation>打开 SRT 文件</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+76"/>
         <location line="+50"/>
         <location line="+54"/>
         <location line="+59"/>
@@ -10777,6 +10777,11 @@ Applies to the next capture.</source>
         <source>Saved next to the recording: %1, %2 and %3</source>
         <translation>已保存在录制文件旁边：%1、%2 和 %3</translation>
     </message>
+    <message>
+        <location line="+7"/>
+        <source>Uploaded %1 of audio</source>
+        <translation>已上传 %1 的音频</translation>
+    </message>
 </context>
 <context>
     <name>TranscriptionController</name>
@@ -10787,12 +10792,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+81"/>
-        <location line="+806"/>
+        <location line="+812"/>
         <source>Upload cancelled.</source>
         <translation>上传已取消。</translation>
     </message>
     <message>
-        <location line="-697"/>
+        <location line="-703"/>
         <source>Transcription settings are unavailable</source>
         <translation>转写设置不可用</translation>
     </message>
@@ -10812,18 +10817,18 @@ Applies to the next capture.</source>
         <translation>请在“设置 &gt; 录制 &gt; 转写”中添加 %1 API 密钥。</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+202"/>
         <source>This recording is already being transcribed</source>
         <translation>该录制正在转写</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+644"/>
+        <location line="+645"/>
         <source>A transcription is already running. Finish or cancel it first.</source>
         <translation>已有转写正在进行。请先完成或取消它。</translation>
     </message>
     <message>
-        <location line="-635"/>
+        <location line="-636"/>
         <source>Reading the recording&apos;s audio tracks...</source>
         <translation>正在读取录制的音轨...</translation>
     </message>
@@ -10918,60 +10923,60 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+174"/>
+        <location line="+175"/>
         <source>The transcript could not be written: %1</source>
         <translation>无法写入转写文本：%1</translation>
     </message>
     <message>
-        <location line="-163"/>
-        <location line="+130"/>
+        <location line="-164"/>
+        <location line="+131"/>
         <location line="+90"/>
         <location line="+12"/>
         <source>Transcription cancelled.</source>
         <translation>转写已取消。</translation>
     </message>
     <message>
-        <location line="-229"/>
-        <location line="+130"/>
+        <location line="-230"/>
+        <location line="+131"/>
         <source>Transcription cancelled</source>
         <translation>转写已取消</translation>
     </message>
     <message>
-        <location line="-111"/>
-        <location line="+165"/>
+        <location line="-112"/>
+        <location line="+166"/>
         <location line="+111"/>
         <source>No speech was detected in the selected audio tracks.</source>
         <translation>所选音轨中未检测到语音。</translation>
     </message>
     <message>
-        <location line="-274"/>
-        <location line="+165"/>
+        <location line="-275"/>
+        <location line="+166"/>
         <source>No speech was detected</source>
         <translation>未检测到语音</translation>
     </message>
     <message>
-        <location line="-162"/>
-        <location line="+165"/>
+        <location line="-163"/>
+        <location line="+166"/>
         <location line="+110"/>
         <source>Transcription finished.</source>
         <translation>转写已完成。</translation>
     </message>
     <message>
-        <location line="-270"/>
-        <location line="+163"/>
+        <location line="-271"/>
+        <location line="+164"/>
         <location line="+185"/>
         <location line="+1"/>
         <source>Saved %1</source>
         <translation>已保存 %1</translation>
     </message>
     <message>
-        <location line="-346"/>
-        <location line="+163"/>
+        <location line="-347"/>
+        <location line="+164"/>
         <source>Transcript saved next to the recording as %1</source>
         <translation>转写文本已作为 %1 保存在录制文件旁边</translation>
     </message>
     <message>
-        <location line="-145"/>
+        <location line="-146"/>
         <source>The transcription endpoint is not a valid URL</source>
         <translation>转写接口地址不是有效的 URL</translation>
     </message>
@@ -10991,7 +10996,7 @@ Applies to the next capture.</source>
         <translation>上传已取消</translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+161"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>该录制还没有转写文本。</translation>
     </message>

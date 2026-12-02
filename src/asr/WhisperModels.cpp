@@ -152,6 +152,11 @@ bool WhisperModels::installed(const QString &tier) const
     return fi.exists() && fi.size() == pin->bytes;
 }
 
+bool WhisperModels::downloading() const
+{
+    return m_reply != nullptr;
+}
+
 QString WhisperModels::selectedPath() const
 {
     return ready() ? modelPath(tier()) : QString();
