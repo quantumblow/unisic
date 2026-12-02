@@ -23,6 +23,7 @@
 #include "ocr/OcrResultController.h"
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
+#include "asr/SubtitleBurner.h"
 #include "hotkeys/ShortcutBinder.h"
 #include "hotkeys/PrintKeyRelay.h"
 
@@ -79,6 +80,10 @@ class AppContext : public QObject
     // History's "Transcribe" action.
     Q_PROPERTY(WhisperModels *whisperModels READ whisperModels CONSTANT)
     Q_PROPERTY(TranscriptionController *transcription READ transcription CONSTANT)
+    // B5: burn the transcript's SRT into a copy of the recording. Supported
+    // only when the running ffmpeg has libass; the viewer shows the reason
+    // otherwise.
+    Q_PROPERTY(SubtitleBurner *subtitleBurner READ subtitleBurner CONSTANT)
     // The last OCR result shown in the result window (image + selectable text).
     Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
     // Settings > General > Translation's Test connection probe: one small
@@ -260,6 +265,7 @@ public:
     PaddleOcr *paddleOcr() const;
     WhisperModels *whisperModels() const { return m_whisperModels; }
     TranscriptionController *transcription() const { return m_transcription; }
+    SubtitleBurner *subtitleBurner() const { return m_subtitleBurner; }
     OcrResultController *ocrResult() const { return m_ocrResult; }
     QString translationTestStatus() const { return m_translationTestStatus; }
     bool translationTestRunning() const { return m_translationTestRunning; }
@@ -474,6 +480,10 @@ public:
     Q_INVOKABLE void devTestTranscription();
     Q_INVOKABLE void devTestTranscriptionRemote();
     Q_INVOKABLE void devTestTranscribeLast();
+    // B6: the states the viewer has to explain (a recording with no audio) and
+    // the burn-in action on the newest recording that has a transcript.
+    Q_INVOKABLE void devTestTranscriptionEdges();
+    Q_INVOKABLE void devTestBurnSubtitles();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the
@@ -1247,13 +1257,18 @@ private:
     // fromInstantReplay travels from GifRecorder::finished down to the history
     // entry's origin: the file is an .mp4 either way, so nothing downstream can
     // work out which clips came out of the replay ring.
-    void onRecordingFinished(const QString &path, bool fromInstantReplay = false);
+    void onRecordingFinished(const QString &path, bool fromInstantReplay = false,
+                             bool derived = false);
     // Recompute m_converting from the recorder (a save job may outlive the
     // capture) and tell QML, because App.recording can change while
     // the converting flag does not (the SaveJob hand-off).
     void refreshConverting();
+    // `derived` marks a copy whose audio is byte-for-byte the source's (a
+    // burned-in subtitle copy): it is a normal History entry, but the automatic
+    // transcription is skipped, because the source's transcript already covers
+    // the same audio and timings.
     void finishRecordingEntry(const QString &path, const QImage &thumb, const QString &kind,
-                              bool fromInstantReplay = false);
+                              bool fromInstantReplay = false, bool derived = false);
     // Region recording marker: a transparent, click-through fullscreen surface
     // that draws a frame just OUTSIDE the recorded rect (physRegion, physical
     // px on screen) so the user sees what is being captured without the frame
@@ -1407,6 +1422,7 @@ private:
     OcrResultController *m_ocrResult = nullptr;
     WhisperModels *m_whisperModels = nullptr;
     TranscriptionController *m_transcription = nullptr;
+    SubtitleBurner *m_subtitleBurner = nullptr;
     // Which presentation the M4.6 Developer preview opens next: false = cover,
     // true = callout. Toggled on each press so one button shows both.
     bool m_partialPreviewLong = false;

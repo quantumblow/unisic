@@ -84,6 +84,7 @@
 #include "asr/TranscriptDocument.h"
 #include "asr/RemoteTranscriber.h"
 #include "asr/TranscriptionController.h"
+#include "asr/SubtitleBurn.h"
 #include "asr/WhisperModels.h"
 // Clipboard offers (the KDE force-image-copy hint), clipboard reads and drop
 // payloads all speak QMimeData; KSystemClipboard consumes the same objects.
@@ -6940,6 +6941,74 @@ static QString asrSmokeFixture()
     return {};
 }
 
+// A synthetic recording for the transcription edge cases and the subtitle
+// burn: a dark 160x120 clip plus one sine track per requested title. mpeg4 and
+// aac are compiled into every ffmpeg, so the fixture never depends on the
+// machine's H.264 encoders (one distro build has none), and whisper/ffmpeg see
+// a normal MP4.
+static QString makeAsrSmokeClip(const QString &dir, const QString &name,
+                                const QStringList &trackTitles, int seconds)
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        return {};
+    QStringList args{QStringLiteral("-y"), QStringLiteral("-hide_banner"),
+                     QStringLiteral("-loglevel"), QStringLiteral("error"),
+                     QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                     QStringLiteral("color=c=0x202020:s=320x240:d=%1:r=10").arg(seconds)};
+    for (int i = 0; i < trackTitles.size(); ++i) {
+        args << QStringLiteral("-f") << QStringLiteral("lavfi") << QStringLiteral("-i")
+             << QStringLiteral("sine=frequency=%1:duration=%2:sample_rate=48000")
+                    .arg(440 + 220 * i).arg(seconds);
+    }
+    args << QStringLiteral("-map") << QStringLiteral("0:v:0");
+    for (int i = 0; i < trackTitles.size(); ++i)
+        args << QStringLiteral("-map") << QStringLiteral("%1:a:0").arg(i + 1);
+    args << QStringLiteral("-c:v") << QStringLiteral("mpeg4")
+         << QStringLiteral("-q:v") << QStringLiteral("8")
+         << QStringLiteral("-c:a") << QStringLiteral("aac")
+         << QStringLiteral("-shortest");
+    // Both tags, exactly like GifRecorder::finalAudioArgs: an MP4 keeps only
+    // handler_name, Matroska keeps only title.
+    for (int i = 0; i < trackTitles.size(); ++i)
+        args << QStringLiteral("-metadata:s:a:%1").arg(i)
+             << QStringLiteral("title=%1").arg(trackTitles.at(i))
+             << QStringLiteral("-metadata:s:a:%1").arg(i)
+             << QStringLiteral("handler_name=%1").arg(trackTitles.at(i));
+    const QString path = dir + QLatin1Char('/') + name;
+    args << path;
+    QProcess process;
+    process.start(ffmpeg, args);
+    if (!process.waitForFinished(120000) || process.exitCode() != 0) {
+        process.kill();
+        return {};
+    }
+    return QFileInfo(path).size() > 0 ? path : QString();
+}
+
+// Poll the transcription controller until a predicate accepts its state (or
+// the timeout passes); the callback gets the final state either way.
+static void awaitTranscription(AppContext *app,
+                               const std::function<bool(const QString &)> &settled,
+                               int timeoutMs,
+                               const std::function<void(const QString &)> &done)
+{
+    auto *timer = new QTimer(app);
+    auto elapsed = std::make_shared<QElapsedTimer>();
+    elapsed->start();
+    timer->setInterval(100);
+    QObject::connect(timer, &QTimer::timeout, app,
+                     [timer, elapsed, app, settled, timeoutMs, done] {
+        const QString state = app->transcription()->state();
+        if (settled(state) || elapsed->elapsed() >= timeoutMs) {
+            timer->stop();
+            timer->deleteLater();
+            done(state);
+        }
+    });
+    timer->start();
+}
+
 // The pure half of the transcription feature: History's routing rule, the
 // artifact names, the JSON round trip, the silence guard and the pinned model
 // sizes. No model file, no runtime and no audio needed.
@@ -7347,6 +7416,46 @@ void AppContext::devTestTranscription()
         m_transcription->openViewer();
     showToast(tr("Dev: transcription: %1").arg(rules),
               rules.startsWith(QLatin1String("FAIL")));
+}
+
+void AppContext::devTestTranscriptionEdges()
+{
+    if (!devBuild())
+        return;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation)
+                        + QStringLiteral("/unisic-asr-edge");
+    QDir().mkpath(dir);
+    const QString clip = makeAsrSmokeClip(dir, QStringLiteral("noaudio.mp4"), {}, 2);
+    if (clip.isEmpty()) {
+        showToast(tr("Dev: could not build the no-audio fixture"), true);
+        return;
+    }
+    m_transcription->start(clip);
+    showToast(tr("Dev: transcribing a recording with no audio track"));
+}
+
+void AppContext::devTestBurnSubtitles()
+{
+    if (!devBuild())
+        return;
+    if (!m_subtitleBurner->supported()) {
+        showToast(tr("Dev: subtitle burn: %1").arg(m_subtitleBurner->unavailableReason()), true);
+        return;
+    }
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video") || path.isEmpty())
+            continue;
+        if (!m_transcription->hasTranscript(path))
+            continue;
+        m_transcription->openTranscript(path);
+        m_subtitleBurner->burn(path);
+        showToast(tr("Dev: burning subtitles into %1").arg(QFileInfo(path).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with a transcript in History"));
 }
 
 void AppContext::runSmokeTest()
@@ -8915,6 +9024,194 @@ void AppContext::runSmokeTest()
         });
         m_transcription->start(copy);
         timer->start();
+    });
+
+    // 6c2) A recording with no audio track: the viewer has to name that, not
+    // fail with a decoder error. Synthetic fixture, no model needed.
+    m_smokeSteps.append([this] {
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString clip = makeAsrSmokeClip(dir->path(), QStringLiteral("noaudio.mp4"), {}, 2);
+        if (clip.isEmpty()) {
+            smokeLog(QStringLiteral("transcription no audio: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        awaitTranscription(this, [](const QString &state) {
+            return state == QLatin1String("noaudio") || state == QLatin1String("failed")
+                   || state == QLatin1String("done");
+        }, 30000, [this, dir](const QString &state) {
+            const bool named = m_transcription->error().contains(QStringLiteral("no audio"));
+            smokeLog(QStringLiteral("transcription no audio: %1 (%2)")
+                         .arg(state == QLatin1String("noaudio") && named
+                                  ? QStringLiteral("PASS")
+                                  : QStringLiteral("FAIL"),
+                              m_transcription->error()));
+            m_transcription->closeViewer();
+            smokeNext();
+        });
+        m_transcription->start(clip);
+    });
+
+    // 6c3) Multi-track pick: the recorder's mix is skipped, the two stems are
+    // offered, and Cancel in that state is a real way out (it used to leave the
+    // window sitting in the picker).
+    m_smokeSteps.append([this] {
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString clip = makeAsrSmokeClip(
+            dir->path(), QStringLiteral("dual.mp4"),
+            {QStringLiteral("Mix"), QStringLiteral("Microphone"),
+             QStringLiteral("System audio")}, 4);
+        if (clip.isEmpty()) {
+            smokeLog(QStringLiteral("transcription dual track: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        awaitTranscription(this, [](const QString &state) {
+            return state == QLatin1String("choose") || state == QLatin1String("failed")
+                   || state == QLatin1String("done");
+        }, 30000, [this, dir](const QString &state) {
+            const QVariantList choices = m_transcription->trackChoices();
+            QStringList titles;
+            for (const QVariant &value : choices)
+                titles << value.toMap().value(QStringLiteral("title")).toString();
+            const bool offered = state == QLatin1String("choose") && choices.size() == 2
+                                 && titles.contains(QStringLiteral("Microphone"))
+                                 && titles.contains(QStringLiteral("System audio"));
+            m_transcription->cancel();
+            const bool cancelled = m_transcription->state() == QLatin1String("cancelled");
+            smokeLog(QStringLiteral("transcription dual track: %1 (state %2, %3 tracks: %4, cancel %5)")
+                         .arg(offered && cancelled ? QStringLiteral("PASS")
+                                                   : QStringLiteral("FAIL"),
+                              state)
+                         .arg(choices.size())
+                         .arg(titles.join(QStringLiteral(", ")),
+                              cancelled ? QStringLiteral("PASS") : QStringLiteral("FAIL")));
+            m_transcription->closeViewer();
+            smokeNext();
+        });
+        m_transcription->start(clip);
+    });
+
+    // 6c4) Cancel while a decode is really running: the state has to become
+    // "cancelled" and no SRT/JSON may be left behind. The clip is long enough
+    // that the cancel always lands before the decode finishes.
+    m_smokeSteps.append([this] {
+        if (!m_transcription->modelReady()) {
+            smokeLog(QStringLiteral("transcription cancel: SKIP (the Whisper model is not downloaded)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString clip = makeAsrSmokeClip(dir->path(), QStringLiteral("cancel.mp4"),
+                                              {QStringLiteral("Microphone")}, 180);
+        if (clip.isEmpty()) {
+            smokeLog(QStringLiteral("transcription cancel: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        // Pin the local lane: this step must never reach a remote endpoint the
+        // user configured, and the model check above was for the local one.
+        const QString oldEngine = m_settings->transcriptionEngine();
+        m_settings->setTranscriptionEngine(QStringLiteral("local"));
+        auto *timer = new QTimer(this);
+        auto elapsed = std::make_shared<QElapsedTimer>();
+        elapsed->start();
+        timer->setInterval(50);
+        connect(timer, &QTimer::timeout, this,
+                [this, timer, elapsed, dir, clip, oldEngine] {
+            const QString state = m_transcription->state();
+            if (state == QLatin1String("working")) {
+                m_transcription->cancel();
+                return;
+            }
+            if (state == QLatin1String("cancelled")) {
+                timer->stop();
+                timer->deleteLater();
+                const bool artifacts =
+                    QFileInfo(TranscriptionController::exportPath(clip, QStringLiteral("srt"))).size() > 0
+                    || QFileInfo(TranscriptionController::transcriptPath(clip)).size() > 0;
+                m_settings->setTranscriptionEngine(oldEngine);
+                smokeLog(QStringLiteral("transcription cancel: %1 (state cancelled, artifacts %2)")
+                             .arg(artifacts ? QStringLiteral("FAIL") : QStringLiteral("PASS"),
+                                  artifacts ? QStringLiteral("left behind") : QStringLiteral("none")));
+                m_transcription->closeViewer();
+                smokeNext();
+                return;
+            }
+            const bool settled = state == QLatin1String("done") || state == QLatin1String("failed")
+                                 || state == QLatin1String("nomodel")
+                                 || state == QLatin1String("nospeech");
+            if (!settled && elapsed->elapsed() < 120000)
+                return;
+            timer->stop();
+            timer->deleteLater();
+            m_settings->setTranscriptionEngine(oldEngine);
+            smokeLog(QStringLiteral("transcription cancel: %1 (state %2)")
+                         .arg(settled ? QStringLiteral("SKIP (finished before the cancel)")
+                                      : QStringLiteral("FAIL (timed out)"),
+                              state));
+            m_transcription->closeViewer();
+            smokeNext();
+        });
+        m_transcription->start(clip);
+        timer->start();
+    });
+
+    // 6c5) B5: burn the transcript into a copy of the recording. The fixture
+    // SRT is written by hand, so this exercises the burner without a decode;
+    // one frame of the output is checked for the drawn text, because "the file
+    // exists" would also pass an empty re-encode.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("subtitle burn: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString clip = makeAsrSmokeClip(dir->path(), QStringLiteral("burn.mp4"),
+                                              {QStringLiteral("Microphone")}, 3);
+        if (clip.isEmpty()) {
+            smokeLog(QStringLiteral("subtitle burn: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        QFile srt(SubtitleBurn::subtitlePathFor(clip));
+        if (!srt.open(QIODevice::WriteOnly)
+            || srt.write("1\n00:00:00,300 --> 00:00:02,500\nBurned subtitle line.\n") < 0) {
+            smokeLog(QStringLiteral("subtitle burn: SKIP (could not write the SRT)"));
+            smokeNext();
+            return;
+        }
+        srt.close();
+        auto *burner = new SubtitleBurner(nullptr, this);
+        connect(burner, &SubtitleBurner::finished, this,
+                [this, burner, dir](const QString &output, bool ok, const QString &message) {
+            burner->deleteLater();
+            int white = 0;
+            const QString framePath = dir->filePath(QStringLiteral("frame.png"));
+            if (ok && QFileInfo(output).size() > 0
+                && QProcess::execute(QStringLiteral("ffmpeg"),
+                                     {QStringLiteral("-y"), QStringLiteral("-loglevel"),
+                                      QStringLiteral("error"), QStringLiteral("-ss"),
+                                      QStringLiteral("1"), QStringLiteral("-i"), output,
+                                      QStringLiteral("-frames:v"), QStringLiteral("1"),
+                                      QStringLiteral("-update"), QStringLiteral("1"),
+                                      framePath})
+                       == 0) {
+                const QImage frame(framePath);
+                for (int y = 0; y < frame.height() && white < 500; ++y)
+                    for (int x = 0; x < frame.width(); ++x)
+                        if (qGray(frame.pixel(x, y)) > 200)
+                            ++white;
+            }
+            const bool pass = ok && white >= 50;
+            smokeLog(QStringLiteral("subtitle burn: %1 (%2, %3 white pixels in the burned frame)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                              ok ? QFileInfo(output).fileName() : message)
+                         .arg(white));
+            smokeNext();
+        });
+        burner->burn(clip);
     });
 
     // 6b) B4: a saved recording is transcribed without opening the viewer.

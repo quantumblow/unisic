@@ -320,7 +320,9 @@ target_sources(unisic PRIVATE src/asr/AudioTracks.h src/asr/AudioTracks.cpp
                               src/asr/RemoteTranscriber.h
                               src/asr/RemoteTranscriber.cpp
                               src/asr/TranscriptionController.h
-                              src/asr/TranscriptionController.cpp)
+                              src/asr/TranscriptionController.cpp
+                              src/asr/SubtitleBurn.h
+                              src/asr/SubtitleBurner.h src/asr/SubtitleBurner.cpp)
 target_link_libraries(unisic PRIVATE whisper)
 target_include_directories(unisic PRIVATE external/whisper.cpp/include
                                              external/whisper.cpp/ggml/include)
@@ -802,6 +804,15 @@ if(BUILD_TESTING)
     target_include_directories(unisic_transcript_document_test PRIVATE src)
     target_link_libraries(unisic_transcript_document_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME unisic_transcript_document_test COMMAND unisic_transcript_document_test)
+
+    # B5's pure half: the libass availability test, the filter-graph quoting,
+    # the burn's output name and ffmpeg's -progress field.
+    qt_add_executable(unisic_subtitle_burn_test
+        tests/SubtitleBurnTest.cpp
+        src/asr/SubtitleBurn.h)
+    target_include_directories(unisic_subtitle_burn_test PRIVATE src)
+    target_link_libraries(unisic_subtitle_burn_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_subtitle_burn_test COMMAND unisic_subtitle_burn_test)
 
     # The local NMT text guards: punctuation, acronym wrapping and the
     # degenerate-repetition check measured on real Opus-MT output.

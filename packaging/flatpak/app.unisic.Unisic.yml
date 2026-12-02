@@ -104,6 +104,40 @@ modules:
           type: git
           tag-pattern: ^stable$
 
+  # libass: the `subtitles` filter behind "burn the transcript into the
+  # video". ffmpeg only links it with --enable-libass below, and the library is
+  # in neither the KDE runtime nor the Sdk, so it is built here like curl and
+  # libinput are. Its three dependencies (freetype2, fribidi, harfbuzz) ARE
+  # freedesktop-sdk components and come with the runtime, so this one module is
+  # the whole cost: no fribidi build, no font setup.
+  # The app does not break without it: SubtitleBurner probes the running
+  # ffmpeg for the filter and hides the burn action with an explanation, and the
+  # SRT export still plays beside any video. That is a degradation for the user,
+  # not a build failure, which is why the unisic module's post-install asserts
+  # the filter instead of the app requiring it at compile time.
+  # meson, not autotools: 0.17.x ships both, and meson needs no autogen.sh.
+  - name: libass
+    buildsystem: meson
+    config-opts:
+      # The unit-test and comparison programs want libpng and test assets; the
+      # profile/fuzz consumers want extra toolchains.
+      - -Dtest=disabled
+      - -Dcompare=disabled
+      - -Dprofile=disabled
+      - -Dfuzz=disabled
+      - -Dcheckasm=disabled
+      # An extra dependency for UAX#14 line breaking. libass breaks lines
+      # correctly without it.
+      - -Dlibunibreak=disabled
+    sources:
+      - type: git
+        url: https://github.com/libass/libass.git
+        tag: 0.17.5
+        commit: 64ebcac709d949e6059bdacf5356c3af7848e8e5
+        x-checker-data:
+          type: git
+          tag-pattern: ^([\d.]+)$
+
   # Unisic drives the ffmpeg CLI: frames piped into an encoder, two-pass
   # palettegen/paletteuse for GIF, VAAPI for MP4 where the GPU offers it, the
   # pulse input for microphone and system audio, and the segment muxer for the
@@ -130,6 +164,8 @@ modules:
       - --enable-vaapi
       # `-f pulse` capture of microphone and system audio.
       - --enable-libpulse
+      # The `subtitles` filter: subtitle burn-in through libass (module above).
+      - --enable-libass
     sources:
       - type: archive
         url: https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
@@ -441,6 +477,16 @@ modules:
           command -v "$tool" >/dev/null ||
           { echo "missing runtime helper: $tool" >&2; exit 1; };
         done
+      # libass is a runtime capability, not a link-time gate: SubtitleBurner
+      # probes the running ffmpeg and hides the burn action when the filter is
+      # absent, which is the right answer for a machine whose own ffmpeg lacks
+      # it - and the wrong one for a channel that builds its own and still
+      # ships without it. This makes that a build failure. LD_LIBRARY_PATH is
+      # explicit because the fresh /app/lib is not the loader's default.
+      - >-
+        LD_LIBRARY_PATH=/app/lib /app/bin/ffmpeg -hide_banner -filters 2>/dev/null |
+        grep -qw subtitles ||
+        { echo "the bundled ffmpeg has no libass subtitles filter" >&2; exit 1; }
     sources:
       - type: git
         url: https://github.com/unisic/unisic.git

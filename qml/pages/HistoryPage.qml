@@ -930,6 +930,15 @@ Item {
                                                         a.push({ label: transcriptExists ? qsTr("Transcribe again") : qsTr("Transcribe"),
                                                                  iconName: "text-outline", separatorBefore: a.length > 0 && !transcriptExists,
                                                                  trigger: function() { App.transcription.start(filePath) } })
+                                                        // B5: only offered where the ffmpeg really has
+                                                        // libass; the transcript window happens to show the
+                                                        // progress and the Cancel button, so it is opened.
+                                                        if (transcriptExists && App.subtitleBurner.supported && !App.subtitleBurner.working)
+                                                            a.push({ label: qsTr("Burn subtitles into a copy"), iconName: "text-background",
+                                                                     trigger: function() {
+                                                                         App.transcription.openTranscript(filePath)
+                                                                         App.subtitleBurner.burn(filePath)
+                                                                     } })
                                                     }
                                                     a.push({ label: favorite ? qsTr("Starred. Unstar to allow deleting")
                                                                              : qsTr("Delete (moves file to trash)"),

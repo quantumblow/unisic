@@ -74,9 +74,11 @@ namespace {
 
 bool isCueTerminator(QChar c)
 {
-    return c == QLatin1Char('。') || c == QLatin1Char('！') || c == QLatin1Char('？')
-           || c == QLatin1Char('；') || c == QLatin1Char('!') || c == QLatin1Char('?')
-           || c == QLatin1Char(';') || c == QLatin1Char('\n');
+    // The full-width marks are QChars, not Latin-1 bytes: QLatin1Char('。')
+    // truncates the literal and never matches, which left Chinese text cut
+    // only by the length rule.
+    static const QString marks = QStringLiteral("。！？；!?;\n");
+    return marks.contains(c);
 }
 
 bool isAsciiLetterOrDigit(QChar c)

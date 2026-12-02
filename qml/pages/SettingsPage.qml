@@ -4973,6 +4973,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription"); onClicked: App.devTestTranscription() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription (remote mock)"); onClicked: App.devTestTranscriptionRemote() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcribe last recording"); onClicked: App.devTestTranscribeLast() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription edge states"); onClicked: App.devTestTranscriptionEdges() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn subtitles (last transcript)"); onClicked: App.devTestBurnSubtitles() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

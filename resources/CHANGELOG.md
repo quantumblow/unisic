@@ -18,6 +18,9 @@ individual change).
 - **远端转写（SenseVoice / 云端 Whisper）**: 设置 > 录制 > 转写 新增"转写引擎"：本地 Whisper、远端 OpenAI 兼容服务或自动（优先本地）。远端预设包含 SiliconFlow（SenseVoiceSmall / TeleSpeechASR）、本机 FunASR（`funasr-server`）、OpenAI 与 Groq。录音按静音边界切成带时间偏移的短块上传，进度和取消与本地一致；SiliconFlow 只返回纯文本时由分块边界补上时间戳，`verbose_json` 则直接使用服务返回的分段。非本机地址首次上传前会询问一次并记住该主机，本机地址不问、也不出网；API key 存在配置文件里，默认导出设置时不包含。两种引擎都可以固定"语音语言"或自动检测。
 - **录制后自动转写**: 设置 > 录制 > 转写 新增开关，保存视频后在后台自动运行当前引擎，结果写在录像旁边并在完成时通知，转写窗口保持关闭；只有需要下载模型、填写 API key 或上传授权时才会打开。GIF 没有音频会跳过，开关默认关闭。
 - **长文本自动切成字幕**: 远端服务只返回整段文字时（例如 SiliconFlow），不再生成一条横跨整个分块的超长字幕，而是按句号和长度切成带比例时间戳的短字幕，导出的 SRT/VTT 和窗口里的阅读都更好。
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -26,6 +29,9 @@ individual change).
 - **Remote transcription (SenseVoice / cloud Whisper)**: Settings > Recording > Transcription gains a Transcription engine choice: Local Whisper, a remote OpenAI-compatible service, or Auto (local first). Remote presets cover SiliconFlow (SenseVoiceSmall / TeleSpeechASR), a local FunASR `funasr-server`, OpenAI and Groq. Audio is split at silence boundaries into timed chunks with the same progress and cancel as local; when SiliconFlow returns only text the chunk boundaries supply the timestamps, and a `verbose_json` answer keeps its own segments. The first upload to a non-local host asks once and remembers the host; localhost never asks and never leaves the machine; the API key stays in the config file and is excluded from a default settings export. A spoken-language hint or auto-detect works for both engines.
 - **Transcribe after recording**: a new switch in Settings > Recording > Transcription runs the selected engine in the background after a video is saved. The transcript lands next to the recording and a notification says when it is ready; the transcript window stays closed unless the engine needs a model download, an API key or an upload permission. GIFs have no audio and are skipped, and the switch is off by default.
 - **Long text becomes readable subtitles**: when a remote service returns only a block of text (SiliconFlow, for example), the app no longer writes one subtitle spanning the whole chunk. It splits the text at sentences and length into short cues with proportional timestamps, so the exported SRT/VTT and the viewer are readable.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -34,6 +40,9 @@ individual change).
 - **Transkrypcja zdalna (SenseVoice / Whisper w chmurze)**: w Ustawienia > Nagrywanie > Transkrypcja doszła opcja "Silnik transkrypcji": lokalny Whisper, zdalna usługa zgodna z OpenAI albo automatycznie (najpierw lokalnie). Presety zdalne obejmują SiliconFlow (SenseVoiceSmall / TeleSpeechASR), lokalny FunASR (`funasr-server`), OpenAI i Groq. Dźwięk jest dzielony na granicach ciszy na krótkie fragmenty z przesunięciem czasu, z tym samym postępem i anulowaniem co lokalnie; gdy SiliconFlow zwraca tylko tekst, znaczniki czasu biorą się z granic fragmentów, a odpowiedź `verbose_json` zachowuje własne segmenty. Pierwsze wysłanie do zdalnego hosta pyta raz i zapamiętuje host; localhost nigdy nie pyta i nie opuszcza komputera; klucz API zostaje w pliku konfiguracyjnym i nie trafia do domyślnego eksportu ustawień. Wskazówka języka mówionego lub autodetekcja działa dla obu silników.
 - **Transkrypcja po nagraniu**: nowy przełącznik w Ustawienia > Nagrywanie > Transkrypcja uruchamia wybrany silnik w tle po zapisaniu wideo. Transkrypcja trafia obok nagrania, a powiadomienie mówi, kiedy jest gotowa; okno transkrypcji pozostaje zamknięte, chyba że silnik potrzebuje pobrania modelu, klucza API lub zgody na wysłanie. GIF-y nie mają dźwięku i są pomijane, a przełącznik jest domyślnie wyłączony.
 - **Długi tekst staje się czytelnymi napisami**: gdy zdalna usługa zwraca tylko blok tekstu (na przykład SiliconFlow), aplikacja nie tworzy już jednego napisu na cały fragment. Dzieli tekst na zdania i według długości na krótkie napisy z proporcjonalnymi znacznikami czasu, więc eksportowane SRT/VTT i okno są czytelne.
+- **Wypalanie napisów w filmie**: okno transkrypcji ma akcję "Wypal": plik SRT zapisany obok nagrania jest rysowany w obrazie i zapisywany jako `<nazwa>.subtitled.mp4`, a oryginał pozostaje nietknięty. Zadanie pokazuje postęp, można je anulować, a kopia trafia do historii. Wszystkie ścieżki audio nagrania wielościeżkowego zostają zachowane, ponownie kodowany jest tylko obraz. Wymaga to ffmpeg z libass: manifest Flatpaka buduje teraz libass, a ffmpeg w Debianie, Fedorze, Archu, Nixie, AppImage i Windowsie ma go od zawsze. Jeśli ffmpeg danego buildu go nie ma, akcja jest wyłączona z wyjaśnieniem, eksport SRT nadal działa, a menu Eksport może otworzyć plik SRT w edytorze tekstu.
+- **Chiński długi tekst dzielony na zdania (poprawka)**: pełnoszerokie 。！？ były porównywane jako znaki jednobajtowe i nigdy nie pasowały, więc długi chiński tekst można było ciąć tylko według długości. Teraz dzieli się na tych znakach, dzięki czemu napisy są czytelniejsze.
+- **Anulowanie w wyborze ścieżek naprawdę anuluje**: przycisk Anuluj w wyborze ścieżek nic nie robił i zostawiał okno w tym stanie.
 
 ## 0.9.2
 
@@ -52,6 +61,9 @@ individual change).
 - **退出不再丢弃仍在编码的录制**: 托盘的退出过去会绕开应用内检查，杀死编码器并删除临时文件和写了一半的视频；现在在有捕获或保存进行时会拒绝退出，并使用与关闭窗口相同的提示。
 - **更新来自本分支的发布**: 应用内更新检查现在查询 `quantumblow/unisic`，而不是上游仓库，发布历史链接会打开本分支的发布页面。AppImage 和便携版安装会提供本分支的构建，而不是缺少 OCR、翻译和录制改动的上游构建。0.9.1 及更早版本的应用内检查仍指向上游，因此需要手动安装一次 0.9.2；从 0.9.2 起，后续版本可以在应用内更新。原生软件包安装仍使用上游安装器，应手动从本分支的 Releases 更新。
 - **Windows 首次启动不再漏掉硬件编码器**: 全新安装的 ffmpeg 第一次启动时可能被 Defender 拖慢，`-encoders` 探测曾以 5 秒超时并缓存空结果，导致 NVENC 等硬件编码器在本次运行中全部消失，必须重启应用才恢复。现在 `-encoders` 给 20 秒、实际编码探测给 15 秒，超时也会写入日志。
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -68,6 +80,9 @@ individual change).
 - **Quit no longer throws away a recording that is still being encoded**: the tray's Quit used to bypass the in-app check, killing the encoder and deleting the temp file and the half-written movie; it now refuses while a capture or a save is running, with the same message the window close uses.
 - **Updates come from this fork's releases**: the in-app update check now asks `quantumblow/unisic` instead of the upstream repository, and the release-history link opens this fork's releases. AppImage and portable installs are offered this fork's builds, not an upstream build without the OCR, translation, and recording changes. 0.9.1 and older still check upstream, so install 0.9.2 by hand once; from 0.9.2 on, later versions update in place. A native package install still uses the upstream installer and should be updated by hand from the fork's Releases.
 - **Windows no longer loses its hardware encoders on the first launch**: the first start of a freshly installed ffmpeg can be slowed down by Defender, and the `-encoders` probe used to time out after 5 seconds and cache an empty result for the whole run, hiding NVENC and every other hardware encoder until the app was restarted. `-encoders` now gets 20 seconds and the real encode probe 15, and a timeout is logged instead of passing silently.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -104,6 +119,9 @@ individual change).
 - **Windows 上的录制恢复正常**: 此前每次 Windows 录制，无论 GIF 还是视频、全屏还是区域，都会立即以“code -22”停止。录制器把 `-thread_queue_size` 当作输入选项传入，而捆绑的 ffmpeg 9 现在将其视为输出选项，因此编码器在读取第一帧之前就退出了。现在会在 `-i` 之前先询问一次 ffmpeg 该选项是否仍被接受，只在支持的地方传入，因此 Windows 可以重新录制，而较旧的 Linux ffmpeg 保持原有的队列大小。无法打开的音频设备不再终止整个录制：它会静默继续并给出一条消息，而仍然失败的录制现在会指明编码器自身的错误，而不是只给一个数字。
 - **PaddleOCR 的 ONNX Runtime 在 Windows 上可加载**: Windows 包携带的运行时链接的是 2026 年 5 月的 abseil DLL，而当前的 MSYS2 软件包提供 2026 年 8 月的名称，因此在打包构建中运行时从未加载：设置提示 ONNX Runtime 缺失，点击 Small 和 Medium 的下载没有反应，OCR 悄悄改用了 Tesseract。现在两代 abseil 都随包分发，模型下载按钮在无法加载运行时的情况下会被禁用，而不是报错失败，并且构建会在打包前加载运行时并解析其入口点，因此无法加载的运行时不能再被发布。
 - **Windows 上的中文 OCR 与翻译**: Windows 包此前只携带英语和波兰语 Tesseract 数据，而且移植版上 PaddleOCR 被关闭，因此中文文本返回为空或乱码，翻译时也没有内容可发送。现在 PaddleOCR 在 Windows 上安装后即可读取中文，OCR 结果窗口会像任何其他语言一样翻译它。
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -121,6 +139,9 @@ individual change).
 - **Recording on Windows works again**: every Windows recording, GIF or video, full screen or a region, stopped at once with "code -22". The recorder was passing `-thread_queue_size` as an input option, which the bundled ffmpeg 9 now treats as an output option, so the encoder exited before reading its first frame. It now asks the ffmpeg once whether that option is still accepted before `-i` and only passes it where it is, so Windows records again and an older Linux ffmpeg keeps the queue size it had. An audio device that cannot be opened no longer kills the whole recording: it continues silently with one message, and a recording that still fails now names the encoder's own error instead of only a number.
 - **PaddleOCR's ONNX Runtime loads on Windows**: the runtime the Windows bundle carries links the May 2026 abseil DLLs, while the current MSYS2 packages ship the August 2026 names, so in the packaged build the runtime never loaded - Settings said ONNX Runtime was missing, Small and Medium did nothing when their Download was clicked, and OCR quietly used Tesseract. Both abseil generations now travel in the bundle, the model Download buttons are disabled instead of failing when no runtime can be loaded, and the build loads the runtime and resolves its entry point before packaging, so a runtime that cannot load cannot ship again.
 - **Chinese OCR and translation on Windows**: the Windows bundle carried only English and Polish Tesseract data and PaddleOCR was switched off on the port, so Chinese text came back empty or garbled and translating it had nothing to send. PaddleOCR now reads Chinese on Windows straight after installation, and the OCR result window translates it like any other language.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
@@ -161,6 +182,9 @@ individual change).
 
 **修复**
 - **X11 分数缩放时屏幕底边不再被裁掉**: 在 125%、150% 等分数比例下，无论单显示器还是多显示器，全屏、单显示器和区域截图都可能少截底部，最后几行无法选中或截取，报告中的 4K 案例丢失了 271 行。Qt 的 X11 插件报告的显示器位置是原生像素，尺寸却按 UI 缩放，Unisic 之前用两者之比缩放工作区；现在裁剪使用每个显示器的原生矩形和各自的 DPR，因此能适应任意分辨率、布局和缩放，包括混合 DPI 和大字体设置。某些分数比例可能把显示器边缘取整一个像素，但不会再丢掉任何一条。
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.
@@ -205,6 +229,9 @@ individual change).
 - **Recording a hotkey works on Windows**: clicking "+ Add shortcut" in Settings > Hotkeys and pressing a key left the field on "Press shortcut..." with nothing saved for every Print Screen chord, which is every default capture key on Windows, because Windows never tells the window that Print Screen went down, only that it came back up. A key already bound to one of Unisic's actions never reached the field either, since the hotkey took it first. Print Screen is now read when you let go of it, Unisic's own hotkeys step aside while a field is recording (the emergency stop stays), and the field shows the modifiers you hold, such as "Ctrl+Shift+...", so you can see the keys arrive.
 - **Tab after `unisic ` lists the options**: the bash and zsh completion offered file names until `--` was typed, and offered them after `--format`, `--delay` and `--hotkey` too. Tab on an empty word now lists every option, as `rpm` does, `--format` offers png, jpg, webp and gif, and only the options that take a path complete file names. Thanks to Ricky-Tigg for reporting this ([#133](https://github.com/unisic/unisic/issues/133)).
 - Changing the colour or width of a selected size measurement (Measure in Size mode) no longer turns it back into a distance line.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Unisic 0.9.0 to wydanie OCR.** PP-OCRv6 działa na tym komputerze z wbudowanym modelem malutkim, czyta chiński, japoński i 48 języków łacińskich, a osiem opcjonalnych modeli PP-OCRv5 dodaje koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Okno wyniku trzyma nietknięty obraz obok tekstu do zaznaczania i tłumaczy go przez dowolną usługę zgodną z OpenAI, także lokalną Ollamę, a tłumaczenie kładzie z powrotem na obraz wiersz po wierszu. Interfejs mówi teraz po chińsku uproszczonym jako ósmy język. Na pulpitach X11 ze skalowaniem ułamkowym, m.in. w Ubuntu przy 125%, przy dużym tekście i mieszanych rozdzielczościach, zrzuty pełnoekranowe, jednego monitora i obszaru zachowują cały ekran, zamiast tracić dolny pas. Pozostałe zmiany tego wydania są poniżej.
@@ -251,6 +278,9 @@ individual change).
 - Zmiana koloru albo grubości zaznaczonego pomiaru rozmiaru (Pomiar w trybie Rozmiar) nie zamienia go już z powrotem w pomiar odległości.
 
 ## 0.8.9
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -290,6 +320,9 @@ individual change).
 - **Start at login matches Task Manager on Windows**: Unisic switched off under startup apps in Task Manager or Windows Settings does not start, but its own switch still showed on. It now shows off, and turning it on again enables it in both places.
 - **Two launches at once on Windows open one Unisic**: two starts at the same moment, such as autostart and a click on the shortcut, could both start in full, with two tray icons. The second one now hands its command to the first.
 - **The diagnostic log is written with a non-ASCII Windows user name**: the log was opened through the system code page, so with letters outside it in the user folder it never reached the disk, and the run before a crash or a freeze was gone with it. It is now opened by its full Unicode path. A crash from a stack overflow now writes its report too, instead of running out of stack while writing it.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -331,6 +364,9 @@ individual change).
 - **Dziennik diagnostyczny zapisuje się przy nazwie użytkownika Windows spoza ASCII**: dziennik był otwierany przez stronę kodową systemu, więc gdy folder użytkownika miał litery spoza niej, nigdy nie trafiał na dysk, a razem z nim znikał przebieg przed awarią albo zawieszeniem. Teraz jest otwierany pełną ścieżką Unicode. Awaria z przepełnienia stosu też zapisuje teraz raport, zamiast skończyć stos w trakcie jego zapisu.
 
 ## 0.8.8
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -362,6 +398,9 @@ individual change).
 - **A finished GIF or video goes on the clipboard**: with "Copy image to clipboard" on, a screenshot landed on the clipboard but a recording did not, so after a GIF there was nothing to paste. A recording now goes on the clipboard as its file, the way a file manager copies one: paste it into a chat or a folder to get the file, or into a text field to get its path. The notification card and History now have Copy file for a recording too, where History used to copy only the path.
 - **The editor opens where you can see it**: after a capture the editor window first appeared at its smallest size and then grew to fit the image with its top-left corner held in place, so it hung off towards the bottom-right corner of the screen and had to be dragged back every time. It now appears at its full size: in the middle of the screen the pointer is on, on Windows and X11, and on Wayland wherever the desktop places new windows.
 - **A recording with sound is written from the start**: with sound in a recording, ffmpeg 7 or newer could keep the video from being written. A short test got its first frame only at its end, and a live recording stayed an empty file, its sound lost with it. The video encoder now hands over its first frame at once, and the wait for the sound is capped at half a second. This was found on Windows with ffmpeg 9.0.2; recordings on Linux use the same encoder settings and get the same change.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -395,6 +434,9 @@ individual change).
 - **Nagranie z dźwiękiem zapisuje się od początku**: gdy nagranie miało dźwięk, ffmpeg 7 lub nowszy mógł nie dopuszczać do zapisu obrazu. Krótki test dostawał pierwszą klatkę dopiero na końcu, a nagranie na żywo zostawało pustym plikiem, razem z utraconym dźwiękiem. Koder obrazu oddaje teraz pierwszą klatkę od razu, a czekanie na dźwięk trwa najwyżej pół sekundy. Wykryte w Windows z ffmpeg 9.0.2; nagrania w Linuksie używają tych samych ustawień kodera i dostają tę samą zmianę.
 
 ## 0.8.7
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -437,6 +479,9 @@ individual change).
 - **Cancelling a scrolling capture no longer leaves a command-line caller hanging**: after `unisic --region --output -`, pressing the scroll icon on the selection toolbar and cancelling left the caller waiting up to ten minutes for an image that never came, and its output settings spilled over into the next capture. A cancelled scrolling capture now answers at once. A selection too small to scroll (under 8 x 32 pixels) is refused with a message instead of running and ending with nothing.
 - **`unisic --output -` works again while Unisic is running**: with a copy already in the tray, the command exited with code 1 straight away and printed nothing, so the screenshot never reached the pipe, and the reason a second capture was refused never reached the terminal either. The image is now written to stdout, and a refusal is printed to stderr.
 - **Uploads through curl keep the address private and stay on the network**: the target address, which can carry an API key, was on curl's command line where any other user on the machine can read it; it now travels on standard input with the credentials. A destination imported from a file can no longer make curl read or write a local file:// address, and a typed folder containing [ ] or { } no longer fails with "bad range in URL".
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -481,6 +526,9 @@ individual change).
 - **Wysyłka przez curl trzyma adres w tajemnicy i zostaje w sieci**: adres docelowy, który może zawierać klucz API, był w wierszu poleceń curl, gdzie odczyta go każdy inny użytkownik komputera; teraz idzie standardowym wejściem razem z danymi logowania. Cel zaimportowany z pliku nie może już skłonić curl do odczytu ani zapisu lokalnego adresu file://, a wpisany folder zawierający [ ] lub { } nie kończy się już błędem „bad range in URL”.
 
 ## 0.8.6
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -490,6 +538,9 @@ individual change).
 - **Recordings keep audio and video in sync after pausing**: pausing a recording and resuming it could make the video speed up to catch up with the audio, or leave the two drifting apart for the rest of the clip. Frames now carry their real wall-clock timestamp into the container, so a pause simply removes a slice of time rather than re-numbering every frame from scratch, and the audio track stays where it belongs.
 - **The Fedora installer updates instead of failing when Unisic is already installed**: running the installer on Fedora with Unisic already present tried `dnf install` on a package that was already there, which dnf refused. It now uses `dnf upgrade --refresh` when an existing install is detected, so the update goes through.
 - **Debian and RPM packages carry a proper description**: the `.deb` and `.rpm` built by CPack had an empty or generic description field; package managers now show what Unisic actually is ([#116](https://github.com/unisic/unisic/issues/116)).
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -501,6 +552,9 @@ individual change).
 - **Paczki Debian i RPM mają właściwy opis**: `.deb` i `.rpm` zbudowane przez CPack miały puste albo ogólnikowe pole opisu; menedżery pakietów pokazują teraz, czym Unisic naprawdę jest ([#116](https://github.com/unisic/unisic/issues/116)).
 
 ## 0.8.5
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Improved**
@@ -519,6 +573,9 @@ individual change).
 - **The Flatpak shows the keys you press and the clicks you make in a recording**: the pressed-key badge and the click ripple were switched off there and said so, because the sandbox carried nothing that could read input devices - and unlike every other package there was nothing you could install to fix it. The Flatpak now brings that piece with it and asks for permission to read the devices, so both switches in Settings > Recording work like they do everywhere else.
 - **Portable installs bring their tools instead of borrowing them from your system**: the AppImage and its unpacked tarball carried the linked libraries but left ffmpeg, wl-copy, curl, zip, grim, the PipeWire tools and QtMultimedia behind, so a fresh portable install could open normally and only reveal each missing piece when you tried recording, trimming, uploading, exporting diagnostics or capturing on niri. They now ship inside the portable bundle and the build refuses to publish one if any helper is absent. Native packages declare the same tools as hard dependencies, and the Flatpak now carries grim too.
 - **A watermark set to the smallest size is still a mark you can see**: the lowest step of the Size setting scaled the stamp down to 4 pixels, which is not merely too small to read - on a system carrying only a minimal set of fonts it drew nothing at all, so the watermark silently went missing. The smallest stamp is 8 pixels now, and a watermark left at any normal size is unchanged, down to the pixel.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Ulepszone**
@@ -539,6 +596,9 @@ individual change).
 - **Znak wodny ustawiony na najmniejszy rozmiar nadal jest znakiem, który widać**: najniższy krok ustawienia Rozmiar skalował stempel do 4 pikseli, co nie tylko jest zbyt małe, żeby przeczytać - na systemie z samym minimalnym zestawem fontów nie rysowało zupełnie nic, więc znak wodny po cichu znikał. Najmniejszy stempel ma teraz 8 pikseli, a znak wodny zostawiony w dowolnym normalnym rozmiarze jest niezmieniony, co do piksela.
 
 ## 0.8.4
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -553,6 +613,9 @@ individual change).
 - **Shortcuts Unisic stopped using no longer haunt the system shortcut list**: shortcuts dropped in earlier versions (the old copy-last grab, the quick task chooser, screen-under-cursor, re-capture last region) were meant to be removed from the KDE shortcut list on the next launch, and the removal never actually happened - the request was accepted and ignored, so the dead entries stayed in System Settings > Shortcuts and the quick task chooser kept its Meta+Shift+Space reserved for nothing. They are removed for real now, on the first launch after this update, together with the leftover test entry a developer build could leave behind.
 - **Unisic no longer vanishes when it restarts itself after an update**: an update that finished while the window was hidden restarted the app on its own, and on a desktop that starts programs through systemd - which is every current KDE and GNOME session - the app quit and nothing came back: the tray icon was gone, the hotkeys were dead, and the only way back was launching Unisic by hand. The replacement was started as a child of the copy that was quitting, so the system tore it down together with its parent one second before it could take over. It is started as its own program now, outside the copy that is leaving, and if it cannot be started at all the old copy stays up and keeps the tray entry that offers the restart, rather than closing into nothing. The log also records what asked the app to quit, so a disappearance that comes from somewhere else can be told apart from a normal exit instead of being guessed at, and it keeps one run more of history for exactly that reason.
 - **The pressed-key badge and the click ripple work in the packages, not only in a build you compiled yourself**: both options in Settings > Recording sat greyed out on every install with "this build has no libinput support", which was true and pointed at the wrong thing - the packages were built on machines without the libinput development files, so the support was never compiled in, however complete your own system was. Every recipe carries them now (Fedora, Debian, Ubuntu, the AppImage, Arch, openSUSE), so the two switches answer on a fresh install. The Flatpak is the one exception: its runtime ships no libinput at all, and it says so instead of pretending. When a row still cannot be switched on, it now says which of the two reasons applies, and if the missing piece is your own account's access to the input devices - a group membership, which no dialog can ask you for - the row hands you the exact command and a button that copies it.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -569,6 +632,9 @@ individual change).
 - **Plakietka naciśniętych klawiszy i fala po kliknięciu działają w paczkach, a nie tylko w kompilacji zrobionej samodzielnie**: obie opcje w Ustawieniach > Nagrywanie były wyszarzone na każdej instalacji z komunikatem „ta kompilacja nie ma obsługi libinput", co było prawdą wskazującą nie na to miejsce - paczki budowano na maszynach bez plików deweloperskich libinput, więc obsługa nigdy nie trafiała do kompilacji, choćby Twój system miał wszystko. Każdy przepis budowania ma je teraz (Fedora, Debian, Ubuntu, AppImage, Arch, openSUSE), więc oba przełączniki odpowiadają na świeżej instalacji. Wyjątkiem jest Flatpak: jego środowisko uruchomieniowe nie zawiera libinput w ogóle i mówi to wprost, zamiast udawać. Gdy wiersza nadal nie da się włączyć, pisze teraz, który z dwóch powodów zachodzi, a jeśli brakującym elementem jest dostęp Twojego konta do urządzeń wejściowych - przynależność do grupy, o którą żadne okno nie może zapytać - wiersz podaje dokładne polecenie i przycisk, który je kopiuje.
 
 ## 0.8.3
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -597,6 +663,9 @@ individual change).
 - **A .jpeg file is no longer re-encoded on its way out**: with the upload format set to JPEG, a file already named .jpeg counted as being in some other format and was encoded again before it was sent, which costs quality and gains nothing - .jpg and .jpeg are the same file under two spellings. Only a file that really is in another format is converted now, and the same rule is used everywhere else a picture might be converted, so the four places that ask it can no longer disagree.
 - **Drawing no longer erases what you already drew**: while you dragged a new shape across the editor, freehand strokes and highlighter marks already on the picture were cut away wherever the shape passed over them, and only came back when something forced the whole picture to be redrawn. Only the part of the picture that changes is repainted, for speed, and the area a finished stroke occupies was measured wrongly: it came out as a small square around the stroke's last point instead of the whole stroke, so anywhere else the stroke was treated as empty and wiped. The area is measured across every point of the stroke now, so a drawing stays whole no matter what you draw over it.
 - **The installer now gets you the newest version instead of explaining why you cannot have it**: after installing it said "the newest Unisic is 0.8.2, but the package built for your system is 0.8.1 so far" and stopped there. Worse, that second number was read from what already sat on your computer rather than from the software source it came from, and the two match only by accident: a copy the install had not replaced was reported as the source being behind when it was not. The source itself is asked now - Fedora's COPR, the apt source for Debian and Ubuntu, openSUSE's, Flathub for the Flatpak, the releases page for the portable version - and when it really is a version behind, which lasts up to a day after a release while it rebuilds, the installer fetches that version from the releases page and installs it, so you end the run on the newest either way. Your software source stays the update channel and takes over again as soon as it catches up. On Ubuntu that download is skipped on purpose: the only build that fits Ubuntu is the one in the software source, and a Debian package pushed onto it would simply be refused. What is left is one of three plain answers, whichever is true: you have the newest, or the newest could not be fetched for your system and here is when it arrives, or your system has it waiting in its pending updates. The check also runs for every way of installing now, where before only apt and dnf ever said anything at all.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -627,6 +696,9 @@ individual change).
 - **Instalator daje Ci teraz najnowszą wersję, zamiast tłumaczyć, czemu nie możesz jej mieć**: po instalacji pisał „najnowszy Unisic to 0.8.2, ale paczka zbudowana dla Twojego systemu to na razie 0.8.1" i na tym kończył. Gorzej, tę drugą liczbę odczytywał z tego, co już leżało na Twoim komputerze, a nie ze źródła oprogramowania, z którego to przyszło, a te dwie rzeczy zgadzają się tylko przypadkiem: kopia, której instalacja nie podmieniła, była zgłaszana jako zaległość źródła, choć źródło zaległości nie miało. Teraz pytane jest samo źródło - COPR Fedory, źródło apt dla Debiana i Ubuntu, źródło openSUSE, Flathub dla Flatpaka, strona wydań dla wersji przenośnej - a gdy naprawdę jest o wersję w tyle, co trwa do doby po wydaniu, w czasie której się przebudowuje, instalator pobiera tę wersję ze strony wydań i ją instaluje, więc tak czy inaczej kończysz na najnowszej. Źródło oprogramowania pozostaje kanałem aktualizacji i przejmuje z powrotem, gdy tylko nadrobi. Na Ubuntu to pobranie jest celowo pomijane: jedyne wydanie pasujące do Ubuntu leży w źródle oprogramowania, a paczka Debiana wepchnięta na siłę zostałaby po prostu odrzucona. Zostaje jedna z trzech prostych odpowiedzi, ta która jest prawdziwa: masz najnowszą, albo najnowszej nie dało się pobrać dla Twojego systemu i oto kiedy dotrze, albo Twój system ma ją w zaległych aktualizacjach. Sprawdzenie działa też teraz przy każdym sposobie instalacji, a wcześniej odzywało się wyłącznie przy apt i dnf.
 
 ## 0.8.2
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Added**
@@ -640,6 +712,9 @@ individual change).
 - **The extra colour themes come back when they have gone missing**: Dracula, Nord, Gruvbox and the two Catppuccin palettes are copied into your themes folder once, so you can edit or delete them like any theme of your own. Unisic wrote down in its settings that it had done that, and nowhere else - so a settings file carried to another computer, restored from a backup or picked up by a beta build arrived saying "already done" with no themes folder beside it, and those five palettes then never appeared there at all. The folder itself is checked now: when the whole folder is missing they are written again, while deleting single themes inside it still keeps them deleted. A palette added in a later version also reaches an installation that already exists, which it never used to.
 - **The in-app installer is now checked before it runs**: "Install now" in Settings › Updates downloads a small script and runs it with your password to install the new version. Until now the only check was that the file looked like Unisic's installer. Every release now publishes that script as a part of itself, together with a fingerprint of it, and Unisic compares the two before anything is run. If they differ, nothing runs and you are told why. That catches a download that arrived incomplete and one served from a cache still holding an old copy. Releases made before this change carry no fingerprint to compare against, so they install exactly as they did before.
 - **The row of buttons on a history tile no longer vanishes while its own menu is open**: pointing at a capture in History slides a row of buttons across its bottom edge, and the last of them opens a menu with the remaining actions. That menu is drawn on top of the window rather than inside the tile, so moving the pointer onto it counted as leaving the tile: the whole row faded away, together with the very button the menu was hanging from. A tile now stays lit for as long as its menu is open.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Dodane**
@@ -655,6 +730,9 @@ individual change).
 - **Rząd przycisków na kafelku w Historii nie znika już przy otwartym własnym menu**: wskazanie przechwycenia w Historii wysuwa rząd przycisków nad jego dolną krawędzią, a ostatni z nich otwiera menu z resztą akcji. To menu jest rysowane na wierzchu okna, a nie w środku kafelka, więc najechanie na nie liczyło się jako zejście z kafelka: cały rząd znikał razem z tym właśnie przyciskiem, pod którym menu wisiało. Kafelek zostaje teraz podświetlony tak długo, jak długo jego menu jest otwarte.
 
 ## 0.8.1
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Fixed**
@@ -664,6 +742,9 @@ individual change).
 - **NixOS: installing straight from the repository works again**: `nix run github:unisic/unisic` stopped at the very first step, because that form of address copies only the files kept in this repository, and Unisic's shared interface toolkit lives in a second one - which therefore arrived empty. It is now fetched alongside, and both ways of building are checked on every change, so neither can break unnoticed again.
 - **`unisic --output` gives the terminal back**: a capture written straight to a file from the command line, as in `unisic --region --output shot.png`, saved the file and then stayed running, so the shell sat there until you pressed Ctrl+C. It now ends the moment the file is written, and reports failure when it could not be written or you cancelled the selection - a script can finally check whether the shot was taken. Piping to standard output already worked this way. Running the same command while Unisic is open still hands it to the open window, which stays open.
 - **The 0.8 release notes named the wrong systems**: they said Debian and Ubuntu were left without the dialog-free KDE recording path. Both packages were in fact built with it, and the sentence has been corrected.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Naprawione**
@@ -675,6 +756,9 @@ individual change).
 - **Notatki wydania 0.8 wymieniały złe systemy**: pisały, że Debian i Ubuntu zostają bez bezokienkowej ścieżki nagrywania na KDE. Oba pakiety były w rzeczywistości z nią zbudowane, a zdanie zostało poprawione.
 
 ## 0.8
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Improved**
@@ -717,6 +801,9 @@ individual change).
 - **The Settings pane follows the keyboard**: tabbing down a long category used to leave the focus ring below the fold with the pane never scrolling, so the ring simply disappeared for the rest of the category. The pane now scrolls just far enough to bring the focused control into view, and only when it is not already visible, so it never fights your own scrolling. The Servers list, the server editor and the settings search results do the same.
 - **The Servers page fits the window again**: "Add custom server" and "Import .sxcu" moved up beside the page title and stay there. Below the server list, where they used to sit, the shipped set of servers had already pushed them past the bottom edge of the default window. Only the list scrolls now.
 - **The editor's properties strip takes exactly the width it draws**: once its controls wrapped onto a second line it still reserved the full width it had been given, so the capture overlay's floating toolbar was built around a rectangle wider than the controls inside it, and at the smallest editor window the strip's own edge fell outside the bar holding it.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Ulepszone**
@@ -761,6 +848,9 @@ individual change).
 - **Pasek właściwości w edytorze zajmuje dokładnie tyle, ile rysuje**: po zawinięciu kontrolek do drugiej linii rezerwował nadal całą przydzieloną mu szerokość, więc pływający pasek nakładki przechwytywania budował się wokół prostokąta szerszego niż kontrolki w środku, a przy najmniejszym oknie edytora własna krawędź paska wypadała poza belkę, w której siedzi.
 
 ## 0.7.5
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Improved**
@@ -771,6 +861,9 @@ individual change).
 - **"Encoding…" can no longer hang when even force-ending the encoder fails**: on a dead network drive the system can refuse to clean up the killed encoder, which used to bring the hang right back. The recording is now salvaged anyway.
 - **Adding shortcuts on Singularity can no longer stall the window**: the compositor reload after writing the keybinds now runs detached from the interface, and the automatic re-assert stops with a log message instead of fighting forever should the desktop ever start rewriting the file in response.
 - **Less busywork in the interface**: the blinking "See patch notes" arrow no longer animates invisibly behind the first-run walkthrough, and the walkthrough is freed from memory once it closes instead of staying loaded for the whole session. Settings got the same pass: search scans the panes only after a short typing pause, typing in an editor-icon override no longer re-reads the whole override list on every keystroke, and picking a tray icon no longer rebuilds every tile.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Ulepszone**
@@ -783,6 +876,9 @@ individual change).
 - **Mniej pracy w tle interfejsu**: migająca strzałka „Zobacz nowości" nie animuje się już niewidocznie za przewodnikiem pierwszego uruchomienia, a przewodnik jest zwalniany z pamięci po zamknięciu, zamiast pozostawać załadowany przez całą sesję. Ustawienia dostały to samo: wyszukiwanie skanuje panele dopiero po krótkiej przerwie w pisaniu, wpisywanie nadpisania ikony edytora nie odczytuje już całej listy przy każdym znaku, a wybór ikony zasobnika nie przebudowuje już wszystkich kafelków.
 
 ## 0.7.4
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -808,6 +904,9 @@ individual change).
 
 **Fixed**
 - **A recording can no longer hang forever on "Encoding…"**: if the audio source died mid-recording (a PipeWire link failure), the encoder inside ffmpeg could deadlock waiting for sound that would never arrive - the recording never finished, and memory grew without bound until the app was killed, taking the recording with it. Unisic now watches the stop for real progress, force-ends a wedged encoder after ~25 seconds, and salvages everything recorded up to the stall into a normal finished video instead of discarding it.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowe**
@@ -835,6 +934,9 @@ individual change).
 - **Nagranie nie może już wisieć w nieskończoność na „Enkodowanie…"**: gdy źródło dźwięku padło w trakcie nagrywania (awaria linku PipeWire), enkoder wewnątrz ffmpeg potrafił się zakleszczyć, czekając na dźwięk, który nigdy nie nadejdzie - nagranie nigdy się nie kończyło, a pamięć rosła bez ograniczeń, aż aplikacja została ubita razem z nagraniem. Unisic pilnuje teraz realnego postępu przy zatrzymaniu, wymusza zakończenie zaklinowanego enkodera po ~25 sekundach i ratuje wszystko nagrane do momentu zacięcia jako normalnie ukończone wideo, zamiast je odrzucać.
 
 ## 0.7.3
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -854,6 +956,9 @@ individual change).
 **Fixed**
 - **The recording frame no longer blocks clicks during the countdown**: while the 3-2-1 ticked before a region recording (and whenever the badge had no room to show), the invisible full-screen frame swallowed every click, so you couldn't get the recorded app ready. Everything outside the small REC badge is now always click-through.
 - **Leftovers of a crashed recording are cleaned up more thoroughly**: the next recording already swept a crash-orphaned temp video from the cache folder; now it also removes an orphaned audio pipe and an unfinished instant-replay snapshot folder. The History page also frees the small per-entry size cache when entries are deleted, so a long-running session no longer grows with every capture that comes and goes.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -875,6 +980,9 @@ individual change).
 - **Pozostałości po nagraniu przerwanym awarią są sprzątane dokładniej**: kolejne nagranie już wcześniej usuwało osierocony tymczasowy plik wideo z folderu cache; teraz usuwa też osierocony potok audio i niedokończony folder migawki instant replay. Strona Historia zwalnia też mały podręczny rozmiar wpisu przy jego usunięciu, więc długo działająca sesja nie rośnie z każdym przychodzącym i znikającym zrzutem.
 
 ## 0.7.2
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -896,6 +1004,9 @@ individual change).
 
 **Fixed**
 - **Screenshots now land in KDE Plasma's clipboard history (Klipper)**: a copied capture was pasteable but never appeared in the clipboard applet, so it was gone the moment you copied anything else. Unisic now tags the image the way KDE expects, so Klipper keeps it in history just like Spectacle does. Thanks to Augusto-Lescano for reporting this ([#51](https://github.com/unisic/unisic/issues/51)).
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -919,6 +1030,9 @@ individual change).
 - **Zrzuty ekranu trafiają teraz do historii schowka KDE Plasma (Klipper)**: skopiowany zrzut dało się wkleić, ale nie pojawiał się w aplecie schowka, więc znikał, gdy tylko skopiowałeś cokolwiek innego. Unisic oznacza teraz obraz tak, jak oczekuje tego KDE, dzięki czemu Klipper zachowuje go w historii, tak jak robi to Spectacle. Dziękujemy Augusto-Lescano za zgłoszenie ([#51](https://github.com/unisic/unisic/issues/51)).
 
 ## 0.7.1
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -950,6 +1064,9 @@ individual change).
 - **Quitting mid-way through a GIF trim left a stray palette file next to the recording** - the palette is scratch now, lives in the cache and cleans itself up.
 - **The trim window froze on long clips with very frequent keyframes** (all-intra / short-GOP files): the timeline now draws only as many keyframe ticks as fit its pixels; snapping still uses the full list.
 - **At the trim window's minimum width the cut-mode description ran underneath the Cancel/Save buttons**; it wraps now.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -983,6 +1100,9 @@ individual change).
 - **Przy minimalnej szerokości okna przycinania opis trybu cięcia wchodził pod przyciski Anuluj/Zapisz**; teraz się zawija.
 
 ## 0.7
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -1025,6 +1145,9 @@ individual change).
 - **Smart pick** (the experimental click-to-pick-an-object option in Settings › Capture) is gone. Detection was purely visual and never recognized windows and elements reliably enough to keep. Region selection by dragging is unchanged.
 - The editor's **Remove background** action and the U-2-Net model settings are gone, along with the optional onnxruntime dependency. The smart eraser is unaffected.
 - The **0x0.st** built-in upload host is gone - it rejected the uploads, so it only ever produced errors. If it was your selected server, Unisic switches you back to catbox.moe; your own destinations are untouched.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -1069,6 +1192,9 @@ individual change).
 - Wbudowany serwer **0x0.st** zniknął - odrzucał wysyłki, więc dawał wyłącznie błędy. Jeśli był Twoim wybranym serwerem, Unisic przełącza z powrotem na catbox.moe; Twoje własne serwery zostają nietknięte.
 
 ## 0.7b
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
@@ -1077,6 +1203,9 @@ individual change).
 - **Update-channel** selection in Settings, with automatic background updates and pre-releases offered on the beta channel.
 - Smarter **save routing** for screenshots: a record countdown, ask-where-to-save, date subfolders, strip-metadata, and a save-as dialog.
 - **Select text (OCR)** drag-selection is character-precise - like the Windows Snipping Tool.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -1087,6 +1216,9 @@ individual change).
 - **Zaznaczanie tekstu (OCR)** przeciąganiem jest precyzyjne co do znaku - jak w narzędziu Wycinanie w Windows.
 
 ## 0.6.4
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Fixed**
@@ -1095,6 +1227,9 @@ individual change).
 **New**
 - Per-distribution RPM packages.
 - openSUSE Leap 15.6 build support.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Poprawki**
@@ -1105,12 +1240,18 @@ individual change).
 - Obsługa budowania openSUSE Leap 15.6.
 
 ## 0.6.3
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
 - Step-marker size control.
 - GNOME record-region border.
 - openSUSE packages via COPR.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
@@ -1119,31 +1260,49 @@ individual change).
 - Pakiety openSUSE przez COPR.
 
 ## 0.6.2
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
 - The **System** theme now mirrors the live KDE color scheme.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**
 - Motyw **System** odzwierciedla teraz kolorystykę KDE na żywo.
 
 ## 0.6.1
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **Fixed**
 - Fixed global shortcuts on GNOME.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Poprawki**
 - Naprawiono skróty globalne na GNOME.
 
 ## 0.6.0
+- **把字幕烧录进视频**: 转写窗口新增"烧录"按钮：把录像旁边生成的 SRT 直接画进画面，另存为 `<名字>.subtitled.mp4`，原录像始终不动；任务有进度、可取消，完成后副本自动进入历史记录。多音轨录像的所有音轨原样保留，只重新编码视频。这条路径要求 ffmpeg 带 libass：Flatpak 清单已经加上 libass，Debian/Fedora/Arch/Nix/AppImage 和 Windows 的 ffmpeg 本来就带；如果某个构建的 ffmpeg 没有，按钮会变灰并说明原因，SRT 导出照常可用，导出菜单里也能直接打开 SRT 文件交给桌面的文本编辑器。
+- **中文长文本按句切分（修复）**: 全角句号、感叹号、问号之前被当成单字节字符比较，永远匹配不上，中文长文本只能按长度硬切；现在会按这些句子标记切分，导出的字幕更自然。
+- **音轨选择界面的"取消"现在真的取消**: 在多音轨选择状态按取消此前没有任何反应，窗口会一直停在选择界面。
 
 ### English
 **New**
 - Automatic in-place updates.
 - OBS repository channel.
+- **Burn subtitles into the video**: the transcript window has a Burn in action: the SRT written next to the recording is drawn into the picture and saved as `<name>.subtitled.mp4`, while the original is never modified. The job shows progress, can be cancelled, and the copy lands in History when it finishes. Every audio track of a multi-track recording is kept and only the video is re-encoded. This needs an ffmpeg built with libass: the Flatpak manifest now builds libass, and Debian, Fedora, Arch, Nix, AppImage and Windows ffmpeg already carry it. Where a build's ffmpeg lacks it, the action is disabled with an explanation, the SRT export still works, and the Export menu can hand the SRT file to the desktop's text editor.
+- **Chinese long text splits at sentences (fix)**: full-width 。！？ were compared as single-byte characters and never matched, so a long Chinese answer could only be cut by length. It is now split at those marks, which makes the exported subtitles readable.
+- **Cancel in the track picker really cancels**: pressing Cancel while choosing tracks did nothing and left the window in the picker.
 
 ### Polski
 **Nowości**

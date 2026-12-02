@@ -49,6 +49,19 @@ QVector<AudioTrack> parseProbeJson(const QByteArray &json)
         track.channels = stream.value(QStringLiteral("channels")).toInt();
         const QJsonObject tags = stream.value(QStringLiteral("tags")).toObject();
         track.title = tags.value(QStringLiteral("title")).toString().trimmed();
+        if (track.title.isEmpty()) {
+            // MP4 carries no Matroska stream title: the recorder writes the
+            // same name into handler_name, and that is the tag ffprobe reads
+            // back there. Without this every stem of an MP4 recording was
+            // labelled "Audio 2", "Audio 3" instead of "Microphone",
+            // "System audio" (measured: `title` is dropped by the mp4 muxer
+            // even when it is passed, handler_name is not).
+            track.title = tags.value(QStringLiteral("handler_name")).toString().trimmed();
+            // ffmpeg's own defaults are handler names, not labels.
+            if (track.title == QLatin1String("SoundHandler")
+                || track.title == QLatin1String("AudioHandler"))
+                track.title.clear();
+        }
         track.durationMs = secondsToMs(stream.value(QStringLiteral("duration")));
         if (track.durationMs < 0)
             track.durationMs = containerMs;

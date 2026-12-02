@@ -25,6 +25,8 @@ private slots:
     void fallsBackToContainerDuration();
     void dropsTheMixTrack();
     void keepsASingleTrack();
+    void readsTheMp4HandlerName();
+    void ignoresFfmpegDefaultHandlerNames();
     void labelsUntitledTracks();
     void toleratesGarbage();
 };
@@ -70,6 +72,36 @@ void AsrTracksTest::keepsASingleTrack()
     QCOMPARE(picked.size(), 1);
     QCOMPARE(picked[0].title, QStringLiteral("Microphone"));
     QVERIFY(AudioTracks::transcribable({}).isEmpty());
+}
+
+void AsrTracksTest::readsTheMp4HandlerName()
+{
+    // An MP4 has no stream title; the recorder writes it into handler_name.
+    const QByteArray json = R"({
+      "streams": [
+        {"codec_type": "audio", "codec_name": "aac", "tags": {"handler_name": "Mix"}},
+        {"codec_type": "audio", "codec_name": "aac", "tags": {"handler_name": "Microphone"}}
+      ]
+    })";
+    const auto tracks = AudioTracks::parseProbeJson(json);
+    QCOMPARE(tracks.size(), 2);
+    QCOMPARE(tracks[0].title, QStringLiteral("Mix"));
+    QCOMPARE(tracks[1].title, QStringLiteral("Microphone"));
+    // The title wins where a container carries both.
+    const QByteArray both = R"({
+      "streams": [{"codec_type": "audio", "tags": {"title": "System audio", "handler_name": "other"}}]
+    })";
+    QCOMPARE(AudioTracks::parseProbeJson(both)[0].title, QStringLiteral("System audio"));
+}
+
+void AsrTracksTest::ignoresFfmpegDefaultHandlerNames()
+{
+    const QByteArray json = R"({
+      "streams": [{"codec_type": "audio", "tags": {"handler_name": "SoundHandler"}}]
+    })";
+    const auto tracks = AudioTracks::parseProbeJson(json);
+    QCOMPARE(tracks.size(), 1);
+    QVERIFY(tracks[0].title.isEmpty());
 }
 
 void AsrTracksTest::labelsUntitledTracks()

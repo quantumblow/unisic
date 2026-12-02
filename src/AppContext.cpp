@@ -310,7 +310,10 @@ AppContext::AppContext(QObject *parent)
         m_convertEtaSec = eta;
         emit convertProgressChanged();
     });
-    connect(m_recorder, &GifRecorder::finished, this, &AppContext::onRecordingFinished);
+    connect(m_recorder, &GifRecorder::finished, this,
+            [this](const QString &path, bool fromInstantReplay) {
+        onRecordingFinished(path, fromInstantReplay);
+    });
     connect(m_recorder, &GifRecorder::replayExportFailed, this, [this](const QString &error) {
         showToast(tr("Instant replay failed: %1").arg(error), true);
     });
@@ -411,6 +414,20 @@ AppContext::AppContext(QObject *parent)
         } else {
             showToast(message, !ok);
         }
+    });
+
+    // B5: burning the transcript into a copy of the recording. The file this
+    // makes is a finished recording like a trim - one History tile, its own
+    // thumbnail - but its audio is the source's, so it is marked derived.
+    m_subtitleBurner = new SubtitleBurner(m_settings, this);
+    connect(m_subtitleBurner, &SubtitleBurner::finished, this,
+            [this](const QString &output, bool ok, const QString &message) {
+        if (ok && !output.isEmpty()) {
+            onRecordingFinished(output, false, true);
+            return;
+        }
+        if (!message.isEmpty())
+            showToast(message, true);
     });
 }
 
@@ -3682,7 +3699,7 @@ void AppContext::refreshConverting()
     emit recordingChanged();
 }
 
-void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay)
+void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay, bool derived)
 {
     refreshConverting();
     if (path.isEmpty())
@@ -3696,23 +3713,23 @@ void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay
         auto *proc = new QProcess(this);
         const auto completed = std::make_shared<bool>(false);
         connect(proc, &QProcess::finished, this,
-                [this, proc, path, kind, posterPath, completed, fromInstantReplay](int, QProcess::ExitStatus) {
+                [this, proc, path, kind, posterPath, completed, fromInstantReplay, derived](int, QProcess::ExitStatus) {
             if (*completed)
                 return;
             *completed = true;
             proc->deleteLater();
             QImage thumb(posterPath);
             QFile::remove(posterPath);
-            finishRecordingEntry(path, thumb, kind, fromInstantReplay);
+            finishRecordingEntry(path, thumb, kind, fromInstantReplay, derived);
         });
         connect(proc, &QProcess::errorOccurred, this,
-                [this, proc, path, kind, posterPath, completed, fromInstantReplay](QProcess::ProcessError e) {
+                [this, proc, path, kind, posterPath, completed, fromInstantReplay, derived](QProcess::ProcessError e) {
             if (e != QProcess::FailedToStart || *completed)
                 return;
             *completed = true;
             proc->deleteLater();
             QFile::remove(posterPath);
-            finishRecordingEntry(path, QImage(), kind, fromInstantReplay);
+            finishRecordingEntry(path, QImage(), kind, fromInstantReplay, derived);
         });
         // Extract the poster already downscaled to thumbnail size: the only
         // consumer is a history/popup thumbnail (≤480 px), so a full-res 4K PNG
@@ -3746,11 +3763,11 @@ void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay
     QImage thumb = reader.read();
     if (thumb.isNull())
         thumb = QImage(path); // fall back to a full decode if the scaled read failed
-    finishRecordingEntry(path, thumb, kind);
+    finishRecordingEntry(path, thumb, kind, false, derived);
 }
 
 void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, const QString &kind,
-                                      bool fromInstantReplay)
+                                      bool fromInstantReplay, bool derived)
 {
     // Audible cue that the (possibly long) encode is done and the file exists -
     // the screenshot pipeline plays its own cue in finishCapture.
@@ -3790,7 +3807,11 @@ void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, 
 
     // B4: a saved video can be transcribed without opening the viewer. The
     // controller still opens it for a missing model/key or a consent question.
-    if (kind == QLatin1String("video") && m_settings->transcribeAfterRecording())
+    // A burned-in copy carries the source's audio unchanged, so re-running the
+    // model on it would only make a second copy of a transcript that already
+    // sits next to the source. A trim is NOT marked derived: its timings moved,
+    // so a fresh transcript can be exactly what the user wants.
+    if (!derived && kind == QLatin1String("video") && m_settings->transcribeAfterRecording())
         m_transcription->startBackground(path);
 }
 

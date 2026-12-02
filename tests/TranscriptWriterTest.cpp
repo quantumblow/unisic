@@ -16,6 +16,7 @@ private slots:
     void prefixesTheTrack();
     void skipsEmptyText();
     void splitsSentencesIntoCues();
+    void splitsChineseAtFullWidthPunctuation();
     void hardSplitsALongSentence();
     void keepsAShortTextInOneCue();
 };
@@ -84,6 +85,18 @@ void TranscriptWriterTest::splitsSentencesIntoCues()
     QCOMPARE(cues[0].track, QStringLiteral("Microphone"));
     for (int i = 1; i < cues.size(); ++i)
         QCOMPARE(cues[i].startMs, cues[i - 1].endMs);
+}
+
+void TranscriptWriterTest::splitsChineseAtFullWidthPunctuation()
+{
+    // Full-width sentence marks are multi-byte characters; a Latin-1 compare
+    // silently never matched them, so a Chinese answer became one long cue.
+    const auto cues = Transcript::splitIntoCues(
+        QStringLiteral("第一句话。第二句话！第三句话？"), 0, 6000);
+    QCOMPARE(cues.size(), 3);
+    QCOMPARE(cues[0].text, QStringLiteral("第一句话。"));
+    QCOMPARE(cues[1].text, QStringLiteral("第二句话！"));
+    QCOMPARE(cues[2].text, QStringLiteral("第三句话？"));
 }
 
 void TranscriptWriterTest::hardSplitsALongSentence()

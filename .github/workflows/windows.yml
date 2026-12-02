@@ -108,6 +108,9 @@ jobs:
             grep -qw "$e" encoders.txt || { echo "::error::the bundled ffmpeg has no $e"; exit 1; }
           done
           grep -wE "h264_nvenc|hevc_nvenc|h264_amf|h264_qsv" encoders.txt
+          # The same for the libass subtitles filter behind subtitle burn-in.
+          ./dist-win/bin/ffmpeg.exe -hide_banner -filters > filters.txt
+          grep -qw subtitles filters.txt || { echo "::error::the bundled ffmpeg has no libass subtitles filter"; exit 1; }
 
       # The bundle must LOAD the ONNX Runtime it carries, not merely contain
       # the DLL. MSYS2's onnxruntime links abseil 2026-05 while the current

@@ -1090,6 +1090,18 @@ void TranscriptionController::cancel()
         setState(QStringLiteral("cancelled"));
         return;
     }
+    // The track picker's Cancel is a real way out. Nothing was started there,
+    // so leaving the state is the whole cancel; without this the button did
+    // nothing and the window stayed in the picker.
+    if (m_state == QLatin1String("choose")) {
+        m_pendingTracks.clear();
+        m_trackChoices.clear();
+        emit tracksChanged();
+        setProgress(0, tr("Transcription cancelled."));
+        setError(QString());
+        setState(QStringLiteral("cancelled"));
+        return;
+    }
     if (m_cancelFlag && working())
         m_cancelFlag->store(true);
 }

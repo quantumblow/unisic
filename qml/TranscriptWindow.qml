@@ -200,6 +200,16 @@ Window {
                     accessibleDescription: qsTr("Copy the whole transcript as text")
                     onClicked: transcriptWindow.tx.copyPlainText()
                 }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "text-background"
+                    text: qsTr("Burn in")
+                    enabled: transcriptWindow.tx.canExport && App.subtitleBurner.supported
+                             && !App.subtitleBurner.working
+                    accessibleDescription: qsTr("Save a copy of the video with the subtitles drawn into the picture")
+                    onClicked: App.subtitleBurner.burn(transcriptWindow.tx.filePath)
+                }
                 UMenuButton {
                     iconName: "document-save"
                     text: qsTr("Export")
@@ -225,8 +235,95 @@ Window {
                             trigger: function () {
                                 transcriptWindow.tx.exportTranscript("txt");
                             }
+                        },
+                        {
+                            label: qsTr("Open the SRT file"),
+                            iconName: "document-open",
+                            separatorBefore: true,
+                            trigger: function () {
+                                App.openFile(App.subtitleBurner.subtitlePath(transcriptWindow.tx.filePath));
+                            }
                         }
                     ]
+                }
+            }
+
+            // The one honest answer on a build whose ffmpeg has no libass:
+            // say so instead of offering a button that cannot work, and point
+            // at the export that plays beside any video.
+            Text {
+                width: parent.width
+                visible: transcriptWindow.tx.canExport && !App.subtitleBurner.supported
+                // Conditional, because a binding evaluates its text even when
+                // the item is invisible: reading unavailableReason probes the
+                // ffmpeg, and the transcript window is constructed at startup.
+                // With no transcript loaded this stays "" and nothing runs.
+                text: transcriptWindow.tx.canExport && !App.subtitleBurner.supported
+                      ? App.subtitleBurner.unavailableReason : ""
+                color: Theme.textTertiary
+                font.pixelSize: Theme.fontS
+                wrapMode: Text.WordWrap
+            }
+
+            // ---------- burn-in job (B5) ----------
+            ColumnLayout {
+                width: parent.width
+                visible: App.subtitleBurner.working
+                         || ((App.subtitleBurner.state === "failed"
+                              || App.subtitleBurner.state === "done")
+                             && App.subtitleBurner.sourcePath === transcriptWindow.tx.filePath)
+                spacing: Theme.spacingS
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 6
+                    height: 6
+                    visible: App.subtitleBurner.working
+                    radius: 3
+                    color: Theme.surfaceHi
+                    Rectangle {
+                        width: parent.width * Math.max(0, App.subtitleBurner.progress)
+                        height: parent.height
+                        radius: 3
+                        color: Theme.accent
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: Theme.animFast
+                            }
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingM
+                    Text {
+                        Layout.fillWidth: true
+                        text: App.subtitleBurner.state === "failed" ? App.subtitleBurner.error
+                                                                     : App.subtitleBurner.statusText
+                        color: App.subtitleBurner.state === "failed" ? Theme.danger : Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                        wrapMode: Text.WordWrap
+                    }
+                    Text {
+                        visible: App.subtitleBurner.working && App.subtitleBurner.progress > 0
+                        text: Math.round(App.subtitleBurner.progress * 100) + "%"
+                        color: Theme.textTertiary
+                        font.pixelSize: Theme.fontS
+                    }
+                    UButton {
+                        visible: App.subtitleBurner.working
+                        compact: true
+                        variant: "tonal"
+                        text: qsTr("Cancel")
+                        onClicked: App.subtitleBurner.cancel()
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: App.subtitleBurner.working
+                    text: qsTr("The original recording is not modified; the copy is saved beside it.")
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
                 }
             }
 
