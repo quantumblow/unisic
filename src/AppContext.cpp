@@ -3386,6 +3386,7 @@ bool AppContext::showNotificationHelper(CaptureNotification *n, const QVariantMa
                 continue;
             if (tok == QLatin1String("edit"))              n->edit();
             else if (tok == QLatin1String("trim"))         n->trim();
+            else if (tok == QLatin1String("transcribe"))   n->transcribe();
             else if (tok == QLatin1String("preview"))      n->preview();
             else if (tok == QLatin1String("copy-image"))   n->copyImage();
             else if (tok.startsWith(QLatin1String("copy-as:"))) n->copyAs(tok.mid(8));
