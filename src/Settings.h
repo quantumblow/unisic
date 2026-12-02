@@ -171,6 +171,30 @@ class Settings : public QObject
     Q_PROPERTY(QString ocrEngine READ ocrEngine WRITE setOcrEngine NOTIFY ocrEngineChanged)
     // PP-OCRv6 model tier: "tiny" | "small" | "medium".
     Q_PROPERTY(QString paddleTier READ paddleTier WRITE setPaddleTier NOTIFY paddleTierChanged)
+    // Whisper model tier for transcription: "base" (the default download) or
+    // "small" (the accurate one). Nothing ships inside the binary; both are
+    // pinned downloads in <AppData>/whisper/.
+    Q_PROPERTY(QString transcriptionTier READ transcriptionTier WRITE setTranscriptionTier NOTIFY transcriptionTierChanged)
+    // "local" (whisper.cpp), "remote" (OpenAI-compatible) or "auto" (local when
+    // its model is installed, remote when configured, otherwise the local
+    // download prompt).
+    Q_PROPERTY(QString transcriptionEngine READ transcriptionEngine WRITE setTranscriptionEngine NOTIFY transcriptionEngineChanged)
+    // Provider preset id: siliconflow | funasr | openai | groq.
+    Q_PROPERTY(QString transcriptionProvider READ transcriptionProvider WRITE setTranscriptionProvider NOTIFY transcriptionProviderChanged)
+    // Base URL including /v1 (or a full /audio/transcriptions URL), the model
+    // name and an optional Bearer key. The key is excluded from settings export
+    // unless the user explicitly includes secrets.
+    Q_PROPERTY(QString transcriptionEndpoint READ transcriptionEndpoint WRITE setTranscriptionEndpoint NOTIFY transcriptionEndpointChanged)
+    Q_PROPERTY(QString transcriptionModel READ transcriptionModel WRITE setTranscriptionModel NOTIFY transcriptionModelChanged)
+    Q_PROPERTY(QString transcriptionApiKey READ transcriptionApiKey WRITE setTranscriptionApiKey NOTIFY transcriptionApiKeyChanged)
+    // "auto" or a language code the provider accepts (zh, en, yue, ja, ko...).
+    Q_PROPERTY(QString transcriptionLanguage READ transcriptionLanguage WRITE setTranscriptionLanguage NOTIFY transcriptionLanguageChanged)
+    // The one non-local host the user allowed audio uploads to. Empty asks on
+    // the first upload; changing the endpoint to another host asks again.
+    Q_PROPERTY(QString transcriptionPrivacyHost READ transcriptionPrivacyHost WRITE setTranscriptionPrivacyHost NOTIFY transcriptionPrivacyHostChanged)
+    // Run the selected engine on a saved recording without opening the viewer;
+    // the result still lands beside the recording and the finish is notified.
+    Q_PROPERTY(bool transcribeAfterRecording READ transcribeAfterRecording WRITE setTranscribeAfterRecording NOTIFY transcribeAfterRecordingChanged)
     // The OCR result window's layout: the picture's share of the split (0 means
     // "auto", derived from the picture at 100%), and the text pane's font size
     // in pixels (0 follows the theme). Both are remembered because a reader who
@@ -737,7 +761,7 @@ public:
     // did not know without a schema migration.
     U_SETTING(QString, notificationActionOrder, setNotificationActionOrder,
               "notificationActionOrder",
-              QStringLiteral("edit,copy,link,qr,folder,upload,ocr,trim,delete"))
+              QStringLiteral("edit,copy,link,qr,folder,upload,ocr,trim,transcribe,delete"))
     // Skip the capture card while notifications are inhibited (a fullscreen app,
     // Do-Not-Disturb, or screen sharing). OFF by default — the card is feedback
     // for your own deliberate capture, so it should normally show regardless.
@@ -754,6 +778,22 @@ public:
     // group named "general" (see AGENTS.md).
     U_SETTING(QString, ocrEngine, setOcrEngine, "ocr/engine", QStringLiteral("auto"))
     U_SETTING(QString, paddleTier, setPaddleTier, "ocr/paddleTier", QStringLiteral("small"))
+    // Transcription runs on whisper.cpp with a downloaded ggml model. base is
+    // the default (147,951,465 bytes), small the accurate tier (487,601,967).
+    U_SETTING(QString, transcriptionTier, setTranscriptionTier, "transcription/tier", QStringLiteral("base"))
+    // The download host that last served a model, so the next download asks it
+    // first instead of paying the unreachable host's timeout again. Empty on a
+    // fresh install; an operator's UNISIC_WHISPER_MODEL_BASE still wins.
+    U_SETTING(QString, transcriptionDownloadBase, setTranscriptionDownloadBase,
+              "transcription/downloadBase", QString())
+    U_SETTING(QString, transcriptionEngine, setTranscriptionEngine, "transcription/engine", QStringLiteral("local"))
+    U_SETTING(QString, transcriptionProvider, setTranscriptionProvider, "transcription/provider", QStringLiteral("siliconflow"))
+    U_SETTING(QString, transcriptionEndpoint, setTranscriptionEndpoint, "transcription/endpoint", QStringLiteral("https://api.siliconflow.cn/v1"))
+    U_SETTING(QString, transcriptionModel, setTranscriptionModel, "transcription/model", QStringLiteral("FunAudioLLM/SenseVoiceSmall"))
+    U_SETTING(QString, transcriptionApiKey, setTranscriptionApiKey, "transcription/apiKey", QString())
+    U_SETTING(QString, transcriptionLanguage, setTranscriptionLanguage, "transcription/language", QStringLiteral("auto"))
+    U_SETTING(QString, transcriptionPrivacyHost, setTranscriptionPrivacyHost, "transcription/privacyHost", QString())
+    U_SETTING(bool, transcribeAfterRecording, setTranscribeAfterRecording, "transcription/afterRecording", false)
     U_SETTING(double, ocrResultSplit, setOcrResultSplit, "ocr/resultSplit", 0.0)
     U_SETTING(int, ocrResultTextSize, setOcrResultTextSize, "ocr/resultTextSize", 0)
     // Translation is off until the user fills an endpoint and a model. The text
@@ -1048,6 +1088,16 @@ signals:
     void ocrLanguagesChanged();
     void ocrEngineChanged();
     void paddleTierChanged();
+    void transcriptionTierChanged();
+    void transcriptionDownloadBaseChanged();
+    void transcriptionEngineChanged();
+    void transcriptionProviderChanged();
+    void transcriptionEndpointChanged();
+    void transcriptionModelChanged();
+    void transcriptionApiKeyChanged();
+    void transcriptionLanguageChanged();
+    void transcriptionPrivacyHostChanged();
+    void transcribeAfterRecordingChanged();
     void ocrResultSplitChanged();
     void ocrResultTextSizeChanged();
     void translationEndpointChanged();

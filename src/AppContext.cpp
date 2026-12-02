@@ -69,6 +69,8 @@
 #include "ocr/Barcode.h"
 #include "ocr/OcrEngine.h"
 #include "ocr/OcrResultController.h"
+#include "asr/WhisperModels.h"
+#include "asr/TranscriptionController.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/Translator.h"
 // zxing-cpp 3 removed MultiFormatWriter/BitMatrix in favour of CreateBarcode.
@@ -308,7 +310,10 @@ AppContext::AppContext(QObject *parent)
         m_convertEtaSec = eta;
         emit convertProgressChanged();
     });
-    connect(m_recorder, &GifRecorder::finished, this, &AppContext::onRecordingFinished);
+    connect(m_recorder, &GifRecorder::finished, this,
+            [this](const QString &path, bool fromInstantReplay) {
+        onRecordingFinished(path, fromInstantReplay);
+    });
     connect(m_recorder, &GifRecorder::replayExportFailed, this, [this](const QString &error) {
         showToast(tr("Instant replay failed: %1").arg(error), true);
     });
@@ -379,6 +384,63 @@ AppContext::AppContext(QObject *parent)
     m_ocrResult = new OcrResultController(m_settings, this);
     connect(m_settings, &Settings::ocrEngineChanged, this,
             [this] { m_ocr->setBackend(m_settings->ocrEngine()); });
+
+    // Transcription: the model store and the job/viewer controller. The
+    // controller's own status line lives in the transcript window; these two
+    // connections put the same news in the main window's toast for the cases
+    // where the transcript window is closed (a background job finishing) or the
+    // action failed before there was anything to show.
+    m_whisperModels = new WhisperModels(m_settings, this);
+    m_transcription = new TranscriptionController(m_settings, m_whisperModels, this);
+    connect(m_transcription, &TranscriptionController::toast, this,
+            [this](const QString &text, bool important) { showToast(text, important); });
+    connect(m_transcription, &TranscriptionController::finished, this,
+            [this](const QString &file, bool ok, const QString &message) {
+        if (message.isEmpty())
+            return;
+        const bool windowOpen = m_transcription->viewerOpen()
+                                && file == m_transcription->filePath();
+        if (windowOpen && ok)
+            return;
+        // A background job (or a viewer the user closed) still has to say it
+        // finished. Prefer the tray so a hidden main window is not the only
+        // place the news lands; fall back to the in-window toast.
+        if (m_tray && !ok) {
+            m_tray->showMessage(tr("Transcription failed"), message,
+                                QSystemTrayIcon::Warning, 6000);
+        } else if (m_tray) {
+            m_tray->showMessage(tr("Transcript ready"), message,
+                                QSystemTrayIcon::Information, 6000);
+        } else {
+            showToast(message, !ok);
+        }
+    });
+
+    // B5: burning the transcript into a copy of the recording. The file this
+    // makes is a finished recording like a trim - one History tile, its own
+    // thumbnail - but its audio is the source's, so it is marked derived.
+    m_subtitleBurner = new SubtitleBurner(m_settings, this);
+    connect(m_subtitleBurner, &SubtitleBurner::finished, this,
+            [this](const QString &output, bool ok, const QString &message) {
+        if (ok && !output.isEmpty()) {
+            onRecordingFinished(output, false, true);
+            return;
+        }
+        if (!message.isEmpty())
+            showToast(message, true);
+    });
+
+    // A transcript is a set of files ATTACHED to the recording: deleting the
+    // video takes its SRT/VTT/TXT/JSON with it, moved to the trash like the
+    // video itself (HistoryStore does the trashing, this is the naming rule).
+    // The burned-in copy is deliberately not listed: it is its own History
+    // entry and a separate asset.
+    m_history->setCompanionResolver([](const QString &filePath) {
+        return QStringList{TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
+                           TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
+                           TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
+                           TranscriptionController::transcriptPath(filePath)};
+    });
 }
 
 PaddleOcr *AppContext::paddleOcr() const
@@ -3324,6 +3386,7 @@ bool AppContext::showNotificationHelper(CaptureNotification *n, const QVariantMa
                 continue;
             if (tok == QLatin1String("edit"))              n->edit();
             else if (tok == QLatin1String("trim"))         n->trim();
+            else if (tok == QLatin1String("transcribe"))   n->transcribe();
             else if (tok == QLatin1String("preview"))      n->preview();
             else if (tok == QLatin1String("copy-image"))   n->copyImage();
             else if (tok.startsWith(QLatin1String("copy-as:"))) n->copyAs(tok.mid(8));
@@ -3649,7 +3712,7 @@ void AppContext::refreshConverting()
     emit recordingChanged();
 }
 
-void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay)
+void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay, bool derived)
 {
     refreshConverting();
     if (path.isEmpty())
@@ -3663,23 +3726,23 @@ void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay
         auto *proc = new QProcess(this);
         const auto completed = std::make_shared<bool>(false);
         connect(proc, &QProcess::finished, this,
-                [this, proc, path, kind, posterPath, completed, fromInstantReplay](int, QProcess::ExitStatus) {
+                [this, proc, path, kind, posterPath, completed, fromInstantReplay, derived](int, QProcess::ExitStatus) {
             if (*completed)
                 return;
             *completed = true;
             proc->deleteLater();
             QImage thumb(posterPath);
             QFile::remove(posterPath);
-            finishRecordingEntry(path, thumb, kind, fromInstantReplay);
+            finishRecordingEntry(path, thumb, kind, fromInstantReplay, derived);
         });
         connect(proc, &QProcess::errorOccurred, this,
-                [this, proc, path, kind, posterPath, completed, fromInstantReplay](QProcess::ProcessError e) {
+                [this, proc, path, kind, posterPath, completed, fromInstantReplay, derived](QProcess::ProcessError e) {
             if (e != QProcess::FailedToStart || *completed)
                 return;
             *completed = true;
             proc->deleteLater();
             QFile::remove(posterPath);
-            finishRecordingEntry(path, QImage(), kind, fromInstantReplay);
+            finishRecordingEntry(path, QImage(), kind, fromInstantReplay, derived);
         });
         // Extract the poster already downscaled to thumbnail size: the only
         // consumer is a history/popup thumbnail (≤480 px), so a full-res 4K PNG
@@ -3713,11 +3776,11 @@ void AppContext::onRecordingFinished(const QString &path, bool fromInstantReplay
     QImage thumb = reader.read();
     if (thumb.isNull())
         thumb = QImage(path); // fall back to a full decode if the scaled read failed
-    finishRecordingEntry(path, thumb, kind);
+    finishRecordingEntry(path, thumb, kind, false, derived);
 }
 
 void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, const QString &kind,
-                                      bool fromInstantReplay)
+                                      bool fromInstantReplay, bool derived)
 {
     // Audible cue that the (possibly long) encode is done and the file exists -
     // the screenshot pipeline plays its own cue in finishCapture.
@@ -3754,6 +3817,15 @@ void AppContext::finishRecordingEntry(const QString &path, const QImage &thumb, 
 
     scheduleMemoryTrim();
     warnForceBlur();
+
+    // B4: a saved video can be transcribed without opening the viewer. The
+    // controller still opens it for a missing model/key or a consent question.
+    // A burned-in copy carries the source's audio unchanged, so re-running the
+    // model on it would only make a second copy of a transcript that already
+    // sits next to the source. A trim is NOT marked derived: its timings moved,
+    // so a fresh transcript can be exactly what the user wants.
+    if (!derived && kind == QLatin1String("video") && m_settings->transcribeAfterRecording())
+        m_transcription->startBackground(path);
 }
 
 void AppContext::noteForceBlur()
@@ -3995,6 +4067,8 @@ QString AppContext::trashAfterUpload(const QString &path, quint64 historyId, Cap
         showToast(tr("Uploaded, but %1 could not be moved to the trash").arg(path), true);
         return {};
     }
+    // The transcript artifacts belong to this recording; they go with it.
+    m_history->trashCompanionArtifacts(path);
     // Before the event loop runs again, or the directory watcher prunes the
     // entry, link and all, for its missing file.
     m_history->setFilePathById(historyId, {});
@@ -6171,7 +6245,8 @@ QString AppContext::exportSettings(const QUrl &file, bool includeSecrets)
         if (!p.isWritable())
             continue;
         const QString name = QString::fromLatin1(p.name());
-        if (!includeSecrets && name == QLatin1String("translationApiKey"))
+        if (!includeSecrets && (name == QLatin1String("translationApiKey")
+                                || name == QLatin1String("transcriptionApiKey")))
             continue;
         s.insert(name, QJsonValue::fromVariant(p.read(m_settings)));
     }

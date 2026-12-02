@@ -61,6 +61,15 @@ manifest builds:
   anything else in the sandbox.
 - **layer-shell-qt** - the styled notification card, the capture overlay above
   fullscreen windows, and the pinned preview.
+- **libass** - the `subtitles` filter behind "burn the transcript into the video".
+  Only libass is built: its dependencies (freetype2, fribidi, harfbuzz) are
+  freedesktop-sdk components that come with the runtime. ffmpeg gets
+  `--enable-libass`.
+  Without it the burn action would be absent from every Flatpak, since the
+  sandbox cannot borrow the host's ffmpeg. The app still builds and runs if
+  it is ever missing (the action hides itself with an explanation), which is
+  why the unisic module's `post-install` asserts the filter in the finished
+  bundle rather than making it a compile gate.
 - **libevdev + mtdev + libinput** - the pressed-key badge and the click ripple
   drawn over a recording. `libudev` comes from the runtime, libinput does not,
   and neither do its own dependencies. Bundling is only half of it: the feature
@@ -68,7 +77,8 @@ manifest builds:
   no device and reports no permission.
 
 The Unisic module's `post-install` step also fails unless every runtime helper
-exists in the finished sandbox: `ffmpeg`, `ffprobe`, `wl-copy`, `curl`, `grim`,
+exists in the finished sandbox, and it asserts that the bundled ffmpeg lists the
+`subtitles` filter (libass): `ffmpeg`, `ffprobe`, `wl-copy`, `curl`, `grim`,
 `zip`, `pw-record`, `pw-dump` and `pw-play`. That check covers programs, while
 `unisic-features.txt` covers linked compile-time gates.
 

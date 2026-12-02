@@ -336,6 +336,11 @@ for tool in ffmpeg ffprobe wl-copy curl zip pw-record pw-dump pw-play grim; do
 done
 ffmpeg -hide_banner -encoders 2>/dev/null | grep -w libx264 >/dev/null \
     || { echo "ERROR: the bundled ffmpeg has no libx264 encoder" >&2; exit 1; }
+# Subtitle burn-in needs libass, and the filter is listed only when it is
+# compiled in. The app hides the action without it, but inside this bundle
+# nobody can add a library afterwards.
+ffmpeg -hide_banner -filters 2>/dev/null | grep -w subtitles >/dev/null \
+    || { echo "ERROR: the bundled ffmpeg has no libass subtitles filter" >&2; exit 1; }
 curl --version | grep -E '^Protocols: .*sftp' >/dev/null \
     || { echo "ERROR: the bundled curl has no SFTP support" >&2; exit 1; }
 

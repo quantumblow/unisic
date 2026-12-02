@@ -320,7 +320,40 @@ private slots:
         QCOMPARE(store.data(store.index(0), HistoryStore::DimensionsRole).toString(),
                  QStringLiteral("16×4"));
     }
+
+    void companionsFollowTheVideo();
 };
+
+
+void HistoryFilterTest::companionsFollowTheVideo()
+{
+    // A transcript is an attachment of the recording: deleting the video
+    // trashes the files the resolver names with it, and nothing else.
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString video = dir.filePath(QStringLiteral("talk.mp4"));
+    const QString srt = dir.filePath(QStringLiteral("talk.srt"));
+    const QString json = dir.filePath(QStringLiteral("talk.transcript.json"));
+    const QString untouched = dir.filePath(QStringLiteral("talk.vtt"));
+    for (const QString &path : {video, srt, json, untouched}) {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("x");
+    }
+    HistoryStore store;
+    store.setCompanionResolver([](const QString &filePath) {
+        const QFileInfo info(filePath);
+        const QString stem = info.absolutePath() + QLatin1Char('/') + info.completeBaseName();
+        return QStringList{stem + QStringLiteral(".srt"), stem + QStringLiteral(".transcript.json")};
+    });
+    const quint64 id = store.addEntry(video, sampleImage(), QStringLiteral("video"));
+    store.removeByIds({id});
+    QVERIFY(!QFile::exists(video));
+    QVERIFY(!QFile::exists(srt));
+    QVERIFY(!QFile::exists(json));
+    // The resolver decides: a suffix it does not name is left alone.
+    QVERIFY(QFile::exists(untouched));
+}
 
 QTEST_MAIN(HistoryFilterTest)
 #include "HistoryFilterTest.moc"

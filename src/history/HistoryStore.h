@@ -6,6 +6,7 @@
 #include <QSize>
 #include <QTimer>
 #include <QVariantMap>
+#include <functional>
 #include <qqmlregistration.h>
 
 class QFileSystemWatcher;
@@ -84,6 +85,17 @@ public:
     // Star/un-star an entry (see FavoriteRole).
     Q_INVOKABLE void setFavorite(int row, bool favorite);
 
+    // Files that BELONG to a recording and must be trashed with it, resolved
+    // from the recording's path. AppContext installs the one rule (a video's
+    // transcript artifacts), because the naming lives in the ASR code and this
+    // store must not learn it. Called after an explicit delete, and by the
+    // upload-then-trash path; never from pruneMissing(), where the file
+    // disappeared for a reason this app did not choose.
+    void setCompanionResolver(std::function<QStringList(const QString &filePath)> resolver);
+    // Trash the companions of `filePath`, best effort. Public so
+    // AppContext::trashAfterUpload can clean up before it forgets the name.
+    void trashCompanionArtifacts(const QString &filePath);
+
     // ---- id-addressed API, used by the History page ----
     // The page filters through a proxy model and selects across filter changes,
     // so a row index is not a usable handle: it means a different entry after a
@@ -153,6 +165,7 @@ private:
     void removeRow(int row, bool trashFile);
     void rebuildWatches();   // watch the parent directories of all capture files
 
+    std::function<QStringList(const QString &)> m_companionResolver;
     QVector<Entry> m_entries;
     // DimensionsRole reads the image header (QImageReader::size(), no decode) and
     // data() runs per delegate binding — scrolling would re-read the same files

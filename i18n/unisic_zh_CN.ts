@@ -4,12 +4,12 @@
 <context>
     <name>AppContext</name>
     <message>
-        <location filename="../src/AppContext.cpp" line="+288"/>
+        <location filename="../src/AppContext.cpp" line="+297"/>
         <source>Encoding…</source>
         <translation>正在编码…</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+32"/>
         <source>Recording failed: %1</source>
         <translation>录制失败：%1</translation>
     </message>
@@ -19,25 +19,25 @@
         <translation>无法将 %1 移到回收站，文件仍在磁盘上</translation>
     </message>
     <message>
-        <location line="+3572"/>
-        <location line="+1950"/>
+        <location line="+3694"/>
+        <location line="+1952"/>
         <location line="+20"/>
         <source>Copied to clipboard</source>
         <translation>已复制到剪贴板</translation>
     </message>
     <message>
-        <location line="-4842"/>
+        <location line="-4882"/>
         <location line="+59"/>
         <source>Nothing to recognize</source>
         <translation>没有可识别的内容</translation>
     </message>
     <message>
-        <location line="-864"/>
+        <location line="-963"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 已安装，下次启动时将使用新版本</translation>
     </message>
     <message>
-        <location line="+808"/>
+        <location line="+907"/>
         <source>Recognizing text…</source>
         <translation>正在识别文本…</translation>
     </message>
@@ -52,7 +52,7 @@
         <translation>文本已复制</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+222"/>
         <source>Capture failed: %1</source>
         <translation>截图失败：%1</translation>
     </message>
@@ -67,7 +67,7 @@
         <translation>。安装 “grim”（适用于 sway/niri/Hyprland 风格的合成器），或为你的桌面安装一个 xdg-desktop-portal 后端。</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+732"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+739"/>
         <source>Dev: text render: %1</source>
         <translation>Dev: 文本渲染：%1</translation>
     </message>
@@ -77,19 +77,19 @@
         <translation>Dev: 按键提示：%1；输入访问权限：%2</translation>
     </message>
     <message>
-        <location line="+1385"/>
+        <location line="+1516"/>
         <source>Dev: shape edit: %1</source>
         <translation>Dev: 形状编辑：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+5534"/>
+        <location filename="../src/AppContext.cpp" line="+5561"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+810"/>
-        <location line="+3442"/>
+        <location line="+3451"/>
         <source>Quit</source>
         <translation>退出</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-3430"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-3439"/>
         <source>Dev: language: %1</source>
         <translation>Dev: 语言：%1</translation>
     </message>
@@ -114,7 +114,7 @@
         <translation>Dev: 释放时截图：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-6598"/>
+        <location filename="../src/AppContext.cpp" line="-6738"/>
         <source>Opened a terminal to install the update.</source>
         <translation>已打开终端以安装更新。</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>无法启动更新：%1</translation>
     </message>
     <message>
-        <location line="+1127"/>
+        <location line="+1240"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>读取按键需要访问输入设备。运行 “%1”，然后注销并重新登录。</translation>
     </message>
@@ -163,8 +163,8 @@
         <translation>保存的区域已不适合该屏幕</translation>
     </message>
     <message>
-        <location line="-1087"/>
-        <location line="+1231"/>
+        <location line="-1120"/>
+        <location line="+1264"/>
         <location line="+55"/>
         <source>Recording a single window needs a window picker this desktop does not provide - record the screen or a region instead.</source>
         <translation>录制单个窗口需要窗口选择器，而此桌面不提供该功能，请改为录制屏幕或区域。</translation>
@@ -205,7 +205,7 @@
         <translation>已找到，OCR 会自动识别每张截图的文字体系。</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-3655"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-3786"/>
         <source>Dev: custom theme: %1</source>
         <translation>Dev: 自定义主题：%1</translation>
     </message>
@@ -215,7 +215,7 @@
         <translation>Dev: 诊断信息已复制（%1 个字符）</translation>
     </message>
     <message>
-        <location line="+2999"/>
+        <location line="+3130"/>
         <source>Dev: OCR auto language: %1 (installed: %2; %3; map: %4)</source>
         <translation>Dev: OCR 自动语言：%1（已安装：%2；%3；映射：%4）</translation>
     </message>
@@ -276,7 +276,7 @@
         <translation>Dev: 无法保存测试图片</translation>
     </message>
     <message>
-        <location line="+727"/>
+        <location line="+736"/>
         <source>Dev: template variables: %1</source>
         <translation>Dev: 模板变量：%1</translation>
     </message>
@@ -326,7 +326,7 @@
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+4006"/>
+        <location filename="../src/AppContext.cpp" line="+4033"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+8"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys, or free it in System Settings → Shortcuts.</source>
         <translation>快捷键已被其他应用占用：%1。请在 设置 → 快捷键 中换一个按键，或在 系统设置 → 快捷键 中释放它。</translation>
@@ -342,18 +342,18 @@
         <translation>快捷键：%1 项（共 %2 项）未绑定，已重新注册（详情见日志）</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-2925"/>
-        <location line="+212"/>
-        <location line="+1043"/>
+        <location filename="../src/AppContext.cpp" line="-2937"/>
+        <location line="+221"/>
+        <location line="+1045"/>
         <location line="+3"/>
         <location line="+538"/>
         <source>Saved %1</source>
         <translation>已保存 %1</translation>
     </message>
     <message>
-        <location line="-1775"/>
-        <location line="+177"/>
-        <location line="+1192"/>
+        <location line="-1786"/>
+        <location line="+186"/>
+        <location line="+1194"/>
         <location line="+17"/>
         <location line="+188"/>
         <location filename="../src/upload/UploadSources.cpp" line="+130"/>
@@ -361,12 +361,12 @@
         <translation>上传失败：%1</translation>
     </message>
     <message>
-        <location line="-1453"/>
+        <location line="-1455"/>
         <source>Could not save to %1. Check the save folder in Settings</source>
         <translation>无法保存到 %1。请检查设置中的保存文件夹</translation>
     </message>
     <message>
-        <location line="+301"/>
+        <location line="+303"/>
         <source>Images (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</source>
         <translation>图片 (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</translation>
     </message>
@@ -449,19 +449,19 @@
         <translation>无法运行“zip”程序。</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+190"/>
+        <location filename="../src/AppContext.cpp" line="+191"/>
         <location line="+269"/>
         <location line="+284"/>
         <source>Copy last capture</source>
         <translation>复制上次截图</translation>
     </message>
     <message>
-        <location line="-2860"/>
+        <location line="-2861"/>
         <source>Uploaded, link copied</source>
         <translation>已上传，链接已复制</translation>
     </message>
     <message>
-        <location line="-3739"/>
+        <location line="-3878"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 已发布，正在自动更新</translation>
     </message>
@@ -471,12 +471,12 @@
         <translation>Unisic %1 已发布</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+95"/>
         <source>Instant replay failed: %1</source>
         <translation>即时回放失败：%1</translation>
     </message>
     <message>
-        <location line="+948"/>
+        <location line="+1045"/>
         <location line="+5"/>
         <source>Capture in %1…</source>
         <translation>将在 %1 秒后截图…</translation>
@@ -504,7 +504,7 @@
         <location line="+44"/>
         <location line="+59"/>
         <location line="+11"/>
-        <location filename="../src/main.cpp" line="+361"/>
+        <location filename="../src/main.cpp" line="+362"/>
         <source>Another capture is already active</source>
         <translation>已有一个截图正在进行</translation>
     </message>
@@ -533,7 +533,7 @@
         <translation>将在 %1 秒后开始录制…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-5705"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-5845"/>
         <source>Dev: clipboard paste: %1</source>
         <translation>Dev: 剪贴板粘贴：%1</translation>
     </message>
@@ -643,7 +643,7 @@
         <translation>Dev: 测量工具：%1</translation>
     </message>
     <message>
-        <location line="-5188"/>
+        <location line="+310"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: 按应用音频：%1</translation>
     </message>
@@ -803,7 +803,7 @@
         <translation>Dev: 预览跨屏跳转：%1</translation>
     </message>
     <message>
-        <location line="+836"/>
+        <location line="+845"/>
         <source>Dev: screenshot statistics: %1</source>
         <translation>Dev: 截图统计：%1</translation>
     </message>
@@ -828,7 +828,7 @@
         <translation>Dev: 托盘菜单：%1</translation>
     </message>
     <message>
-        <location line="+348"/>
+        <location line="+357"/>
         <source>Dev: record targets: %1</source>
         <translation>开发：录制目标：%1</translation>
     </message>
@@ -848,7 +848,57 @@
         <translation>Dev: 原生快捷键：%1</translation>
     </message>
     <message>
-        <location line="+1649"/>
+        <location line="+462"/>
+        <source>Dev: transcribing %1 in the background</source>
+        <translation>开发：正在后台转写 %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dev: no saved recording in History</source>
+        <translation>开发：历史记录中没有已保存的录像</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Dev: remote transcription: %1</source>
+        <translation>Dev: 远程转写：%1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Dev: transcription: %1 (no sample fixture in this build)</source>
+        <translation>Dev: 转写：%1（此构建没有示例测试素材）</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Dev: transcription: %1</source>
+        <translation>Dev: 转写：%1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Dev: could not build the no-audio fixture</source>
+        <translation>开发者: 无法生成无音轨的测试文件</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Dev: transcribing a recording with no audio track</source>
+        <translation>开发者: 正在转写一条没有音轨的录像</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Dev: subtitle burn: %1</source>
+        <translation>开发者: 烧录字幕: %1</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Dev: burning subtitles into %1</source>
+        <translation>开发者: 正在把字幕烧录进 %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dev: no recording with a transcript in History</source>
+        <translation>开发者: 历史记录里没有带转写的录像</translation>
+    </message>
+    <message>
+        <location line="+1989"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -883,7 +933,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-5382"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-6281"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -959,8 +1009,8 @@
         <translation>保存截图（开发测试）</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+1099"/>
-        <location line="+1113"/>
+        <location filename="../src/AppContext.cpp" line="+1123"/>
+        <location line="+1115"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+2"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation>图片 (*.png *.jpg *.jpeg *.webp)</translation>
@@ -1063,7 +1113,7 @@
         <translation>Dev: 录制边框显示失败</translation>
     </message>
     <message>
-        <location line="+882"/>
+        <location line="+891"/>
         <source>Dev: history search + filters: %1</source>
         <translation>Dev: 历史记录搜索与筛选：%1</translation>
     </message>
@@ -1073,30 +1123,30 @@
         <translation>Dev: Imgur Client-ID 防护：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-1115"/>
+        <location filename="../src/AppContext.cpp" line="-1117"/>
         <source>Save capture</source>
         <translation>保存截图</translation>
     </message>
     <message>
         <location line="-13"/>
         <location line="+19"/>
-        <location line="+1114"/>
+        <location line="+1116"/>
         <location line="+1"/>
         <source>Could not save to %1</source>
         <translation>无法保存到 %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-4654"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-4794"/>
         <source>Dev: hide while capturing: %1</source>
         <translation>Dev: 截图时隐藏：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-999"/>
+        <location filename="../src/AppContext.cpp" line="-1001"/>
         <source>No capture to copy yet</source>
         <translation>还没有可复制的截图</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>%1 failed, uploaded to %2. %3</source>
         <translation>%1 失败，已上传到 %2。%3</translation>
     </message>
@@ -1210,12 +1260,12 @@
         <translation>请先保存或上传截图，才能将其复制为链接</translation>
     </message>
     <message>
-        <location line="-2014"/>
+        <location line="-2016"/>
         <source>Could not encode the capture</source>
         <translation>无法编码截图</translation>
     </message>
     <message>
-        <location line="-2304"/>
+        <location line="-2328"/>
         <location line="+1"/>
         <source>Selection is too small for scrolling capture</source>
         <translation>选区太小，无法进行滚动截图</translation>
@@ -1233,7 +1283,7 @@
         <translation>此安装中缺少：%1。</translation>
     </message>
     <message>
-        <location line="+1458"/>
+        <location line="+1484"/>
         <source>Choose watermark image</source>
         <translation>选择水印图片</translation>
     </message>
@@ -1292,12 +1342,12 @@
         <translation>剪辑需要 ffmpeg</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+65"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+153"/>
         <source>Dev: hardware encoder: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</source>
         <translation>Dev: 硬件编码器：%1（自动→%2，nvenc=%3，vaapi=%4，av1-nvenc=%5）</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+200"/>
         <source>Dev: recording encoder frozen (SIGSTOP) - press Stop to exercise the watchdog</source>
         <translation>Dev: 录制编码器已冻结（SIGSTOP），按停止以测试看门狗</translation>
     </message>
@@ -1519,7 +1569,7 @@
         <translation>Dev: KWin 录制失败：%1</translation>
     </message>
     <message>
-        <location line="+650"/>
+        <location line="+659"/>
         <source>Dev: curl destination: %1</source>
         <translation>Dev: curl 上传目标：%1</translation>
     </message>
@@ -1559,7 +1609,7 @@
         <translation>Dev: 录制页面模式：%1</translation>
     </message>
     <message>
-        <location line="+332"/>
+        <location line="+341"/>
         <source>Dev: X11 record grab: %1</source>
         <translation>Dev: X11 录制抓帧：%1</translation>
     </message>
@@ -1775,17 +1825,17 @@
     </message>
     <message>
         <location line="+5"/>
-        <location line="+216"/>
+        <location line="+217"/>
         <source>Settings imported</source>
         <translation>设置已导入</translation>
     </message>
     <message>
-        <location line="-126"/>
+        <location line="-127"/>
         <source>No file selected</source>
         <translation>未选择文件</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+44"/>
         <location line="+12"/>
         <source>Cannot write %1</source>
         <translation>无法写入 %1</translation>
@@ -1828,7 +1878,7 @@
     <message>
         <location line="+13"/>
         <location line="+543"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-357"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-366"/>
         <source>Capture full screen</source>
         <translation>截取全屏</translation>
     </message>
@@ -1888,7 +1938,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+1885"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+2775"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -1930,13 +1980,33 @@
         <translation>开始/保存即时回放</translation>
     </message>
     <message>
-        <location line="-5539"/>
-        <location line="+1412"/>
+        <location line="-6000"/>
+        <source>Transcription failed</source>
+        <translation>ASR 转写失败</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Transcript ready</source>
+        <translation>ASR 转写完成</translation>
+    </message>
+    <message>
+        <location line="+398"/>
+        <location line="+1445"/>
         <source>Pick a window from the Window menu.</source>
         <translation>请从“窗口”菜单中选择一个窗口。</translation>
     </message>
     <message>
-        <location line="-397"/>
+        <location line="-992"/>
+        <source>Recording in progress. Stop it before closing</source>
+        <translation>正在录制。请先停止录制再关闭</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Close the editor first (unsaved annotations)</source>
+        <translation>请先关闭编辑器（有未保存的标注）</translation>
+    </message>
+    <message>
+        <location line="+591"/>
         <source>No monitor named %1. Connected: %2</source>
         <translation>没有名为 %1 的显示器。已连接的显示器：%2</translation>
     </message>
@@ -1962,7 +2032,7 @@
         <translation>当前安装缺少该组件。OCR 书写系统检测需要 Tesseract 的 “osd” 语言包。</translation>
     </message>
     <message>
-        <location line="+1126"/>
+        <location line="+1150"/>
         <source>Better Blur blurs the screen under Unisic&apos;s capture frame, so this capture came out blurred. Exclude Unisic in Better Blur&apos;s window list (System Settings › Desktop Effects) or turn the effect off.</source>
         <translation>Better Blur 会模糊 Unisic 截图框下方的屏幕，因此这次截图是模糊的。请在 Better Blur 的窗口列表中排除 Unisic（系统设置 › 桌面效果），或关闭该效果。</translation>
     </message>
@@ -1972,12 +2042,12 @@
         <translation>已上传，但无法将 %1 移到回收站</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+66"/>
         <source>Uploaded, but %1 could not shorten the link (%2). The full link is used.</source>
         <translation>已上传，但 %1 无法缩短链接（%2）。已使用完整链接。</translation>
     </message>
     <message>
-        <location line="+2526"/>
+        <location line="+2527"/>
         <location line="+120"/>
         <source>Stop recording (emergency)</source>
         <translation>停止录制（紧急）</translation>
@@ -2009,7 +2079,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-1914"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-2804"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -2104,7 +2174,7 @@
         <translation>打开 Unisic</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+324"/>
         <source>Images (*.png *.svg *.svgz *.xpm *.ico *.jpg *.jpeg *.webp)</source>
         <translation>图像 (*.png *.svg *.svgz *.xpm *.ico *.jpg *.jpeg *.webp)</translation>
     </message>
@@ -2114,13 +2184,13 @@
         <translation>添加系统托盘图标</translation>
     </message>
     <message>
-        <location line="-334"/>
+        <location line="-336"/>
         <location filename="../src/diag/SmokeTests.cpp" line="-2"/>
         <source>OCR region…</source>
         <translation>OCR 区域</translation>
     </message>
     <message>
-        <location line="+340"/>
+        <location line="+342"/>
         <location line="+39"/>
         <source>Could not load that image as an icon</source>
         <translation>无法将该图像加载为图标</translation>
@@ -2210,10 +2280,12 @@
         <translation>请先复制一些文本，再生成二维码</translation>
     </message>
     <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="-5113"/>
         <source>Dev: HEVC encode: %1 (%2)</source>
         <translation>开发：HEVC 编码：%1（%2）</translation>
     </message>
     <message>
+        <location line="-12"/>
         <source>Dev: fast save: %1 (%2)</source>
         <translation>开发：快速保存：%1（%2）</translation>
     </message>
@@ -2487,14 +2559,28 @@
         <translation>上传</translation>
     </message>
     <message>
+        <location line="+5"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Capture ready</source>
+        <location line="+22"/>
+        <source>Screenshot ready</source>
         <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Recording ready</source>
+        <translation>录屏已就绪</translation>
+    </message>
+    <message>
+        <source>Capture ready</source>
+        <translation type="vanished">截图已就绪</translation>
     </message>
 </context>
 <context>
@@ -3586,7 +3672,7 @@
 <context>
     <name>GifRecorder</name>
     <message>
-        <location filename="../src/record/GifRecorder.cpp" line="+534"/>
+        <location filename="../src/record/GifRecorder.cpp" line="+576"/>
         <location line="+53"/>
         <source>Screen sharing was stopped</source>
         <translation>屏幕共享已停止</translation>
@@ -3624,7 +3710,7 @@
     <message>
         <location line="+9"/>
         <location line="+5"/>
-        <location line="+32"/>
+        <location line="+33"/>
         <location line="+5"/>
         <source>That window is no longer open</source>
         <translation>该窗口已不再打开</translation>
@@ -3655,7 +3741,7 @@
         <translation>PipeWire 返回的流尺寸无效</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+57"/>
         <source>Selected recording region is outside the chosen screen stream</source>
         <translation>所选录制区域不在选中的屏幕流范围内</translation>
     </message>
@@ -3675,21 +3761,18 @@
         <translation>麦克风</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+161"/>
         <source>Mix</source>
         <translation>混合</translation>
     </message>
     <message>
-        <location line="+86"/>
-        <location line="+726"/>
-        <location line="+50"/>
-        <location line="+41"/>
-        <location line="+153"/>
+        <location line="+92"/>
+        <location filename="../src/record/SaveJob.cpp" line="+401"/>
         <source>ffmpeg could not be started. Is it installed?</source>
         <translation>无法启动 ffmpeg。是否已安装？</translation>
     </message>
     <message>
-        <location line="-950"/>
+        <location line="+20"/>
         <source>Recording encoder crashed</source>
         <translation>录制编码器崩溃了</translation>
     </message>
@@ -3704,22 +3787,22 @@
         <translation>录制编码器失败（代码 %1）</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+54"/>
         <source>pw-record could not capture the selected application audio</source>
         <translation>pw-record 无法捕获所选应用的音频</translation>
     </message>
     <message>
-        <location line="-320"/>
+        <location line="-329"/>
         <source>An audio input is unavailable, continuing without it</source>
         <translation>一个音频输入不可用，将在没有它的情况下继续录制</translation>
     </message>
     <message>
-        <location line="-924"/>
+        <location line="-960"/>
         <source>The capture produced no frames - nothing was recorded. Check that the source is still visible and try again.</source>
         <translation>抓屏没有产生任何帧 - 未录制任何内容。请确认目标仍然可见后重试。</translation>
     </message>
     <message>
-        <location line="+1443"/>
+        <location line="+1489"/>
         <source>Recording encoder is not running</source>
         <translation>录制编码器未运行</translation>
     </message>
@@ -3729,7 +3812,7 @@
         <translation>录制编码器卡死，未能挽救任何内容</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+22"/>
         <source>Instant replay needs at least one completed segment</source>
         <translation>即时回放需要至少一个已完成的片段</translation>
     </message>
@@ -3751,22 +3834,24 @@
         <translation>即时回放导出失败</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location filename="../src/record/SaveJob.cpp" line="-252"/>
         <source>Removing the paused sections failed</source>
         <translation>移除暂停片段失败</translation>
     </message>
     <message>
-        <location line="+54"/>
-        <location line="+38"/>
+        <location line="+191"/>
+        <location line="+26"/>
         <source>GIF conversion failed</source>
         <translation>GIF 转换失败</translation>
     </message>
     <message>
-        <location line="+154"/>
+        <location line="-112"/>
+        <location line="+60"/>
         <source>Video conversion failed</source>
         <translation>视频转换失败</translation>
     </message>
     <message>
+        <location line="-37"/>
         <source>HEVC encoding is unavailable here; saved as H.264</source>
         <translation>此处无法进行 HEVC 编码；已保存为 H.264</translation>
     </message>
@@ -3896,12 +3981,12 @@
     </message>
     <message>
         <location line="+16"/>
-        <location line="+230"/>
+        <location line="+238"/>
         <source>Starred</source>
         <translation>星标</translation>
     </message>
     <message>
-        <location line="-224"/>
+        <location line="-232"/>
         <source>Uploaded</source>
         <translation>已上传</translation>
     </message>
@@ -3976,7 +4061,7 @@
         <translation>方向键移动，Space 选择，Return 打开，Delete 删除</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+262"/>
         <source>Select this capture</source>
         <translation>选择此截图</translation>
     </message>
@@ -4001,7 +4086,19 @@
         <translation>复制文件</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+33"/>
+        <location line="+79"/>
+        <source>Open transcript</source>
+        <translation>打开 ASR 转写</translation>
+    </message>
+    <message>
+        <location line="-79"/>
+        <location line="+82"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <location line="-55"/>
         <source>File path</source>
         <translation>文件路径</translation>
     </message>
@@ -4026,12 +4123,12 @@
         <translation>转换为 %1</translation>
     </message>
     <message>
-        <location line="-78"/>
+        <location line="-92"/>
         <source>Copy link</source>
         <translation>复制链接</translation>
     </message>
     <message>
-        <location line="-650"/>
+        <location line="-658"/>
         <source>This removes every history entry AND moves the capture files to the trash.
 
 Starred (favorite) captures are kept, both the entry and the file.</source>
@@ -4049,33 +4146,33 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 所选内容中已星标（收藏）的截图会保留 - 请先取消星标。</translation>
     </message>
     <message>
-        <location line="+645"/>
+        <location line="+653"/>
         <source>Link copied</source>
         <translation>链接已复制</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+60"/>
         <source>Show QR code</source>
         <translation>显示二维码</translation>
     </message>
     <message>
-        <location line="-484"/>
-        <location line="+481"/>
+        <location line="-506"/>
+        <location line="+503"/>
         <source>Upload</source>
         <translation>上传</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-52"/>
         <source>Open file</source>
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+30"/>
         <source>Trim recording</source>
         <translation>剪辑录像</translation>
     </message>
     <message>
-        <location line="-8"/>
+        <location line="-22"/>
         <source>Edit (overwrites the file on save)</source>
         <translation>编辑（保存时覆盖原文件）</translation>
     </message>
@@ -4096,7 +4193,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     所选内容中已星标（收藏）的截图会保留 - 请先取消星标。</translation>
     </message>
     <message>
-        <location line="-528"/>
+        <location line="-536"/>
         <source>GIFs</source>
         <translation>GIF</translation>
     </message>
@@ -4106,7 +4203,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>片段</translation>
     </message>
     <message>
-        <location line="+543"/>
+        <location line="+565"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
@@ -4126,7 +4223,17 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>需要 ffmpeg</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+11"/>
+        <source>Transcribe again</source>
+        <translation>重新 ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Burn subtitles into a copy</source>
+        <translation>把字幕烧录进副本</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Starred. Unstar to allow deleting</source>
         <translation>已星标。取消星标后才能删除</translation>
     </message>
@@ -4136,8 +4243,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>删除（将文件移到回收站）</translation>
     </message>
     <message>
-        <location line="-806"/>
-        <location line="+828"/>
+        <location line="-847"/>
+        <location line="+869"/>
         <source>(not saved)</source>
         <translation>（未保存）</translation>
     </message>
@@ -4186,7 +4293,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>跳转到页面（Ctrl+1 … Ctrl+6）</translation>
     </message>
     <message>
-        <location line="+405"/>
+        <location line="+420"/>
         <source>Open the release notes for this version</source>
         <translation>打开此版本的更新日志</translation>
     </message>
@@ -4226,7 +4333,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>图像在编辑器中打开，录像在剪辑窗口中打开。</translation>
     </message>
     <message>
-        <location line="-695"/>
+        <location line="-710"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
@@ -4272,17 +4379,17 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>打开更新日志</translation>
     </message>
     <message>
-        <location line="+111"/>
+        <location line="+124"/>
         <source>(paused)</source>
         <translation>（已暂停）</translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-117"/>
         <source>What&apos;s new</source>
         <translation>更新日志</translation>
     </message>
     <message>
-        <location line="+118"/>
+        <location line="+133"/>
         <source>Resume recording</source>
         <translation>继续录制</translation>
     </message>
@@ -4303,7 +4410,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>查看更新日志</translation>
     </message>
     <message>
-        <location line="-235"/>
+        <location line="-250"/>
         <source>History</source>
         <translation>历史记录</translation>
     </message>
@@ -4318,11 +4425,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>设置</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+51"/>
         <source>Encoding…</source>
         <translation>正在编码…</translation>
     </message>
     <message>
+        <location line="+4"/>
         <source>%1 left</source>
         <translation>还剩 %1</translation>
     </message>
@@ -4338,7 +4446,27 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="+178"/>
+        <location filename="../qml/NotificationPopup.qml" line="+168"/>
+        <source>Screenshot ready</source>
+        <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Recording ready</source>
+        <translation>录屏已就绪</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screenshot ready: %1</source>
+        <translation>截图已就绪：%1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recording ready: %1</source>
+        <translation>录屏已就绪：%1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
@@ -4389,11 +4517,16 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+1"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+88"/>
         <source>Capture thumbnail</source>
         <translation>截图缩略图</translation>
     </message>
@@ -4434,18 +4567,15 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>截图已上传：%1</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Capture ready: %1</source>
-        <translation>截图已就绪：%1</translation>
+        <translation type="vanished">截图已就绪：%1</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+92"/>
         <source>Capture ready</source>
-        <translation>截图已就绪</translation>
+        <translation type="vanished">截图已就绪</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+166"/>
         <location line="+40"/>
         <location line="+81"/>
         <source>Dismiss</source>
@@ -5312,7 +5442,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>RecordPage</name>
     <message>
-        <location filename="../qml/pages/RecordPage.qml" line="+69"/>
+        <location filename="../qml/pages/RecordPage.qml" line="+78"/>
         <source>Screen recording</source>
         <translation>屏幕录制</translation>
     </message>
@@ -5416,7 +5546,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Save replay</source>
         <translation>保存回放</translation>
     </message>
@@ -5426,12 +5556,21 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>开始回放</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Instant replay always saves a video, never a GIF</source>
-        <translation>即时回放始终保存为视频，从不保存为 GIF</translation>
+        <location line="-155"/>
+        <source>Starts instant replay: the last %1 seconds of the screen stay in a rolling buffer and are saved only when you ask.</source>
+        <translation>启动即时回放：最近 %1 秒的屏幕画面会留在滚动缓冲区中，只有你需要时才会保存。</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="-1"/>
+        <source>Saves the last %1 seconds of the screen as a video. The buffer keeps running, so press again for another moment.</source>
+        <translation>把最近 %1 秒的屏幕画面保存为视频。缓冲区仍在运行，再按一次可以保存另一段画面。</translation>
+    </message>
+    <message>
+        <source>Instant replay always saves a video, never a GIF</source>
+        <translation type="vanished">即时回放始终保存为视频，从不保存为 GIF</translation>
+    </message>
+    <message>
+        <location line="+186"/>
         <source>Video options</source>
         <translation>视频选项</translation>
     </message>
@@ -5446,7 +5585,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>格式</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+36"/>
         <location line="+55"/>
         <source>Quality</source>
         <translation>质量</translation>
@@ -5555,14 +5694,17 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>包含鼠标指针</translation>
     </message>
     <message>
+        <location line="-93"/>
         <source>Codec</source>
         <translation>编码格式</translation>
     </message>
     <message>
+        <location line="+4"/>
         <source>H.264 (compatible)</source>
         <translation>H.264（兼容性最好）</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>H.265 / HEVC (smaller files)</source>
         <translation>H.265 / HEVC（文件更小）</translation>
     </message>
@@ -5596,6 +5738,95 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <location line="+2"/>
         <source>No region was selected.</source>
         <translation>未选择任何区域。</translation>
+    </message>
+</context>
+<context>
+    <name>RemoteTranscriber</name>
+    <message>
+        <location filename="../src/asr/RemoteTranscriber.cpp" line="+54"/>
+        <source>The recording or its audio tracks could not be read</source>
+        <translation>无法读取录制或其音轨</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The remote transcription endpoint is not configured</source>
+        <translation>未配置远程转写接口地址</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A temporary folder for the audio chunks could not be created</source>
+        <translation>无法创建存放音频分块的临时文件夹</translation>
+    </message>
+    <message>
+        <location line="+90"/>
+        <source>Could not read the duration of the &quot;%1&quot; audio track</source>
+        <translation>无法读取“%1”音轨的时长</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Preparing track %1 of %2 (%3)...</source>
+        <translation>正在准备音轨 %1 / %2（%3）...</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>The &quot;%1&quot; audio track produced no uploadable audio</source>
+        <translation>“%1”音轨没有产生可上传的音频</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+81"/>
+        <source>Encoding the audio for upload requires ffmpeg</source>
+        <translation>上传前编码音频需要 ffmpeg</translation>
+    </message>
+    <message>
+        <location line="-38"/>
+        <source>Encoding chunk %1 of %2 for upload...</source>
+        <translation>正在为上传编码分块 %1 / %2...</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>The audio chunk could not be encoded: %1</source>
+        <translation>无法编码音频分块：%1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ffmpeg failed</source>
+        <translation>ffmpeg 执行失败</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>The encoded audio chunk could not be read</source>
+        <translation>无法读取已编码的音频分块</translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <source>Uploading chunk %1 of %2 (%3%)</source>
+        <translation>正在上传分块 %1 / %2（%3%）</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Could not reach the transcription service: %1</source>
+        <translation>无法连接转写服务：%1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Authentication failed (HTTP %1). Check the API key.</source>
+        <translation>认证失败（HTTP %1）。请检查 API 密钥。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The audio chunk is too large for this service (HTTP 413)</source>
+        <translation>音频分块超出此服务的大小限制（HTTP 413）</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Remote transcription failed (HTTP %1): %2</source>
+        <translation>远程转写失败（HTTP %1）：%2</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Transcribed chunk %1 of %2</source>
+        <translation>已转写分块 %1 / %2</translation>
     </message>
 </context>
 <context>
@@ -5644,24 +5875,24 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>置灰： </translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+44"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+220"/>
         <location line="+876"/>
         <source>General</source>
         <translation>通用</translation>
     </message>
     <message>
         <location line="-875"/>
-        <location line="+3154"/>
+        <location line="+3422"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
     <message>
-        <location line="-3155"/>
+        <location line="-3423"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
@@ -5678,12 +5909,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3986"/>
+        <location line="+4254"/>
         <source>Developer</source>
         <translation>开发者</translation>
     </message>
     <message>
-        <location line="-3970"/>
+        <location line="-4238"/>
         <source>System Theme</source>
         <translation>系统主题</translation>
     </message>
@@ -5770,8 +6001,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>导入</translation>
     </message>
     <message>
-        <location line="-679"/>
-        <location line="+683"/>
+        <location line="-719"/>
+        <location line="+723"/>
         <source>Export</source>
         <translation>导出</translation>
     </message>
@@ -5787,12 +6018,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+159"/>
-        <location line="+3398"/>
+        <location line="+3674"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="-3397"/>
+        <location line="-3673"/>
         <source>Language of the Unisic interface.</source>
         <translation>Unisic 界面的语言。</translation>
     </message>
@@ -5808,7 +6039,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-885"/>
-        <location line="+2845"/>
+        <location line="+3113"/>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
@@ -5853,7 +6084,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>使用通知服务器的抑制状态（全屏应用、勿扰模式、屏幕共享）。Unisic 启动时已经卡住的抑制会被忽略，因此行为异常的第三方应用无法永久屏蔽你的截图反馈。</translation>
     </message>
     <message>
-        <location line="-1855"/>
+        <location line="-2123"/>
         <source>OCR languages</source>
         <translation>OCR 语言</translation>
     </message>
@@ -5898,7 +6129,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>创建 XDG 自启动项，让应用在隐藏于系统托盘的状态下启动，这样没有可见窗口也能马上使用快捷键。</translation>
     </message>
     <message>
-        <location line="+1335"/>
+        <location line="+1603"/>
         <source>Open file after saving</source>
         <translation>保存后打开文件</translation>
     </message>
@@ -5913,13 +6144,13 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>使用该文件类型的系统默认应用。与编辑器无关；这里只打开已保存的文件。</translation>
     </message>
     <message>
-        <location line="-1015"/>
-        <location line="+2659"/>
+        <location line="-1283"/>
+        <location line="+2927"/>
         <source>Capture delay</source>
         <translation>截图延迟</translation>
     </message>
     <message>
-        <location line="-2658"/>
+        <location line="-2926"/>
         <source>Waits this long before taking the capture.</source>
         <translation>截图前等待这么长时间。</translation>
     </message>
@@ -5939,7 +6170,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>把鼠标指针绘制到截图中。</translation>
     </message>
     <message>
-        <location line="+1416"/>
+        <location line="+1684"/>
         <location line="+1215"/>
         <source>Capture sound</source>
         <translation>截图音效</translation>
@@ -6025,7 +6256,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>预览：%1</translation>
     </message>
     <message>
-        <location line="-1007"/>
+        <location line="-1275"/>
         <source>Capture behavior</source>
         <translation>截图行为</translation>
     </message>
@@ -6139,12 +6370,13 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <location line="-339"/>
         <location line="+82"/>
         <location line="+269"/>
-        <location line="+931"/>
+        <location line="+810"/>
+        <location line="+389"/>
         <source>Downloading… %1%</source>
         <translation>正在下载… %1%</translation>
     </message>
     <message>
-        <location line="-930"/>
+        <location line="-1198"/>
         <source>Update now</source>
         <translation>立即更新</translation>
     </message>
@@ -6159,7 +6391,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>AppImage 所在位置为只读，无法从这里自行更新。</translation>
     </message>
     <message>
-        <location line="+1187"/>
+        <location line="+1455"/>
         <source>Organises saved screenshots and recordings into per-month subfolders (yyyy-MM).</source>
         <translation>把保存的截图和录像按月份整理到子文件夹（yyyy-MM）。</translation>
     </message>
@@ -6280,7 +6512,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>覆盖除颜色以外的所有选项：描边宽度、字体和字号、粗体/斜体/下划线、文本轮廓和背景开关，以及形状填充。开启后，下次会话仍从设置 → 编辑器中配置的默认值开始。</translation>
     </message>
     <message>
-        <location line="-538"/>
+        <location line="-806"/>
         <source>Uses the server selected on the Servers page. The result link can be auto-copied or opened via the options below.</source>
         <translation>使用在服务器页面选中的服务器。结果链接可通过下方选项自动复制或打开。</translation>
     </message>
@@ -6335,7 +6567,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>每次上传成功后使用系统默认浏览器执行。</translation>
     </message>
     <message>
-        <location line="+1227"/>
+        <location line="+1495"/>
         <source>The style only applies to the card Unisic draws itself; a native notification is drawn by the system server.</source>
         <translation>此样式仅适用于 Unisic 自己绘制的卡片；系统原生通知由系统服务器绘制。</translation>
     </message>
@@ -6360,12 +6592,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>通知样式</translation>
     </message>
     <message>
-        <location line="-827"/>
+        <location line="-836"/>
         <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
         <translation>自动模式会在正在保存的录制片段上实测 NVENC、QSV、AMF、Media Foundation 和 VAAPI，跳过只是被列出、实际损坏或比软件更慢的硬件编码器。MP4 使用录制页选择的 H.264 或 H.265；WebM 使用 VP9，NVIDIA 显卡带 AV1 编码器时（RTX 40 及更新）使用 AV1。</translation>
     </message>
     <message>
-        <location line="+828"/>
+        <location line="+837"/>
         <source>How the capture card looks, from full card to tiny pill.</source>
         <translation>截图卡片的外观，从完整卡片到小型胶囊。</translation>
     </message>
@@ -6602,7 +6834,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>测量</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Trim cut (exact + lossless)</source>
         <translation>剪辑切割（精确且无损）</translation>
     </message>
@@ -6627,7 +6859,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>像素放大镜</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+26"/>
         <source>Auto-redact pattern</source>
         <translation>自动遮挡图案</translation>
     </message>
@@ -6657,7 +6889,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>模拟更新</translation>
     </message>
     <message>
-        <location line="-2147"/>
+        <location line="-2155"/>
         <source>Editor defaults</source>
         <translation>编辑器默认值</translation>
     </message>
@@ -6712,12 +6944,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>截图覆盖层</translation>
     </message>
     <message>
-        <location line="-1965"/>
+        <location line="-2233"/>
         <source>The Unisic version you are running. Click it to see what&apos;s new.</source>
         <translation>你正在运行的 Unisic 版本。点击查看更新内容。</translation>
     </message>
     <message>
-        <location line="+2011"/>
+        <location line="+2279"/>
         <source>Toolbar position</source>
         <translation>工具栏位置</translation>
     </message>
@@ -6755,7 +6987,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation type="vanished">隐藏你不用的工具；它们会从编辑器和截图覆盖层中消失。</translation>
     </message>
     <message>
-        <location line="-1460"/>
+        <location line="-1728"/>
         <source>GIF frame rate</source>
         <translation>GIF 帧率</translation>
     </message>
@@ -6770,7 +7002,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>帧率越高越流畅，但文件会迅速变大。10-15 fps 通常足够录 UI 演示。</translation>
     </message>
     <message>
-        <location line="+593"/>
+        <location line="+861"/>
         <source>Screenshots folder</source>
         <translation>截图文件夹</translation>
     </message>
@@ -6780,13 +7012,13 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>录像文件夹（GIF 和视频）</translation>
     </message>
     <message>
-        <location line="-869"/>
-        <location line="+2673"/>
+        <location line="-1137"/>
+        <location line="+2943"/>
         <source>Capture on release</source>
         <translation>松开即截图</translation>
     </message>
     <message>
-        <location line="-2672"/>
+        <location line="-2942"/>
         <source>Takes the screenshot the moment you release the selection.</source>
         <translation>松开选区的那一刻就截图。</translation>
     </message>
@@ -6806,7 +7038,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>截图</translation>
     </message>
     <message>
-        <location line="-152"/>
+        <location line="-192"/>
         <location line="+4"/>
         <source>Export Unisic settings</source>
         <translation>导出 Unisic 设置</translation>
@@ -6840,27 +7072,31 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     <message>
         <location line="+1"/>
         <location line="+18"/>
+        <location line="+37"/>
         <source>Downloaded</source>
         <translation>已下载</translation>
     </message>
     <message>
-        <location line="-17"/>
+        <location line="-54"/>
         <location line="+19"/>
+        <location line="+37"/>
         <source>Not downloaded</source>
         <translation>未下载</translation>
     </message>
     <message>
-        <location line="-9"/>
+        <location line="-46"/>
+        <location line="+48"/>
         <source>%1: %2, in use</source>
         <translation>%1：%2，正在使用</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-47"/>
+        <location line="+48"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+27"/>
         <source>Default input</source>
         <translation>默认输入</translation>
     </message>
@@ -6937,17 +7173,17 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+0"/>
-        <location line="+3081"/>
+        <location line="+3357"/>
         <source>Test connection</source>
         <translation>测试连接</translation>
     </message>
     <message>
-        <location line="-3163"/>
+        <location line="-3439"/>
         <source>Detect languages automatically</source>
         <translation>自动检测语言</translation>
     </message>
     <message>
-        <location line="-1293"/>
+        <location line="-1343"/>
         <source>Delete the %1 model?</source>
         <translation>删除 %1 模型？</translation>
     </message>
@@ -6957,12 +7193,23 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>识别模型和所有未完成的下载都会被删除。该脚本的 OCR 将回退到 Tesseract。</translation>
     </message>
     <message>
+        <location line="+9"/>
+        <source>Delete the %1 Whisper model?</source>
+        <translation>删除 %1 Whisper 模型？</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The model and any partial download are removed. Transcribing a recording needs it downloaded again.</source>
+        <translation>模型和所有未完成的下载都会被删除。转写录制时需要重新下载它。</translation>
+    </message>
+    <message>
         <location line="+151"/>
+        <location line="+37"/>
         <source>Interrupted</source>
         <translation>已中断</translation>
     </message>
     <message>
-        <location line="+933"/>
+        <location line="+936"/>
         <source>Auto uses PaddleOCR when it can run and falls back to the built-in Tesseract otherwise. Tiny is included with Unisic, so Auto starts on PaddleOCR for Chinese and Latin text without a download; Japanese stays on Tesseract until Small or Medium is downloaded. PaddleOCR reads Chinese, Japanese and Latin-script text with PP-OCRv6, and Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek with the PP-OCRv5 script models once downloaded; Tesseract covers everything else. Both run on this computer and nothing is uploaded.</source>
         <translation>自动模式在 PaddleOCR 可用时使用它，否则使用内置的 Tesseract。Unisic 已内置 Tiny，因此自动模式无需下载即可用 PaddleOCR 读取中文和拉丁文本；日文要等到下载 Small 或 Medium 后才使用 PaddleOCR。PaddleOCR 用 PP-OCRv6 读取中文、日文和拉丁文本，下载 PP-OCRv5 脚本模型后读取韩文、阿拉伯文、西里尔文、泰文、天城文、泰米尔文、泰卢固文和希腊文；其余由 Tesseract 覆盖。两者都在本机运行，不会上传任何内容。</translation>
     </message>
@@ -7059,12 +7306,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+5"/>
-        <location line="+2677"/>
+        <location line="+2945"/>
         <source>Welcome screen</source>
         <translation>欢迎界面</translation>
     </message>
     <message>
-        <location line="-2676"/>
+        <location line="-2944"/>
         <source>Reopen the short setup card shown on the first launch.</source>
         <translation>重新打开首次启动时显示的简短设置卡片。</translation>
     </message>
@@ -7090,12 +7337,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+5"/>
-        <location line="+2748"/>
+        <location line="+3016"/>
         <source>Copy diagnostics</source>
         <translation>复制诊断信息</translation>
     </message>
     <message>
-        <location line="-2747"/>
+        <location line="-3015"/>
         <source>Diagnostics copied</source>
         <translation>已复制诊断信息</translation>
     </message>
@@ -7200,7 +7447,36 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>所有显示器</translation>
     </message>
     <message>
-        <location line="+1292"/>
+        <location line="+473"/>
+        <location line="+2463"/>
+        <source>Transcription</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <source>Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Whisper runs on this computer and nothing is uploaded; the model is a one-time download into your data folder and is checked against its pinned checksum.</source>
+        <translation type="vanished">把录制中的语音转换成与录制文件放在一起的 SRT、WebVTT 和纯文本文件。历史记录中每个录制上都有“转写”。Whisper 在本机运行，不会上传任何内容；模型只需下载一次到你的数据文件夹，并会根据其固定的校验和进行校验。</translation>
+    </message>
+    <message>
+        <location line="-2419"/>
+        <location line="+7"/>
+        <source>Whisper model</source>
+        <translation>Whisper 模型</translation>
+    </message>
+    <message>
+        <source>Model size and accuracy trade-off for local transcription.</source>
+        <translation type="vanished">本地转写的模型大小与准确率取舍。</translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.</source>
+        <translation>Base 是默认选项：约 141 MB，在 4 核 CPU 上速度很快，适合清晰的语音。Small 约 465 MB，在中文和嘈杂音频上明显更准确，解码时间约为三倍。两者都可离线运行，都是 MIT 许可的 Whisper 权重，也都可以在这里删除并重新下载；模型缺失时也可在转写窗口中操作。</translation>
+    </message>
+    <message>
+        <source>No model is downloaded yet, so Transcribe offers the download (%1) in its window before it starts.</source>
+        <translation type="vanished">尚未下载模型，因此点击“转写”后，其窗口会先提供下载（%1）再开始。</translation>
+    </message>
+    <message>
+        <location line="+1041"/>
         <source>On: the capture notification is Unisic&apos;s stylized always-on-top card (layer-shell), with the position, style and auto-hide options below.
 Off or unsupported: a native desktop notification is shown instead - the capture feedback itself never disappears; use the master switch above to silence everything.</source>
         <translation>开启：截图通知使用 Unisic 自带的置顶卡片（layer-shell），下方可设置位置、样式和自动隐藏。
@@ -7235,7 +7511,7 @@ Applies to the next capture.</source>
         <translation>这里是一块模拟屏幕，不是真实截图：你改动这张卡片里的任何设置，都会在这里实时绘制出来。切换模式可以看到：当快捷键启动的是测量或录制而不是截图时，覆盖层是什么样子。</translation>
     </message>
     <message>
-        <location line="-1636"/>
+        <location line="-1904"/>
         <source>Measurement copy format</source>
         <translation>测量复制格式</translation>
     </message>
@@ -7265,7 +7541,7 @@ Applies to the next capture.</source>
         <translation>CSS</translation>
     </message>
     <message>
-        <location line="+1663"/>
+        <location line="+1931"/>
         <source>Show which capture mode is running</source>
         <translation>显示当前截图模式</translation>
     </message>
@@ -7280,13 +7556,13 @@ Applies to the next capture.</source>
         <translation>光标旁的放大镜会显示你所在的确切像素。</translation>
     </message>
     <message>
-        <location line="-1550"/>
-        <location line="+2477"/>
+        <location line="-1818"/>
+        <location line="+2745"/>
         <source>External action</source>
         <translation>外部操作</translation>
     </message>
     <message>
-        <location line="-2209"/>
+        <location line="-2477"/>
         <source>Uses the input device selected below. Mixed with system audio when both are enabled. GIFs have no audio.</source>
         <translation>使用下方选择的输入设备。两者都启用时会与系统音频混合。GIF 没有音频。</translation>
     </message>
@@ -7316,7 +7592,7 @@ Applies to the next capture.</source>
         <translation>便于后期编辑：麦克风与系统音频分开保存，之后可以让其中一路压低另一路。需要至少两个音源，只有一个时没有可分离的内容，录制会保持单音轨。第一条音轨是已经混好的完整混音，所以文件在任何地方播放都有完整声音；分开的音源音轨排在它后面。</translation>
     </message>
     <message>
-        <location line="+2137"/>
+        <location line="+2405"/>
         <source>Template variables</source>
         <translation>模板变量</translation>
     </message>
@@ -7326,7 +7602,7 @@ Applies to the next capture.</source>
         <translation>外部操作超时</translation>
     </message>
     <message>
-        <location line="-2474"/>
+        <location line="-2742"/>
         <source>Run one program after each capture. Use $input for the capture file and $output for an optional result file. Commands are launched directly, without a shell.</source>
         <translation>每次截图后运行一个程序。用 $input 表示截图文件，用 $output 表示可选的结果文件。命令会被直接启动，不经过 shell。</translation>
     </message>
@@ -7495,7 +7771,7 @@ Applies to the next capture.</source>
         <translation>打开更新日志</translation>
     </message>
     <message>
-        <location line="-1653"/>
+        <location line="-1703"/>
         <source>Flatpak installs are updated by Flatpak - Unisic does not check on its own.</source>
         <translation>Flatpak 安装的版本由 Flatpak 更新，Unisic 不会自行检查。</translation>
     </message>
@@ -7505,12 +7781,12 @@ Applies to the next capture.</source>
         <translation>这份副本来自 AUR，由你的 AUR 助手更新，因此 Unisic 不会自行检查。</translation>
     </message>
     <message>
-        <location line="+3684"/>
+        <location line="+4002"/>
         <source>A zoomed pixel grid follows the cursor with the hovered pixel highlighted, plus its position and colour - so a selection edge lands on exactly the pixel you mean. Scroll on the overlay to zoom it in and out; scroll all the way out to hide the loupe. Purely visual and never captured into the image.</source>
         <translation>放大的像素网格会跟随光标，高亮当前悬停的像素，并显示其位置和颜色，这样选区边缘就能准确落在你想要的那个像素上。在覆盖层上滚动可以放大或缩小网格，一直缩小到底则隐藏放大镜。它只用于显示，绝不会被截取进图像。</translation>
     </message>
     <message>
-        <location line="-1415"/>
+        <location line="-1683"/>
         <source>Waits this many seconds before recording starts, showing a 3-2-1 cue.</source>
         <translation>录制开始前等待这么多秒，并显示 3-2-1 提示。</translation>
     </message>
@@ -7689,7 +7965,182 @@ Applies to the next capture.</source>
         <translation>适用于视频录制（MP4/WebM）；GIF 没有声音。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+16"/>
+        <source>Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.</source>
+        <translation>把录制中的语音转换成与录制放在一起的 SRT、WebVTT 和纯文本文件。历史记录中的每个录制都有“ASR 转写”操作。本地会在下载一次模型后，在这台电脑上使用 whisper.cpp；远程会把所选音轨的音频发送到兼容 OpenAI 的服务，该服务也可以是本机上的 FunASR/SenseVoice 服务器。在你按下“ASR 转写”之前，不会发送任何内容。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Transcription engine</source>
+        <translation>ASR 转写引擎</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Where the speech is recognized.</source>
+        <translation>语音识别的运行位置。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Local runs whisper.cpp offline. Remote uploads the selected audio tracks to the configured OpenAI-compatible endpoint, one timed chunk at a time. Auto uses Local when its model is downloaded, otherwise Remote when it is configured, otherwise it offers the local model download. Localhost endpoints are treated as this machine and never ask for upload permission.</source>
+        <translation>本地会离线运行 whisper.cpp。远程会把所选音轨按时间切成分块，逐个上传到已配置的兼容 OpenAI 的接口地址。自动模式在本地模型已下载时使用本地，否则在远程已配置时使用远程，两者都不满足时提供本地模型下载。localhost 接口地址会被视为这台电脑，绝不会请求上传授权。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Local (Whisper)</source>
+        <translation>本地（Whisper）</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Remote (OpenAI-compatible)</source>
+        <translation>远程（兼容 OpenAI）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Auto (local first)</source>
+        <translation>自动（优先本地）</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Spoken language</source>
+        <translation>语音语言</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A hint for the recognizer, or Auto-detect.</source>
+        <translation>给识别器的提示，或选择自动检测。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Auto-detect works for both engines. Pinning a language is more reliable for short clips and code-switching; SenseVoice supports Chinese, English, Cantonese, Japanese and Korean, while Whisper accepts the same codes and its own full language set through this list.</source>
+        <translation>自动检测对两种引擎都适用。固定一种语言在短片段和多语言混用时更可靠；SenseVoice 支持中文、英语、粤语、日语和韩语，Whisper 也接受相同的语言代码，并可通过这个列表使用自己的完整语言集。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Auto-detect</source>
+        <translation>自动检测</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Chinese</source>
+        <translation>中文</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>English</source>
+        <translation>英语</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cantonese</source>
+        <translation>粤语</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Japanese</source>
+        <translation>日语</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Korean</source>
+        <translation>韩语</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Transcribe after recording</source>
+        <translation>录制后自动 ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Runs the selected engine on every saved video, in the background.</source>
+        <translation>对每个已保存的视频在后台运行所选引擎。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The transcript lands next to the recording and a notification says when it is ready; the transcript window stays closed unless the engine needs a model download, an API key or an upload permission. GIF recordings have no audio and are skipped. Off by default because it adds CPU or upload work to every recording.</source>
+        <translation>转写结果会写在录像旁边，完成时弹出通知；除非引擎需要下载模型、填写 API key 或上传授权，否则不会打开转写窗口。GIF 录制没有音频，会跳过。默认关闭，因为它会给每次录制增加 CPU 或上传开销。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Model size and accuracy trade-off; used when the engine is Local or Auto.</source>
+        <translation>模型大小与准确率的取舍；引擎为 Local 或 Auto 时使用。</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>%1 is not downloaded yet. Download it above, or save the file yourself and put it in the model folder below.</source>
+        <translation>%1 还没有下载。可以在上面下载，或者自己保存文件并放到下面的模型文件夹。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
+        <translation>如果这里下载不通，可以自己保存 %1 并放到模型文件夹里。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Open the download page</source>
+        <translation>打开下载页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the mirror page</source>
+        <translation>打开镜像页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the model folder</source>
+        <translation>打开模型文件夹</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Provider</source>
+        <translation>服务商</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A preset for the endpoint, model and key rules.</source>
+        <translation>针对接口地址、模型和密钥规则的预设。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. Local FunASR is the same OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider&apos;s defaults; both fields stay editable.</source>
+        <translation>SiliconFlow 在线提供 SenseVoiceSmall 和 TeleSpeechASR。本地 FunASR 就是运行在这台电脑上的同一个兼容 OpenAI 的服务器（`funasr-server`），通常是 http://127.0.0.1:8000/v1，且不需要密钥。OpenAI 和 Groq 在云端运行 Whisper。切换服务商会用该服务商的默认值填好接口地址和模型；两个字段仍然可以编辑。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Transcription provider</source>
+        <translation>ASR 转写服务商</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Endpoint</source>
+        <translation>接口地址</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Base URL including /v1, or the full transcription URL.</source>
+        <translation>包含 /v1 的基础 URL，或完整的转写 URL。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Sent as a Bearer token; empty for a local service.</source>
+        <translation>以 Bearer 令牌形式发送；本地服务留空。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stored in the Unisic config file like an upload password, and left out of a settings export unless you explicitly include secrets. The key is only sent to the endpoint above.</source>
+        <translation>像上传密码一样保存在 Unisic 配置文件中，除非你明确包含密钥，否则不会写入设置导出文件。密钥只会发送到上面的接口地址。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>This endpoint is on this machine, so the audio never leaves the computer. The transcript is saved next to the recording.</source>
+        <translation>此接口地址就在这台电脑上，因此音频不会离开本机。转写文本会保存在录制旁边。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The selected tracks are uploaded to this endpoint, one timed chunk at a time. The first upload asks once and remembers the host; the transcript is saved next to the recording.</source>
+        <translation>所选音轨会按时间切成分块，逐个上传到此接口地址。首次上传会询问一次并记住该主机；转写文本会保存在录制旁边。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>MP4 encoder</source>
         <translation>MP4 编码器</translation>
     </message>
@@ -7719,7 +8170,7 @@ Applies to the next capture.</source>
         <translation>NVENC（不可用）</translation>
     </message>
     <message>
-        <location line="+114"/>
+        <location line="+123"/>
         <source>Tools</source>
         <translation>工具</translation>
     </message>
@@ -7960,7 +8411,7 @@ Applies to the next capture.</source>
         <translation>全局快捷键</translation>
     </message>
     <message>
-        <location line="-3867"/>
+        <location line="-4185"/>
         <source>Delete the background removal files?</source>
         <translation>删除背景移除文件？</translation>
     </message>
@@ -7973,12 +8424,14 @@ Applies to the next capture.</source>
         <location line="+1"/>
         <location line="+8"/>
         <location line="+10"/>
-        <location line="+1278"/>
+        <location line="+10"/>
+        <location line="+1318"/>
+        <location line="+1086"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="-267"/>
+        <location line="-1353"/>
         <source>Support Unisic</source>
         <translation>支持 Unisic</translation>
     </message>
@@ -8049,12 +8502,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2499"/>
+        <location line="+2767"/>
         <source>Watched folder</source>
         <translation>监视文件夹</translation>
     </message>
     <message>
-        <location line="-2498"/>
+        <location line="-2766"/>
         <source>Uploads every new file that lands in this folder. Empty is off.</source>
         <translation>上传进入此文件夹的每个新文件。留空表示关闭。</translation>
     </message>
@@ -8074,7 +8527,7 @@ Applies to the next capture.</source>
         <translation>这不是文件夹，因此不会监视任何内容。</translation>
     </message>
     <message>
-        <location line="+504"/>
+        <location line="+772"/>
         <location line="+1975"/>
         <source>Background removal</source>
         <translation>背景移除</translation>
@@ -8105,14 +8558,15 @@ Applies to the next capture.</source>
         <translation>模型：未下载</translation>
     </message>
     <message>
-        <location line="-1259"/>
+        <location line="-1527"/>
         <location line="+82"/>
-        <location line="+1200"/>
+        <location line="+1079"/>
+        <location line="+389"/>
         <source>Download (%1)</source>
         <translation>下载（%1）</translation>
     </message>
     <message>
-        <location line="-2481"/>
+        <location line="-2799"/>
         <source>Delete the PaddleOCR models?</source>
         <translation>删除 PaddleOCR 模型？</translation>
     </message>
@@ -8128,7 +8582,7 @@ Applies to the next capture.</source>
         sudo chown -R $USER %1</translation>
     </message>
     <message>
-        <location line="+1089"/>
+        <location line="+1139"/>
         <source>Text recognition (OCR)</source>
         <translation>OCR（文字识别）</translation>
     </message>
@@ -8176,19 +8630,19 @@ Applies to the next capture.</source>
         <translation type="vanished">小号是推荐的默认选择：一个模型即可识别中文（简体和繁体）、日文以及 48 种拉丁语系语言，在 4 核 CPU 上每页约需一秒。极小号适合较慢的机器，但不支持日文；中号最准确，下载也最大，加载后约占用 1 GB 内存。模型只需下载一次，会按固定的 SHA-256 校验，然后完全离线运行。</translation>
     </message>
     <message>
-        <location line="-970"/>
+        <location line="-1010"/>
         <source>Tiny (6 MB)</source>
         <translation>极小号（6 MB）</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+974"/>
+        <location line="+1014"/>
         <source>Small (31 MB)</source>
         <translation>小号（31 MB）</translation>
     </message>
     <message>
-        <location line="-973"/>
-        <location line="+973"/>
+        <location line="-1013"/>
+        <location line="+1013"/>
         <source>Medium (139 MB)</source>
         <translation>中号（139 MB）</translation>
     </message>
@@ -8206,26 +8660,27 @@ Applies to the next capture.</source>
         <translation type="vanished">PaddleOCR 模型：未下载</translation>
     </message>
     <message>
-        <location line="-1035"/>
-        <location line="+1112"/>
+        <location line="-1075"/>
+        <location line="+1152"/>
         <location line="+34"/>
-        <location line="+1248"/>
+        <location line="+1127"/>
+        <location line="+389"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-1271"/>
-        <location line="+1279"/>
+        <location line="-1539"/>
+        <location line="+1547"/>
         <source>Delete downloaded files</source>
         <translation>删除已下载的文件</translation>
     </message>
     <message>
-        <location line="-1195"/>
+        <location line="-1463"/>
         <source>Tesseract</source>
         <translation>Tesseract</translation>
     </message>
     <message>
-        <location line="+1368"/>
+        <location line="+1636"/>
         <source>File format for saved captures: PNG, JPEG, WebP or GIF.</source>
         <translation>保存截图的文件格式：PNG、JPEG、WebP 或 GIF。</translation>
     </message>
@@ -8536,12 +8991,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+485"/>
+        <location line="+487"/>
         <source>Instant replay</source>
         <translation>即时回放</translation>
     </message>
     <message>
-        <location line="-484"/>
+        <location line="-486"/>
         <source>Starts the rolling replay ring; later presses save the recent segment window.</source>
         <translation>启动滚动回放缓冲区；之后每次按下会保存最近一段时长的片段。</translation>
     </message>
@@ -8863,7 +9318,7 @@ Applies to the next capture.</source>
         <translation>QR 预览</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+70"/>
         <source>OCR highlight + redact</source>
         <translation>OCR 高亮与遮蔽</translation>
     </message>
@@ -8908,12 +9363,12 @@ Applies to the next capture.</source>
         <translation>切换开机启动</translation>
     </message>
     <message>
-        <location line="-236"/>
+        <location line="-244"/>
         <source>Running…</source>
         <translation>运行中…</translation>
     </message>
     <message>
-        <location line="-2134"/>
+        <location line="-2402"/>
         <source>Unisic draws the pointer itself, so it can be styled, enlarged and highlighted.</source>
         <translation>Unisic 自行绘制指针，因此可以设置样式、放大和高亮。</translation>
     </message>
@@ -8948,7 +9403,7 @@ Applies to the next capture.</source>
         <translation>录制画面底部的 screenkey 风格胶囊会显示快捷键和输入的按键，包括按住的修饰键和 ×N 重复计数。在 GIF 和视频录制中均可使用。按键标签使用物理（US）键位标示。</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+340"/>
         <source>Video acceleration</source>
         <translation>视频加速</translation>
     </message>
@@ -8963,7 +9418,7 @@ Applies to the next capture.</source>
         <translation>自动（推荐）</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+23"/>
         <source>WebM is slow to save</source>
         <translation>WebM 保存很慢</translation>
     </message>
@@ -8998,12 +9453,12 @@ Applies to the next capture.</source>
         <translation>重新加载</translation>
     </message>
     <message>
-        <location line="-1584"/>
+        <location line="-1852"/>
         <source>Screen under cursor</source>
         <translation>光标所在屏幕</translation>
     </message>
     <message>
-        <location line="+2537"/>
+        <location line="+2805"/>
         <source>Re-capture last region</source>
         <translation>重新截取上次区域</translation>
     </message>
@@ -9019,13 +9474,13 @@ Applies to the next capture.</source>
             sudo chown -R $USER %1</translation>
     </message>
     <message>
-        <location line="-2919"/>
-        <location line="+3132"/>
+        <location line="-3187"/>
+        <location line="+3408"/>
         <source>Translation</source>
         <translation>文本翻译</translation>
     </message>
     <message>
-        <location line="-3130"/>
+        <location line="-3406"/>
         <source>Translation endpoint</source>
         <translation>翻译端点</translation>
     </message>
@@ -9041,26 +9496,29 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+9"/>
+        <location line="+1147"/>
         <source>API key</source>
         <translation>API 密钥</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1146"/>
         <source>Sent as a Bearer token. Leave empty for a local service.</source>
         <translation>以 Bearer 令牌发送。本地服务可留空。</translation>
     </message>
     <message>
         <location line="+10"/>
+        <location line="+1126"/>
         <source>Model</source>
         <translation>模型</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1125"/>
+        <location line="+1126"/>
         <source>Model name the endpoint expects.</source>
         <translation>端点所需的模型名称。</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="-1117"/>
         <source>Target language</source>
         <translation>目标语言</translation>
     </message>
@@ -9091,17 +9549,17 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+178"/>
-        <location line="+2190"/>
+        <location line="+2460"/>
         <source>Separate audio tracks</source>
         <translation>独立音轨</translation>
     </message>
     <message>
-        <location line="-2189"/>
+        <location line="-2459"/>
         <source>Writes every source as its own named track instead of mixing them together.</source>
         <translation>把每个来源写成各自命名的轨道，而不是混在一起。</translation>
     </message>
     <message>
-        <location line="+732"/>
+        <location line="+1000"/>
         <source>Size</source>
         <translation>大小</translation>
     </message>
@@ -9543,7 +10001,7 @@ Applies to the next capture.</source>
         <translation>硬件编码器</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Freeze recorder (watchdog)</source>
         <translation>录制冻结（看门狗）</translation>
     </message>
@@ -9653,6 +10111,31 @@ Applies to the next capture.</source>
         <translation>OCR 操作</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Transcription (remote mock)</source>
+        <translation>ASR 转写（远程模拟）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Transcribe last recording</source>
+        <translation>转写最后一条录像</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Transcription edge states</source>
+        <translation>转写边界状态</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Burn subtitles (last transcript)</source>
+        <translation>烧录字幕（最近一次转写）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Transcript viewer</source>
+        <translation>ASR 转写窗口</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Translate action</source>
         <translation>翻译操作</translation>
@@ -9688,24 +10171,99 @@ Applies to the next capture.</source>
         <translation>自动重启校验</translation>
     </message>
     <message>
+        <location line="-54"/>
         <source>H.265 encode</source>
         <translation>H.265 编码</translation>
     </message>
     <message>
+        <location line="-2151"/>
         <source>Fast hardware save (experimental)</source>
         <translation>快速硬件保存（实验性）</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>Writes the final MP4 while recording, so Stop finishes at once.</source>
         <translation>录制时直接写入最终 MP4，停止后立即完成.</translation>
     </message>
     <message>
+        <location line="+1"/>
         <source>Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.</source>
         <translation>需要 NVENC、QSV、AMF 或 Media Foundation；软件、WebM、GIF 和 VAAPI 录制仍使用无损保存。如果录制过程中暂停过，暂停段会在之后用一次重新编码剪掉，会损失一点画质并多花一点时间。默认关闭，因为它依赖显卡驱动且是实验性功能：如果录制无法开始，请关闭它并使用普通保存。</translation>
     </message>
     <message>
+        <location line="+2150"/>
         <source>Fast save</source>
         <translation>快速保存</translation>
+    </message>
+</context>
+<context>
+    <name>SubtitleBurner</name>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="+109"/>
+        <source>The ffmpeg on this computer was built without libass, so subtitles cannot be burned into the video. Export the SRT instead - any player shows it beside the recording.</source>
+        <translation>本机的 ffmpeg 在编译时没有 libass，因此无法把字幕烧录进视频。请改为导出 SRT：任何播放器都能把它显示在录像旁边。</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <source>The recording is no longer on disk.</source>
+        <translation>录像已经不在磁盘上。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A GIF recording has no audio, so it has no transcript to burn.</source>
+        <translation>GIF 录像没有音频，所以没有可烧录的转写。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Could not create a temporary folder for the subtitle file.</source>
+        <translation>无法为字幕文件创建临时目录。</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>There is no transcript for this recording yet.</source>
+        <translation>这条录像还没有 ASR 转写。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Could not write the subtitle file.</source>
+        <translation>无法写入字幕文件。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Burning the subtitles into a copy of the video...</source>
+        <translation>正在把字幕烧录进视频副本...</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>ffmpeg is not available.</source>
+        <translation>找不到 ffmpeg。</translation>
+    </message>
+    <message>
+        <location line="+76"/>
+        <location line="+52"/>
+        <source>Burning cancelled.</source>
+        <translation>已取消烧录。</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <source>Burning the subtitles failed: %1</source>
+        <translation>烧录字幕失败: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ffmpeg stopped without a message</source>
+        <translation>ffmpeg 退出时没有给出信息</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+2"/>
+        <source>Subtitles burned into %1</source>
+        <translation>字幕已烧录进 %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>ffmpeg could not be started.</source>
+        <translation>无法启动 ffmpeg。</translation>
     </message>
 </context>
 <context>
@@ -10034,6 +10592,554 @@ Applies to the next capture.</source>
         <location line="+20"/>
         <source>Save current style as a preset</source>
         <translation>将当前样式保存为预设</translation>
+    </message>
+</context>
+<context>
+    <name>TranscriptWindow</name>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="+23"/>
+        <location line="+157"/>
+        <source>Transcript</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <source>%1, %2, %3 segments</source>
+        <translation type="vanished">%1，%2，%3 个分段</translation>
+    </message>
+    <message>
+        <location line="-141"/>
+        <source>%1 segments</source>
+        <translation>%1 个分段</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Waiting for upload permission</source>
+        <translation>正在等待上传授权</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Remote transcription is not configured</source>
+        <translation>未配置远程 ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reading the audio tracks</source>
+        <translation>正在读取音轨</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 audio tracks</source>
+        <translation>%1 条音轨</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Model download needed</source>
+        <translation>需要下载模型</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No audio</source>
+        <translation>无音频</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No speech detected</source>
+        <translation>未检测到语音</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cancelled</source>
+        <translation>已取消</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Failed</source>
+        <translation>失败</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose a recording in History and press Transcribe</source>
+        <translation>请在历史记录中选择一个录制，然后点击“ASR 转写”</translation>
+    </message>
+    <message>
+        <location line="+77"/>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Maximize</source>
+        <translation>最大化</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copy the whole transcript as text</source>
+        <translation>复制整份转写文本（纯文本）</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Burn in</source>
+        <translation>烧录</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save a copy of the video with the subtitles drawn into the picture</source>
+        <translation>另存一份把字幕画进画面的视频</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>SRT subtitles</source>
+        <translation>SRT 字幕</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>WebVTT subtitles</source>
+        <translation>WebVTT 字幕</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Plain text</source>
+        <translation>纯文本</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the SRT file</source>
+        <translation>打开 SRT 文件</translation>
+    </message>
+    <message>
+        <location line="+76"/>
+        <location line="+50"/>
+        <location line="+54"/>
+        <location line="+59"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location line="-156"/>
+        <source>The original recording is not modified; the copy is saved beside it.</source>
+        <translation>原录像不会被修改，副本保存在它旁边。</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <source>You can close this window; the transcription keeps running in the background.</source>
+        <translation>你可以关闭此窗口，ASR 转写会在后台继续运行。</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Send the audio of the selected tracks to %1?</source>
+        <translation>要把所选音轨的音频发送到 %1 吗？</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Only the extracted audio is uploaded, never the recording file or its name. The permission is remembered for this host; change the endpoint to be asked again.</source>
+        <translation>只会上传提取出的音频，绝不上传录制文件或其名称。授权会按此主机记住；更改接口地址后会再次询问。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Upload and transcribe</source>
+        <translation>上传并转写</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>This recording has several audio tracks. Choose which ones to transcribe: separate tracks are transcribed on their own and labelled, and the mix is never included because it repeats them.</source>
+        <translation>该录制有多条音轨。请选择要转写的音轨：各条音轨会分别转写并加上标注，混音轨不会包含在内，因为它重复了这些内容。</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Transcribe %1</source>
+        <translation>转写 %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Transcription runs on this computer and nothing is uploaded. The model is a one-time download (%1) into your data folder; the recording itself is not touched.</source>
+        <translation>转写在本机运行，不会上传任何内容。模型只需下载一次（%1）到你的数据文件夹；录制文件本身不会被改动。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Downloading… %1%</source>
+        <translation>正在下载… %1%</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Download the model (%1)</source>
+        <translation>下载模型（%1）</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Cancel download</source>
+        <translation>取消下载</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
+        <translation>如果这里下载不通，可以自己保存 %1 并放到模型文件夹里。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Open the download page</source>
+        <translation>打开下载页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the mirror page</source>
+        <translation>打开镜像页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the model folder</source>
+        <translation>打开模型文件夹</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.</source>
+        <translation>打开历史记录，在某个录制上点击“转写”，即可把其中的语音转成文字。结果会以 SRT、WebVTT 和纯文本格式保存在录制文件旁边。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>All tracks</source>
+        <translation>全部音轨</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 (no speech)</source>
+        <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
+        <translation>%1（无语音）</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Transcript segments</source>
+        <translation>转写文本分段</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
+        <translation>方向键移动，Ctrl+C 复制整份转写文本，Esc 关闭</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <location line="+1"/>
+        <source>Copy this line</source>
+        <translation>复制此行</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>No speech was detected on this track.</source>
+        <translation>此音轨上未检测到语音。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>No speech was detected.</source>
+        <translation>未检测到语音。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Saved next to the recording: %1, %2 and %3</source>
+        <translation>已保存在录制文件旁边：%1、%2 和 %3</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Uploaded %1 of audio</source>
+        <translation>已上传 %1 的音频</translation>
+    </message>
+</context>
+<context>
+    <name>TranscriptionController</name>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="+99"/>
+        <source>ffprobe did not answer, so the audio tracks could not be read</source>
+        <translation>ffprobe 没有响应，因此无法读取音轨</translation>
+    </message>
+    <message>
+        <location line="+81"/>
+        <location line="+812"/>
+        <source>Upload cancelled.</source>
+        <translation>上传已取消。</translation>
+    </message>
+    <message>
+        <location line="-703"/>
+        <source>Transcription settings are unavailable</source>
+        <translation>ASR 转写设置不可用</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Add the transcription endpoint in Settings &gt; Recording &gt; Transcription.</source>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加转写接口地址。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Add the transcription model name in Settings &gt; Recording &gt; Transcription.</source>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加转写模型名称。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Add the %1 API key in Settings &gt; Recording &gt; Transcription.</source>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加 %1 API 密钥。</translation>
+    </message>
+    <message>
+        <location line="+202"/>
+        <source>This recording is already being transcribed</source>
+        <translation>该录制正在 ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+645"/>
+        <source>A transcription is already running. Finish or cancel it first.</source>
+        <translation>已有 ASR 转写正在进行。请先完成或取消它。</translation>
+    </message>
+    <message>
+        <location line="-636"/>
+        <source>Reading the recording&apos;s audio tracks...</source>
+        <translation>正在读取录制的音轨...</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+37"/>
+        <source>Reading the recording&apos;s audio tracks requires ffprobe from the ffmpeg package</source>
+        <translation>读取录制的音轨需要 ffmpeg 软件包中的 ffprobe</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>Could not read the recording&apos;s audio tracks: %1</source>
+        <translation>无法读取录制的音轨：%1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ffprobe failed</source>
+        <translation>ffprobe 执行失败</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>GIF recordings carry no audio, so there is nothing to transcribe.</source>
+        <translation>GIF 录制不包含音频，因此没有可转写的内容。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>This recording has no audio track, so there is nothing to transcribe.</source>
+        <translation>该录制没有音轨，因此没有可转写的内容。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>%1 audio tracks found. Choose which to transcribe.</source>
+        <translation>找到 %1 条音轨。请选择要转写的音轨。</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <location line="+120"/>
+        <source>Select at least one audio track to transcribe</source>
+        <translation>请至少选择一条要转写的音轨</translation>
+    </message>
+    <message>
+        <location line="-85"/>
+        <location line="+19"/>
+        <source>No Whisper model is selected</source>
+        <translation>未选择 Whisper 模型</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <location line="+21"/>
+        <source>The Whisper %1 model is not downloaded (%2). Download it here, or in Settings &gt; Recording &gt; Transcription.</source>
+        <translation>Whisper %1 模型尚未下载（%2）。请在此处下载，或在“设置 &gt; 录制 &gt; ASR 转写”中下载。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Starting the transcription...</source>
+        <translation>正在开始 ASR 转写...</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>The Whisper %1 model could not be loaded: %2</source>
+        <translation>无法加载 Whisper %1 模型：%2</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Reading track %1 of %2 (%3)...</source>
+        <translation>正在读取音轨 %1 / %2（%3）...</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Could not decode the &quot;%1&quot; audio track: %2</source>
+        <translation>无法解码“%1”音轨：%2</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Track %1 of %2 (%3) is silent, skipped</source>
+        <translation>音轨 %1 / %2（%3）为静音，已跳过</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Transcribing track %1 of %2 (%3), %4%</source>
+        <translation>正在转写音轨 %1 / %2（%3），%4%</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Transcribing the &quot;%1&quot; audio track failed: %2</source>
+        <translation>转写“%1”音轨失败：%2</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Finished track %1 of %2 (%3)</source>
+        <translation>已完成音轨 %1 / %2（%3）</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+175"/>
+        <source>The transcript could not be written: %1</source>
+        <translation>无法写入转写文本：%1</translation>
+    </message>
+    <message>
+        <location line="-164"/>
+        <location line="+131"/>
+        <location line="+90"/>
+        <location line="+12"/>
+        <source>Transcription cancelled.</source>
+        <translation>ASR 转写已取消。</translation>
+    </message>
+    <message>
+        <location line="-230"/>
+        <location line="+131"/>
+        <source>Transcription cancelled</source>
+        <translation>ASR 转写已取消</translation>
+    </message>
+    <message>
+        <location line="-112"/>
+        <location line="+166"/>
+        <location line="+111"/>
+        <source>No speech was detected in the selected audio tracks.</source>
+        <translation>所选音轨中未检测到语音。</translation>
+    </message>
+    <message>
+        <location line="-275"/>
+        <location line="+166"/>
+        <source>No speech was detected</source>
+        <translation>未检测到语音</translation>
+    </message>
+    <message>
+        <location line="-163"/>
+        <location line="+166"/>
+        <location line="+110"/>
+        <source>Transcription finished.</source>
+        <translation>ASR 转写已完成。</translation>
+    </message>
+    <message>
+        <location line="-271"/>
+        <location line="+164"/>
+        <location line="+185"/>
+        <location line="+1"/>
+        <source>Saved %1</source>
+        <translation>已保存 %1</translation>
+    </message>
+    <message>
+        <location line="-347"/>
+        <location line="+164"/>
+        <source>Transcript saved next to the recording as %1</source>
+        <translation>转写文本已作为 %1 保存在录制文件旁边</translation>
+    </message>
+    <message>
+        <location line="-146"/>
+        <source>The transcription endpoint is not a valid URL</source>
+        <translation>转写接口地址不是有效的 URL</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Waiting for permission to upload the audio...</source>
+        <translation>正在等待上传音频的授权...</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Starting the remote transcription...</source>
+        <translation>正在开始远程 ASR 转写...</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>Upload cancelled</source>
+        <translation>上传已取消</translation>
+    </message>
+    <message>
+        <location line="+161"/>
+        <source>There is no transcript for this recording yet.</source>
+        <translation>这条录像还没有 ASR 转写。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The transcript could not be read: %1</source>
+        <translation>无法读取转写文本：%1</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>There is no transcript to copy</source>
+        <translation>没有可复制的转写文本</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+1"/>
+        <source>Transcript copied</source>
+        <translation>转写文本已复制</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Line copied</source>
+        <translation>该行已复制</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+24"/>
+        <source>There is no transcript to export</source>
+        <translation>没有可导出的转写文本</translation>
+    </message>
+    <message>
+        <location line="-19"/>
+        <source>SubRip subtitles (*.srt)</source>
+        <translation>SubRip 字幕 (*.srt)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>WebVTT subtitles (*.vtt)</source>
+        <translation>WebVTT 字幕 (*.vtt)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Plain text (*.txt)</source>
+        <translation>纯文本 (*.txt)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Export transcript</source>
+        <translation>导出转写文本</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Could not save %1</source>
+        <translation>无法保存 %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Could not save the transcript</source>
+        <translation>无法保存转写文本</translation>
     </message>
 </context>
 <context>
@@ -10508,6 +11614,11 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
@@ -10528,8 +11639,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+62"/>
-        <source>Capture ready</source>
+        <source>Screenshot ready</source>
         <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <source>Capture ready</source>
+        <translation type="vanished">截图已就绪</translation>
     </message>
     <message>
         <location line="-236"/>
@@ -10578,7 +11693,7 @@ Applies to the next capture.</source>
 <context>
     <name>UPatchNotes</name>
     <message>
-        <location filename="../qml/components/UPatchNotes.qml" line="+144"/>
+        <location filename="../qml/components/UPatchNotes.qml" line="+145"/>
         <source>What&apos;s new in Unisic %1</source>
         <translation>Unisic %1 更新日志</translation>
     </message>
@@ -10593,7 +11708,7 @@ Applies to the next capture.</source>
         <translation>v%1</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>EN</source>
         <translation>EN</translation>
     </message>
@@ -10608,7 +11723,7 @@ Applies to the next capture.</source>
         <translation>波兰语</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>English</source>
         <translation>英语</translation>
     </message>
@@ -10691,7 +11806,7 @@ Applies to the next capture.</source>
 <context>
     <name>USourcePicker</name>
     <message>
-        <location filename="../qml/components/USourcePicker.qml" line="+33"/>
+        <location filename="../qml/components/USourcePicker.qml" line="+34"/>
         <location line="+2"/>
         <location line="+72"/>
         <source>Primary display</source>
@@ -11253,7 +12368,7 @@ Applies to the next capture.</source>
 <context>
     <name>UpdateChecker</name>
     <message>
-        <location filename="../src/update/UpdateChecker.cpp" line="+265"/>
+        <location filename="../src/update/UpdateChecker.cpp" line="+268"/>
         <source>a check is already running</source>
         <translation>已有检查正在进行</translation>
     </message>
@@ -11644,16 +12759,86 @@ Applies to the next capture.</source>
     </message>
 </context>
 <context>
+    <name>WhisperModels</name>
+    <message>
+        <location filename="../src/asr/WhisperModels.cpp" line="+36"/>
+        <source>Base</source>
+        <translation>Base</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Small</source>
+        <translation>Small</translation>
+    </message>
+    <message>
+        <location line="+229"/>
+        <location line="+47"/>
+        <location line="+30"/>
+        <source>Unknown Whisper model &quot;%1&quot;</source>
+        <translation>未知的 Whisper 模型“%1”</translation>
+    </message>
+    <message>
+        <location line="-70"/>
+        <source>The Whisper %1 model is not downloaded. Download it in Settings &gt; Recording &gt; Transcription.</source>
+        <translation>Whisper %1 模型尚未下载。请在“设置 &gt; 录制 &gt; ASR 转写”中下载。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The Whisper %1 model file is incomplete (%2 of %3 bytes). Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
+        <translation>Whisper %1 模型文件不完整（%2 / %3 字节）。请在“设置 &gt; 录制 &gt; ASR 转写”中删除它并重新下载。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The Whisper %1 model file does not match its pinned checksum. Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
+        <translation>Whisper %1 模型文件与其固定的校验和不匹配。请在“设置 &gt; 录制 &gt; ASR 转写”中删除它并重新下载。</translation>
+    </message>
+    <message>
+        <location line="+66"/>
+        <location line="+19"/>
+        <location line="+34"/>
+        <location line="+14"/>
+        <location line="+61"/>
+        <source>Cannot write %1: %2</source>
+        <translation>无法写入 %1：%2</translation>
+    </message>
+    <message>
+        <location line="-63"/>
+        <source>The download is larger than expected, so it was not kept</source>
+        <translation>下载内容比预期大，因此未保留</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Download failed: %1</source>
+        <translation>下载失败：%1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Download stopped: nothing arrived for a minute</source>
+        <translation>下载已停止：一分钟内没有收到数据</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Download cancelled</source>
+        <translation>下载已取消</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+6"/>
+        <source>The download does not match the expected file, so it was not kept</source>
+        <translation>下载内容与预期文件不符，因此未保留</translation>
+    </message>
+</context>
+<context>
     <name>WindowsWindowGrabber</name>
     <message>
-        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="+384"/>
-        <location line="+96"/>
-        <location line="+30"/>
+        <location filename="../src/record/WindowsWindowGrabber_win.cpp" line="+447"/>
+        <location line="+69"/>
+        <location line="+26"/>
         <source>Windows Graphics Capture could not start: %1</source>
         <translation>Windows Graphics Capture 无法启动：%1</translation>
     </message>
     <message>
-        <location line="-119"/>
+        <location line="-88"/>
         <source>Windows Graphics Capture is not available on this version of Windows</source>
         <translation>此 Windows 版本不支持 Windows Graphics Capture</translation>
     </message>
@@ -11670,27 +12855,25 @@ Applies to the next capture.</source>
         <translation>Windows Graphics Capture 无法创建 Direct3D 上下文</translation>
     </message>
     <message>
-        <location line="+29"/>
         <source>Windows Graphics Capture could not be opened</source>
-        <translation>无法打开 Windows Graphics Capture</translation>
+        <translation type="vanished">无法打开 Windows Graphics Capture</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+23"/>
         <source>Windows Graphics Capture cannot record this window</source>
         <translation>Windows Graphics Capture 无法录制此窗口</translation>
     </message>
     <message>
-        <location line="+11"/>
         <source>The window is too small to record</source>
-        <translation>窗口太小，无法录制</translation>
+        <translation type="vanished">窗口太小，无法录制</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+68"/>
         <source>The window was minimized - the recording holds its last frame until it comes back</source>
         <translation>窗口已最小化 - 录制会保持最后一帧，直到窗口恢复</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+87"/>
         <source>Windows Graphics Capture lost the window frame</source>
         <translation>Windows Graphics Capture 丢失了窗口画面</translation>
     </message>
@@ -11767,7 +12950,7 @@ Applies to the next capture.</source>
         <translation>不支持的 X11 像素深度，无法录制</translation>
     </message>
     <message>
-        <location filename="../external/unisic-kit/src/record/X11WindowGrabber_win.cpp" line="+13"/>
+        <location filename="../external/unisic-kit/src/record/X11WindowGrabber_win.cpp" line="+17"/>
         <source>Recording a single window is not available on this platform</source>
         <translation>此平台不支持录制单个窗口</translation>
     </message>

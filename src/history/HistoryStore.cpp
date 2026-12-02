@@ -15,6 +15,7 @@
 #include <QUuid>
 #include <QSet>
 #include <QDateTime>
+#include <utility>
 #include <QDebug>
 
 // Thumbnail scale in two steps: a cheap nearest-neighbour pass to ~2x the
@@ -450,9 +451,15 @@ void HistoryStore::removeRow(int row, bool trashFile)
     const Entry e = m_entries[row];
     // Move the capture to the trash on an explicit user delete. Never hard-delete
     // on failure (e.g. moveToTrash unsupported on the volume) — surface it instead.
-    if (trashFile && !e.filePath.isEmpty() && QFile::exists(e.filePath)) {
-        if (!QFile::moveToTrash(e.filePath))
+    if (trashFile && !e.filePath.isEmpty()) {
+        const bool existed = QFile::exists(e.filePath);
+        if (existed && !QFile::moveToTrash(e.filePath)) {
             emit fileTrashFailed(e.filePath);
+        } else {
+            // The recording is gone (or was already missing): its transcript
+            // files are attachments of that recording and follow it.
+            trashCompanionArtifacts(e.filePath);
+        }
     }
     beginRemoveRows({}, row, row);
     QFile::remove(e.thumbPath);
@@ -464,6 +471,22 @@ void HistoryStore::removeRow(int row, bool trashFile)
     emit countChanged();
     if (trashFile)
         emit entryTrashed(); // explicit user delete only, not stale-entry cleanup
+}
+
+void HistoryStore::setCompanionResolver(
+    std::function<QStringList(const QString &)> resolver)
+{
+    m_companionResolver = std::move(resolver);
+}
+
+void HistoryStore::trashCompanionArtifacts(const QString &filePath)
+{
+    if (!m_companionResolver || filePath.isEmpty())
+        return;
+    for (const QString &path : m_companionResolver(filePath)) {
+        if (!path.isEmpty() && QFileInfo::exists(path))
+            QFile::moveToTrash(path);
+    }
 }
 
 void HistoryStore::remove(int row)
@@ -516,9 +539,12 @@ void HistoryStore::removeByIds(const QVariantList &ids)
         const Entry e = m_entries.at(i);
         if (!wanted.contains(e.id) || e.favorite) // starred: same gate as remove()
             continue;
-        if (!e.filePath.isEmpty() && QFile::exists(e.filePath)) {
-            if (!QFile::moveToTrash(e.filePath))
+        if (!e.filePath.isEmpty()) {
+            const bool existed = QFile::exists(e.filePath);
+            if (existed && !QFile::moveToTrash(e.filePath))
                 emit fileTrashFailed(e.filePath);
+            else
+                trashCompanionArtifacts(e.filePath);
         }
         beginRemoveRows({}, i, i);
         QFile::remove(e.thumbPath);
@@ -583,9 +609,12 @@ void HistoryStore::clearAll()
             kept.append(e);
             continue;
         }
-        if (!e.filePath.isEmpty() && QFile::exists(e.filePath)) {
-            if (!QFile::moveToTrash(e.filePath))
+        if (!e.filePath.isEmpty()) {
+            const bool existed = QFile::exists(e.filePath);
+            if (existed && !QFile::moveToTrash(e.filePath))
                 emit fileTrashFailed(e.filePath);
+            else
+                trashCompanionArtifacts(e.filePath);
         }
         QFile::remove(e.thumbPath);
         m_dimCache.remove(e.filePath);

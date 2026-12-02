@@ -51,8 +51,12 @@ Window {
     readonly property real autoHideDurationMs: Math.max(0, autoHideSec) * 1000
     property real autoHideRemainingMs: autoHideDurationMs
     property real autoHideStartedAtMs: 0
+    // Every id must ALSO have a branch in actionIcon/actionTooltip/
+    // actionAvailable/triggerAction. An id that is missing HERE is dropped by
+    // normalizedActionOrder and never rendered, whatever the helpers say -
+    // exactly how the Transcribe button stayed invisible after it was added.
     readonly property var allActionIds: ["edit", "copy", "link", "qr", "folder",
-                                         "upload", "ocr", "trim", "delete"]
+                                         "upload", "ocr", "trim", "transcribe", "delete"]
     property var orderedActions: allActionIds
     readonly property bool autoHidePaused: autoHideSec > 0
                                            && (hover.hovered || hoverGraceActive || dragging || menuOpen)
@@ -162,6 +166,15 @@ Window {
     property var hiddenActions: []
     function actionShown(id) { return popup.hiddenActions.indexOf(id) < 0 }
 
+    // "Screenshot ready" on a still, "Recording ready" on a video/GIF. The
+    // generic "Capture ready" called a finished screen recording a screenshot.
+    function readyTitle() {
+        return notif.kind === "image" ? qsTr("Screenshot ready") : qsTr("Recording ready")
+    }
+    function readyTitleWithName(name) {
+        return notif.kind === "image" ? qsTr("Screenshot ready: %1").arg(name)
+                                      : qsTr("Recording ready: %1").arg(name)
+    }
     function actionIcon(id) {
         if (id === "edit") return "edit"
         if (id === "copy") return confirmedAction === "copy-image" ? "checkmark" : "edit-copy"
@@ -171,6 +184,7 @@ Window {
         if (id === "upload") return "upload-cloud"
         if (id === "ocr") return "ocr"
         if (id === "trim") return "cut"
+        if (id === "transcribe") return "text-outline"
         if (id === "delete") return "edit-delete"
         return ""
     }
@@ -185,6 +199,7 @@ Window {
                                     : qsTr("Upload")
         if (id === "ocr") return qsTr("Copy text (OCR)")
         if (id === "trim") return qsTr("Trim recording")
+        if (id === "transcribe") return qsTr("Transcribe")
         if (id === "delete") return qsTr("Delete")
         return ""
     }
@@ -200,6 +215,9 @@ Window {
         if (id === "ocr") return notif.kind === "image"
         if (id === "trim") return notif.filePath !== ""
                                   && (notif.kind === "video" || notif.kind === "gif")
+        // A GIF carries no audio, so the action is video-only (the controller
+        // would only answer "no audio" for the rest).
+        if (id === "transcribe") return notif.filePath !== "" && notif.kind === "video"
         if (id === "delete") return notif.filePath !== ""
         return false
     }
@@ -216,6 +234,7 @@ Window {
         else if (id === "upload") notif.upload()
         else if (id === "ocr") notif.ocr()
         else if (id === "trim") notif.trim()
+        else if (id === "transcribe") notif.transcribe()
         else if (id === "delete") notif.deleteCapture()
     }
 
@@ -337,8 +356,8 @@ Window {
         Accessible.name: notif.uploading ? qsTr("Uploading a capture")
                          : notif.url !== "" ? qsTr("Capture uploaded: %1").arg(notif.url)
                          : notif.uploadError !== "" ? qsTr("Upload failed: %1").arg(notif.uploadError)
-                         : notif.fileName !== "" ? qsTr("Capture ready: %1").arg(notif.fileName)
-                         : qsTr("Capture ready")
+                         : notif.fileName !== "" ? popup.readyTitleWithName(notif.fileName)
+                         : popup.readyTitle()
 
         // Keep the static background/shadow in its own layer. Layering `card`
         // itself also cached every child, so a button hover invalidated and
@@ -430,7 +449,7 @@ Window {
 
                 Text {
                     width: parent.width
-                    text: qsTr("Capture ready")
+                    text: popup.readyTitle()
                     color: Theme.textPrimary
                     font.pixelSize: Theme.fontM
                     font.weight: Font.Bold

@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.3" date="2026-12-02">
+      <description>
+        <p>Recordings can now become text. whisper.cpp runs on this computer after a one-time model download, or an OpenAI-compatible service (SiliconFlow, a local FunASR server, OpenAI, Groq) can transcribe the audio; the result is written beside the video as SRT, WebVTT and plain text, a multi-track recording gets a track picker, the job runs in the background with real progress and Cancel, and a transcript can be reopened without running the model again. A transcript's SRT can be burned into a copy of the video, the recording card offers ASR transcription right where the file lands, and a transcript follows its recording when that recording is deleted. Model downloads fall back to a mirror automatically, remember the host that worked, and can be fetched by hand when a network blocks both. Fixes along the way: Chinese cues split at full-width punctuation, MP4 track names read back correctly, and Cancel leaves the track picker.</p>
+      </description>
+    </release>
     <release version="0.9.2" date="2026-12-01">
       <description>
         <p>Saving a recording no longer keeps you waiting: H.265 for MP4, background saves with progress and an estimate, and an experimental encode-while-recording mode. Auto now measures the hardware encoders on the recording being saved and only keeps one when it is faster, Windows no longer loses its hardware encoders on the first launch, and the in-app update check moves to this fork's releases. The release notes now speak Chinese as well as English and Polish.</p>

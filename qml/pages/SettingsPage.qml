@@ -248,6 +248,16 @@ Item {
         onAccepted: App.paddleOcr.deleteScriptDownloads(scriptId)
     }
     UConfirmDialog {
+        id: whisperDeleteConfirm
+        property string tierId: ""
+        property string tierName: ""
+        title: qsTr("Delete the %1 Whisper model?").arg(tierName)
+        text: qsTr("The model and any partial download are removed. Transcribing a recording needs it downloaded again.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.whisperModels.remove(tierId)
+    }
+    UConfirmDialog {
         id: helpDialog
         showCancel: false
         confirmText: qsTr("Close")
@@ -395,6 +405,46 @@ Item {
         if (state === "downloaded") return qsTr("Downloaded")
         if (state === "partial") return qsTr("Interrupted")
         return qsTr("Not downloaded")
+    }
+
+    // Whisper transcription models. The tiers and their sizes come from the
+    // pinned store, so a pin change cannot leave the picker claiming an old
+    // size; only the state wording lives here.
+    function transcriptionProvider(id) {
+        var list = App.transcription.providers
+        for (var i = 0; i < list.length; ++i)
+            if (list[i].id === id) return list[i]
+        return list.length > 0 ? list[0] : null
+    }
+    function transcriptionProviderDefaultModel() {
+        var p = page.transcriptionProvider(App.settings.transcriptionProvider)
+        return p ? p.defaultModel : ""
+    }
+    function applyTranscriptionProvider(index) {
+        var next = App.transcription.providers[index]
+        if (!next) return
+        var old = page.transcriptionProvider(App.settings.transcriptionProvider)
+        var endpoint = App.settings.transcriptionEndpoint
+        var model = App.settings.transcriptionModel
+        if (endpoint === "" || (old && endpoint === old.baseUrl))
+            App.settings.transcriptionEndpoint = next.baseUrl
+        if (model === "" || (old && model === old.defaultModel))
+            App.settings.transcriptionModel = next.defaultModel
+        App.settings.transcriptionProvider = next.id
+    }
+    readonly property var whisperTiers: App.whisperModels.tierStates
+    function whisperTierIndex() {
+        for (var i = 0; i < whisperTiers.length; ++i)
+            if (whisperTiers[i].id === App.whisperModels.tier) return i
+        return 0
+    }
+    function whisperStateLine(entry) {
+        var state = entry.state === "downloaded" ? qsTr("Downloaded")
+                  : entry.state === "partial" ? qsTr("Interrupted")
+                  : qsTr("Not downloaded")
+        return entry.id === App.whisperModels.tier
+                ? qsTr("%1: %2, in use").arg(entry.name).arg(state)
+                : qsTr("%1: %2").arg(entry.name).arg(state)
     }
 
     // FPS dropdown options (15/30/45/60); snap a stored value to the nearest.
@@ -2491,6 +2541,265 @@ Item {
                         text: qsTr("Applies to video recordings (MP4/WebM); GIFs have no audio.")
                         color: Theme.textTertiary
                         font.pixelSize: Theme.fontS
+                    }
+                }
+            }
+
+            SettingsGroup {
+                width: page.cardWidth
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingS
+                    SectionTitle { text: qsTr("Transcription") }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.")
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                    }
+                    SettingRow {
+                        label: qsTr("Transcription engine")
+                        help: qsTr("Where the speech is recognized.")
+                        helpDetail: qsTr("Local runs whisper.cpp offline. Remote uploads the selected audio tracks to the configured OpenAI-compatible endpoint, one timed chunk at a time. Auto uses Local when its model is downloaded, otherwise Remote when it is configured, otherwise it offers the local model download. Localhost endpoints are treated as this machine and never ask for upload permission.")
+                        UComboBox {
+                            width: 250
+                            property var ids: ["local", "remote", "auto"]
+                            model: [qsTr("Local (Whisper)"), qsTr("Remote (OpenAI-compatible)"),
+                                    qsTr("Auto (local first)")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.transcriptionEngine))
+                            onActivated: (i) => App.settings.transcriptionEngine = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Spoken language")
+                        help: qsTr("A hint for the recognizer, or Auto-detect.")
+                        helpDetail: qsTr("Auto-detect works for both engines. Pinning a language is more reliable for short clips and code-switching; SenseVoice supports Chinese, English, Cantonese, Japanese and Korean, while Whisper accepts the same codes and its own full language set through this list.")
+                        UComboBox {
+                            width: 200
+                            property var ids: ["auto", "zh", "en", "yue", "ja", "ko"]
+                            model: [qsTr("Auto-detect"), qsTr("Chinese"), qsTr("English"),
+                                    qsTr("Cantonese"), qsTr("Japanese"), qsTr("Korean")]
+                            currentIndex: Math.max(0, ids.indexOf(App.settings.transcriptionLanguage))
+                            onActivated: (i) => App.settings.transcriptionLanguage = ids[i]
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Transcribe after recording")
+                        help: qsTr("Runs the selected engine on every saved video, in the background.")
+                        helpDetail: qsTr("The transcript lands next to the recording and a notification says when it is ready; the transcript window stays closed unless the engine needs a model download, an API key or an upload permission. GIF recordings have no audio and are skipped. Off by default because it adds CPU or upload work to every recording.")
+                        USwitch {
+                            checked: App.settings.transcribeAfterRecording
+                            onToggled: (c) => App.settings.transcribeAfterRecording = c
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Whisper model")
+                        help: qsTr("Model size and accuracy trade-off; used when the engine is Local or Auto.")
+                        helpDetail: qsTr("Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.")
+                        UComboBox {
+                            width: 230
+                            model: page.whisperTiers.map(function(t) { return t.name + " (" + t.sizeText + ")" })
+                            currentIndex: page.whisperTierIndex()
+                            accessibleName: qsTr("Whisper model")
+                            onActivated: (i) => App.whisperModels.tier = page.whisperTiers[i].id
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        Repeater {
+                            model: page.whisperTiers
+                            delegate: Row {
+                                width: parent.width
+                                spacing: Theme.spacingM
+                                Column {
+                                    width: Math.max(120, parent.width - 210)
+                                    spacing: 1
+                                    Text {
+                                        width: parent.width
+                                        text: page.whisperStateLine(modelData)
+                                        color: modelData.id === App.whisperModels.tier
+                                               ? Theme.textPrimary : Theme.textSecondary
+                                        font.pixelSize: Theme.fontS
+                                        wrapMode: Text.WordWrap
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.sizeText
+                                        color: Theme.textTertiary
+                                        font.pixelSize: Theme.fontS
+                                    }
+                                }
+                                Row {
+                                    spacing: Theme.spacingS
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "folder-cloud"
+                                        visible: modelData.state !== "downloaded"
+                                        enabled: !App.whisperModels.downloading
+                                        text: App.whisperModels.downloadingTier === modelData.id
+                                              ? qsTr("Downloading… %1%").arg(Math.round(App.whisperModels.progress * 100))
+                                              : qsTr("Download (%1)").arg(modelData.sizeText)
+                                        onClicked: App.whisperModels.download(modelData.id)
+                                    }
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        visible: App.whisperModels.downloadingTier === modelData.id
+                                        text: qsTr("Cancel")
+                                        onClicked: App.whisperModels.cancelDownload()
+                                    }
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "edit-delete"
+                                        visible: modelData.state !== "missing"
+                                        enabled: !App.whisperModels.downloading
+                                        text: qsTr("Delete")
+                                        onClicked: {
+                                            whisperDeleteConfirm.tierId = modelData.id
+                                            whisperDeleteConfirm.tierName = modelData.name
+                                            whisperDeleteConfirm.open()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: App.whisperModels.error !== ""
+                            text: App.whisperModels.error
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.whisperModels.ready
+                            text: qsTr("%1 is not downloaded yet. Download it above, or save the file yourself and put it in the model folder below.")
+                                  .arg(App.transcription.selectedModelName)
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
+                        // Manual fallback, here as well as in the transcript
+                        // window: a blocked network must not force the user into
+                        // a recording to reach the download page.
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            text: qsTr("If the download does not work here, save %1 yourself and put it in the model folder.")
+                                  .arg(App.whisperModels.selectedFile)
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
+                        Row {
+                            spacing: Theme.spacingS
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "globe"
+                                text: qsTr("Open the download page")
+                                onClicked: App.whisperModels.openDownloadPage(App.whisperModels.tier)
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "globe"
+                                text: qsTr("Open the mirror page")
+                                onClicked: App.whisperModels.openMirrorPage()
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                iconName: "folder-open"
+                                text: qsTr("Open the model folder")
+                                onClicked: App.whisperModels.openFolder()
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            visible: !App.whisperModels.ready || App.whisperModels.error !== ""
+                            text: App.whisperModels.folder
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                            elide: Text.ElideMiddle
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        visible: App.settings.transcriptionEngine !== "local"
+                        SettingRow {
+                            label: qsTr("Provider")
+                            help: qsTr("A preset for the endpoint, model and key rules.")
+                            helpDetail: qsTr("SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. Local FunASR is the same OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider's defaults; both fields stay editable.")
+                            UComboBox {
+                                width: 260
+                                model: App.transcription.providers.map(function(p) { return p.name })
+                                currentIndex: {
+                                    var list = App.transcription.providers
+                                    for (var i = 0; i < list.length; ++i)
+                                        if (list[i].id === App.settings.transcriptionProvider) return i
+                                    return 0
+                                }
+                                accessibleName: qsTr("Transcription provider")
+                                onActivated: (i) => page.applyTranscriptionProvider(i)
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("Endpoint")
+                            help: qsTr("Base URL including /v1, or the full transcription URL.")
+                            UTextField {
+                                width: 300
+                                text: App.settings.transcriptionEndpoint
+                                placeholder: "https://api.siliconflow.cn/v1"
+                                onEdited: (t) => App.settings.transcriptionEndpoint = t
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("Model")
+                            help: qsTr("Model name the endpoint expects.")
+                            UTextField {
+                                width: 260
+                                text: App.settings.transcriptionModel
+                                placeholder: page.transcriptionProviderDefaultModel()
+                                onEdited: (t) => App.settings.transcriptionModel = t
+                            }
+                        }
+                        SettingRow {
+                            label: qsTr("API key")
+                            help: qsTr("Sent as a Bearer token; empty for a local service.")
+                            helpDetail: qsTr("Stored in the Unisic config file like an upload password, and left out of a settings export unless you explicitly include secrets. The key is only sent to the endpoint above.")
+                            UTextField {
+                                width: 260
+                                echoMode: TextInput.Password
+                                text: App.settings.transcriptionApiKey
+                                placeholder: "sk-..."
+                                onEdited: (t) => App.settings.transcriptionApiKey = t
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.transcription.remoteConfigured
+                            text: App.transcription.remoteConfigurationHint()
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: App.transcription.isLocalTranscriptionEndpoint()
+                                  ? qsTr("This endpoint is on this machine, so the audio never leaves the computer. The transcript is saved next to the recording.")
+                                  : qsTr("The selected tracks are uploaded to this endpoint, one timed chunk at a time. The first upload asks once and remembers the host; the transcript is saved next to the recording.")
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
                     }
                 }
             }
@@ -4704,6 +5013,12 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR result image"); onClicked: App.devTestOcrResultImage() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR result window"); onClicked: App.devTestOcrResultWindow() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR action"); onClicked: App.devTestOcrAction() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription"); onClicked: App.devTestTranscription() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription (remote mock)"); onClicked: App.devTestTranscriptionRemote() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcribe last recording"); onClicked: App.devTestTranscribeLast() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription edge states"); onClicked: App.devTestTranscriptionEdges() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn subtitles (last transcript)"); onClicked: App.devTestBurnSubtitles() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation overlay"); onClicked: App.devTestTranslationOverlay() }

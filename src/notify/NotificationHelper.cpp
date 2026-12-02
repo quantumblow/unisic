@@ -124,6 +124,10 @@ public:
     Q_INVOKABLE void ocr() { emit action(QStringLiteral("ocr")); }
     Q_INVOKABLE void deleteCapture() { emit action(QStringLiteral("delete")); }
     Q_INVOKABLE void trim() { emit action(QStringLiteral("trim")); }
+    // Mirror EVERY action NotificationPopup's triggerAction() calls. A missing
+    // method is a silent no-op in QML (the Transcribe button did nothing on
+    // this helper host while it worked on the layer-shell one).
+    Q_INVOKABLE void transcribe() { emit action(QStringLiteral("transcribe")); }
     // dismiss closes the card locally (auto-hide / close button) AND tells the
     // parent, so it can retire its CaptureNotification.
     Q_INVOKABLE void dismiss()
