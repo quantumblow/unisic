@@ -12,6 +12,8 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTimer>
+#include <QUrl>
 
 namespace {
 
@@ -76,10 +78,19 @@ QString lastLine(const QString &text)
 SubtitleBurner::SubtitleBurner(Settings *settings, QObject *parent)
     : QObject(parent), m_settings(settings)
 {
+    // Slider moves arrive per pixel; one frame render per 250 ms is plenty and
+    // keeps a drag from queueing a dozen ffmpeg seeks.
+    m_previewDebounce = new QTimer(this);
+    m_previewDebounce->setSingleShot(true);
+    m_previewDebounce->setInterval(250);
+    connect(m_previewDebounce, &QTimer::timeout, this, &SubtitleBurner::renderPreview);
 }
 
 SubtitleBurner::~SubtitleBurner()
 {
+    if (m_previewDebounce)
+        m_previewDebounce->stop();
+    stopPreviewProcess();
     if (m_probe) {
         m_probe->disconnect(this);
         m_probe->kill();
@@ -151,10 +162,13 @@ void SubtitleBurner::fail(const QString &message)
     emit finished(m_outputPath, false, message);
 }
 
-void SubtitleBurner::burn(const QString &recordingPath)
+void SubtitleBurner::burn(const QString &recordingPath, const QString &track)
 {
     if (working())
         return;
+    if (m_previewDebounce)
+        m_previewDebounce->stop();
+    stopPreviewProcess();
     m_source.clear();
     m_outputPath.clear();
     m_stagedSrt.clear();
@@ -185,25 +199,19 @@ void SubtitleBurner::burn(const QString &recordingPath)
         return;
     }
     m_source = source.absoluteFilePath();
+    m_track = track;
+    m_forceSoftware = false;
+    m_usedHardware = false;
 
     // The SRT written by the transcription is the file to burn, hand edits
-    // included. Without it the internal JSON is the source of truth, so a
-    // transcript reopened from History still burns.
-    QString srtText;
-    QFile srt(SubtitleBurn::subtitlePathFor(m_source));
-    if (srt.size() > 0 && srt.open(QIODevice::ReadOnly))
-        srtText = QString::fromUtf8(srt.readAll());
+    // included. A track filter needs the per-segment labels, so it reads the
+    // JSON and writes an SRT for just that track. Without either the JSON is
+    // the source of truth, so a transcript reopened from History still burns.
+    QString selectionError;
+    const QString srtText = srtTextFor(m_source, m_track, nullptr, &selectionError);
     if (srtText.trimmed().isEmpty()) {
-        QFile json(Transcript::artifactPath(m_source, QStringLiteral("transcript.json")));
-        Transcript::Document document;
-        QString parseError;
-        if (json.open(QIODevice::ReadOnly))
-            Transcript::fromJson(json.readAll(), &document, &parseError);
-        if (!document.segments.isEmpty())
-            srtText = Transcript::toSrt(document.segments);
-    }
-    if (srtText.trimmed().isEmpty()) {
-        fail(tr("There is no transcript for this recording yet."));
+        fail(selectionError.isEmpty() ? tr("There is no transcript for this recording yet.")
+                                      : selectionError);
         return;
     }
 
@@ -274,24 +282,40 @@ void SubtitleBurner::startBurn()
     }
     const QString suffix = QFileInfo(m_source).suffix().toLower();
     const bool webm = suffix == QLatin1String("webm");
-    const int crf = UnisicVideo::crfFromPercent(m_settings ? m_settings->videoQualityPercent() : 50);
+
+    // Pick the fastest usable encoder before building the argument list: VAAPI
+    // needs its device option before -i and an hwupload tail on the filter
+    // chain, the others take CPU frames directly.
+    bool vaapi = false;
+    QStringList encoderArgs;
+    if (!webm)
+        encoderArgs = videoEncoderArgs(&vaapi);
+    m_usedHardware = vaapi || encoderArgs.contains(QStringLiteral("h264_nvenc"))
+                     || encoderArgs.contains(QStringLiteral("h264_qsv"));
 
     QStringList args{QStringLiteral("-y"), QStringLiteral("-hide_banner"),
                      QStringLiteral("-nostats"), QStringLiteral("-loglevel"),
                      QStringLiteral("error"), QStringLiteral("-progress"),
-                     QStringLiteral("pipe:1"), QStringLiteral("-i"), m_source};
+                     QStringLiteral("pipe:1")};
+    if (vaapi)
+        args << QStringLiteral("-vaapi_device") << QStringLiteral("/dev/dri/renderD128");
+    args << QStringLiteral("-i") << m_source;
     // yuv420p needs even dimensions (same rule the recorder enforces on its
     // crop): an imported MP4 can be odd-sized and the encoder aborts with
     // "width not divisible by 2". Crop at most one edge pixel.
     const QString evenCrop = QStringLiteral("crop=trunc(iw/2)*2:trunc(ih/2)*2");
-    args << QStringLiteral("-vf")
-         << evenCrop + QLatin1Char(',') + SubtitleBurn::subtitleFilter(m_stagedSrt);
+    QString chain = evenCrop + QLatin1Char(',')
+                    + SubtitleBurn::subtitleFilter(m_stagedSrt, burnFontSize(), burnMarginV());
+    if (vaapi)
+        chain += QStringLiteral(",format=nv12,hwupload");
+    args << QStringLiteral("-vf") << chain;
     // Explicit maps keep every audio track of a separate-tracks recording;
     // ffmpeg's default stream selection would keep only the first one.
     args << QStringLiteral("-map") << QStringLiteral("0:v:0")
          << QStringLiteral("-map") << QStringLiteral("0:a?")
          << QStringLiteral("-c:a") << QStringLiteral("copy");
     if (webm) {
+        const int crf = UnisicVideo::crfFromPercent(m_settings ? m_settings->videoQualityPercent() : 50);
         args << QStringLiteral("-c:v") << QStringLiteral("libvpx-vp9")
              << QStringLiteral("-crf") << QString::number(crf)
              << QStringLiteral("-b:v") << QStringLiteral("0")
@@ -299,23 +323,18 @@ void SubtitleBurner::startBurn()
              << QStringLiteral("-cpu-used") << QStringLiteral("4")
              << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
              << QStringLiteral("-row-mt") << QStringLiteral("1");
-    } else if (FfmpegUtil::encoderUsable(QStringLiteral("libx264"))) {
-        args << QStringLiteral("-c:v") << QStringLiteral("libx264")
-             << QStringLiteral("-preset") << QStringLiteral("veryfast")
-             << QStringLiteral("-crf") << QString::number(crf)
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
     } else {
-        // mpeg4 is compiled into every ffmpeg and always starts. It is not the
-        // codec to prefer, but a listed-but-broken libopenh264 (measured: one
-        // distro build cannot create an encoder at all) must not turn a
-        // finished burn into a failure, and every player reads it.
-        args << QStringLiteral("-c:v") << QStringLiteral("mpeg4")
-             << QStringLiteral("-q:v") << QStringLiteral("4")
-             << QStringLiteral("-pix_fmt") << QStringLiteral("yuv420p")
-             << QStringLiteral("-movflags") << QStringLiteral("+faststart");
+        args << encoderArgs;
     }
     args << m_outputPath;
+
+    if (m_usedHardware)
+        qInfo().noquote() << QStringLiteral("subtitle burn: hardware encoder")
+                                 << (vaapi ? QStringLiteral("h264_vaapi") : encoderArgs.value(1));
+    else
+        qInfo().noquote() << QStringLiteral("subtitle burn: software encoder")
+                                 << (encoderArgs.isEmpty() ? QStringLiteral("libvpx-vp9")
+                                                           : encoderArgs.value(1));
 
     auto *process = new QProcess(this);
     m_process = process;
@@ -351,6 +370,17 @@ void SubtitleBurner::startBurn()
         }
         if (code != 0 || status != QProcess::NormalExit || QFileInfo(m_outputPath).size() <= 0) {
             removeOutput();
+            // The probe said the hardware encoder works, but this exact input
+            // can still be rejected (an unusual profile, a driver quirk).
+            // Retry once in software instead of failing a burn libx264 would
+            // have finished.
+            if (m_usedHardware && !m_forceSoftware) {
+                m_forceSoftware = true;
+                m_usedHardware = false;
+                setStatus(tr("Hardware encoding was refused, burning with the CPU instead..."));
+                startBurn();
+                return;
+            }
             fail(tr("Burning the subtitles failed: %1")
                      .arg(diagnostic.isEmpty() ? tr("ffmpeg stopped without a message") : diagnostic));
             return;
@@ -371,6 +401,234 @@ void SubtitleBurner::startBurn()
         fail(tr("ffmpeg could not be started."));
     });
     process->start(ffmpeg, args);
+}
+
+QString SubtitleBurner::srtTextFor(const QString &source, const QString &track,
+                                    int *firstCueMs, QString *error) const
+{
+    if (firstCueMs)
+        *firstCueMs = 1000;
+    if (error)
+        error->clear();
+
+    QString srt;
+    if (track.isEmpty()) {
+        QFile srtFile(SubtitleBurn::subtitlePathFor(source));
+        if (srtFile.size() > 0 && srtFile.open(QIODevice::ReadOnly)) {
+            srt = QString::fromUtf8(srtFile.readAll());
+            if (firstCueMs) {
+                const int midpoint = SubtitleBurn::firstCueMidpointMs(srt);
+                if (midpoint >= 0)
+                    *firstCueMs = midpoint;
+            }
+        }
+    }
+    if (!srt.trimmed().isEmpty())
+        return srt;
+
+    QFile json(Transcript::artifactPath(source, QStringLiteral("transcript.json")));
+    Transcript::Document document;
+    QString parseError;
+    if (!json.open(QIODevice::ReadOnly)
+        || !Transcript::fromJson(json.readAll(), &document, &parseError)) {
+        if (error)
+            *error = tr("There is no transcript for this recording yet.");
+        return {};
+    }
+    QVector<Transcript::Segment> segments;
+    for (const Transcript::Segment &segment : document.segments)
+        if (track.isEmpty() || segment.track == track)
+            segments.append(segment);
+    if (segments.isEmpty()) {
+        if (error)
+            *error = track.isEmpty()
+                         ? tr("There is no transcript for this recording yet.")
+                         : tr("No subtitles were found on the selected audio track.");
+        return {};
+    }
+    if (firstCueMs)
+        *firstCueMs = (segments.first().startMs + segments.first().endMs) / 2;
+    return Transcript::toSrt(segments);
+}
+
+int SubtitleBurner::burnFontSize() const
+{
+    return m_settings ? qBound(8, m_settings->burnFontSize(), 96) : 18;
+}
+
+int SubtitleBurner::burnMarginV() const
+{
+    return m_settings ? qBound(0, m_settings->burnMarginV(), 400) : 30;
+}
+
+QStringList SubtitleBurner::videoEncoderArgs(bool *vaapi) const
+{
+    *vaapi = false;
+    const int crf = UnisicVideo::crfFromPercent(m_settings ? m_settings->videoQualityPercent() : 50);
+    if (!m_forceSoftware) {
+        if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("nvenc")))
+            return {QStringLiteral("-c:v"), QStringLiteral("h264_nvenc"),
+                    QStringLiteral("-preset"), QStringLiteral("p4"),
+                    QStringLiteral("-cq"), QString::number(crf),
+                    QStringLiteral("-b:v"), QStringLiteral("0"),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+                    QStringLiteral("-movflags"), QStringLiteral("+faststart")};
+        if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("vaapi"))) {
+            *vaapi = true;
+            return {QStringLiteral("-c:v"), QStringLiteral("h264_vaapi"),
+                    QStringLiteral("-qp"), QString::number(crf),
+                    QStringLiteral("-movflags"), QStringLiteral("+faststart")};
+        }
+        if (FfmpegUtil::hardwareEncoderWorks(QStringLiteral("qsv")))
+            return {QStringLiteral("-c:v"), QStringLiteral("h264_qsv"),
+                    QStringLiteral("-global_quality"), QString::number(crf),
+                    QStringLiteral("-pix_fmt"), QStringLiteral("nv12"),
+                    QStringLiteral("-movflags"), QStringLiteral("+faststart")};
+    }
+    if (FfmpegUtil::encoderUsable(QStringLiteral("libx264")))
+        return {QStringLiteral("-c:v"), QStringLiteral("libx264"),
+                QStringLiteral("-preset"), QStringLiteral("veryfast"),
+                QStringLiteral("-crf"), QString::number(crf),
+                QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+                QStringLiteral("-movflags"), QStringLiteral("+faststart")};
+    // mpeg4 is compiled into every ffmpeg and always starts. It is not the
+    // codec to prefer, but a listed-but-broken libopenh264 must not turn a
+    // finished burn into a failure, and every player reads it.
+    return {QStringLiteral("-c:v"), QStringLiteral("mpeg4"),
+            QStringLiteral("-q:v"), QStringLiteral("4"),
+            QStringLiteral("-pix_fmt"), QStringLiteral("yuv420p"),
+            QStringLiteral("-movflags"), QStringLiteral("+faststart")};
+}
+
+void SubtitleBurner::setPreviewState(const QString &state, const QString &error)
+{
+    if (m_previewState == state && m_previewError == error)
+        return;
+    m_previewState = state;
+    m_previewError = error;
+    emit previewChanged();
+}
+
+void SubtitleBurner::stopPreviewProcess()
+{
+    if (!m_previewProcess)
+        return;
+    m_previewProcess->disconnect(this);
+    m_previewProcess->kill();
+    m_previewProcess->waitForFinished(1000);
+    m_previewProcess->deleteLater();
+    m_previewProcess = nullptr;
+}
+
+void SubtitleBurner::requestPreview(const QString &recordingPath, const QString &track)
+{
+    if (working())
+        return;
+    const QFileInfo info(recordingPath);
+    if (!info.exists()) {
+        setPreviewState(QStringLiteral("failed"), tr("The recording is no longer on disk."));
+        return;
+    }
+    m_previewSource = info.absoluteFilePath();
+    m_previewTrack = track;
+    m_previewFirstCueMs = 0;
+    if (m_previewDebounce) {
+        m_previewDebounce->start();
+        return;
+    }
+    renderPreview();
+}
+
+void SubtitleBurner::cancelPreview()
+{
+    if (m_previewDebounce)
+        m_previewDebounce->stop();
+    stopPreviewProcess();
+    setPreviewState(QStringLiteral("idle"));
+}
+
+void SubtitleBurner::renderPreview()
+{
+    stopPreviewProcess();
+    if (!supported()) {
+        setPreviewState(QStringLiteral("failed"), unavailableReason());
+        return;
+    }
+    if (!m_previewTemp || !m_previewTemp->isValid()) {
+        m_previewTemp = std::make_unique<QTemporaryDir>();
+        if (!m_previewTemp->isValid()) {
+            setPreviewState(QStringLiteral("failed"),
+                            tr("Could not create a temporary folder for the preview."));
+            return;
+        }
+    }
+    QString selectionError;
+    const QString srtText = srtTextFor(m_previewSource, m_previewTrack,
+                                       &m_previewFirstCueMs, &selectionError);
+    if (srtText.trimmed().isEmpty()) {
+        setPreviewState(QStringLiteral("failed"),
+                        selectionError.isEmpty()
+                            ? tr("There is no transcript for this recording yet.")
+                            : selectionError);
+        return;
+    }
+    QFile staged(m_previewTemp->filePath(QStringLiteral("preview.srt")));
+    if (!staged.open(QIODevice::WriteOnly) || staged.write(srtText.toUtf8()) < 0) {
+        setPreviewState(QStringLiteral("failed"), tr("Could not write the subtitle file."));
+        return;
+    }
+    staged.close();
+    const QString out = m_previewTemp->filePath(
+        QStringLiteral("preview-%1.png").arg(++m_previewCounter));
+    if (QFile::exists(out))
+        QFile::remove(out);
+
+    // Seek before the input and keep the original timestamps: the subtitles
+    // filter matches by timestamp, so a seek that restarts the clock would
+    // preview a frame with no text. Even dimensions keep the crop filter and
+    // the subtitle layout identical to the real burn.
+    QStringList args{QStringLiteral("-y"), QStringLiteral("-hide_banner"),
+                     QStringLiteral("-loglevel"), QStringLiteral("error"),
+                     QStringLiteral("-ss"),
+                     QString::number(qMax(0, m_previewFirstCueMs) / 1000.0, 'f', 3),
+                     QStringLiteral("-copyts"),
+                     QStringLiteral("-i"), m_previewSource,
+                     QStringLiteral("-vf"),
+                     QStringLiteral("crop=trunc(iw/2)*2:trunc(ih/2)*2,")
+                         + SubtitleBurn::subtitleFilter(QStringLiteral("preview.srt"),
+                                                        burnFontSize(), burnMarginV()),
+                     QStringLiteral("-frames:v"), QStringLiteral("1"),
+                     QStringLiteral("-an"), QStringLiteral("-f"), QStringLiteral("image2"),
+                     QStringLiteral("-vcodec"), QStringLiteral("png"), out};
+    auto *process = new QProcess(this);
+    m_previewProcess = process;
+    process->setWorkingDirectory(m_previewTemp->path());
+    connect(process, &QProcess::finished, this,
+            [this, process, out](int code, QProcess::ExitStatus status) {
+        if (m_previewProcess != process)
+            return;
+        m_previewProcess = nullptr;
+        const QString diagnostic = lastLine(QString::fromUtf8(process->readAllStandardError()));
+        process->deleteLater();
+        if (code == 0 && status == QProcess::NormalExit && QFileInfo(out).size() > 0) {
+            m_previewUrl = QUrl::fromLocalFile(out).toString();
+            setPreviewState(QStringLiteral("ready"));
+        } else {
+            setPreviewState(QStringLiteral("failed"),
+                            diagnostic.isEmpty() ? tr("The preview could not be rendered.")
+                                                 : diagnostic);
+        }
+    });
+    connect(process, &QProcess::errorOccurred, this,
+            [this, process](QProcess::ProcessError error) {
+        if (m_previewProcess != process || error != QProcess::FailedToStart)
+            return;
+        m_previewProcess = nullptr;
+        process->deleteLater();
+        setPreviewState(QStringLiteral("failed"), tr("ffmpeg could not be started."));
+    });
+    setPreviewState(QStringLiteral("rendering"));
+    process->start(support().binary, args);
 }
 
 QString SubtitleBurner::subtitlePath(const QString &recordingPath) const

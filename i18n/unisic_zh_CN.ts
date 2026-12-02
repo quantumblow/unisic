@@ -883,6 +883,16 @@
         <translation>开发者: 正在转写一条没有音轨的录像</translation>
     </message>
     <message>
+        <location line="+18"/>
+        <source>Dev: opening %1</source>
+        <translation>开发：正在打开 %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dev: no recording with an SRT in History</source>
+        <translation>开发：历史记录里没有带 SRT 的录像</translation>
+    </message>
+    <message>
         <location line="+8"/>
         <source>Dev: subtitle burn: %1</source>
         <translation>开发者: 烧录字幕: %1</translation>
@@ -898,7 +908,7 @@
         <translation>开发者: 历史记录里没有带转写的录像</translation>
     </message>
     <message>
-        <location line="+1989"/>
+        <location line="+2056"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -933,7 +943,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-6281"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-6369"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1938,7 +1948,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+2775"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+2863"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -2079,7 +2089,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-2804"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-2892"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -5880,41 +5890,41 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="+220"/>
+        <location line="+212"/>
         <location line="+876"/>
         <source>General</source>
         <translation>通用</translation>
     </message>
     <message>
         <location line="-875"/>
-        <location line="+3450"/>
+        <location line="+3452"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
     <message>
-        <location line="-3451"/>
+        <location line="-3453"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1859"/>
+        <location line="+1861"/>
         <source>Recording</source>
         <translation>录制</translation>
     </message>
     <message>
-        <location line="-1858"/>
+        <location line="-1860"/>
         <source>Hotkeys</source>
         <translation>快捷键</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+4282"/>
+        <location line="+4284"/>
         <source>Developer</source>
         <translation>开发者</translation>
     </message>
     <message>
-        <location line="-4266"/>
+        <location line="-4268"/>
         <source>System Theme</source>
         <translation>系统主题</translation>
     </message>
@@ -6001,8 +6011,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>导入</translation>
     </message>
     <message>
-        <location line="-719"/>
-        <location line="+723"/>
+        <location line="-711"/>
+        <location line="+715"/>
         <source>Export</source>
         <translation>导出</translation>
     </message>
@@ -6018,12 +6028,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+159"/>
-        <location line="+3702"/>
+        <location line="+3705"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="-3701"/>
+        <location line="-3704"/>
         <source>Language of the Unisic interface.</source>
         <translation>Unisic 界面的语言。</translation>
     </message>
@@ -6039,7 +6049,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-885"/>
-        <location line="+3141"/>
+        <location line="+3143"/>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
@@ -6366,8 +6376,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>有新版本 %1 可用</translation>
     </message>
     <message>
-        <location line="-367"/>
-        <location line="+379"/>
+        <location line="-369"/>
+        <location line="+381"/>
         <location line="+810"/>
         <location line="+389"/>
         <source>Downloading… %1%</source>
@@ -6857,7 +6867,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>像素放大镜</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Auto-redact pattern</source>
         <translation>自动遮挡图案</translation>
     </message>
@@ -6887,7 +6897,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>模拟更新</translation>
     </message>
     <message>
-        <location line="-2155"/>
+        <location line="-2156"/>
         <source>Editor defaults</source>
         <translation>编辑器默认值</translation>
     </message>
@@ -7031,12 +7041,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>GIF 最长时长</translation>
     </message>
     <message>
-        <location line="-1867"/>
+        <location line="-1869"/>
         <source>Capture</source>
         <translation>截图</translation>
     </message>
     <message>
-        <location line="-192"/>
+        <location line="-184"/>
         <location line="+4"/>
         <source>Export Unisic settings</source>
         <translation>导出 Unisic 设置</translation>
@@ -7069,28 +7079,26 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+1"/>
-        <location line="+18"/>
-        <location line="+37"/>
+        <location line="+47"/>
         <location line="+1110"/>
         <source>Downloaded</source>
         <translation>已下载</translation>
     </message>
     <message>
-        <location line="-1164"/>
-        <location line="+19"/>
-        <location line="+37"/>
+        <location line="-1156"/>
+        <location line="+48"/>
         <source>Not downloaded</source>
         <translation>未下载</translation>
     </message>
     <message>
-        <location line="-46"/>
-        <location line="+48"/>
+        <location line="-38"/>
+        <location line="+40"/>
         <source>%1: %2, in use</source>
         <translation>%1：%2，正在使用</translation>
     </message>
     <message>
-        <location line="-47"/>
-        <location line="+48"/>
+        <location line="-39"/>
+        <location line="+40"/>
         <source>%1: %2</source>
         <translation>%1：%2</translation>
     </message>
@@ -7151,7 +7159,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>极小号已内置，无需下载模型。它可识别中文和拉丁文字；小号还能识别日文，也更准确。</translation>
     </message>
     <message>
-        <location line="+236"/>
+        <location line="+238"/>
         <source>Test the connection</source>
         <translation>测试连接</translation>
     </message>
@@ -7172,17 +7180,17 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+0"/>
-        <location line="+3357"/>
+        <location line="+3358"/>
         <source>Test connection</source>
         <translation>测试连接</translation>
     </message>
     <message>
-        <location line="-3444"/>
+        <location line="-3445"/>
         <source>Detect languages automatically</source>
         <translation>自动检测语言</translation>
     </message>
     <message>
-        <location line="-1366"/>
+        <location line="-1360"/>
         <source>Delete the %1 model?</source>
         <translation>删除 %1 模型？</translation>
     </message>
@@ -7202,13 +7210,13 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>模型和所有未完成的下载都会被删除。转写录制时需要重新下载它。</translation>
     </message>
     <message>
-        <location line="+151"/>
-        <location line="+37"/>
+        <location line="+180"/>
+        <location line="+1111"/>
         <source>Interrupted</source>
         <translation>已中断</translation>
     </message>
     <message>
-        <location line="+936"/>
+        <location line="-175"/>
         <source>Auto uses PaddleOCR when it can run and falls back to the built-in Tesseract otherwise. Tiny is included with Unisic, so Auto starts on PaddleOCR for Chinese and Latin text without a download; Japanese stays on Tesseract until Small or Medium is downloaded. PaddleOCR reads Chinese, Japanese and Latin-script text with PP-OCRv6, and Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek with the PP-OCRv5 script models once downloaded; Tesseract covers everything else. Both run on this computer and nothing is uploaded.</source>
         <translation>自动模式在 PaddleOCR 可用时使用它，否则使用内置的 Tesseract。Unisic 已内置 Tiny，因此自动模式无需下载即可用 PaddleOCR 读取中文和拉丁文本；日文要等到下载 Small 或 Medium 后才使用 PaddleOCR。PaddleOCR 用 PP-OCRv6 读取中文、日文和拉丁文本，下载 PP-OCRv5 脚本模型后读取韩文、阿拉伯文、西里尔文、泰文、天城文、泰米尔文、泰卢固文和希腊文；其余由 Tesseract 覆盖。两者都在本机运行，不会上传任何内容。</translation>
     </message>
@@ -7226,7 +7234,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation type="vanished">检测仍使用上方选择的 PP-OCRv6 模型。每个 PP-OCRv5 模型增加一种脚本加英文的识别；未下载对应模型的脚本仍使用 Tesseract。自动模式会先用 OSD 数据检测每次截图的脚本。</translation>
     </message>
     <message>
-        <location line="+220"/>
+        <location line="+222"/>
         <source>No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script&apos;s installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.</source>
         <translation>无需了解 Tesseract 语言代码。安装 OSD 数据（Tesseract 的“osd”包）后，Unisic 会检测每次截图的脚本 - 拉丁、阿拉伯、希伯来、中文/日文/韩文、天城文等 - 并只用该脚本已安装的语言包识别，这比加载全部语言包更快、更准确。已下载的 PP-OCRv5 脚本模型会优先处理对应脚本。没有 OSD 包时会回退到加载全部已安装的语言包。请为使用的脚本安装相应语言包。</translation>
     </message>
@@ -7744,7 +7752,7 @@ Applies to the next capture.</source>
         <translation>录制前倒计时</translation>
     </message>
     <message>
-        <location line="-1671"/>
+        <location line="-1673"/>
         <source>More about %1</source>
         <translation>关于 %1 的更多信息</translation>
     </message>
@@ -7754,7 +7762,7 @@ Applies to the next capture.</source>
         <translation>设置面板</translation>
     </message>
     <message>
-        <location line="+695"/>
+        <location line="+697"/>
         <source>Detects the script and recognizes with the matching language pack.</source>
         <translation>检测书写系统，并用匹配的语言包进行识别。</translation>
     </message>
@@ -7773,7 +7781,7 @@ Applies to the next capture.</source>
         <translation>打开更新日志</translation>
     </message>
     <message>
-        <location line="-1731"/>
+        <location line="-1725"/>
         <source>Flatpak installs are updated by Flatpak - Unisic does not check on its own.</source>
         <translation>Flatpak 安装的版本由 Flatpak 更新，Unisic 不会自行检查。</translation>
     </message>
@@ -7783,7 +7791,7 @@ Applies to the next capture.</source>
         <translation>这份副本来自 AUR，由你的 AUR 助手更新，因此 Unisic 不会自行检查。</translation>
     </message>
     <message>
-        <location line="+4030"/>
+        <location line="+4024"/>
         <source>A zoomed pixel grid follows the cursor with the hovered pixel highlighted, plus its position and colour - so a selection edge lands on exactly the pixel you mean. Scroll on the overlay to zoom it in and out; scroll all the way out to hide the loupe. Purely visual and never captured into the image.</source>
         <translation>放大的像素网格会跟随光标，高亮当前悬停的像素，并显示其位置和颜色，这样选区边缘就能准确落在你想要的那个像素上。在覆盖层上滚动可以放大或缩小网格，一直缩小到底则隐藏放大镜。它只用于显示，绝不会被截取进图像。</translation>
     </message>
@@ -8413,7 +8421,7 @@ Applies to the next capture.</source>
         <translation>全局快捷键</translation>
     </message>
     <message>
-        <location line="-4213"/>
+        <location line="-4207"/>
         <source>Delete the background removal files?</source>
         <translation>删除背景移除文件？</translation>
     </message>
@@ -8427,12 +8435,12 @@ Applies to the next capture.</source>
         <location line="+8"/>
         <location line="+10"/>
         <location line="+10"/>
-        <location line="+2432"/>
+        <location line="+2426"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="-1381"/>
+        <location line="-1383"/>
         <source>Support Unisic</source>
         <translation>支持 Unisic</translation>
     </message>
@@ -8462,7 +8470,7 @@ Applies to the next capture.</source>
         <translation>%1%</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+18"/>
         <source>Download</source>
         <translation>下载</translation>
     </message>
@@ -8594,14 +8602,14 @@ Applies to the next capture.</source>
         <translation>模型：未下载</translation>
     </message>
     <message>
-        <location line="-1555"/>
-        <location line="+1189"/>
+        <location line="-1557"/>
+        <location line="+1191"/>
         <location line="+389"/>
         <source>Download (%1)</source>
         <translation>下载（%1）</translation>
     </message>
     <message>
-        <location line="-2827"/>
+        <location line="-2821"/>
         <source>Delete the PaddleOCR models?</source>
         <translation>删除 PaddleOCR 模型？</translation>
     </message>
@@ -8617,7 +8625,7 @@ Applies to the next capture.</source>
         sudo chown -R $USER %1</translation>
     </message>
     <message>
-        <location line="+1139"/>
+        <location line="+1131"/>
         <source>Text recognition (OCR)</source>
         <translation>OCR（文字识别）</translation>
     </message>
@@ -8642,12 +8650,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+220"/>
+        <location line="+222"/>
         <source>Tesseract (built in)</source>
         <translation>Tesseract（内置）</translation>
     </message>
     <message>
-        <location line="-220"/>
+        <location line="-222"/>
         <source>PaddleOCR v6</source>
         <translation>PaddleOCR v6</translation>
     </message>
@@ -8666,19 +8674,19 @@ Applies to the next capture.</source>
         <translation type="vanished">小号是推荐的默认选择：一个模型即可识别中文（简体和繁体）、日文以及 48 种拉丁语系语言，在 4 核 CPU 上每页约需一秒。极小号适合较慢的机器，但不支持日文；中号最准确，下载也最大，加载后约占用 1 GB 内存。模型只需下载一次，会按固定的 SHA-256 校验，然后完全离线运行。</translation>
     </message>
     <message>
-        <location line="-1010"/>
+        <location line="-1002"/>
         <source>Tiny (6 MB)</source>
         <translation>极小号（6 MB）</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1014"/>
+        <location line="+1006"/>
         <source>Small (31 MB)</source>
         <translation>小号（31 MB）</translation>
     </message>
     <message>
-        <location line="-1013"/>
-        <location line="+1013"/>
+        <location line="-1005"/>
+        <location line="+1005"/>
         <source>Medium (139 MB)</source>
         <translation>中号（139 MB）</translation>
     </message>
@@ -8696,17 +8704,17 @@ Applies to the next capture.</source>
         <translation type="vanished">PaddleOCR 模型：未下载</translation>
     </message>
     <message>
-        <location line="-1075"/>
-        <location line="+1152"/>
-        <location line="+76"/>
+        <location line="-1067"/>
+        <location line="+1144"/>
+        <location line="+78"/>
         <location line="+1113"/>
         <location line="+389"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-1567"/>
-        <location line="+1575"/>
+        <location line="-1569"/>
+        <location line="+1577"/>
         <source>Delete downloaded files</source>
         <translation>删除已下载的文件</translation>
     </message>
@@ -9353,7 +9361,7 @@ Applies to the next capture.</source>
         <translation>QR 预览</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+71"/>
         <source>OCR highlight + redact</source>
         <translation>OCR 高亮与遮蔽</translation>
     </message>
@@ -9398,7 +9406,7 @@ Applies to the next capture.</source>
         <translation>切换开机启动</translation>
     </message>
     <message>
-        <location line="-244"/>
+        <location line="-245"/>
         <source>Running…</source>
         <translation>运行中…</translation>
     </message>
@@ -9510,12 +9518,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="-3187"/>
-        <location line="+3408"/>
+        <location line="+3409"/>
         <source>Translation</source>
         <translation>文本翻译</translation>
     </message>
     <message>
-        <location line="-3406"/>
+        <location line="-3407"/>
         <source>Translation endpoint</source>
         <translation>翻译端点</translation>
     </message>
@@ -10167,6 +10175,11 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+1"/>
+        <source>Open SRT file (last transcript)</source>
+        <translation>打开 SRT 文件（最近一次转写）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Transcript viewer</source>
         <translation>ASR 转写窗口</translation>
     </message>
@@ -10206,7 +10219,7 @@ Applies to the next capture.</source>
         <translation>自动重启校验</translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-55"/>
         <source>H.265 encode</source>
         <translation>H.265 编码</translation>
     </message>
@@ -10234,17 +10247,18 @@ Applies to the next capture.</source>
 <context>
     <name>SubtitleBurner</name>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="+109"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="+120"/>
         <source>The ffmpeg on this computer was built without libass, so subtitles cannot be burned into the video. Export the SRT instead - any player shows it beside the recording.</source>
         <translation>本机的 ffmpeg 在编译时没有 libass，因此无法把字幕烧录进视频。请改为导出 SRT：任何播放器都能把它显示在录像旁边。</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+69"/>
+        <location line="+332"/>
         <source>The recording is no longer on disk.</source>
         <translation>录像已经不在磁盘上。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-328"/>
         <source>A GIF recording has no audio, so it has no transcript to burn.</source>
         <translation>GIF 录像没有音频，所以没有可烧录的转写。</translation>
     </message>
@@ -10254,17 +10268,21 @@ Applies to the next capture.</source>
         <translation>无法为字幕文件创建临时目录。</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+15"/>
+        <location line="+214"/>
+        <location line="+10"/>
+        <location line="+126"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>这条录像还没有 ASR 转写。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-339"/>
+        <location line="+345"/>
         <source>Could not write the subtitle file.</source>
         <translation>无法写入字幕文件。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-335"/>
         <source>Burning the subtitles into a copy of the video...</source>
         <translation>正在把字幕烧录进视频副本...</translation>
     </message>
@@ -10274,13 +10292,18 @@ Applies to the next capture.</source>
         <translation>找不到 ffmpeg。</translation>
     </message>
     <message>
-        <location line="+76"/>
-        <location line="+52"/>
+        <location line="+79"/>
+        <location line="+291"/>
         <source>Burning cancelled.</source>
         <translation>已取消烧录。</translation>
     </message>
     <message>
-        <location line="-46"/>
+        <location line="-278"/>
+        <source>Hardware encoding was refused, burning with the CPU instead...</source>
+        <translation>硬件编码被拒绝，改用 CPU 烧录…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Burning the subtitles failed: %1</source>
         <translation>烧录字幕失败: %1</translation>
     </message>
@@ -10297,8 +10320,24 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+8"/>
+        <location line="+227"/>
         <source>ffmpeg could not be started.</source>
         <translation>无法启动 ffmpeg。</translation>
+    </message>
+    <message>
+        <location line="-182"/>
+        <source>No subtitles were found on the selected audio track.</source>
+        <translation>选中的音轨上没有找到字幕。</translation>
+    </message>
+    <message>
+        <location line="+115"/>
+        <source>Could not create a temporary folder for the preview.</source>
+        <translation>无法为预览创建临时文件夹。</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>The preview could not be rendered.</source>
+        <translation>无法渲染预览。</translation>
     </message>
 </context>
 <context>
@@ -10761,11 +10800,12 @@ Applies to the next capture.</source>
         <location line="+50"/>
         <location line="+54"/>
         <location line="+59"/>
+        <location line="+416"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-572"/>
         <source>The original recording is not modified; the copy is saved beside it.</source>
         <translation>原录像不会被修改，副本保存在它旁边。</translation>
     </message>
@@ -10900,6 +10940,58 @@ Applies to the next capture.</source>
         <location line="+7"/>
         <source>Uploaded %1 of audio</source>
         <translation>已上传 %1 的音频</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>Burn subtitles</source>
+        <translation>烧录字幕</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Track: %1</source>
+        <translation>音轨：%1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>All tracks. Pick a track in the transcript to burn only that track.</source>
+        <translation>全部音轨。在转写里选中一条音轨可只烧录那一条。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The subtitles are drawn into a copy; the recording itself is not changed.</source>
+        <translation>字幕会画进副本，原录像不会被修改。</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Rendering the preview…</source>
+        <translation>正在渲染预览…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open the dialog to render a preview.</source>
+        <translation>打开对话框即可渲染预览。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <location line="+10"/>
+        <source>Subtitle size</source>
+        <translation>字幕大小</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <location line="+10"/>
+        <source>Distance from the bottom</source>
+        <translation>距底部距离</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Reset</source>
+        <translation>重置</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Burn</source>
+        <translation>烧录</translation>
     </message>
 </context>
 <context>

@@ -9,6 +9,7 @@
 #include <memory>
 
 class QTemporaryDir;
+class QTimer;
 class Settings;
 
 // B5: burn the transcript's SRT into a copy of the recording.
@@ -46,6 +47,12 @@ class SubtitleBurner : public QObject
     // burn for the transcript it is looking at.
     Q_PROPERTY(QString sourcePath READ sourcePath NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    // The burn dialog's live preview (one frame at the first cue, rendered by
+    // the same ffmpeg filter as the real burn). "idle" | "rendering" | "ready"
+    // | "failed"; previewUrl changes on every render so QML reloads the image.
+    Q_PROPERTY(QString previewUrl READ previewUrl NOTIFY previewChanged)
+    Q_PROPERTY(QString previewState READ previewState NOTIFY previewChanged)
+    Q_PROPERTY(QString previewError READ previewError NOTIFY previewChanged)
 
 public:
     explicit SubtitleBurner(Settings *settings, QObject *parent = nullptr);
@@ -60,9 +67,21 @@ public:
     QString outputPath() const { return m_outputPath; }
     QString sourcePath() const { return m_source; }
     QString error() const { return m_error; }
+    QString previewUrl() const { return m_previewUrl; }
+    QString previewState() const { return m_previewState; }
+    QString previewError() const { return m_previewError; }
 
-    Q_INVOKABLE void burn(const QString &recordingPath);
+    // `track` empty burns the whole SRT (hand edits included); a track label
+    // filters the transcript to that audio track's segments, so a multi-track
+    // recording can burn just the track the viewer is showing.
+    Q_INVOKABLE void burn(const QString &recordingPath, const QString &track = QString());
     Q_INVOKABLE void cancel();
+    // Render (debounced 250 ms) the frame at the first cue with the current
+    // settings' font size and bottom margin. A newer request replaces a
+    // running one; the burn dialog calls this on every slider move.
+    Q_INVOKABLE void requestPreview(const QString &recordingPath,
+                                    const QString &track = QString());
+    Q_INVOKABLE void cancelPreview();
     // "<dir>/<stem>.srt" - what the viewer's "Open the SRT file" opens in the
     // desktop's text editor.
     Q_INVOKABLE QString subtitlePath(const QString &recordingPath) const;
@@ -74,6 +93,7 @@ signals:
     void statusChanged();
     // ok=false with an empty message is a cancel: nothing to report.
     void finished(const QString &outputPath, bool ok, const QString &message);
+    void previewChanged();
 
 private:
     void setState(const QString &state);
@@ -82,10 +102,22 @@ private:
     void fail(const QString &message);
     void startBurn();
     void removeOutput();
+    void renderPreview();
+    void stopPreviewProcess();
+    void setPreviewState(const QString &state, const QString &error = QString());
+    // The SRT text to burn or preview, and the first cue's midpoint (for the
+    // preview frame). A non-empty track filters the transcript JSON; empty
+    // prefers the SRT file so hand edits are burned as written.
+    QString srtTextFor(const QString &source, const QString &track, int *firstCueMs,
+                       QString *error) const;
+    QStringList videoEncoderArgs(bool *vaapi) const;
+    int burnFontSize() const;
+    int burnMarginV() const;
 
     Settings *m_settings = nullptr;
 
     QString m_source;
+    QString m_track;
     QString m_outputPath;
     QString m_stagedSrt;
     QString m_state = QStringLiteral("idle");
@@ -99,4 +131,20 @@ private:
     QPointer<QProcess> m_probe;
     QPointer<QProcess> m_process;
     std::unique_ptr<QTemporaryDir> m_temp;
+
+    // Hardware encode once, then software if the hardware attempt failed; the
+    // probe already passed, but a driver can still reject this exact input.
+    bool m_usedHardware = false;
+    bool m_forceSoftware = false;
+
+    QTimer *m_previewDebounce = nullptr;
+    std::unique_ptr<QTemporaryDir> m_previewTemp;
+    QPointer<QProcess> m_previewProcess;
+    QString m_previewSource;
+    QString m_previewTrack;
+    QString m_previewUrl;
+    QString m_previewState = QStringLiteral("idle");
+    QString m_previewError;
+    int m_previewCounter = 0;
+    int m_previewFirstCueMs = 0;
 };

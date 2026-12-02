@@ -7439,6 +7439,27 @@ void AppContext::devTestTranscriptionEdges()
     showToast(tr("Dev: transcribing a recording with no audio track"));
 }
 
+void AppContext::devOpenSrtFile()
+{
+    if (!devBuild())
+        return;
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty())
+            continue;
+        const QString srt = m_subtitleBurner->subtitlePath(path);
+        if (!QFileInfo::exists(srt))
+            continue;
+        QDesktopServices::openUrl(QUrl::fromLocalFile(srt));
+        showToast(tr("Dev: opening %1").arg(QFileInfo(srt).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with an SRT in History"));
+}
+
 void AppContext::devTestBurnSubtitles()
 {
     if (!devBuild())
@@ -9227,6 +9248,73 @@ void AppContext::runSmokeTest()
             smokeNext();
         });
         burner->burn(clip);
+    });
+
+    // 6c6) B5 preview: the burn dialog's single-frame render through the same
+    // filter as the burn. The frame must exist and show the subtitle near the
+    // bottom; a bare ffmpeg exit would not prove the text was drawn.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("subtitle preview: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString clip = makeAsrSmokeClip(dir->path(), QStringLiteral("preview.mp4"),
+                                              {QStringLiteral("Microphone")}, 3);
+        if (clip.isEmpty()) {
+            smokeLog(QStringLiteral("subtitle preview: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        QFile srt(SubtitleBurn::subtitlePathFor(clip));
+        if (!srt.open(QIODevice::WriteOnly)
+            || srt.write("1\n00:00:00,300 --> 00:00:02,500\nPreview subtitle line.\n") < 0) {
+            smokeLog(QStringLiteral("subtitle preview: SKIP (could not write the SRT)"));
+            smokeNext();
+            return;
+        }
+        srt.close();
+        auto *burner = new SubtitleBurner(nullptr, this);
+        auto *timer = new QTimer(this);
+        auto elapsed = std::make_shared<QElapsedTimer>();
+        elapsed->start();
+        timer->setInterval(100);
+        connect(timer, &QTimer::timeout, this, [this, timer, elapsed, burner, dir] {
+            const QString state = burner->previewState();
+            if (state == QLatin1String("idle") || state == QLatin1String("rendering")) {
+                if (elapsed->elapsed() < 30000)
+                    return;
+                timer->stop();
+                timer->deleteLater();
+                burner->deleteLater();
+                smokeLog(QStringLiteral("subtitle preview: FAIL (timed out)"));
+                smokeNext();
+                return;
+            }
+            timer->stop();
+            timer->deleteLater();
+            if (state != QLatin1String("ready")) {
+                smokeLog(QStringLiteral("subtitle preview: FAIL (%1)").arg(burner->previewError()));
+                burner->deleteLater();
+                smokeNext();
+                return;
+            }
+            const QImage frame(QUrl(burner->previewUrl()).toLocalFile());
+            int white = 0;
+            for (int y = frame.height() * 7 / 10; y < frame.height(); ++y)
+                for (int x = 0; x < frame.width(); ++x)
+                    if (qGray(frame.pixel(x, y)) > 200)
+                        ++white;
+            const bool pass = !frame.isNull() && white >= 30;
+            smokeLog(QStringLiteral("subtitle preview: %1 (%2x%3, %4 white pixels at the bottom)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                         .arg(frame.width()).arg(frame.height()).arg(white));
+            burner->deleteLater();
+            smokeNext();
+        });
+        burner->requestPreview(clip, QString());
+        timer->start();
     });
 
     // 6b) B4: a saved recording is transcribed without opening the viewer.

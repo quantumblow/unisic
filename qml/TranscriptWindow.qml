@@ -205,10 +205,10 @@ Window {
                     variant: "tonal"
                     iconName: "text-background"
                     text: qsTr("Burn in")
-                    enabled: transcriptWindow.tx.canExport && App.subtitleBurner.supported
-                             && !App.subtitleBurner.working
+                    enabled: transcriptWindow.tx.canExport && transcriptWindow.tx.segmentCount > 0
+                             && App.subtitleBurner.supported && !App.subtitleBurner.working
                     accessibleDescription: qsTr("Save a copy of the video with the subtitles drawn into the picture")
-                    onClicked: App.subtitleBurner.burn(transcriptWindow.tx.filePath)
+                    onClicked: burnDialog.open()
                 }
                 UMenuButton {
                     iconName: "document-save"
@@ -730,6 +730,181 @@ Window {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     Layout.maximumWidth: 260
+                }
+            }
+        }
+    }
+
+    // The burn dialog: size and bottom margin are edited with a live frame
+    // preview rendered through the SAME ffmpeg filter as the finished burn
+    // (SubtitleBurn::subtitleFilter), so what the dialog shows is what gets
+    // burned. The track filter in the viewer decides which track's subtitles
+    // are burned; an empty filter means every cue.
+    Popup {
+        id: burnDialog
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        focus: true
+        closePolicy: Popup.CloseOnEscape
+        width: Math.min(780, transcriptWindow.width - 2 * Theme.spacingXL)
+        padding: Theme.spacingL
+        onOpened: App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
+                                                    transcriptWindow.tx.trackFilter)
+        onClosed: App.subtitleBurner.cancelPreview()
+        Overlay.modal: Rectangle { color: Theme.modalScrim }
+        background: Rectangle {
+            radius: Theme.radiusL
+            color: Theme.surface
+            border.width: 1
+            border.color: Theme.divider
+        }
+        contentItem: Column {
+            spacing: Theme.spacingM
+            Text {
+                width: parent.width
+                text: qsTr("Burn subtitles")
+                color: Theme.textPrimary
+                font.pixelSize: Theme.fontL
+                font.weight: Font.DemiBold
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: transcriptWindow.tx.trackFilter !== ""
+                      ? qsTr("Track: %1").arg(transcriptWindow.tx.trackFilter)
+                      : transcriptWindow.tx.tracks.length > 1
+                        ? qsTr("All tracks. Pick a track in the transcript to burn only that track.")
+                        : qsTr("The subtitles are drawn into a copy; the recording itself is not changed.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontS
+            }
+            Rectangle {
+                width: parent.width
+                height: Math.min(400, Math.round(width * 9 / 16))
+                color: Theme.surfaceHi
+                radius: Theme.radiusM
+                border.width: 1
+                border.color: Theme.divider
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: 1
+                    source: App.subtitleBurner.previewUrl
+                    fillMode: Image.PreserveAspectFit
+                    cache: false
+                    asynchronous: true
+                    visible: source !== "" && App.subtitleBurner.previewState !== "failed"
+                }
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Theme.spacingL
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    visible: App.subtitleBurner.previewState === "failed"
+                             || App.subtitleBurner.previewUrl === ""
+                    text: App.subtitleBurner.previewState === "failed"
+                          ? App.subtitleBurner.previewError
+                          : App.subtitleBurner.previewState === "rendering"
+                            ? qsTr("Rendering the preview…")
+                            : qsTr("Open the dialog to render a preview.")
+                    color: App.subtitleBurner.previewState === "failed" ? Theme.danger
+                                                                       : Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: Theme.spacingM
+                Text {
+                    width: 130
+                    height: 30
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Subtitle size")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                USlider {
+                    width: 280
+                    from: 12
+                    to: 36
+                    stepSize: 1
+                    value: App.settings.burnFontSize
+                    accessibleName: qsTr("Subtitle size")
+                    onMoved: (v) => {
+                        App.settings.burnFontSize = v
+                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
+                                                          transcriptWindow.tx.trackFilter)
+                    }
+                }
+                Text {
+                    width: 32
+                    text: App.settings.burnFontSize
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontS
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: Theme.spacingM
+                Text {
+                    width: 130
+                    height: 30
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Distance from the bottom")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                USlider {
+                    width: 280
+                    from: 10
+                    to: 160
+                    stepSize: 2
+                    value: App.settings.burnMarginV
+                    accessibleName: qsTr("Distance from the bottom")
+                    onMoved: (v) => {
+                        App.settings.burnMarginV = v
+                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
+                                                          transcriptWindow.tx.trackFilter)
+                    }
+                }
+                Text {
+                    width: 32
+                    text: App.settings.burnMarginV
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontS
+                }
+            }
+            RowLayout {
+                width: parent.width
+                spacing: Theme.spacingS
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    text: qsTr("Reset")
+                    onClicked: {
+                        App.settings.burnFontSize = 18
+                        App.settings.burnMarginV = 30
+                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
+                                                          transcriptWindow.tx.trackFilter)
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    text: qsTr("Cancel")
+                    onClicked: burnDialog.close()
+                }
+                UButton {
+                    compact: true
+                    variant: "filled"
+                    text: qsTr("Burn")
+                    enabled: transcriptWindow.tx.canExport && transcriptWindow.tx.segmentCount > 0
+                    onClicked: {
+                        burnDialog.close()
+                        App.subtitleBurner.burn(transcriptWindow.tx.filePath,
+                                                transcriptWindow.tx.trackFilter)
+                    }
                 }
             }
         }

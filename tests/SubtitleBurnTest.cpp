@@ -17,6 +17,8 @@ private slots:
     void ignoresLookalikeFilters();
     void quotesFilterValues();
     void buildsTheSubtitleFilter();
+    void stylesTheSubtitleFilter();
+    void readsTheFirstCueMidpoint();
     void namesTheSrtBesideTheRecording();
     void numbersASecondBurn();
     void readsTheProgressField();
@@ -55,6 +57,30 @@ void SubtitleBurnTest::buildsTheSubtitleFilter()
     const QString filter = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"));
     QVERIFY(filter.startsWith(QStringLiteral("subtitles=filename='subs.srt'")));
     QVERIFY(filter.contains(QStringLiteral("force_style='FontSize=18")));
+}
+
+void SubtitleBurnTest::stylesTheSubtitleFilter()
+{
+    const QString filter = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"), 28, 60);
+    QVERIFY(filter.contains(QStringLiteral("force_style='FontSize=28")));
+    QVERIFY(filter.contains(QStringLiteral("MarginV=60")));
+    // Out-of-range values from a hand-edited config are clamped, not passed on.
+    const QString clamped = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"), 1000, -5);
+    QVERIFY(clamped.contains(QStringLiteral("FontSize=96")));
+    QVERIFY(clamped.contains(QStringLiteral("MarginV=0")));
+}
+
+void SubtitleBurnTest::readsTheFirstCueMidpoint()
+{
+    const QString srt = QStringLiteral(
+        "1\n00:00:01,000 --> 00:00:03,000\nHello.\n\n"
+        "2\n00:00:04,000 --> 00:00:05,000\nWorld.\n");
+    QCOMPARE(SubtitleBurn::firstCueMidpointMs(srt), 2000);
+    // A dot before the milliseconds is valid too.
+    QCOMPARE(SubtitleBurn::firstCueMidpointMs(
+                 QStringLiteral("1\n00:00:02.000 --> 00:00:04.000\nHi.\n")),
+             3000);
+    QCOMPARE(SubtitleBurn::firstCueMidpointMs(QStringLiteral("no cues here")), -1);
 }
 
 void SubtitleBurnTest::namesTheSrtBesideTheRecording()

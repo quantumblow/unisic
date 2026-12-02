@@ -165,6 +165,9 @@ class Settings : public QObject
     Q_PROPERTY(QString hiddenNotifActions READ hiddenNotifActions WRITE setHiddenNotifActions NOTIFY hiddenNotifActionsChanged)
     Q_PROPERTY(QString notificationActionOrder READ notificationActionOrder WRITE setNotificationActionOrder NOTIFY notificationActionOrderChanged)
     Q_PROPERTY(bool muteOnFullscreen READ muteOnFullscreen WRITE setMuteOnFullscreen NOTIFY muteOnFullscreenChanged)
+    // Burn-in look, edited live in the transcript window's burn dialog.
+    Q_PROPERTY(int burnFontSize READ burnFontSize WRITE setBurnFontSize NOTIFY burnFontSizeChanged)
+    Q_PROPERTY(int burnMarginV READ burnMarginV WRITE setBurnMarginV NOTIFY burnMarginVChanged)
     Q_PROPERTY(bool ocrAutoLanguage READ ocrAutoLanguage WRITE setOcrAutoLanguage NOTIFY ocrAutoLanguageChanged)
     Q_PROPERTY(QString ocrLanguages READ ocrLanguages WRITE setOcrLanguages NOTIFY ocrLanguagesChanged)
     // False (the default) means "follow the interface language"; true means the
@@ -803,6 +806,9 @@ public:
     // langpack (osd/equ dropped) instead of the fixed `ocrLanguages` spec. ON by
     // default so OCR works without the user knowing Tesseract language codes;
     // turn it off to pin a specific, faster spec.
+    // libass script units for the subtitles filter (see SubtitleBurn.h).
+    U_SETTING(int, burnFontSize, setBurnFontSize, "subtitle/burnFontSize", 18)
+    U_SETTING(int, burnMarginV, setBurnMarginV, "subtitle/burnMarginV", 30)
     U_SETTING(bool, ocrAutoLanguage, setOcrAutoLanguage, "ocr/autoLanguage", true)
     // Empty means "the language pack of the interface language" (see
     // tesseractLanguageForUi); ocrLanguagesCustom records an explicit spec.
@@ -1121,6 +1127,8 @@ signals:
     void notificationActionOrderChanged();
     void muteOnFullscreenChanged();
     void ocrAutoLanguageChanged();
+    void burnFontSizeChanged();
+    void burnMarginVChanged();
     void ocrLanguagesChanged();
     void ocrLanguagesCustomChanged();
     void ocrEngineChanged();

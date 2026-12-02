@@ -13,18 +13,30 @@ individual change).
 
 ### 简体中文
 **新增**
+- **烧录预览和样式调节**: 转写窗口的“烧录”现在先打开预览对话框：用真实 ffmpeg 渲染当前字幕所在的一帧，字号（12-36）和距底（10-160）滑杆拖动后实时更新，预览和成品用同一个滤镜，设置会记住，默认字号 18、距底 30。
+- **只烧选中音轨的字幕**: 多音轨录像在转写里选中某条音轨后，烧录只画该音轨的字幕（从转录 JSON 过滤后生成 SRT）；“全部音轨”仍然烧全部。
+- **烧录用硬件编码加速**: 自动探测 NVENC / VAAPI / QSV 并优先 H.264 硬件编码；硬件被驱动拒绝时自动退回 libx264 重试一次。实测 NVENC 生效。
+- **开发者按钮**: 新增“打开 SRT 文件（最近一次转写）”，补齐这条路径的 F8 入口。
 - **内置 Tesseract 支持中文，语言默认跟随界面**: 简体中文语言包（chi_sim，2.4 MB）随 AppImage、Flatpak 和 Windows 包一起发布，deb/rpm/Arch 通过依赖安装；设置 > 通用 > OCR 的“OCR 语言”默认跟随界面语言（中文界面即 chi_sim），不再固定 eng。以前从未改过这个字段的旧配置会一次性迁移过去，手动设置过的保持不变。
 - **Tesseract 设置并回 OCR 下面**: 它不再是一个独立分区，而是 OCR 的子块，排在 PaddleOCR 设置之后；OCR 引擎选 PaddleOCR v6 时整块隐藏，选“自动”或“Tesseract (内置)”时显示。
 - **PP-OCRv5 下载区更紧凑**: “其他脚本 (PP-OCRv5)”改名为“运行时依赖（PP-OCRv5）”，并说明何时、为什么需要下载；8 种文字改成两列网格，每项一行（名称、大小、下载/取消/删除），不再占满一整屏。
 
 ### English
 **New**
+- **Burn preview and style controls:** "Burn in" now opens a dialog that renders the frame at the first cue with the real ffmpeg filter; the size (12-36) and bottom-margin (10-160) sliders update it live, the preview and the finished burn share one filter, the values are remembered (18 and 30 by default).
+- **Burn one track only:** after picking an audio track in the transcript, the burn draws only that track's subtitles (filtered from the transcript JSON into an SRT); "all tracks" still burns everything.
+- **Hardware-accelerated burn:** NVENC, VAAPI and QSV are probed and the fastest H.264 encoder is used; if the driver rejects it, the burn retries once with libx264. NVENC measured working.
+- **Developer button:** "Open SRT file (last transcript)" now covers that path too.
 - **The built-in Tesseract reads Chinese, and follows the interface language:** the Simplified Chinese pack (chi_sim, 2.4 MB) ships in the AppImage, the Flatpak and the Windows bundle (deb/rpm/Arch install it as a dependency), and Settings > General > OCR now defaults the OCR language to the interface language (chi_sim for a Chinese UI) instead of a fixed eng. Old configs where the field was never edited migrate once; an explicitly typed spec stays.
 - **Tesseract settings sit under OCR:** no longer a top-level section, but a sub-block after the PaddleOCR settings; it is hidden when the OCR engine is PaddleOCR v6 and shown for Auto or Tesseract (built in).
 - **A more compact PP-OCRv5 download area:** "Other scripts (PP-OCRv5)" is now "Runtime dependencies (PP-OCRv5)" and says when and why a pack is needed; the eight scripts use a two-column grid, one line each (name, size, download/cancel/delete) instead of a full screen of rows.
 
 ### Polski
 **Nowe**
+- **Podgląd wypalania i ustawienia stylu:** „Wypal” otwiera teraz okno, które renderuje klatkę przy pierwszej napisie prawdziwym filtrem ffmpeg; suwaki rozmiaru (12-36) i odległości od dołu (10-160) odświeżają go na żywo, podgląd i gotowy plik używają tego samego filtra, a wartości są zapamiętywane (domyślnie 18 i 30).
+- **Wypalanie tylko wybranej ścieżki:** po wybraniu ścieżki audio w transkrypcji wypalane są tylko jej napisy (filtrowane z JSON-a transkrypcji do SRT); „wszystkie ścieżki” nadal wypala wszystko.
+- **Sprzętowe przyspieszenie wypalania:** wykrywane są NVENC, VAAPI i QSV i używany jest najszybszy koder H.264; jeśli sterownik go odrzuci, wypalanie ponawia się raz z libx264. NVENC zmierzony jako działający.
+- **Przycisk deweloperski:** „Otwórz plik SRT (ostatnia transkrypcja)” domyka tę ścieżkę.
 - **Wbudowany Tesseract czyta po chińsku i podąża za językiem interfejsu:** pakiet chiński (chi_sim, 2,4 MB) jest w AppImage, Flatpak i pakiecie Windows (deb/rpm/Arch instalują go jako zależność), a Ustawienia > Ogólne > OCR domyślnie ustawiają język OCR na język interfejsu (chi_sim przy chińskim UI) zamiast stałego eng. Stare konfiguracje, w których pola nigdy nie zmieniano, migrują raz; ręcznie wpisany zestaw zostaje.
 - **Ustawienia Tesseract są pod OCR:** to już nie osobna sekcja, tylko podblok po ustawieniach PaddleOCR; jest ukryty, gdy silnikiem OCR jest PaddleOCR v6, i widoczny dla Auto lub Tesseract (wbudowany).
 - **Kompaktowy obszar pobierania PP-OCRv5:** „Inne pisma (PP-OCRv5)” to teraz „Zależności uruchomieniowe (PP-OCRv5)” z wyjaśnieniem, kiedy i dlaczego pakiet jest potrzebny; osiem pism używa dwukolumnowej siatki, po jednym wierszu (nazwa, rozmiar, pobierz/anuluj/usuń) zamiast pełnego ekranu wierszy.

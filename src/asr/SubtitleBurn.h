@@ -6,6 +6,7 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QRegularExpression>
 
 // The pure half of B5, burning the transcript's SRT into the recording.
 //
@@ -40,21 +41,48 @@ inline QString quoteFilterValue(const QString &value)
     return QLatin1Char('\'') + value + QLatin1Char('\'');
 }
 
-// The `subtitles` filter with a readable default look. FontSize is in libass
-// script units (ffmpeg converts the SRT at the frame height); 18 measured
-// about 4 percent of the frame height on a 1080p render (22 was 5-6 percent,
-// and the first end-to-end test called that too large). Outline 2 keeps the
-// text legible over a light page; MarginV leaves it clear of the bottom edge.
+// The `subtitles` filter with a readable look. FontSize is in libass script
+// units (ffmpeg converts the SRT at the frame height); 18 measured about 4
+// percent of the frame height on a 1080p render (22 was 5-6 percent, and the
+// first end-to-end test called that too large). Outline 2 keeps the text
+// legible over a light page; MarginV leaves it clear of the bottom edge. Both
+// are the burn dialog's sliders, so the preview and the finished burn build
+// the same filter from the same numbers.
 //
 // `fileName` is the burn's staged SRT relative to the process working
 // directory ("subs.srt"), never a user path: ffmpeg parses a filter option
 // value twice and a drive letter or a folder name would have to be escaped
 // for both levels, which is a bug waiting to happen for no gain.
-inline QString subtitleFilter(const QString &fileName)
+inline QString subtitleFilter(const QString &fileName, int fontSize = 18, int marginV = 30)
 {
-    const QString style = QStringLiteral("FontSize=18,Outline=2,Shadow=0,MarginV=30,Alignment=2");
+    const int size = qBound(8, fontSize, 96);
+    const int margin = qBound(0, marginV, 400);
+    const QString style = QStringLiteral("FontSize=%1,Outline=2,Shadow=0,MarginV=%2,Alignment=2")
+                              .arg(size).arg(margin);
     return QStringLiteral("subtitles=filename=%1:force_style=%2")
         .arg(quoteFilterValue(fileName), quoteFilterValue(style));
+}
+
+// Midpoint of the SRT's FIRST cue, in milliseconds: the frame the burn dialog
+// previews. -1 when there is no parsable cue, so the caller can fall back to a
+// fixed time. SRT times may use ',' or '.' before the milliseconds.
+inline int firstCueMidpointMs(const QString &srt)
+{
+    static const QRegularExpression re(
+        QStringLiteral("(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})"
+                       "\\s*-->\\s*"
+                       "(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})"));
+    const QRegularExpressionMatch match = re.match(srt);
+    if (!match.hasMatch())
+        return -1;
+    auto toMs = [&match](int first) {
+        return ((match.captured(first).toInt() * 60 + match.captured(first + 1).toInt()) * 60
+                + match.captured(first + 2).toInt()) * 1000
+               + match.captured(first + 3).toInt();
+    };
+    const int start = toMs(1);
+    const int end = toMs(5);
+    return start + qMax(0, end - start) / 2;
 }
 
 // "<dir>/<stem>.srt" - the SRT the transcription wrote beside the recording.

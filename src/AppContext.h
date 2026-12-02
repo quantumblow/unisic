@@ -487,6 +487,7 @@ public:
     // the burn-in action on the newest recording that has a transcript.
     Q_INVOKABLE void devTestTranscriptionEdges();
     Q_INVOKABLE void devTestBurnSubtitles();
+    Q_INVOKABLE void devOpenSrtFile();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the
