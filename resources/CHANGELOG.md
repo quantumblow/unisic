@@ -13,6 +13,7 @@ individual change).
 
 ### 简体中文
 **新增**
+- **烧录失败提示更准确**: 烧录或预览失败时不再只显示 ffmpeg 的最后一行，而是显示真正的原因（例如缺少解码器时显示 `no decoder found for: hevc`，而不是笼统的 `Invalid argument`）。
 - **烧录预览和样式调节**: 转写窗口的“烧录”现在先打开预览对话框：用真实 ffmpeg 渲染当前字幕所在的一帧，字号（12-36）和距底（10-160）滑杆拖动后实时更新，预览和成品用同一个滤镜，设置会记住，默认字号 18、距底 30。
 - **只烧选中音轨的字幕**: 多音轨录像在转写里选中某条音轨后，烧录只画该音轨的字幕（从转录 JSON 过滤后生成 SRT）；“全部音轨”仍然烧全部。
 - **烧录用硬件编码加速**: 自动探测 NVENC / VAAPI / QSV 并优先 H.264 硬件编码；硬件被驱动拒绝时自动退回 libx264 重试一次。实测 NVENC 生效。
@@ -23,6 +24,7 @@ individual change).
 
 ### English
 **New**
+- **Clearer burn failures:** a failed burn or preview now names the real cause from ffmpeg (for example `no decoder found for: hevc`) instead of only the final `Invalid argument` line.
 - **Burn preview and style controls:** "Burn in" now opens a dialog that renders the frame at the first cue with the real ffmpeg filter; the size (12-36) and bottom-margin (10-160) sliders update it live, the preview and the finished burn share one filter, the values are remembered (18 and 30 by default).
 - **Burn one track only:** after picking an audio track in the transcript, the burn draws only that track's subtitles (filtered from the transcript JSON into an SRT); "all tracks" still burns everything.
 - **Hardware-accelerated burn:** NVENC, VAAPI and QSV are probed and the fastest H.264 encoder is used; if the driver rejects it, the burn retries once with libx264. NVENC measured working.
@@ -33,6 +35,7 @@ individual change).
 
 ### Polski
 **Nowe**
+- **Czytelniejsze błędy wypalania:** nieudane wypalanie lub podgląd pokazuje teraz prawdziwą przyczynę z ffmpeg (np. `no decoder found for: hevc`) zamiast tylko końcowego `Invalid argument`.
 - **Podgląd wypalania i ustawienia stylu:** „Wypal” otwiera teraz okno, które renderuje klatkę przy pierwszej napisie prawdziwym filtrem ffmpeg; suwaki rozmiaru (12-36) i odległości od dołu (10-160) odświeżają go na żywo, podgląd i gotowy plik używają tego samego filtra, a wartości są zapamiętywane (domyślnie 18 i 30).
 - **Wypalanie tylko wybranej ścieżki:** po wybraniu ścieżki audio w transkrypcji wypalane są tylko jej napisy (filtrowane z JSON-a transkrypcji do SRT); „wszystkie ścieżki” nadal wypala wszystko.
 - **Sprzętowe przyspieszenie wypalania:** wykrywane są NVENC, VAAPI i QSV i używany jest najszybszy koder H.264; jeśli sterownik go odrzuci, wypalanie ponawia się raz z libx264. NVENC zmierzony jako działający.

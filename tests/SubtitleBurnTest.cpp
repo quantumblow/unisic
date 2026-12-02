@@ -22,6 +22,7 @@ private slots:
     void namesTheSrtBesideTheRecording();
     void numbersASecondBurn();
     void readsTheProgressField();
+    void picksTheUsefulDiagnosticLine();
 };
 
 void SubtitleBurnTest::findsTheSubtitlesFilter()
@@ -111,6 +112,24 @@ void SubtitleBurnTest::numbersASecondBurn()
     made.close();
     QCOMPARE(SubtitleBurn::outputPathFor(source),
              dir.filePath(QStringLiteral("talk.subtitled-1.mp4")));
+}
+
+void SubtitleBurnTest::picksTheUsefulDiagnosticLine()
+{
+    // The cause is printed before ffmpeg's generic last line. A decoder-less
+    // ffmpeg is the case that hid it behind "Invalid argument".
+    const QString decoder =
+        QStringLiteral("[vist#0:0/hevc @ 0x60b2] Decoding requested, but no decoder "
+                       "found for: hevc\nError opening output file out.png.\n"
+                       "Error opening output files: Invalid argument\n");
+    QCOMPARE(SubtitleBurn::diagnosticLine(decoder),
+             QStringLiteral("Decoding requested, but no decoder found for: hevc"));
+    QCOMPARE(SubtitleBurn::diagnosticLine(
+                 QStringLiteral("[in#0 @ 0x1] Error opening input: No such file or directory\n")),
+             QStringLiteral("Error opening input: No such file or directory"));
+    QCOMPARE(SubtitleBurn::diagnosticLine(QStringLiteral("plain last line\n")),
+             QStringLiteral("plain last line"));
+    QVERIFY(SubtitleBurn::diagnosticLine(QString()).isEmpty());
 }
 
 void SubtitleBurnTest::readsTheProgressField()

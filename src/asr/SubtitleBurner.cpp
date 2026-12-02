@@ -67,12 +67,6 @@ const FfmpegSupport &support()
     return probed;
 }
 
-QString lastLine(const QString &text)
-{
-    const QStringList lines = text.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-    return lines.isEmpty() ? QString() : lines.last().trimmed();
-}
-
 } // namespace
 
 SubtitleBurner::SubtitleBurner(Settings *settings, QObject *parent)
@@ -357,7 +351,8 @@ void SubtitleBurner::startBurn()
         if (m_process != process)
             return;
         m_process = nullptr;
-        const QString diagnostic = lastLine(QString::fromUtf8(process->readAllStandardError()));
+        const QString diagnostic =
+            SubtitleBurn::diagnosticLine(QString::fromUtf8(process->readAllStandardError()));
         process->deleteLater();
         if (m_cancelled) {
             removeOutput();
@@ -608,7 +603,8 @@ void SubtitleBurner::renderPreview()
         if (m_previewProcess != process)
             return;
         m_previewProcess = nullptr;
-        const QString diagnostic = lastLine(QString::fromUtf8(process->readAllStandardError()));
+        const QString diagnostic =
+            SubtitleBurn::diagnosticLine(QString::fromUtf8(process->readAllStandardError()));
         process->deleteLater();
         if (code == 0 && status == QProcess::NormalExit && QFileInfo(out).size() > 0) {
             m_previewUrl = QUrl::fromLocalFile(out).toString();

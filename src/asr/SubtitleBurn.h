@@ -107,6 +107,39 @@ inline QString outputPathFor(const QString &recordingPath)
     return path;
 }
 
+// The one line of ffmpeg's stderr that explains why a burn or a preview
+// failed. The last line is usually a generic "Error opening output files:
+// Invalid argument"; the cause ("no decoder found for: hevc", "No such file",
+// "Permission denied") is printed earlier, so a line naming a cause wins over
+// the last one. ffmpeg's own "[vist#0:0/hevc @ 0x...]" prefix is stripped, and
+// an empty answer means ffmpeg said nothing at all.
+inline QString diagnosticLine(const QString &stderrText)
+{
+    const QStringList lines = stderrText.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const auto stripPrefix = [](const QString &line) {
+        if (!line.startsWith(QLatin1Char('[')))
+            return line;
+        const int end = line.indexOf(QLatin1String("] "));
+        return end > 0 ? line.mid(end + 2).trimmed() : line;
+    };
+    for (const QString &raw : lines) {
+        const QString line = stripPrefix(raw.trimmed());
+        // Whole phrases, not bare words: a codec name ("h264") in a stats line
+        // is not a failure, and "not found" alone is already specific enough.
+        if (line.contains(QLatin1String("no decoder found"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Unknown encoder"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Decoder"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("No such file"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Permission denied"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Invalid data found"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("not found"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Unable to"), Qt::CaseInsensitive)
+            || line.contains(QLatin1String("Could not"), Qt::CaseInsensitive))
+            return line;
+    }
+    return lines.isEmpty() ? QString() : stripPrefix(lines.last().trimmed());
+}
+
 // The last `out_time_us=` value in a chunk of ffmpeg's -progress output, in
 // microseconds, or -1 when the chunk has none. `out_time_ms` is deliberately
 // NOT read: despite the name ffmpeg writes microseconds to it too, and the
