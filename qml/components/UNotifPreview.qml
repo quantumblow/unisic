@@ -33,6 +33,8 @@ Item {
     implicitHeight: 196
 
     // Same table the Notifications page edits, same ids the card renders.
+    // Keep it in step with allActionIds in NotificationPopup.qml: an id here
+    // without a card branch (or the other way round) makes the preview lie.
     readonly property var allActions: [
         { id: "edit",   iconName: "edit",         label: qsTr("Edit") },
         { id: "copy",   iconName: "edit-copy",    label: qsTr("Copy image") },
@@ -373,7 +375,7 @@ Item {
                         spacing: 5
                         Text {
                             width: parent.width
-                            text: qsTr("Capture ready")
+                            text: qsTr("Screenshot ready")
                             color: Theme.textPrimary
                             font.pixelSize: Theme.fontM
                             font.weight: Font.Bold

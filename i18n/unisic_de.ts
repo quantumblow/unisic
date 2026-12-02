@@ -2648,14 +2648,28 @@
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location filename="../src/notify/DesktopNotifier.cpp" line="116"/>
+        <location filename="../src/notify/DesktopNotifier.cpp" line="120"/>
+        <source>Transcribe</source>
+        <translation>Transkribieren</translation>
+    </message>
+    <message>
+        <location filename="../src/notify/DesktopNotifier.cpp" line="121"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../src/notify/DesktopNotifier.cpp" line="136"/>
-        <source>Capture ready</source>
+        <location filename="../src/notify/DesktopNotifier.cpp" line="143"/>
+        <source>Screenshot ready</source>
+        <translation>Screenshot fertig</translation>
+    </message>
+    <message>
+        <location filename="../src/notify/DesktopNotifier.cpp" line="143"/>
+        <source>Recording ready</source>
         <translation>Aufnahme fertig</translation>
+    </message>
+    <message>
+        <source>Capture ready</source>
+        <translation type="vanished">Aufnahme fertig</translation>
     </message>
 </context>
 <context>
@@ -4626,126 +4640,143 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="179"/>
+        <location filename="../qml/NotificationPopup.qml" line="168"/>
+        <source>Screenshot ready</source>
+        <translation>Screenshot fertig</translation>
+    </message>
+    <message>
+        <location filename="../qml/NotificationPopup.qml" line="168"/>
+        <source>Recording ready</source>
+        <translation>Aufnahme fertig</translation>
+    </message>
+    <message>
+        <location filename="../qml/NotificationPopup.qml" line="171"/>
+        <source>Screenshot ready: %1</source>
+        <translation>Screenshot fertig: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/NotificationPopup.qml" line="172"/>
+        <source>Recording ready: %1</source>
+        <translation>Aufnahme fertig: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/NotificationPopup.qml" line="188"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="180"/>
+        <location filename="../qml/NotificationPopup.qml" line="189"/>
         <source>Copy image</source>
         <translation>Bild kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="180"/>
+        <location filename="../qml/NotificationPopup.qml" line="189"/>
         <source>Copy file</source>
         <translation>Datei kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="181"/>
+        <location filename="../qml/NotificationPopup.qml" line="190"/>
         <source>Copy link</source>
         <translation>Link kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="182"/>
+        <location filename="../qml/NotificationPopup.qml" line="191"/>
         <source>Show QR code</source>
         <translation>QR-Code anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="183"/>
+        <location filename="../qml/NotificationPopup.qml" line="192"/>
         <source>Show in folder</source>
         <translation>Im Ordner anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="185"/>
+        <location filename="../qml/NotificationPopup.qml" line="194"/>
         <source>Upload (right-click to choose the server)</source>
         <translation>Hochladen (Rechtsklick, um den Server zu wählen)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="186"/>
+        <location filename="../qml/NotificationPopup.qml" line="195"/>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="187"/>
+        <location filename="../qml/NotificationPopup.qml" line="196"/>
         <source>Copy text (OCR)</source>
         <translation>Text kopieren (OCR)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="188"/>
+        <location filename="../qml/NotificationPopup.qml" line="197"/>
         <source>Trim recording</source>
         <translation>Aufnahme zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="189"/>
+        <location filename="../qml/NotificationPopup.qml" line="198"/>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="190"/>
+        <location filename="../qml/NotificationPopup.qml" line="199"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="278"/>
+        <location filename="../qml/NotificationPopup.qml" line="287"/>
         <source>Capture thumbnail</source>
         <translation>Vorschaubild der Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="280"/>
+        <location filename="../qml/NotificationPopup.qml" line="289"/>
         <source>Opens the floating preview. Drag it to another app to hand over the file.</source>
         <translation>Öffnet die schwebende Vorschau. Ziehen Sie sie in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="281"/>
+        <location filename="../qml/NotificationPopup.qml" line="290"/>
         <source>Drag it to another app to hand over the file.</source>
         <translation>Ziehen Sie es in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="321"/>
+        <location filename="../qml/NotificationPopup.qml" line="330"/>
         <source>Uploading…</source>
         <translation>Wird hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="323"/>
-        <location filename="../qml/NotificationPopup.qml" line="345"/>
+        <location filename="../qml/NotificationPopup.qml" line="332"/>
+        <location filename="../qml/NotificationPopup.qml" line="354"/>
         <source>Upload failed: %1</source>
         <translation>Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="325"/>
+        <location filename="../qml/NotificationPopup.qml" line="334"/>
         <source>Not saved</source>
         <translation>Nicht gespeichert</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="343"/>
+        <location filename="../qml/NotificationPopup.qml" line="352"/>
         <source>Uploading a capture</source>
         <translation>Eine Aufnahme wird hochgeladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="344"/>
+        <location filename="../qml/NotificationPopup.qml" line="353"/>
         <source>Capture uploaded: %1</source>
         <translation>Aufnahme hochgeladen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="346"/>
         <source>Capture ready: %1</source>
-        <translation>Aufnahme fertig: %1</translation>
+        <translation type="vanished">Aufnahme fertig: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="347"/>
-        <location filename="../qml/NotificationPopup.qml" line="439"/>
         <source>Capture ready</source>
-        <translation>Aufnahme fertig</translation>
+        <translation type="vanished">Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="510"/>
-        <location filename="../qml/NotificationPopup.qml" line="550"/>
-        <location filename="../qml/NotificationPopup.qml" line="631"/>
+        <location filename="../qml/NotificationPopup.qml" line="519"/>
+        <location filename="../qml/NotificationPopup.qml" line="559"/>
+        <location filename="../qml/NotificationPopup.qml" line="640"/>
         <source>Dismiss</source>
         <translation>Ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="570"/>
+        <location filename="../qml/NotificationPopup.qml" line="579"/>
         <source>Open the floating preview</source>
         <translation>Die schwebende Vorschau öffnen</translation>
     </message>
@@ -11923,8 +11954,12 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/components/UNotifPreview.qml" line="376"/>
+        <source>Screenshot ready</source>
+        <translation>Screenshot fertig</translation>
+    </message>
+    <message>
         <source>Capture ready</source>
-        <translation>Aufnahme fertig</translation>
+        <translation type="vanished">Aufnahme fertig</translation>
     </message>
     <message>
         <location filename="../qml/components/UNotifPreview.qml" line="140"/>

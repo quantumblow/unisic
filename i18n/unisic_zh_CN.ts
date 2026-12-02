@@ -2559,14 +2559,28 @@
         <translation>上传</translation>
     </message>
     <message>
+        <location line="+5"/>
+        <source>Transcribe</source>
+        <translation>ASR 转写</translation>
+    </message>
+    <message>
         <location line="+1"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Capture ready</source>
+        <location line="+22"/>
+        <source>Screenshot ready</source>
         <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Recording ready</source>
+        <translation>录屏已就绪</translation>
+    </message>
+    <message>
+        <source>Capture ready</source>
+        <translation type="vanished">截图已就绪</translation>
     </message>
 </context>
 <context>
@@ -4432,7 +4446,27 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="+179"/>
+        <location filename="../qml/NotificationPopup.qml" line="+168"/>
+        <source>Screenshot ready</source>
+        <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Recording ready</source>
+        <translation>录屏已就绪</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screenshot ready: %1</source>
+        <translation>截图已就绪：%1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Recording ready: %1</source>
+        <translation>录屏已就绪：%1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
@@ -4533,18 +4567,15 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>截图已上传：%1</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Capture ready: %1</source>
-        <translation>截图已就绪：%1</translation>
+        <translation type="vanished">截图已就绪：%1</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+92"/>
         <source>Capture ready</source>
-        <translation>截图已就绪</translation>
+        <translation type="vanished">截图已就绪</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+166"/>
         <location line="+40"/>
         <location line="+81"/>
         <source>Dismiss</source>
@@ -11608,8 +11639,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+62"/>
-        <source>Capture ready</source>
+        <source>Screenshot ready</source>
         <translation>截图已就绪</translation>
+    </message>
+    <message>
+        <source>Capture ready</source>
+        <translation type="vanished">截图已就绪</translation>
     </message>
     <message>
         <location line="-236"/>

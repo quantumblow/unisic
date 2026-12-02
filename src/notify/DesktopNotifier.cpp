@@ -105,7 +105,7 @@ void DesktopNotifier::sendNotify(CaptureNotification *n)
 {
     // [key, label, key, label, …]. Keys are stable; labels localized. Servers
     // that advertise the "actions" capability render these as buttons.
-    const QStringList actions{
+    QStringList actions{
         // "default" binds the notification body itself (servers hide it from the
         // button row); without it, onActionInvoked's key == "default" branch is
         // never reachable and body-clicks are swallowed.
@@ -113,8 +113,12 @@ void DesktopNotifier::sendNotify(CaptureNotification *n)
         QStringLiteral("open"),   tr("Open"),
         QStringLiteral("copy"),   tr("Copy"),
         QStringLiteral("upload"), tr("Upload"),
-        QStringLiteral("delete"), tr("Delete"),
     };
+    // Video only: a GIF has no audio, and the controller would only answer
+    // "no audio". Same action the in-app card offers.
+    if (n->kind() == QLatin1String("video"))
+        actions << QStringLiteral("transcribe") << tr("Transcribe");
+    actions << QStringLiteral("delete") << tr("Delete");
 
     QVariantMap hints;
     // Dev builds have their own desktop id — keep the hint truthful.
@@ -133,7 +137,10 @@ void DesktopNotifier::sendNotify(CaptureNotification *n)
     const int durSec = m_app->settings()->capturePopupDurationSec();
     const int timeout = durSec > 0 ? durSec * 1000 : 0; // 0 = never expire
 
-    const QString summary = tr("Capture ready");
+    // The system card is what most desktops show, so it needs the same wording
+    // as the in-app one: a screen recording is not a screenshot.
+    const QString summary = n->kind() == QLatin1String("image")
+                                ? tr("Screenshot ready") : tr("Recording ready");
     const QString body = n->fileName();
 
     // createMethodCall + asyncCall: the old QDBusInterface ctor did a blocking
@@ -180,6 +187,8 @@ void DesktopNotifier::onActionInvoked(uint id, const QString &key)
         n->copyImage();
     else if (key == QLatin1String("upload"))
         n->upload();
+    else if (key == QLatin1String("transcribe"))
+        n->transcribe();
     else if (key == QLatin1String("delete"))
         n->deleteCapture();
     // The server closes a non-resident notification right after the action;
