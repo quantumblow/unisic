@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.2** (2026-12-01).
+> Latest release: **v0.9.3** (2026-12-02).
 
 ## Origin and thanks
 
@@ -97,13 +97,13 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - **Linux:** Wayland (the native KDE Plasma/KWin path, with GNOME and wlroots through portals) and X11 both keep the full feature set. Ubuntu 24.04 was verified with the AppImage, including the Chinese interface, live language switching, 125% and 150% scaling, and the behaviour when CJK fonts are missing. Debian 13 uses the `.deb`; Fedora, Arch, Flatpak, and Nix each have their package.
 - **Windows 11:** Screenshots, region and window capture, the editor, the clipboard, OCR, translation, the tray, global hotkeys, full-screen, region and single-window recording, system sound, and the installer were all checked on real hardware. Window recording uses Windows Graphics Capture, includes the title bar, and leaves other windows in front out of the recording.
 - **X11 details:** A monitor below the primary screen keeps its full height under fractional scaling, and single-window recording includes the window manager's title bar.
-- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe.
+- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11.
 
 ## Download and install
 
 > Download only from **[this fork's Releases](https://github.com/quantumblow/unisic/releases)**. The official `install.sh` installs the upstream build, without this fork's OCR, translation, or recording enhancements.
 
-The latest release is **v0.9.2**. Replace `<version>` in the file names with the actual version.
+The latest release is **v0.9.3**. Replace `<version>` in the file names with the actual version.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -166,6 +166,19 @@ Windows keeps most `Win+Shift` chords for itself, so its defaults sit on Print S
 Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotkeys**. The command line matches upstream, for example `unisic --region`, `--fullscreen`, `--window`, `--scroll`, and `--gif`; see `unisic --help`.
 
 ## Version history
+
+### 0.9.3 (2026-12-02)
+
+The focus is turning a recording into text you can edit and publish.
+
+- **Transcription, local or remote:** video entries in History and the recording card both offer ASR transcription. Local runs whisper.cpp (Base by default, Small for accuracy); remote talks to any OpenAI-compatible service (SiliconFlow, a local FunASR server, OpenAI, Groq). A multi-track recording gets a track picker, the job runs in the background with real progress and Cancel, and the result lands beside the video as SRT, WebVTT, plain text and an internal JSON.
+- **Burn the subtitles into the video:** the transcript's SRT can be drawn into a copy, written as `<name>.subtitled.mp4`; the recording is never modified, the job shows progress and cancels cleanly, and every audio track is kept.
+- **Model downloads that get through:** Hugging Face is asked first, hf-mirror is used when it is unreachable, and the host that worked is remembered. When neither is reachable, Settings and the transcript window name the file and offer the download page, the mirror page and the model folder for a manual download; the size and SHA-256 are still checked before use.
+- **A transcript follows its recording:** deleting a video from History moves its SRT/VTT/TXT/JSON to the trash too.
+- **Cards and naming:** a finished recording's card says "Recording ready" and carries the ASR action; the Chinese interface calls the feature ASR 转写 throughout.
+- Fixes along the way: Chinese cues split at full-width punctuation, MP4 track names read back correctly, and Cancel leaves the track picker.
+
+Related commits: [`4cb3f73`](https://github.com/quantumblow/unisic/commit/4cb3f73) (transcribe after recording, cue splitting), [`c4cc61c`](https://github.com/quantumblow/unisic/commit/c4cc61c) (subtitle burn-in and the ASR round), [`598a09e`](https://github.com/quantumblow/unisic/commit/598a09e) (transcript attachments, upload time), [`83c059e`](https://github.com/quantumblow/unisic/commit/83c059e) (card label and action), [`afc74b4`](https://github.com/quantumblow/unisic/commit/afc74b4) (helper card click). Compare: [`v0.9.2...v0.9.3`](https://github.com/quantumblow/unisic/compare/v0.9.2...v0.9.3). Tag: [`v0.9.3`](https://github.com/quantumblow/unisic/releases/tag/v0.9.3).
 
 ### 0.9.2 (2026-12-01)
 

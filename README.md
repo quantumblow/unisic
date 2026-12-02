@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.2**（2026-12-01）。
+> 当前最新发布：**v0.9.3**（2026-12-02）。
 
 ## 来源与致谢
 
@@ -97,13 +97,13 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - **Linux**：Wayland（KDE Plasma/KWin 原生路径，GNOME 和 wlroots 走 portal）与 X11 都保留完整功能。Ubuntu 24.04 使用 AppImage 验证了中文界面、语言切换、125% 与 150% 缩放，以及缺少 CJK 字体时的表现。Debian 13 使用 `.deb`，Fedora、Arch、Flatpak、Nix 各有对应包。
 - **Windows 11**：截图、区域截图、窗口截图、编辑器、剪贴板、OCR、翻译、托盘、全局快捷键、全屏/区域/单窗口录制、系统声音和安装器都已实际验证。窗口录制通过 Windows Graphics Capture，标题栏包含在画面里，其他窗口挡在前面时不会进入录制。
 - **X11 细节**：主屏下方的显示器在小数缩放下保留完整高度；单窗口录制包含窗口管理器绘制的标题栏。
-- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败。
+- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证。
 
 ## 下载与安装
 
 > 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
 
-最新发布是 **v0.9.2**。文件名中的 `<version>` 替换为实际版本号。
+最新发布是 **v0.9.3**。文件名中的 `<version>` 替换为实际版本号。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
@@ -166,6 +166,19 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 除固定的应急停止键外，所有快捷键都可以在 **设置 > 快捷键** 中重新绑定。命令行参数和上游一致，例如 `unisic --region`、`--fullscreen`、`--window`、`--scroll`、`--gif`，见 `unisic --help`。
 
 ## 版本历史
+
+### 0.9.3（2026-12-02）
+
+重点是让录屏变成可编辑、可发布的文字。
+
+- **本地和远端转写**：历史记录里的视频、以及录制完成的通知卡上，都有“ASR 转写”。本地用 whisper.cpp（Base 默认，Small 更准），远端可接任意 OpenAI 兼容服务（SiliconFlow、本机 FunASR、OpenAI、Groq）；支持多音轨选择、后台运行、真实进度和取消，结果写成录像旁边的 SRT、WebVTT、纯文本和内部 JSON。
+- **把字幕烧录进视频**：转写生成的 SRT 可以直接画进画面副本，输出 `<名字>.subtitled.mp4`，原录像不动，有进度也可取消；多音轨录像的音轨原样保留。
+- **模型下载能走通**：先问 Hugging Face，失败自动换 hf-mirror，并记住上次成功的源；两个都不通时，设置和转写窗口都会给出文件名、下载页、镜像页和模型文件夹，可以手动放进去，加载前仍校验大小和 SHA-256。
+- **转写跟着录像走**：从历史删除录像时，旁边的 SRT/VTT/TXT/JSON 一起移入回收站。
+- **通知卡和命名**：录屏保存后的卡片写“录屏已就绪”并带“ASR 转写”按钮；中文界面把这个功能统一叫“ASR 转写”。
+- 顺带修复：中文长文本按全角标点切分、MP4 分轨名称读取、多音轨选择界面的“取消”。
+
+相关 commit：[`4cb3f73`](https://github.com/quantumblow/unisic/commit/4cb3f73)（录制后自动转写与长文本切句）、[`c4cc61c`](https://github.com/quantumblow/unisic/commit/c4cc61c)（烧录字幕与 ASR 收尾）、[`598a09e`](https://github.com/quantumblow/unisic/commit/598a09e)（转写附件与上传时长）、[`83c059e`](https://github.com/quantumblow/unisic/commit/83c059e)（卡片标题与按钮）、[`afc74b4`](https://github.com/quantumblow/unisic/commit/afc74b4)（helper 卡片点击）。对比：[`v0.9.2...v0.9.3`](https://github.com/quantumblow/unisic/compare/v0.9.2...v0.9.3)。版本标签：[`v0.9.3`](https://github.com/quantumblow/unisic/releases/tag/v0.9.3)。
 
 ### 0.9.2（2026-12-01）
 
