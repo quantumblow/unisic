@@ -8,11 +8,17 @@
 
 #include <memory>
 
+#include "asr/SubtitleBurn.h"
+
 class QTemporaryDir;
 class QTimer;
 class Settings;
 
-// B5: burn the transcript's SRT into a copy of the recording.
+// B5/BL3: burn the transcript's subtitles into a copy of the recording.
+//
+// Source-only modes stage the SRT; BL3's bilingual and two-track modes stage a
+// generated two-style ASS. Both preview and the finished burn build that file
+// through the same prepareSubtitles() call.
 //
 // The output is a NEW file beside the recording ("<stem>.subtitled.<ext>",
 // numbered when one exists), so the recording itself is never touched and a
@@ -74,13 +80,28 @@ public:
     // `track` empty burns the whole SRT (hand edits included); a track label
     // filters the transcript to that audio track's segments, so a multi-track
     // recording can burn just the track the viewer is showing.
-    Q_INVOKABLE void burn(const QString &recordingPath, const QString &track = QString());
+    //
+    // `mode` is the stable id of SubtitleBurn::SourceMode: "track" and "all"
+    // burn an SRT, "bilingual" reads the selected translation sidecar into a
+    // two-style ASS, and "pair" pairs trackA with trackB into the same ASS.
+    // The extra arguments default to empty so the old two-argument calls keep
+    // their source-only meaning.
+    Q_INVOKABLE void burn(const QString &recordingPath, const QString &track = QString(),
+                          const QString &mode = QStringLiteral("track"),
+                          const QString &sidecarPath = QString(),
+                          const QString &trackA = QString(),
+                          const QString &trackB = QString());
     Q_INVOKABLE void cancel();
     // Render (debounced 250 ms) the frame at the first cue with the current
     // settings' font size and bottom margin. A newer request replaces a
-    // running one; the burn dialog calls this on every slider move.
+    // running one; the burn dialog calls this on every slider move and on
+    // every source-selection change.
     Q_INVOKABLE void requestPreview(const QString &recordingPath,
-                                    const QString &track = QString());
+                                    const QString &track = QString(),
+                                    const QString &mode = QStringLiteral("track"),
+                                    const QString &sidecarPath = QString(),
+                                    const QString &trackA = QString(),
+                                    const QString &trackB = QString());
     Q_INVOKABLE void cancelPreview();
     // "<dir>/<stem>.srt" - what the viewer's "Open the SRT file" opens in the
     // desktop's text editor.
@@ -105,6 +126,20 @@ private:
     void renderPreview();
     void stopPreviewProcess();
     void setPreviewState(const QString &state, const QString &error = QString());
+    // The staged subtitle text and the filter that renders it. Both the burn
+    // and the preview go through this one function, so the ASS bytes and the
+    // style settings cannot drift between them.
+    struct PreparedSubtitles {
+        QByteArray bytes;
+        QString stagedName; // "subs.srt" or "subs.ass"
+        QString filter;
+        int firstCueMs = 1000;
+        int untranslatedLines = 0;
+        int unpairedLines = 0;
+    };
+    bool prepareSubtitles(const QString &source, const SubtitleBurn::Selection &selection,
+                          int fontSize, int marginV, PreparedSubtitles *prepared,
+                          QString *error) const;
     // The SRT text to burn or preview, and the first cue's midpoint (for the
     // preview frame). A non-empty track filters the transcript JSON; empty
     // prefers the SRT file so hand edits are burned as written.
@@ -113,13 +148,19 @@ private:
     QStringList videoEncoderArgs(bool *vaapi) const;
     int burnFontSize() const;
     int burnMarginV() const;
+    SubtitleBurn::Selection selectionFrom(const QString &track, const QString &mode,
+                                          const QString &sidecarPath,
+                                          const QString &trackA,
+                                          const QString &trackB) const;
 
     Settings *m_settings = nullptr;
 
     QString m_source;
-    QString m_track;
+    SubtitleBurn::Selection m_selection;
     QString m_outputPath;
-    QString m_stagedSrt;
+    QString m_subtitleFilter;
+    int m_untranslatedLines = 0;
+    int m_unpairedLines = 0;
     QString m_state = QStringLiteral("idle");
     QString m_statusText;
     QString m_error;
@@ -141,7 +182,7 @@ private:
     std::unique_ptr<QTemporaryDir> m_previewTemp;
     QPointer<QProcess> m_previewProcess;
     QString m_previewSource;
-    QString m_previewTrack;
+    SubtitleBurn::Selection m_previewSelection;
     QString m_previewUrl;
     QString m_previewState = QStringLiteral("idle");
     QString m_previewError;

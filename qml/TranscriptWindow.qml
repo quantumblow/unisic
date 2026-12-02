@@ -242,7 +242,7 @@ Window {
                     enabled: transcriptWindow.tx.canExport && transcriptWindow.tx.segmentCount > 0
                              && App.subtitleBurner.supported && !App.subtitleBurner.working
                     accessibleDescription: qsTr("Save a copy of the video with the subtitles drawn into the picture")
-                    onClicked: burnDialog.open()
+                    onClicked: burnDialog.openFor()
                 }
                 UButton {
                     compact: true
@@ -917,8 +917,157 @@ Window {
         closePolicy: Popup.CloseOnEscape
         width: Math.min(780, transcriptWindow.width - 2 * Theme.spacingXL)
         padding: Theme.spacingL
-        onOpened: App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
-                                                    transcriptWindow.tx.trackFilter)
+        // The four sources. "track" and "all" keep the SRT path (hand edits
+        // included); "bilingual" and "pair" build the two-style ASS.
+        property string burnMode: "track"
+        property string burnSidecar: ""
+        property string burnTrackA: ""
+        property string burnTrackB: ""
+        readonly property var tracksWithCues: {
+            var out = []
+            var tracks = transcriptWindow.tx.tracks
+            for (var i = 0; i < tracks.length; ++i) {
+                if (tracks[i].segmentCount > 0)
+                    out.push({ id: tracks[i].id, title: tracks[i].title })
+            }
+            return out
+        }
+        readonly property bool pairAvailable: tracksWithCues.length >= 2
+        // The sidecar must be the one selected in the viewer, and it must not
+        // have been made for a different single track than the one on screen.
+        readonly property bool bilingualAvailable: {
+            if (burnSidecar === "")
+                return false
+            var choices = transcriptWindow.tx.translationChoices
+            for (var i = 0; i < choices.length; ++i) {
+                if (choices[i].path !== burnSidecar)
+                    continue
+                var sidecarTrack = choices[i].track
+                var filter = transcriptWindow.tx.trackFilter
+                return filter === "" || sidecarTrack === "" || sidecarTrack === filter
+            }
+            return false
+        }
+        readonly property string selectedTranslationTarget: {
+            var choices = transcriptWindow.tx.translationChoices
+            for (var i = 0; i < choices.length; ++i) {
+                if (choices[i].path === burnSidecar)
+                    return choices[i].target
+            }
+            return qsTr("translation")
+        }
+        readonly property string selectedTranslationTrack: {
+            var choices = transcriptWindow.tx.translationChoices
+            for (var i = 0; i < choices.length; ++i) {
+                if (choices[i].path === burnSidecar)
+                    return choices[i].track
+            }
+            return ""
+        }
+        // The burn draws one source track. Follow the viewer's filter, else the
+        // sidecar's own track, else the first track with cues.
+        readonly property string bilingualTrack: {
+            if (transcriptWindow.tx.trackFilter !== "")
+                return transcriptWindow.tx.trackFilter
+            if (selectedTranslationTrack !== "")
+                return selectedTranslationTrack
+            return tracksWithCues.length > 0 ? tracksWithCues[0].id : ""
+        }
+
+        function trackTitle(id) {
+            for (var i = 0; i < tracksWithCues.length; ++i) {
+                if (tracksWithCues[i].id === id)
+                    return tracksWithCues[i].title
+            }
+            return id
+        }
+        function trackTitles() {
+            var out = []
+            for (var i = 0; i < tracksWithCues.length; ++i)
+                out.push(tracksWithCues[i].title)
+            return out
+        }
+        function trackIndex(id) {
+            for (var i = 0; i < tracksWithCues.length; ++i) {
+                if (tracksWithCues[i].id === id)
+                    return i
+            }
+            return -1
+        }
+        function ensurePairTracks() {
+            if (trackIndex(burnTrackA) < 0)
+                burnTrackA = tracksWithCues.length > 0 ? tracksWithCues[0].id : ""
+            if (trackIndex(burnTrackB) < 0 || burnTrackB === burnTrackA) {
+                burnTrackB = ""
+                for (var i = 0; i < tracksWithCues.length; ++i) {
+                    if (tracksWithCues[i].id !== burnTrackA) {
+                        burnTrackB = tracksWithCues[i].id
+                        break
+                    }
+                }
+            }
+        }
+        function chooseTrackA(id) {
+            burnTrackA = id
+            if (burnTrackA === burnTrackB) {
+                for (var i = 0; i < tracksWithCues.length; ++i) {
+                    if (tracksWithCues[i].id !== burnTrackA) {
+                        burnTrackB = tracksWithCues[i].id
+                        break
+                    }
+                }
+            }
+            requestPreview()
+        }
+        function chooseTrackB(id) {
+            burnTrackB = id
+            if (burnTrackB === burnTrackA) {
+                for (var i = 0; i < tracksWithCues.length; ++i) {
+                    if (tracksWithCues[i].id !== burnTrackB) {
+                        burnTrackA = tracksWithCues[i].id
+                        break
+                    }
+                }
+            }
+            requestPreview()
+        }
+        function requestPreview() {
+            if (!burnDialog.visible)
+                return
+            App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
+                                              transcriptWindow.tx.trackFilter,
+                                              burnMode, burnSidecar,
+                                              burnTrackA, burnTrackB)
+        }
+        function summaryText() {
+            if (burnMode === "bilingual") {
+                if (bilingualTrack === "") {
+                    return qsTr("Original + %1. The original recording is not changed.")
+                        .arg(selectedTranslationTarget)
+                }
+                return qsTr("Original + %1 on %2. The original recording is not changed.")
+                    .arg(selectedTranslationTarget).arg(bilingualTrack)
+            }
+            if (burnMode === "pair") {
+                return qsTr("%1 + %2, paired by time. The original recording is not changed.")
+                    .arg(trackTitle(burnTrackA)).arg(trackTitle(burnTrackB))
+            }
+            if (burnMode === "all") {
+                return qsTr("All tracks. The original recording is not changed.")
+            }
+            return qsTr("Track: %1. The original recording is not changed.")
+                .arg(transcriptWindow.tx.trackFilter)
+        }
+        function openFor() {
+            // A sidecar can disappear while the viewer is open; rescan before
+            // deciding whether the bilingual source applies.
+            transcriptWindow.tx.refreshTranslations()
+            burnSidecar = transcriptWindow.tx.selectedTranslationPath
+            ensurePairTracks()
+            burnMode = transcriptWindow.tx.trackFilter !== "" ? "track" : "all"
+            open()
+        }
+        onOpened: requestPreview()
         onClosed: App.subtitleBurner.cancelPreview()
         Overlay.modal: Rectangle { color: Theme.modalScrim }
         background: Rectangle {
@@ -928,7 +1077,11 @@ Window {
             border.color: Theme.divider
         }
         contentItem: Column {
+            id: burnContent
+            width: Math.min(780, transcriptWindow.width - 2 * Theme.spacingXL)
+                   - 2 * Theme.spacingL
             spacing: Theme.spacingM
+
             Text {
                 width: parent.width
                 text: qsTr("Burn subtitles")
@@ -939,17 +1092,133 @@ Window {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: transcriptWindow.tx.trackFilter !== ""
-                      ? qsTr("Track: %1").arg(transcriptWindow.tx.trackFilter)
-                      : transcriptWindow.tx.tracks.length > 1
-                        ? qsTr("All tracks. Pick a track in the transcript to burn only that track.")
-                        : qsTr("The subtitles are drawn into a copy; the recording itself is not changed.")
+                text: burnDialog.summaryText()
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontS
             }
+
+            // One row of sources. A source that does not apply stays in
+            // place and disables; it never disappears and reflows the row
+            // under the pointer.
+            Row {
+                width: parent.width
+                height: 28
+                spacing: Theme.spacingS
+                Text {
+                    width: implicitWidth
+                    height: 28
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Subtitles")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                UFilterChip {
+                    text: qsTr("This track")
+                    checked: burnDialog.burnMode === "track"
+                    enabled: transcriptWindow.tx.trackFilter !== ""
+                    opacity: enabled ? 1.0 : 0.5
+                    accessibleDescription: qsTr("Burn only the track selected in the transcript.")
+                    onClicked: {
+                        burnDialog.burnMode = "track"
+                        burnDialog.requestPreview()
+                    }
+                }
+                UFilterChip {
+                    text: qsTr("All tracks")
+                    checked: burnDialog.burnMode === "all"
+                    accessibleDescription: qsTr("Burn every track, labelling each line with its track.")
+                    onClicked: {
+                        burnDialog.burnMode = "all"
+                        burnDialog.requestPreview()
+                    }
+                }
+                UFilterChip {
+                    text: qsTr("Original + translation")
+                    checked: burnDialog.burnMode === "bilingual"
+                    enabled: burnDialog.bilingualAvailable
+                    opacity: enabled ? 1.0 : 0.5
+                    accessibleDescription: burnDialog.bilingualAvailable
+                                           ? qsTr("Burn the original and the selected translation on two lines.")
+                                           : qsTr("Pick a translation language in the transcript first.")
+                    onClicked: {
+                        burnDialog.burnMode = "bilingual"
+                        burnDialog.requestPreview()
+                    }
+                }
+                UFilterChip {
+                    text: qsTr("Two tracks")
+                    checked: burnDialog.burnMode === "pair"
+                    enabled: burnDialog.pairAvailable
+                    opacity: enabled ? 1.0 : 0.5
+                    accessibleDescription: burnDialog.pairAvailable
+                                           ? qsTr("Pair two tracks by time and burn the pairs on two lines.")
+                                           : qsTr("This recording needs at least two tracks with subtitles.")
+                    onClicked: {
+                        burnDialog.burnMode = "pair"
+                        burnDialog.ensurePairTracks()
+                        burnDialog.requestPreview()
+                    }
+                }
+            }
+
+            Row {
+                width: parent.width
+                height: 40
+                spacing: Theme.spacingS
+                Text {
+                    width: 58
+                    height: 40
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Track A")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                UComboBox {
+                    width: 180
+                    height: 40
+                    enabled: burnDialog.burnMode === "pair"
+                    model: burnDialog.trackTitles()
+                    currentIndex: burnDialog.trackIndex(burnDialog.burnTrackA)
+                    accessibleName: qsTr("Track A")
+                    onActivated: (i) => {
+                        var tracks = burnDialog.tracksWithCues
+                        if (i >= 0 && i < tracks.length)
+                            burnDialog.chooseTrackA(tracks[i].id)
+                    }
+                }
+                Text {
+                    width: 58
+                    height: 40
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Track B")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                UComboBox {
+                    width: 180
+                    height: 40
+                    enabled: burnDialog.burnMode === "pair"
+                    model: burnDialog.trackTitles()
+                    currentIndex: burnDialog.trackIndex(burnDialog.burnTrackB)
+                    accessibleName: qsTr("Track B")
+                    onActivated: (i) => {
+                        var tracks = burnDialog.tracksWithCues
+                        if (i >= 0 && i < tracks.length)
+                            burnDialog.chooseTrackB(tracks[i].id)
+                    }
+                }
+            }
+
             Rectangle {
                 width: parent.width
-                height: Math.min(400, Math.round(width * 9 / 16))
+                // 272 is the rest of the dialog: title, summary, source row,
+                // track row, two slider rows, the button row and the gaps.
+                // Keeping the preview inside the window is what lets the plain
+                // Column stay interactive on a short transcript window.
+                height: Math.max(120, Math.min(400, Math.round(width * 9 / 16),
+                                               transcriptWindow.height - 272
+                                               - 2 * Theme.spacingXL
+                                               - 2 * Theme.spacingL))
                 color: Theme.surfaceHi
                 radius: Theme.radiusM
                 border.width: 1
@@ -980,6 +1249,7 @@ Window {
                     font.pixelSize: Theme.fontS
                 }
             }
+
             Row {
                 width: parent.width
                 spacing: Theme.spacingM
@@ -1000,8 +1270,7 @@ Window {
                     accessibleName: qsTr("Subtitle size")
                     onMoved: (v) => {
                         App.settings.burnFontSize = v
-                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
-                                                          transcriptWindow.tx.trackFilter)
+                        burnDialog.requestPreview()
                     }
                 }
                 Text {
@@ -1011,6 +1280,7 @@ Window {
                     font.pixelSize: Theme.fontS
                 }
             }
+
             Row {
                 width: parent.width
                 spacing: Theme.spacingM
@@ -1031,8 +1301,7 @@ Window {
                     accessibleName: qsTr("Distance from the bottom")
                     onMoved: (v) => {
                         App.settings.burnMarginV = v
-                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
-                                                          transcriptWindow.tx.trackFilter)
+                        burnDialog.requestPreview()
                     }
                 }
                 Text {
@@ -1042,6 +1311,7 @@ Window {
                     font.pixelSize: Theme.fontS
                 }
             }
+
             RowLayout {
                 width: parent.width
                 spacing: Theme.spacingS
@@ -1052,8 +1322,7 @@ Window {
                     onClicked: {
                         App.settings.burnFontSize = 18
                         App.settings.burnMarginV = 30
-                        App.subtitleBurner.requestPreview(transcriptWindow.tx.filePath,
-                                                          transcriptWindow.tx.trackFilter)
+                        burnDialog.requestPreview()
                     }
                 }
                 Item { Layout.fillWidth: true }
@@ -1067,11 +1336,23 @@ Window {
                     compact: true
                     variant: "filled"
                     text: qsTr("Burn")
-                    enabled: transcriptWindow.tx.canExport && transcriptWindow.tx.segmentCount > 0
+                    enabled: transcriptWindow.tx.canExport
+                             && transcriptWindow.tx.segmentCount > 0
+                             && (burnDialog.burnMode !== "bilingual"
+                                 || burnDialog.bilingualAvailable)
+                             && (burnDialog.burnMode !== "pair"
+                                 || (burnDialog.pairAvailable
+                                     && burnDialog.burnTrackA !== ""
+                                     && burnDialog.burnTrackB !== ""
+                                     && burnDialog.burnTrackA !== burnDialog.burnTrackB))
                     onClicked: {
                         burnDialog.close()
                         App.subtitleBurner.burn(transcriptWindow.tx.filePath,
-                                                transcriptWindow.tx.trackFilter)
+                                                transcriptWindow.tx.trackFilter,
+                                                burnDialog.burnMode,
+                                                burnDialog.burnSidecar,
+                                                burnDialog.burnTrackA,
+                                                burnDialog.burnTrackB)
                     }
                 }
             }

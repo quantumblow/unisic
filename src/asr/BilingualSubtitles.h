@@ -146,4 +146,34 @@ struct DisplayLine {
 QVector<DisplayLine> displayLines(const DisplayRow &row, ViewMode mode,
                                   bool translationFirst);
 
+// ---------- BL3: the ASS source model and two-track pairing ----------
+
+// One subtitle cue after the mode and the order were applied. The burn stages
+// these as Dialogue events; the viewer draws the same DisplayLine values, so
+// the two cannot disagree about order or about a failed-line fallback.
+struct AssEvent {
+    qint64 startMs = 0;
+    qint64 endMs = 0;
+    QVector<DisplayLine> lines;
+};
+
+// One event per row, already in `translationFirst` order. Empty lines are
+// dropped, which is what keeps a two-track row whose other side is missing a
+// single line rather than an empty first line. `includeTrackLabels` prefixes
+// the source line with "[Track] " when the row has one, matching the portable
+// SRT/VTT writers; the translation never gets the prefix.
+QVector<AssEvent> assEvents(const QVector<DisplayRow> &rows, ViewMode mode,
+                            bool translationFirst, bool includeTrackLabels = false);
+
+// Pair two audio tracks' cues by time. Overlapping cues always pair; a gap of
+// at most `nearestWindowMs` pairs too, because ASR often leaves a short hole
+// between the two languages' sentences. A cue with no counterpart on the
+// other track is kept on its own: a first-track cue becomes source-only, a
+// second-track cue becomes translation-only. The output is sorted by start,
+// then end. Pairing never changes either track's cue text or timestamps; the
+// paired row spans both cues rather than re-timing them.
+QVector<DisplayRow> pairTracks(const QVector<Transcript::Segment> &first,
+                               const QVector<Transcript::Segment> &second,
+                               qint64 nearestWindowMs = 500);
+
 } // namespace Bilingual

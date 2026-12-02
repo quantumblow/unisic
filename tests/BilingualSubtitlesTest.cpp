@@ -33,6 +33,11 @@ private slots:
     void displayRowsFallBackToTimestampsWithoutATrack();
     void displayLinesFollowTheViewModeAndOrder();
     void failedCueFallsBackToTheSourceInEveryMode();
+    void pairTracksPairsOverlapAndShortGaps();
+    void pairTracksKeepMissingSides();
+    void pairTracksSortsUnsortedInput();
+    void assEventsApplyModeOrderAndTrackLabels();
+    void assEventsDropEmptyLinesAndClampTimes();
 };
 
 namespace {
@@ -540,6 +545,147 @@ void BilingualSubtitlesTest::failedCueFallsBackToTheSourceInEveryMode()
         Bilingual::displayLines(row, Bilingual::ViewMode::Both, false);
     QCOMPARE(blank.size(), 1);
     QVERIFY(!blank.at(0).isTranslation);
+}
+
+void BilingualSubtitlesTest::pairTracksPairsOverlapAndShortGaps()
+{
+    const QVector<Transcript::Segment> first = {
+        {1000, 3000, QStringLiteral("Hello"), QStringLiteral("A")},
+        {5000, 7000, QStringLiteral("World"), QStringLiteral("A")},
+        {9000, 10000, QStringLiteral("Alone"), QStringLiteral("A")}};
+    const QVector<Transcript::Segment> second = {
+        {1200, 3100, QStringLiteral("Czesc"), QStringLiteral("B")},
+        {7200, 8000, QStringLiteral("Swiecie"), QStringLiteral("B")},
+        {9500, 9800, QStringLiteral("Sam"), QStringLiteral("B")}};
+
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::pairTracks(first, second);
+    QCOMPARE(rows.size(), 3);
+    for (const Bilingual::DisplayRow &row : rows) {
+        QVERIFY(row.translated);
+        QVERIFY(!row.source.isEmpty());
+        QVERIFY(!row.translation.isEmpty());
+    }
+    QCOMPARE(rows.at(0).startMs, qint64(1000));
+    QCOMPARE(rows.at(0).endMs, qint64(3100));
+    QCOMPARE(rows.at(0).source, QStringLiteral("Hello"));
+    QCOMPARE(rows.at(0).translation, QStringLiteral("Czesc"));
+    // A 200 ms hole still pairs: that is the point of the small window.
+    QCOMPARE(rows.at(1).startMs, qint64(5000));
+    QCOMPARE(rows.at(1).endMs, qint64(8000));
+
+    const QVector<Transcript::Segment> touching = {
+        {0, 1000, QStringLiteral("One"), QString()}};
+    const QVector<Transcript::Segment> afterGap = {
+        {1500, 2500, QStringLiteral("Two"), QString()}};
+    const QVector<Bilingual::DisplayRow> atWindow =
+        Bilingual::pairTracks(touching, afterGap, 500);
+    QCOMPARE(atWindow.size(), 1);
+    QCOMPARE(atWindow.at(0).startMs, qint64(0));
+    QCOMPARE(atWindow.at(0).endMs, qint64(2500));
+}
+
+void BilingualSubtitlesTest::pairTracksKeepMissingSides()
+{
+    const QVector<Transcript::Segment> first = {
+        {1000, 2000, QStringLiteral("Only A"), QStringLiteral("A")}};
+    const QVector<Transcript::Segment> second = {
+        {5000, 6000, QStringLiteral("Only B"), QStringLiteral("B")}};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::pairTracks(first, second, 500);
+    QCOMPARE(rows.size(), 2);
+    QCOMPARE(rows.at(0).startMs, qint64(1000));
+    QCOMPARE(rows.at(0).source, QStringLiteral("Only A"));
+    QVERIFY(rows.at(0).translation.isEmpty());
+    QVERIFY(!rows.at(0).translated);
+    QCOMPARE(rows.at(1).startMs, qint64(5000));
+    QVERIFY(rows.at(1).source.isEmpty());
+    QCOMPARE(rows.at(1).translation, QStringLiteral("Only B"));
+    QVERIFY(rows.at(1).translated);
+}
+
+void BilingualSubtitlesTest::pairTracksSortsUnsortedInput()
+{
+    const QVector<Transcript::Segment> first = {
+        {3000, 4000, QStringLiteral("Later"), QString()},
+        {1000, 2000, QStringLiteral("Earlier"), QString()}};
+    const QVector<Transcript::Segment> second = {
+        {1500, 2500, QStringLiteral("Middle"), QString()}};
+    const QVector<Bilingual::DisplayRow> rows = Bilingual::pairTracks(first, second);
+    QCOMPARE(rows.size(), 2);
+    QCOMPARE(rows.at(0).startMs, qint64(1000));
+    QCOMPARE(rows.at(0).endMs, qint64(2500));
+    QCOMPARE(rows.at(0).source, QStringLiteral("Earlier"));
+    QCOMPARE(rows.at(0).translation, QStringLiteral("Middle"));
+    QCOMPARE(rows.at(1).startMs, qint64(3000));
+    QCOMPARE(rows.at(1).source, QStringLiteral("Later"));
+}
+
+void BilingualSubtitlesTest::assEventsApplyModeOrderAndTrackLabels()
+{
+    Bilingual::DisplayRow rows[3];
+    rows[0].startMs = 1000;
+    rows[0].endMs = 3000;
+    rows[0].track = QStringLiteral("Microphone");
+    rows[0].source = QStringLiteral("Hello");
+    rows[0].translation = QStringLiteral("Czesc");
+    rows[0].translated = true;
+    rows[1].startMs = 4000;
+    rows[1].endMs = 6000;
+    rows[1].source = QStringLiteral("Failed");
+    rows[2].startMs = 7000;
+    rows[2].endMs = 8000;
+    rows[2].translation = QStringLiteral("Translation only");
+    rows[2].translated = true;
+
+    const QVector<Bilingual::AssEvent> events =
+        Bilingual::assEvents({rows[0], rows[1], rows[2]}, Bilingual::ViewMode::Both,
+                             false, true);
+    QCOMPARE(events.size(), 3);
+    QCOMPARE(events.at(0).lines.size(), 2);
+    QCOMPARE(events.at(0).lines.at(0).text, QStringLiteral("[Microphone] Hello"));
+    QVERIFY(!events.at(0).lines.at(0).isTranslation);
+    QCOMPARE(events.at(0).lines.at(1).text, QStringLiteral("Czesc"));
+    QVERIFY(events.at(0).lines.at(1).isTranslation);
+    QCOMPARE(events.at(1).lines.size(), 1);
+    QCOMPARE(events.at(1).lines.at(0).text, QStringLiteral("Failed"));
+    QVERIFY(!events.at(1).lines.at(0).isTranslation);
+    QCOMPARE(events.at(2).lines.size(), 1);
+    QCOMPARE(events.at(2).lines.at(0).text, QStringLiteral("Translation only"));
+    QVERIFY(events.at(2).lines.at(0).isTranslation);
+
+    const QVector<Bilingual::AssEvent> reversed =
+        Bilingual::assEvents({rows[0]}, Bilingual::ViewMode::Both, true, false);
+    QCOMPARE(reversed.size(), 1);
+    QCOMPARE(reversed.at(0).lines.at(0).text, QStringLiteral("Czesc"));
+    QVERIFY(reversed.at(0).lines.at(0).isTranslation);
+    QCOMPARE(reversed.at(0).lines.at(1).text, QStringLiteral("Hello"));
+
+    const QVector<Bilingual::AssEvent> sourceOnly =
+        Bilingual::assEvents({rows[2]}, Bilingual::ViewMode::Source, false, false);
+    QVERIFY(sourceOnly.isEmpty());
+    const QVector<Bilingual::AssEvent> translationMode =
+        Bilingual::assEvents({rows[1]}, Bilingual::ViewMode::Translation, false, false);
+    QCOMPARE(translationMode.size(), 1);
+    QCOMPARE(translationMode.at(0).lines.at(0).text, QStringLiteral("Failed"));
+}
+
+void BilingualSubtitlesTest::assEventsDropEmptyLinesAndClampTimes()
+{
+    Bilingual::DisplayRow multiline;
+    multiline.startMs = 5000;
+    multiline.endMs = 4000;
+    multiline.source = QStringLiteral("Hello\nworld");
+    const QVector<Bilingual::AssEvent> events =
+        Bilingual::assEvents({multiline}, Bilingual::ViewMode::Both, false);
+    QCOMPARE(events.size(), 1);
+    QCOMPARE(events.at(0).lines.size(), 1);
+    QCOMPARE(events.at(0).lines.at(0).text, QStringLiteral("Hello world"));
+    QVERIFY(events.at(0).endMs > events.at(0).startMs);
+
+    Bilingual::DisplayRow blank;
+    blank.source = QStringLiteral("   ");
+    blank.translation = QStringLiteral("\n");
+    blank.translated = true;
+    QVERIFY(Bilingual::assEvents({blank}, Bilingual::ViewMode::Both, false).isEmpty());
 }
 
 QTEST_APPLESS_MAIN(BilingualSubtitlesTest)

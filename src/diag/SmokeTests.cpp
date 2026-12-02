@@ -6949,7 +6949,8 @@ static QString asrSmokeFixture()
 // machine's H.264 encoders (one distro build has none), and whisper/ffmpeg see
 // a normal MP4.
 static QString makeAsrSmokeClip(const QString &dir, const QString &name,
-                                const QStringList &trackTitles, int seconds)
+                                const QStringList &trackTitles, int seconds,
+                                const QString &size = QStringLiteral("320x240"))
 {
     const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
     if (ffmpeg.isEmpty())
@@ -6957,7 +6958,8 @@ static QString makeAsrSmokeClip(const QString &dir, const QString &name,
     QStringList args{QStringLiteral("-y"), QStringLiteral("-hide_banner"),
                      QStringLiteral("-loglevel"), QStringLiteral("error"),
                      QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
-                     QStringLiteral("color=c=0x202020:s=320x240:d=%1:r=10").arg(seconds)};
+                     QStringLiteral("color=c=0x202020:s=%1:d=%2:r=10")
+                         .arg(size).arg(seconds)};
     for (int i = 0; i < trackTitles.size(); ++i) {
         args << QStringLiteral("-f") << QStringLiteral("lavfi") << QStringLiteral("-i")
              << QStringLiteral("sine=frequency=%1:duration=%2:sample_rate=48000")
@@ -7809,6 +7811,146 @@ QString bilingualViewerCheck(AppContext *app)
     return QStringLiteral("PASS (discovery, both/translation order, failed fallback, counts)");
 }
 
+// BL3 fixtures: a real clip plus the internal transcript and, for the
+// bilingual case, a sidecar whose cues line up with it. No decode and no
+// network, so the ASS writer, the burner and the frame check all run locally.
+bool makeBilingualBurnFixture(const QString &dirPath, QString *clip, QString *sidecar)
+{
+    // 960x540, not the 320x240 default: the translation style's accent has to
+    // survive H.264 4:2:0 chroma subsampling, and at 320x240 a 15-unit ASS line
+    // is only about 12 px tall, which the subsampler turns grey.
+    const QString recording = makeAsrSmokeClip(dirPath, QStringLiteral("bilingual-burn.mp4"),
+                                               {QStringLiteral("Microphone")}, 3,
+                                               QStringLiteral("960x540"));
+    if (recording.isEmpty())
+        return false;
+    Transcript::Document transcript;
+    transcript.recordingPath = recording;
+    transcript.engine = QStringLiteral("test");
+    transcript.model = QStringLiteral("base");
+    transcript.language = QStringLiteral("en");
+    transcript.created = QDateTime::currentDateTimeUtc();
+    transcript.tracks = {{0, QStringLiteral("Microphone"), QStringLiteral("en")}};
+    transcript.segments = {
+        {500, 1800, QStringLiteral("Hello"), QStringLiteral("Microphone")},
+        {2000, 3000, QStringLiteral("World"), QStringLiteral("Microphone")}};
+    QFile source(Transcript::artifactPath(recording, QStringLiteral("transcript.json")));
+    if (!source.open(QIODevice::WriteOnly)
+        || source.write(Transcript::toJson(transcript).toUtf8()) < 0) {
+        return false;
+    }
+    source.close();
+
+    Bilingual::Document translation;
+    translation.recording = recording;
+    translation.sourceTranscript =
+        Transcript::artifactPath(recording, QStringLiteral("transcript.json"));
+    translation.sourceLanguage = QStringLiteral("en");
+    translation.target = QStringLiteral("Polish");
+    translation.targetTag = QStringLiteral("pl");
+    translation.model = QStringLiteral("mock");
+    translation.created = QDateTime::currentDateTimeUtc();
+    translation.track = QStringLiteral("Microphone");
+    translation.segments = {
+        {500, 1800, QStringLiteral("Hello"), QStringLiteral("Czesc"),
+         QStringLiteral("Microphone"), true},
+        {2000, 3000, QStringLiteral("World"), QStringLiteral("Swiecie"),
+         QStringLiteral("Microphone"), true}};
+    const QString sidecarPath = Bilingual::sidecarPath(recording, QStringLiteral("Polish"));
+    QFile translated(sidecarPath);
+    if (!translated.open(QIODevice::WriteOnly)
+        || translated.write(Bilingual::toJson(translation).toUtf8()) < 0) {
+        return false;
+    }
+    translated.close();
+    *clip = recording;
+    *sidecar = sidecarPath;
+    return true;
+}
+
+bool makeTrackPairBurnFixture(const QString &dirPath, QString *clip)
+{
+    const QString recording = makeAsrSmokeClip(
+        dirPath, QStringLiteral("pair-burn.mp4"),
+        {QStringLiteral("Microphone"), QStringLiteral("Desktop")}, 3,
+        QStringLiteral("960x540"));
+    if (recording.isEmpty())
+        return false;
+    Transcript::Document transcript;
+    transcript.recordingPath = recording;
+    transcript.engine = QStringLiteral("test");
+    transcript.model = QStringLiteral("base");
+    transcript.language = QStringLiteral("en");
+    transcript.created = QDateTime::currentDateTimeUtc();
+    transcript.tracks = {{0, QStringLiteral("Microphone"), QStringLiteral("en")},
+                         {1, QStringLiteral("Desktop"), QStringLiteral("en")}};
+    transcript.segments = {
+        {500, 1800, QStringLiteral("Hello"), QStringLiteral("Microphone")},
+        {2000, 3000, QStringLiteral("World"), QStringLiteral("Microphone")},
+        {700, 1900, QStringLiteral("Czesc"), QStringLiteral("Desktop")},
+        {2100, 3100, QStringLiteral("Swiecie"), QStringLiteral("Desktop")}};
+    QFile source(Transcript::artifactPath(recording, QStringLiteral("transcript.json")));
+    if (!source.open(QIODevice::WriteOnly)
+        || source.write(Transcript::toJson(transcript).toUtf8()) < 0) {
+        return false;
+    }
+    source.close();
+    *clip = recording;
+    return true;
+}
+
+QImage burnFrameAt(const QString &clip, double seconds, const QString &framePath)
+{
+    const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    if (ffmpeg.isEmpty())
+        return {};
+    if (QProcess::execute(ffmpeg,
+                          {QStringLiteral("-y"), QStringLiteral("-loglevel"),
+                           QStringLiteral("error"), QStringLiteral("-ss"),
+                           QString::number(seconds, 'f', 3), QStringLiteral("-i"),
+                           clip, QStringLiteral("-frames:v"), QStringLiteral("1"),
+                           QStringLiteral("-update"), QStringLiteral("1"), framePath})
+        != 0) {
+        return {};
+    }
+    return QImage(framePath);
+}
+
+int countWhiteSubtitlePixels(const QImage &frame)
+{
+    int count = 0;
+    for (int y = 0; y < frame.height(); ++y) {
+        for (int x = 0; x < frame.width(); ++x) {
+            const QRgb pixel = frame.pixel(x, y);
+            const int r = qRed(pixel);
+            const int g = qGreen(pixel);
+            const int b = qBlue(pixel);
+            if (qGray(pixel) > 200 && qMax(r, qMax(g, b)) - qMin(r, qMin(g, b)) < 36)
+                ++count;
+        }
+    }
+    return count;
+}
+
+int countAccentSubtitlePixels(const QImage &frame)
+{
+    int count = 0;
+    for (int y = 0; y < frame.height(); ++y) {
+        for (int x = 0; x < frame.width(); ++x) {
+            const QRgb pixel = frame.pixel(x, y);
+            const int r = qRed(pixel);
+            const int g = qGreen(pixel);
+            const int b = qBlue(pixel);
+            // The translation style is #C8ACD6. After yuv420p and antialiasing
+            // the exact value moves, so require the colour's shape (red and
+            // blue above green) rather than a pinned RGB triple.
+            if (r > g + 12 && b > g + 12 && qGray(pixel) > 60)
+                ++count;
+        }
+    }
+    return count;
+}
+
 } // namespace
 
 void AppContext::devOpenSrtFile()
@@ -7925,6 +8067,69 @@ void AppContext::devTestBurnSubtitles()
         return;
     }
     showToast(tr("Dev: no recording with a transcript in History"));
+}
+
+void AppContext::devTestBurnBilingual()
+{
+    if (!devBuild())
+        return;
+    if (!m_subtitleBurner->supported()) {
+        showToast(tr("Dev: subtitle burn: %1").arg(m_subtitleBurner->unavailableReason()), true);
+        return;
+    }
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty() || !m_transcription->hasTranscript(path))
+            continue;
+        const QVector<Bilingual::TranslationInfo> translations =
+            Bilingual::translationsFor(path);
+        if (translations.isEmpty())
+            continue;
+        m_transcription->openTranscript(path);
+        m_transcription->selectTranslation(translations.first().path);
+        m_subtitleBurner->burn(path, QString(), QStringLiteral("bilingual"),
+                               translations.first().path);
+        showToast(tr("Dev: burning bilingual subtitles into %1")
+                      .arg(QFileInfo(path).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with bilingual subtitles in History"), true);
+}
+
+void AppContext::devTestBurnTrackPair()
+{
+    if (!devBuild())
+        return;
+    if (!m_subtitleBurner->supported()) {
+        showToast(tr("Dev: subtitle burn: %1").arg(m_subtitleBurner->unavailableReason()), true);
+        return;
+    }
+    for (int row = 0; row < m_history->rowCount(); ++row) {
+        const QVariantMap entry = m_history->entryById(
+            m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());
+        const QString path = entry.value(QStringLiteral("filePath")).toString();
+        if (entry.value(QStringLiteral("kind")).toString() != QLatin1String("video")
+            || path.isEmpty() || !m_transcription->hasTranscript(path))
+            continue;
+        m_transcription->openTranscript(path);
+        QStringList tracks;
+        for (const QVariant &value : m_transcription->tracks()) {
+            const QVariantMap track = value.toMap();
+            if (track.value(QStringLiteral("segmentCount")).toInt() > 0)
+                tracks.append(track.value(QStringLiteral("id")).toString());
+        }
+        if (tracks.size() < 2)
+            continue;
+        m_subtitleBurner->burn(path, QString(), QStringLiteral("pair"), QString(),
+                               tracks.at(0), tracks.at(1));
+        showToast(tr("Dev: burning two-track subtitles into %1")
+                      .arg(QFileInfo(path).fileName()));
+        return;
+    }
+    showToast(tr("Dev: no recording with two tracks with subtitles in History"), true);
 }
 
 void AppContext::runSmokeTest()
@@ -9758,6 +9963,139 @@ void AppContext::runSmokeTest()
         });
         burner->requestPreview(clip, QString());
         timer->start();
+    });
+
+    // 6c6c) BL3 preview: the bilingual ASS is rendered through the same
+    // prepareSubtitles() path as the burn. The frame must show both the white
+    // source line and the accent translation line.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("bilingual preview: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        QString clip;
+        QString sidecar;
+        if (!dir->isValid() || !makeBilingualBurnFixture(dir->path(), &clip, &sidecar)) {
+            smokeLog(QStringLiteral("bilingual preview: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        auto *burner = new SubtitleBurner(m_settings, this);
+        auto *timer = new QTimer(this);
+        auto elapsed = std::make_shared<QElapsedTimer>();
+        elapsed->start();
+        timer->setInterval(100);
+        connect(timer, &QTimer::timeout, this, [this, timer, elapsed, burner, dir] {
+            const QString state = burner->previewState();
+            if (state == QLatin1String("idle") || state == QLatin1String("rendering")) {
+                if (elapsed->elapsed() < 30000)
+                    return;
+                timer->stop();
+                timer->deleteLater();
+                burner->deleteLater();
+                smokeLog(QStringLiteral("bilingual preview: FAIL (timed out)"));
+                smokeNext();
+                return;
+            }
+            timer->stop();
+            timer->deleteLater();
+            if (state != QLatin1String("ready")) {
+                smokeLog(QStringLiteral("bilingual preview: FAIL (%1)").arg(burner->previewError()));
+                burner->deleteLater();
+                smokeNext();
+                return;
+            }
+            const QImage frame(QUrl(burner->previewUrl()).toLocalFile());
+            const int white = countWhiteSubtitlePixels(frame);
+            const int accent = countAccentSubtitlePixels(frame);
+            const bool pass = !frame.isNull() && white >= 20 && accent >= 10;
+            smokeLog(QStringLiteral("bilingual preview: %1 (%2x%3, %4 white, %5 accent)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                         .arg(frame.width()).arg(frame.height()).arg(white).arg(accent));
+            burner->deleteLater();
+            smokeNext();
+        });
+        burner->requestPreview(clip, QString(), QStringLiteral("bilingual"), sidecar);
+        timer->start();
+    });
+
+    // 6c6d) BL3 burn: the same bilingual ASS as a finished copy. Counting the
+    // accent pixels is what proves the translation style was not flattened
+    // into the source style by force_style or by an SRT-only path.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("bilingual burn: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        QString clip;
+        QString sidecar;
+        if (!dir->isValid() || !makeBilingualBurnFixture(dir->path(), &clip, &sidecar)) {
+            smokeLog(QStringLiteral("bilingual burn: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        auto *burner = new SubtitleBurner(m_settings, this);
+        connect(burner, &SubtitleBurner::finished, this,
+                [this, burner, dir](const QString &output, bool ok, const QString &message) {
+            int white = 0;
+            int accent = 0;
+            if (ok && QFileInfo(output).size() > 0) {
+                const QImage frame = burnFrameAt(
+                    output, 1.0, dir->filePath(QStringLiteral("bilingual-frame.png")));
+                white = countWhiteSubtitlePixels(frame);
+                accent = countAccentSubtitlePixels(frame);
+            }
+            const bool pass = ok && white >= 20 && accent >= 10;
+            smokeLog(QStringLiteral("bilingual burn: %1 (%2, %3 white, %4 accent pixels)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                              ok ? QFileInfo(output).fileName() : message)
+                         .arg(white).arg(accent));
+            burner->deleteLater();
+            smokeNext();
+        });
+        burner->burn(clip, QString(), QStringLiteral("bilingual"), sidecar);
+    });
+
+    // 6c6e) BL3 track pairing: two real audio tracks, two cue lists that
+    // overlap by time. The burned frame must carry both styles.
+    m_smokeSteps.append([this] {
+        if (!m_subtitleBurner->supported()) {
+            smokeLog(QStringLiteral("two-track burn: SKIP (this ffmpeg has no libass subtitles filter)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        QString clip;
+        if (!dir->isValid() || !makeTrackPairBurnFixture(dir->path(), &clip)) {
+            smokeLog(QStringLiteral("two-track burn: SKIP (could not build the fixture)"));
+            smokeNext();
+            return;
+        }
+        auto *burner = new SubtitleBurner(m_settings, this);
+        connect(burner, &SubtitleBurner::finished, this,
+                [this, burner, dir](const QString &output, bool ok, const QString &message) {
+            int white = 0;
+            int accent = 0;
+            if (ok && QFileInfo(output).size() > 0) {
+                const QImage frame = burnFrameAt(
+                    output, 1.0, dir->filePath(QStringLiteral("pair-frame.png")));
+                white = countWhiteSubtitlePixels(frame);
+                accent = countAccentSubtitlePixels(frame);
+            }
+            const bool pass = ok && white >= 20 && accent >= 10;
+            smokeLog(QStringLiteral("two-track burn: %1 (%2, %3 white, %4 accent pixels)")
+                         .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                              ok ? QFileInfo(output).fileName() : message)
+                         .arg(white).arg(accent));
+            burner->deleteLater();
+            smokeNext();
+        });
+        burner->burn(clip, QString(), QStringLiteral("pair"), QString(),
+                     QStringLiteral("Microphone"), QStringLiteral("Desktop"));
     });
 
     // 6c7) BL1: translate a synthetic transcript against a local mock endpoint

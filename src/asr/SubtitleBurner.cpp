@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSet>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -156,7 +157,9 @@ void SubtitleBurner::fail(const QString &message)
     emit finished(m_outputPath, false, message);
 }
 
-void SubtitleBurner::burn(const QString &recordingPath, const QString &track)
+void SubtitleBurner::burn(const QString &recordingPath, const QString &track,
+                          const QString &mode, const QString &sidecarPath,
+                          const QString &trackA, const QString &trackB)
 {
     if (working())
         return;
@@ -165,7 +168,9 @@ void SubtitleBurner::burn(const QString &recordingPath, const QString &track)
     stopPreviewProcess();
     m_source.clear();
     m_outputPath.clear();
-    m_stagedSrt.clear();
+    m_subtitleFilter.clear();
+    m_untranslatedLines = 0;
+    m_unpairedLines = 0;
     m_error.clear();
     m_progress = 0;
     m_durationMs = 0;
@@ -193,17 +198,18 @@ void SubtitleBurner::burn(const QString &recordingPath, const QString &track)
         return;
     }
     m_source = source.absoluteFilePath();
-    m_track = track;
+    m_selection = selectionFrom(track, mode, sidecarPath, trackA, trackB);
     m_forceSoftware = false;
     m_usedHardware = false;
 
-    // The SRT written by the transcription is the file to burn, hand edits
-    // included. A track filter needs the per-segment labels, so it reads the
-    // JSON and writes an SRT for just that track. Without either the JSON is
-    // the source of truth, so a transcript reopened from History still burns.
+    // One staged file for every source: an SRT for the source-only modes so
+    // hand edits are honoured, or a two-style ASS for the bilingual and
+    // two-track modes. The preview builds the same bytes through the same
+    // function.
+    PreparedSubtitles prepared;
     QString selectionError;
-    const QString srtText = srtTextFor(m_source, m_track, nullptr, &selectionError);
-    if (srtText.trimmed().isEmpty()) {
+    if (!prepareSubtitles(m_source, m_selection, burnFontSize(), burnMarginV(),
+                          &prepared, &selectionError)) {
         fail(selectionError.isEmpty() ? tr("There is no transcript for this recording yet.")
                                       : selectionError);
         return;
@@ -212,16 +218,19 @@ void SubtitleBurner::burn(const QString &recordingPath, const QString &track)
     // Stage a copy under a name this process controls: the filter graph then
     // never has to carry the user's folder name, and the burn cannot change
     // while ffmpeg is reading it.
-    const QString staged = m_temp->filePath(QStringLiteral("subs.srt"));
+    const QString staged = m_temp->filePath(prepared.stagedName);
     QFile stagedFile(staged);
-    if (!stagedFile.open(QIODevice::WriteOnly) || stagedFile.write(srtText.toUtf8()) < 0) {
+    if (!stagedFile.open(QIODevice::WriteOnly)
+        || stagedFile.write(prepared.bytes) != prepared.bytes.size()) {
         fail(tr("Could not write the subtitle file."));
         return;
     }
     stagedFile.close();
     // Relative to the process working directory, set when ffmpeg starts: the
     // filter graph then carries no folder name at all (see subtitleFilter()).
-    m_stagedSrt = QStringLiteral("subs.srt");
+    m_subtitleFilter = prepared.filter;
+    m_untranslatedLines = prepared.untranslatedLines;
+    m_unpairedLines = prepared.unpairedLines;
     m_outputPath = SubtitleBurn::outputPathFor(m_source);
 
     setState(QStringLiteral("working"));
@@ -298,8 +307,7 @@ void SubtitleBurner::startBurn()
     // crop): an imported MP4 can be odd-sized and the encoder aborts with
     // "width not divisible by 2". Crop at most one edge pixel.
     const QString evenCrop = QStringLiteral("crop=trunc(iw/2)*2:trunc(ih/2)*2");
-    QString chain = evenCrop + QLatin1Char(',')
-                    + SubtitleBurn::subtitleFilter(m_stagedSrt, burnFontSize(), burnMarginV());
+    QString chain = evenCrop + QLatin1Char(',') + m_subtitleFilter;
     if (vaapi)
         chain += QStringLiteral(",format=nv12,hwupload");
     args << QStringLiteral("-vf") << chain;
@@ -332,7 +340,7 @@ void SubtitleBurner::startBurn()
 
     auto *process = new QProcess(this);
     m_process = process;
-    // ffmpeg resolves the staged "subs.srt" against this; the input and output
+    // ffmpeg resolves the staged "subs.srt"/"subs.ass" against this; the input and output
     // paths are absolute, so the work itself is unaffected.
     process->setWorkingDirectory(m_temp->path());
     connect(process, &QProcess::readyReadStandardOutput, this, [this, process] {
@@ -383,9 +391,16 @@ void SubtitleBurner::startBurn()
         m_temp.reset();
         setProgress(1.0);
         setState(QStringLiteral("done"));
-        setStatus(tr("Subtitles burned into %1").arg(QFileInfo(m_outputPath).fileName()));
-        emit finished(m_outputPath, true,
-                      tr("Subtitles burned into %1").arg(QFileInfo(m_outputPath).fileName()));
+        QString message = tr("Subtitles burned into %1")
+                              .arg(QFileInfo(m_outputPath).fileName());
+        if (m_untranslatedLines > 0) {
+            message += QLatin1Char(' ')
+                       + tr("Lines without a translation stay in the original.");
+        }
+        if (m_unpairedLines > 0)
+            message += QLatin1Char(' ') + tr("Cues without a counterpart stay on one line.");
+        setStatus(message);
+        emit finished(m_outputPath, true, message);
     });
     connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
         if (m_process != process || error != QProcess::FailedToStart)
@@ -396,6 +411,203 @@ void SubtitleBurner::startBurn()
         fail(tr("ffmpeg could not be started."));
     });
     process->start(ffmpeg, args);
+}
+
+SubtitleBurn::Selection SubtitleBurner::selectionFrom(const QString &track,
+                                                        const QString &mode,
+                                                        const QString &sidecarPath,
+                                                        const QString &trackA,
+                                                        const QString &trackB) const
+{
+    SubtitleBurn::Selection selection;
+    selection.mode = SubtitleBurn::sourceModeFromId(mode);
+    selection.track = track;
+    // "All tracks" is the explicit request to ignore the viewer's filter and
+    // burn every cue. srtTextFor() uses an empty track to choose the SRT file,
+    // which is also where hand edits live.
+    if (selection.mode == SubtitleBurn::SourceMode::AllTracks)
+        selection.track.clear();
+    selection.sidecarPath = sidecarPath;
+    selection.trackA = trackA;
+    selection.trackB = trackB;
+    return selection;
+}
+
+bool SubtitleBurner::prepareSubtitles(const QString &source,
+                                      const SubtitleBurn::Selection &selection,
+                                      int fontSize, int marginV,
+                                      PreparedSubtitles *prepared, QString *error) const
+{
+    if (prepared)
+        *prepared = PreparedSubtitles{};
+    if (error)
+        error->clear();
+    if (!prepared)
+        return false;
+
+    const int size = qBound(8, fontSize, 96);
+    const int margin = qBound(0, marginV, 400);
+
+    if (selection.mode == SubtitleBurn::SourceMode::CurrentTrack
+        || selection.mode == SubtitleBurn::SourceMode::AllTracks) {
+        int firstCueMs = 1000;
+        const QString srt = srtTextFor(source, selection.track, &firstCueMs, error);
+        if (srt.trimmed().isEmpty())
+            return false;
+        prepared->bytes = srt.toUtf8();
+        prepared->stagedName = QStringLiteral("subs.srt");
+        prepared->filter = SubtitleBurn::stagedFilter(false, prepared->stagedName, size,
+                                                      margin);
+        prepared->firstCueMs = firstCueMs;
+        return true;
+    }
+
+    // The two bilingual modes need the per-segment track labels and exact cue
+    // timestamps, so they always read the internal JSON. The portable SRT is
+    // still the file for the source-only modes, hand edits included.
+    QFile json(Transcript::artifactPath(source, QStringLiteral("transcript.json")));
+    Transcript::Document document;
+    QString parseError;
+    if (!json.open(QIODevice::ReadOnly)
+        || !Transcript::fromJson(json.readAll(), &document, &parseError)) {
+        if (error)
+            *error = tr("There is no transcript for this recording yet.");
+        return false;
+    }
+    if (document.segments.isEmpty()) {
+        if (error)
+            *error = tr("There is no transcript for this recording yet.");
+        return false;
+    }
+
+    const bool translationFirst =
+        m_settings && m_settings->subtitleTranslationFirst();
+    QVector<Bilingual::DisplayRow> rows;
+    QVector<Bilingual::AssEvent> events;
+    bool includeTrackLabels = false;
+
+    if (selection.mode == SubtitleBurn::SourceMode::Bilingual) {
+        if (selection.sidecarPath.trimmed().isEmpty()) {
+            if (error)
+                *error = tr("Choose a translation language in the transcript first.");
+            return false;
+        }
+        QFile sidecar(selection.sidecarPath);
+        Bilingual::Document translation;
+        if (!sidecar.open(QIODevice::ReadOnly)) {
+            if (error) {
+                *error = tr("The selected translation is no longer on disk. "
+                            "Pick another language.");
+            }
+            return false;
+        }
+        if (!Bilingual::fromJson(sidecar.readAll(), &translation, &parseError)) {
+            if (error) {
+                *error = tr("The selected translation could not be read: %1")
+                             .arg(parseError.isEmpty() ? tr("unknown error") : parseError);
+            }
+            return false;
+        }
+
+        // A bilingual burn draws one source line and one translation line.
+        // With "All tracks" in the viewer, two source tracks at the same
+        // timestamp would produce two source events plus one translation event,
+        // and libass would stack them on top of each other. The translation is
+        // the one that names the track anyway, so the burn follows the viewer's
+        // track when one is picked, else the sidecar's own track, else the
+        // first track with cues.
+        QSet<QString> trackNames;
+        for (const Transcript::Segment &segment : document.segments) {
+            if (!segment.track.trimmed().isEmpty())
+                trackNames.insert(segment.track);
+        }
+        QString targetTrack = selection.track.trimmed();
+        if (targetTrack.isEmpty() && !translation.track.trimmed().isEmpty()
+            && trackNames.contains(translation.track.trimmed())) {
+            targetTrack = translation.track.trimmed();
+        }
+        if (targetTrack.isEmpty() && !trackNames.isEmpty()) {
+            for (const Transcript::Segment &segment : document.segments) {
+                if (!segment.track.trimmed().isEmpty()) {
+                    targetTrack = segment.track.trimmed();
+                    break;
+                }
+            }
+        }
+        QVector<Transcript::Segment> sourceSegments;
+        for (const Transcript::Segment &segment : document.segments) {
+            if (!targetTrack.isEmpty() && segment.track != targetTrack)
+                continue;
+            sourceSegments.append(segment);
+        }
+        if (sourceSegments.isEmpty()) {
+            if (error)
+                *error = tr("No subtitles were found on the selected audio track.");
+            return false;
+        }
+        rows = Bilingual::displayRows(sourceSegments, &translation);
+        int translatedLines = 0;
+        for (const Bilingual::DisplayRow &row : rows) {
+            if (row.translated)
+                ++translatedLines;
+            else if (!row.source.trimmed().isEmpty())
+                ++prepared->untranslatedLines;
+        }
+        if (translatedLines == 0) {
+            if (error) {
+                *error = tr("The selected translation does not match this recording's "
+                            "subtitles. Pick another language.");
+            }
+            return false;
+        }
+        // One source track now, so no [Track] labels in the line.
+        includeTrackLabels = false;
+    } else {
+        if (selection.trackA.trimmed().isEmpty() || selection.trackB.trimmed().isEmpty()) {
+            if (error)
+                *error = tr("This recording does not have two tracks with subtitles to pair.");
+            return false;
+        }
+        if (selection.trackA == selection.trackB) {
+            if (error)
+                *error = tr("Choose two different tracks to pair.");
+            return false;
+        }
+        QVector<Transcript::Segment> first;
+        QVector<Transcript::Segment> second;
+        for (const Transcript::Segment &segment : document.segments) {
+            if (segment.track == selection.trackA)
+                first.append(segment);
+            else if (segment.track == selection.trackB)
+                second.append(segment);
+        }
+        if (first.isEmpty() || second.isEmpty()) {
+            if (error) {
+                *error = tr("No subtitles were found on the selected audio track: %1")
+                             .arg(first.isEmpty() ? selection.trackA : selection.trackB);
+            }
+            return false;
+        }
+        rows = Bilingual::pairTracks(first, second);
+        for (const Bilingual::DisplayRow &row : rows) {
+            if (row.source.trimmed().isEmpty() || row.translation.trimmed().isEmpty())
+                ++prepared->unpairedLines;
+        }
+    }
+
+    events = Bilingual::assEvents(rows, Bilingual::ViewMode::Both, translationFirst,
+                                  includeTrackLabels);
+    if (events.isEmpty()) {
+        if (error)
+            *error = tr("There is no transcript for this recording yet.");
+        return false;
+    }
+    prepared->bytes = SubtitleBurn::toAss(events, translationFirst, size, margin).toUtf8();
+    prepared->stagedName = QStringLiteral("subs.ass");
+    prepared->filter = SubtitleBurn::stagedFilter(true, prepared->stagedName, size, margin);
+    prepared->firstCueMs =
+        int(qMax<qint64>(0, (events.first().startMs + events.first().endMs) / 2));
+    return true;
 }
 
 QString SubtitleBurner::srtTextFor(const QString &source, const QString &track,
@@ -515,7 +727,9 @@ void SubtitleBurner::stopPreviewProcess()
     m_previewProcess = nullptr;
 }
 
-void SubtitleBurner::requestPreview(const QString &recordingPath, const QString &track)
+void SubtitleBurner::requestPreview(const QString &recordingPath, const QString &track,
+                                    const QString &mode, const QString &sidecarPath,
+                                    const QString &trackA, const QString &trackB)
 {
     if (working())
         return;
@@ -525,7 +739,7 @@ void SubtitleBurner::requestPreview(const QString &recordingPath, const QString 
         return;
     }
     m_previewSource = info.absoluteFilePath();
-    m_previewTrack = track;
+    m_previewSelection = selectionFrom(track, mode, sidecarPath, trackA, trackB);
     m_previewFirstCueMs = 0;
     if (m_previewDebounce) {
         m_previewDebounce->start();
@@ -557,18 +771,20 @@ void SubtitleBurner::renderPreview()
             return;
         }
     }
+    PreparedSubtitles prepared;
     QString selectionError;
-    const QString srtText = srtTextFor(m_previewSource, m_previewTrack,
-                                       &m_previewFirstCueMs, &selectionError);
-    if (srtText.trimmed().isEmpty()) {
+    if (!prepareSubtitles(m_previewSource, m_previewSelection, burnFontSize(),
+                          burnMarginV(), &prepared, &selectionError)) {
         setPreviewState(QStringLiteral("failed"),
                         selectionError.isEmpty()
                             ? tr("There is no transcript for this recording yet.")
                             : selectionError);
         return;
     }
-    QFile staged(m_previewTemp->filePath(QStringLiteral("preview.srt")));
-    if (!staged.open(QIODevice::WriteOnly) || staged.write(srtText.toUtf8()) < 0) {
+    m_previewFirstCueMs = prepared.firstCueMs;
+    QFile staged(m_previewTemp->filePath(prepared.stagedName));
+    if (!staged.open(QIODevice::WriteOnly)
+        || staged.write(prepared.bytes) != prepared.bytes.size()) {
         setPreviewState(QStringLiteral("failed"), tr("Could not write the subtitle file."));
         return;
     }
@@ -590,8 +806,7 @@ void SubtitleBurner::renderPreview()
                      QStringLiteral("-i"), m_previewSource,
                      QStringLiteral("-vf"),
                      QStringLiteral("crop=trunc(iw/2)*2:trunc(ih/2)*2,")
-                         + SubtitleBurn::subtitleFilter(QStringLiteral("preview.srt"),
-                                                        burnFontSize(), burnMarginV()),
+                         + prepared.filter,
                      QStringLiteral("-frames:v"), QStringLiteral("1"),
                      QStringLiteral("-an"), QStringLiteral("-f"), QStringLiteral("image2"),
                      QStringLiteral("-vcodec"), QStringLiteral("png"), out};

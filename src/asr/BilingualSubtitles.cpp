@@ -741,4 +741,137 @@ QVector<DisplayLine> displayLines(const DisplayRow &row, ViewMode mode,
     return {sourceLine, translationLine};
 }
 
+QVector<AssEvent> assEvents(const QVector<DisplayRow> &rows, ViewMode mode,
+                            bool translationFirst, bool includeTrackLabels)
+{
+    QVector<AssEvent> events;
+    events.reserve(rows.size());
+    for (const DisplayRow &row : rows) {
+        DisplayRow drawn = row;
+        if (includeTrackLabels && !row.track.trimmed().isEmpty()
+            && !row.source.trimmed().isEmpty()) {
+            drawn.source = QStringLiteral("[%1] %2").arg(row.track.trimmed(), row.source);
+        }
+        const QVector<DisplayLine> lines = displayLines(drawn, mode, translationFirst);
+        AssEvent event;
+        event.startMs = qMax<qint64>(0, row.startMs);
+        event.endMs = qMax(event.startMs + 10, row.endMs);
+        for (const DisplayLine &line : lines) {
+            const QString text = oneLine(line.text);
+            if (text.isEmpty())
+                continue;
+            event.lines.append(DisplayLine{text, line.isTranslation});
+        }
+        // A two-track row whose other side is missing produces one empty
+        // DisplayLine; dropping the whole event when both sides are empty is
+        // what keeps it out of the ASS instead of writing a blank cue.
+        if (!event.lines.isEmpty())
+            events.append(event);
+    }
+    return events;
+}
+
+QVector<DisplayRow> pairTracks(const QVector<Transcript::Segment> &first,
+                               const QVector<Transcript::Segment> &second,
+                               qint64 nearestWindowMs)
+{
+    QVector<Transcript::Segment> a;
+    QVector<Transcript::Segment> b;
+    for (const Transcript::Segment &segment : first) {
+        if (!segment.text.trimmed().isEmpty())
+            a.append(segment);
+    }
+    for (const Transcript::Segment &segment : second) {
+        if (!segment.text.trimmed().isEmpty())
+            b.append(segment);
+    }
+    const auto byTime = [](const Transcript::Segment &left,
+                           const Transcript::Segment &right) {
+        if (left.startMs != right.startMs)
+            return left.startMs < right.startMs;
+        return left.endMs < right.endMs;
+    };
+    std::sort(a.begin(), a.end(), byTime);
+    std::sort(b.begin(), b.end(), byTime);
+
+    QVector<DisplayRow> rows;
+    rows.reserve(a.size() + b.size());
+    const qint64 window = qMax<qint64>(0, nearestWindowMs);
+    int i = 0;
+    int j = 0;
+    while (i < a.size() || j < b.size()) {
+        if (i >= a.size()) {
+            DisplayRow row;
+            row.startMs = b.at(j).startMs;
+            row.endMs = b.at(j).endMs;
+            row.track = b.at(j).track;
+            row.translation = b.at(j).text;
+            row.translated = true;
+            rows.append(row);
+            ++j;
+            continue;
+        }
+        if (j >= b.size()) {
+            DisplayRow row;
+            row.startMs = a.at(i).startMs;
+            row.endMs = a.at(i).endMs;
+            row.track = a.at(i).track;
+            row.source = a.at(i).text;
+            rows.append(row);
+            ++i;
+            continue;
+        }
+        const Transcript::Segment &left = a.at(i);
+        const Transcript::Segment &right = b.at(j);
+        const bool overlap = left.startMs < right.endMs && right.startMs < left.endMs;
+        bool pair = overlap;
+        if (!pair) {
+            const qint64 gap = left.endMs <= right.startMs
+                                   ? right.startMs - left.endMs
+                                   : left.startMs - right.endMs;
+            pair = gap >= 0 && gap <= window;
+        }
+        if (pair) {
+            DisplayRow row;
+            row.startMs = qMin(left.startMs, right.startMs);
+            row.endMs = qMax(left.endMs, right.endMs);
+            row.track = left.track;
+            row.source = left.text;
+            row.translation = right.text;
+            row.translated = true;
+            rows.append(row);
+            ++i;
+            ++j;
+            continue;
+        }
+        // No overlap and the gap is too wide: the earlier cue cannot match
+        // anything later, so it stays on its own line.
+        if (left.endMs <= right.startMs) {
+            DisplayRow row;
+            row.startMs = left.startMs;
+            row.endMs = left.endMs;
+            row.track = left.track;
+            row.source = left.text;
+            rows.append(row);
+            ++i;
+        } else {
+            DisplayRow row;
+            row.startMs = right.startMs;
+            row.endMs = right.endMs;
+            row.track = right.track;
+            row.translation = right.text;
+            row.translated = true;
+            rows.append(row);
+            ++j;
+        }
+    }
+    std::stable_sort(rows.begin(), rows.end(),
+                     [](const DisplayRow &left, const DisplayRow &right) {
+                         if (left.startMs != right.startMs)
+                             return left.startMs < right.startMs;
+                         return left.endMs < right.endMs;
+                     });
+    return rows;
+}
+
 } // namespace Bilingual

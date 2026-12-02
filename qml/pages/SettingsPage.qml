@@ -1681,7 +1681,7 @@ Item {
                     SettingRow {
                         label: qsTr("Subtitle line order")
                         help: qsTr("Which line comes first when the original and its translation are shown together.")
-                        helpDetail: qsTr("Applies to the transcript window, and later to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
+                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
                         UComboBox {
                             width: 220
                             model: [qsTr("Original first"), qsTr("Translation first")]
@@ -5055,6 +5055,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate last transcript (mock)"); onClicked: App.devTestBilingualSubtitles() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual SRT (last transcript)"); onClicked: App.devOpenBilingualSrt() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual viewer (last transcript)"); onClicked: App.devTestBilingualViewer() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn bilingual subtitles (last transcript)"); onClicked: App.devTestBurnBilingual() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn two-track pairing (last transcript)"); onClicked: App.devTestBurnTrackPair() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

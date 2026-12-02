@@ -500,6 +500,10 @@ public:
     // BL2: open the newest recording that has a translation with its sidecar
     // selected and the bilingual view showing.
     Q_INVOKABLE void devTestBilingualViewer();
+    // BL3: burn the newest bilingual recording, and the newest recording with
+    // two tracks that both have subtitles.
+    Q_INVOKABLE void devTestBurnBilingual();
+    Q_INVOKABLE void devTestBurnTrackPair();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the

@@ -168,7 +168,7 @@ class Settings : public QObject
     // Burn-in look, edited live in the transcript window's burn dialog.
     Q_PROPERTY(int burnFontSize READ burnFontSize WRITE setBurnFontSize NOTIFY burnFontSizeChanged)
     Q_PROPERTY(int burnMarginV READ burnMarginV WRITE setBurnMarginV NOTIFY burnMarginVChanged)
-    // Which line comes first when the viewer (and BL3's burn) draws the source
+    // Which line comes first when the viewer and the bilingual burn draw the source
     // and its translation together. False = the original above the translation.
     // It changes only what is drawn, never a sidecar or a bilingual file.
     Q_PROPERTY(bool subtitleTranslationFirst READ subtitleTranslationFirst WRITE setSubtitleTranslationFirst NOTIFY subtitleTranslationFirstChanged)
@@ -813,7 +813,7 @@ public:
     // libass script units for the subtitles filter (see SubtitleBurn.h).
     U_SETTING(int, burnFontSize, setBurnFontSize, "subtitle/burnFontSize", 18)
     U_SETTING(int, burnMarginV, setBurnMarginV, "subtitle/burnMarginV", 30)
-    // The viewer's two-line order, and BL3's burn order later. A display
+    // The viewer's two-line order, and the bilingual burn order. A display
     // preference, not a file format: changing it never rewrites a sidecar or a
     // bilingual SRT/VTT, which stay in the source-first order they were
     // written with.

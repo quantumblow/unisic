@@ -23,6 +23,13 @@ private slots:
     void numbersASecondBurn();
     void readsTheProgressField();
     void picksTheUsefulDiagnosticLine();
+    void writesAssTimestamps();
+    void escapesAssText();
+    void buildsTheTwoAssStylesAndMargins();
+    void translationFirstSwapsTheAssMargins();
+    void keepsForceStyleOutOfTheAssFilter();
+    void assSourceModesRoundTrip();
+    void assTranslationFontSizeFollowsTheSource();
 };
 
 void SubtitleBurnTest::findsTheSubtitlesFilter()
@@ -143,6 +150,115 @@ void SubtitleBurnTest::readsTheProgressField()
     QCOMPARE(SubtitleBurn::progressMicroseconds("out_time_us=out_time_us=\n"), qint64(-1));
     QCOMPARE(SubtitleBurn::progressMicroseconds("out_time_ms=900000\n"), qint64(-1));
     QCOMPARE(SubtitleBurn::progressMicroseconds(QByteArray()), qint64(-1));
+}
+
+void SubtitleBurnTest::writesAssTimestamps()
+{
+    QCOMPARE(SubtitleBurn::assTimestamp(0), QStringLiteral("0:00:00.00"));
+    QCOMPARE(SubtitleBurn::assTimestamp(1234), QStringLiteral("0:00:01.23"));
+    // Rounds up through a whole second instead of printing 0:00:60.00.
+    QCOMPARE(SubtitleBurn::assTimestamp(59999), QStringLiteral("0:01:00.00"));
+    QCOMPARE(SubtitleBurn::assTimestamp(3600000), QStringLiteral("1:00:00.00"));
+    QCOMPARE(SubtitleBurn::assTimestamp(-5), QStringLiteral("0:00:00.00"));
+}
+
+void SubtitleBurnTest::escapesAssText()
+{
+    QCOMPARE(SubtitleBurn::escapeAssText(QStringLiteral("Hello\nworld")),
+             QStringLiteral("Hello world"));
+    QCOMPARE(SubtitleBurn::escapeAssText(QStringLiteral("  spaced   text  ")),
+             QStringLiteral("spaced text"));
+    QCOMPARE(SubtitleBurn::escapeAssText(QStringLiteral("{tag}\\N")),
+             QStringLiteral("\\{tag\\}\\\\N"));
+    QVERIFY(SubtitleBurn::escapeAssText(QStringLiteral("  \n  ")).isEmpty());
+}
+
+void SubtitleBurnTest::buildsTheTwoAssStylesAndMargins()
+{
+    Bilingual::AssEvent event;
+    event.startMs = 1000;
+    event.endMs = 3000;
+    event.lines = {{QStringLiteral("Hello"), false}, {QStringLiteral("Czesc"), true}};
+    const QString script = SubtitleBurn::toAss({event}, false, 18, 30);
+
+    QVERIFY(script.startsWith(QStringLiteral("[Script Info]\n")));
+    QVERIFY(script.contains(QStringLiteral("PlayResX: 384\n")));
+    QVERIFY(script.contains(QStringLiteral("PlayResY: 288\n")));
+    // Source 18 with the upper margin, translation 15 at the bottom margin.
+    // ASS colours are BGR, so the accent #C8ACD6 is written &H00D6ACC8.
+    QVERIFY(script.contains(
+        QStringLiteral("Style: Source,Noto Sans,18,&H00FFFFFF,&H00FFFFFF,&H00000000,"
+                       "&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,40,40,50,1")));
+    QVERIFY(script.contains(
+        QStringLiteral("Style: Translation,Noto Sans,15,&H00D6ACC8,&H00D6ACC8,&H00000000,"
+                       "&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,40,40,30,1")));
+    QVERIFY(script.contains(
+        QStringLiteral("Dialogue: 0,0:00:01.00,0:00:03.00,Source,,0,0,0,,Hello")));
+    QVERIFY(script.contains(
+        QStringLiteral("Dialogue: 1,0:00:01.00,0:00:03.00,Translation,,0,0,0,,Czesc")));
+}
+
+void SubtitleBurnTest::translationFirstSwapsTheAssMargins()
+{
+    Bilingual::AssEvent event;
+    event.startMs = 1000;
+    event.endMs = 3000;
+    event.lines = {{QStringLiteral("Czesc"), true}, {QStringLiteral("Hello"), false}};
+    const QString script = SubtitleBurn::toAss({event}, true, 18, 30);
+    // The source moves to the bottom, so it gets the small margin and the
+    // translation gets the raised one.
+    QVERIFY(script.contains(QStringLiteral("Style: Source,Noto Sans,18,")
+                            + QStringLiteral("&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,")
+                            + QStringLiteral("0,0,0,0,100,100,0,0,1,2,0,2,40,40,30,1")));
+    QVERIFY(script.contains(QStringLiteral("Style: Translation,Noto Sans,15,")
+                            + QStringLiteral("&H00D6ACC8,&H00D6ACC8,&H00000000,&H00000000,")
+                            + QStringLiteral("0,0,0,0,100,100,0,0,1,2,0,2,40,40,54,1")));
+    // The event order follows the display order too.
+    QVERIFY(script.indexOf(QStringLiteral("Translation,,0,0,0,,Czesc"))
+            < script.indexOf(QStringLiteral("Source,,0,0,0,,Hello")));
+}
+
+void SubtitleBurnTest::keepsForceStyleOutOfTheAssFilter()
+{
+    const QString ass = SubtitleBurn::assFilter(QStringLiteral("subs.ass"));
+    QCOMPARE(ass, QStringLiteral("subtitles=filename='subs.ass'"));
+    QVERIFY(!ass.contains(QStringLiteral("force_style")));
+    const QString srt = SubtitleBurn::stagedFilter(false, QStringLiteral("subs.srt"), 18, 30);
+    QVERIFY(srt.contains(QStringLiteral("force_style")));
+    QCOMPARE(SubtitleBurn::stagedFilter(true, QStringLiteral("subs.ass"), 18, 30), ass);
+}
+
+void SubtitleBurnTest::assSourceModesRoundTrip()
+{
+    QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::CurrentTrack),
+             QStringLiteral("track"));
+    QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::AllTracks),
+             QStringLiteral("all"));
+    QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::Bilingual),
+             QStringLiteral("bilingual"));
+    QCOMPARE(SubtitleBurn::sourceModeId(SubtitleBurn::SourceMode::TrackPair),
+             QStringLiteral("pair"));
+    for (const auto mode : {SubtitleBurn::SourceMode::CurrentTrack,
+                            SubtitleBurn::SourceMode::AllTracks,
+                            SubtitleBurn::SourceMode::Bilingual,
+                            SubtitleBurn::SourceMode::TrackPair}) {
+        QCOMPARE(SubtitleBurn::sourceModeFromId(SubtitleBurn::sourceModeId(mode)), mode);
+    }
+    QCOMPARE(SubtitleBurn::sourceModeFromId(QStringLiteral("tracks")),
+             SubtitleBurn::SourceMode::TrackPair);
+    QCOMPARE(SubtitleBurn::sourceModeFromId(QStringLiteral("nonsense")),
+             SubtitleBurn::SourceMode::CurrentTrack);
+}
+
+void SubtitleBurnTest::assTranslationFontSizeFollowsTheSource()
+{
+    QCOMPARE(SubtitleBurn::assTranslationFontSize(18), 15);
+    QCOMPARE(SubtitleBurn::assTranslationFontSize(12), 10);
+    QCOMPARE(SubtitleBurn::assTranslationFontSize(36), 30);
+    // The source slider is clamped before the ratio, so a hand-edited config
+    // cannot make the translation larger than the source.
+    QCOMPARE(SubtitleBurn::assTranslationFontSize(1000), 79);
+    QCOMPARE(SubtitleBurn::assTranslationFontSize(8), 8);
 }
 
 QTEST_MAIN(SubtitleBurnTest)
