@@ -26,6 +26,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -42,6 +43,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -58,6 +60,7 @@ individual change).
 - **Pobieranie modeli nie zależy już tylko od Hugging Face**: modele Whisper są nadal pobierane z Hugging Face w przypiętej rewizji, a gdy ten host jest nieosiągalny, automatycznie używane jest lustro z tą samą rewizją. Rozmiar i SHA-256 pozostają przypięte, więc podmieniony plik jest odrzucany jak dotąd. Przerwane pobieranie nadal wznawia się z `.part`, a `UNISIC_WHISPER_MODEL_BASE` nadal zastępuje całe źródło.
 - **Transkrypcja od razu po nagraniu**: karta w rogu dostaje przycisk "Transkrybuj", więc okno transkrypcji otwiera się stamtąd, a nie tylko z historii (istniejąca transkrypcja otwiera wynik). GIF-y nie mają dźwięku i nie pokazują go; przycisk można przestawić lub ukryć w Ustawienia > Powiadomienia.
 - **Mniejszy domyślny rozmiar napisów przy wypalaniu**: domyślny rozmiar czcionki spada z 22 do 18 (około 4 procent wysokości obrazu przy 1080p), bo test end-to-end uznał poprzedni za zbyt duży; pozycja pozostaje na dole pośrodku.
+- **Ręczne pobieranie modeli jako wyjście awaryjne**: pobieranie zapamiętuje host, który ostatnio zadziałał, i pyta go najpierw. Jeśli pobieranie w aplikacji nadal nie przechodzi, stan brakującego modelu podaje nazwę pliku oraz stronę oficjalną, stronę lustra i folder modeli, więc plik można pobrać ręcznie i włożyć na miejsce (rozmiar i SHA-256 są nadal sprawdzane przed użyciem).
 
 ## 0.9.2
 
@@ -84,6 +87,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -108,6 +112,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -152,6 +157,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -177,6 +183,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
@@ -225,6 +232,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.
@@ -277,6 +285,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Unisic 0.9.0 to wydanie OCR.** PP-OCRv6 działa na tym komputerze z wbudowanym modelem malutkim, czyta chiński, japoński i 48 języków łacińskich, a osiem opcjonalnych modeli PP-OCRv5 dodaje koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Okno wyniku trzyma nietknięty obraz obok tekstu do zaznaczania i tłumaczy go przez dowolną usługę zgodną z OpenAI, także lokalną Ollamę, a tłumaczenie kładzie z powrotem na obraz wiersz po wierszu. Interfejs mówi teraz po chińsku uproszczonym jako ósmy język. Na pulpitach X11 ze skalowaniem ułamkowym, m.in. w Ubuntu przy 125%, przy dużym tekście i mieszanych rozdzielczościach, zrzuty pełnoekranowe, jednego monitora i obszaru zachowują cały ekran, zamiast tracić dolny pas. Pozostałe zmiany tego wydania są poniżej.
@@ -331,6 +340,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -378,6 +388,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -427,6 +438,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -466,6 +478,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -507,6 +520,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -557,6 +571,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -609,6 +624,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -626,6 +642,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -645,6 +662,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Improved**
@@ -671,6 +689,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Ulepszone**
@@ -699,6 +718,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -721,6 +741,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -745,6 +766,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -781,6 +803,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -819,6 +842,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Added**
@@ -840,6 +864,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Dodane**
@@ -863,6 +888,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Fixed**
@@ -880,6 +906,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Naprawione**
@@ -899,6 +926,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Improved**
@@ -949,6 +977,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Ulepszone**
@@ -1001,6 +1030,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Improved**
@@ -1019,6 +1049,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Ulepszone**
@@ -1039,6 +1070,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1072,6 +1104,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowe**
@@ -1107,6 +1140,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1134,6 +1168,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1163,6 +1198,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1192,6 +1228,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1223,6 +1260,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1262,6 +1300,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1303,6 +1342,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1353,6 +1393,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1405,6 +1446,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1421,6 +1463,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1439,6 +1482,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Fixed**
@@ -1455,6 +1499,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Poprawki**
@@ -1473,6 +1518,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1487,6 +1533,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1503,6 +1550,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1515,6 +1563,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**
@@ -1529,6 +1578,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **Fixed**
@@ -1541,6 +1591,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Poprawki**
@@ -1555,6 +1606,7 @@ individual change).
 - **模型下载不再卡在 Hugging Face**: 本地 Whisper 模型先按固定 revision 从 Hugging Face 下载，连不上时自动改用同 revision 的镜像；字节数和 SHA-256 仍按原来的 pin 校验，换过的文件照样拒绝。中断的下载仍从 `.part` 续传，`UNISIC_WHISPER_MODEL_BASE` 也仍然可以整体替换下载源。
 - **录完就能直接转写**: 录像保存后右下角的卡片多了一个"转写"按钮，点一下直接打开转写窗口（已经有转写时打开结果），不用再去历史记录里翻。GIF 没有音频，不显示这个按钮；设置 > 通知里的按钮排序同样可以调整它。
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
+- **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 
 ### English
 **New**
@@ -1568,6 +1620,7 @@ individual change).
 - **Model downloads no longer hinge on Hugging Face**: the local Whisper models are still fetched at the pinned revision from Hugging Face first, and a transport mirror with the same revision is used automatically when that host is unreachable. The size and SHA-256 pins are unchanged, so a substituted file is rejected exactly as before. Interrupted transfers still resume from the `.part`, and `UNISIC_WHISPER_MODEL_BASE` still replaces the download source entirely.
 - **Transcribe right after recording**: the card in the corner gains a Transcribe button, so the transcript window opens from there instead of only through History (an existing transcript opens its result). GIFs have no audio and do not show it; the button can be reordered or hidden in Settings > Notifications like the others.
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
+- **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 
 ### Polski
 **Nowości**

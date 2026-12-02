@@ -813,7 +813,7 @@ if(BUILD_TESTING)
         src/Settings.cpp src/Settings.h)
     target_include_directories(unisic_whisper_models_test PRIVATE src external/unisic-kit/src)
     target_compile_definitions(unisic_whisper_models_test PRIVATE UNISIC_VERSION="test")
-    target_link_libraries(unisic_whisper_models_test PRIVATE Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+    target_link_libraries(unisic_whisper_models_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test)
     add_test(NAME unisic_whisper_models_test COMMAND unisic_whisper_models_test)
 
     # B5's pure half: the libass availability test, the filter-graph quoting,

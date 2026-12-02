@@ -17,6 +17,7 @@ private slots:
     void basesAreTheOfficialHostThenTheMirror();
     void anOverrideReplacesTheList();
     void urlsUseTheFirstBase();
+    void remembersTheHostThatWorked();
 };
 
 void WhisperModelsTest::basesAreTheOfficialHostThenTheMirror()
@@ -41,6 +42,19 @@ void WhisperModelsTest::anOverrideReplacesTheList()
     qputenv("UNISIC_WHISPER_MODEL_BASE", "https://mirror.example/whisper/");
     QCOMPARE(WhisperModels::downloadBases(),
              QStringList{QStringLiteral("https://mirror.example/whisper/")});
+}
+
+void WhisperModelsTest::remembersTheHostThatWorked()
+{
+    const QStringList bases{QStringLiteral("https://a/"), QStringLiteral("https://b/"),
+                            QStringLiteral("https://c/")};
+    QCOMPARE(WhisperModels::orderedBases(bases, QStringLiteral("https://c/")),
+             (QStringList{QStringLiteral("https://c/"), QStringLiteral("https://a/"),
+                          QStringLiteral("https://b/")}));
+    // Already first, empty and unknown all leave the order alone.
+    QCOMPARE(WhisperModels::orderedBases(bases, QStringLiteral("https://a/")), bases);
+    QCOMPARE(WhisperModels::orderedBases(bases, QString()), bases);
+    QCOMPARE(WhisperModels::orderedBases(bases, QStringLiteral("https://nope/")), bases);
 }
 
 void WhisperModelsTest::urlsUseTheFirstBase()

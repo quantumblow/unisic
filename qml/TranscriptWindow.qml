@@ -527,6 +527,51 @@ Window {
                         onClicked: transcriptWindow.tx.retry()
                     }
                 }
+                // Manual fallback when neither host can be reached from here
+                // (a blocked network, an offline machine, a browser that has a
+                // proxy this app does not). The file name and folder are exact.
+                Text {
+                    Layout.fillWidth: true
+                    visible: transcriptWindow.tx.state === "nomodel"
+                    text: qsTr("If the download does not work here, save %1 yourself and put it in the model folder.").arg(App.whisperModels.selectedFile)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: transcriptWindow.tx.state === "nomodel"
+                    spacing: Theme.spacingM
+                    UButton {
+                        compact: true
+                        variant: "tonal"
+                        iconName: "globe"
+                        text: qsTr("Open the download page")
+                        onClicked: App.whisperModels.openDownloadPage(App.whisperModels.tier)
+                    }
+                    UButton {
+                        compact: true
+                        variant: "tonal"
+                        iconName: "globe"
+                        text: qsTr("Open the mirror page")
+                        onClicked: App.whisperModels.openMirrorPage()
+                    }
+                    UButton {
+                        compact: true
+                        variant: "tonal"
+                        iconName: "folder-open"
+                        text: qsTr("Open the model folder")
+                        onClicked: App.whisperModels.openFolder()
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: transcriptWindow.tx.state === "nomodel"
+                    text: App.whisperModels.folder
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                    elide: Text.ElideMiddle
+                }
             }
 
             // ---------- idle hint ----------

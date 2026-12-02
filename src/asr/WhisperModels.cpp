@@ -4,6 +4,7 @@
 
 #include <QCryptographicHash>
 #include <QCoreApplication>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -12,6 +13,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QStandardPaths>
+#include <QUrl>
 #include <QVariantMap>
 
 namespace {
@@ -141,6 +143,15 @@ QStringList WhisperModels::downloadBases()
     return {officialBase(), communityMirrorBase()};
 }
 
+QStringList WhisperModels::orderedBases(const QStringList &bases, const QString &preferred)
+{
+    QStringList ordered = bases;
+    const int at = ordered.indexOf(preferred);
+    if (at > 0)
+        ordered.move(at, 0);
+    return ordered;
+}
+
 QString WhisperModels::downloadUrl(const QString &tier)
 {
     const PackPin *pin = packPin(tier);
@@ -148,6 +159,39 @@ QString WhisperModels::downloadUrl(const QString &tier)
         return {};
     const QStringList bases = downloadBases();
     return (bases.isEmpty() ? officialBase() : bases.first()) + QLatin1String(pin->file);
+}
+
+QString WhisperModels::selectedFile() const
+{
+    const PackPin *pin = packPin(tier());
+    return pin ? QLatin1String(pin->file) : QString();
+}
+
+QString WhisperModels::folder() const
+{
+    return appDataDir() + QStringLiteral("/whisper");
+}
+
+void WhisperModels::openFolder()
+{
+    const QString dir = folder();
+    QDir().mkpath(dir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+}
+
+void WhisperModels::openMirrorPage() const
+{
+    QDesktopServices::openUrl(QUrl(QStringLiteral(
+        "https://hf-mirror.com/ggerganov/whisper.cpp/tree/main")));
+}
+
+void WhisperModels::openDownloadPage(const QString &tier) const
+{
+    // The official file URL: a browser follows it straight to the download, and
+    // the user's browser may have a proxy this app does not.
+    const QString url = downloadUrl(tier);
+    if (!url.isEmpty())
+        QDesktopServices::openUrl(QUrl(url));
 }
 
 QString WhisperModels::tier() const
@@ -273,6 +317,8 @@ void WhisperModels::download(const QString &tier)
     m_error.clear();
     m_cancelled = false;
     m_baseIndex = 0;
+    m_bases = orderedBases(downloadBases(),
+                           m_settings ? m_settings->transcriptionDownloadBase() : QString());
     m_downloadTier = tier;
     m_sha = QByteArray(packPin(tier)->sha256);
     m_bytes = packPin(tier)->bytes;
@@ -339,7 +385,7 @@ void WhisperModels::fetch()
         }
     }
     const PackPin *pin = packPin(tier);
-    const QString base = downloadBases().value(m_baseIndex, officialBase());
+    const QString base = m_bases.value(m_baseIndex, officialBase());
     QNetworkRequest req{QUrl(base + (pin ? QLatin1String(pin->file) : QString()))};
     req.setHeader(QNetworkRequest::UserAgentHeader,
                   QCoreApplication::applicationName()
@@ -409,7 +455,7 @@ void WhisperModels::fetch()
                         // the same revision and the same bytes, and fetch()
                         // resumes from the .part (a host that ignores Range
                         // simply starts over).
-                        if (m_baseIndex + 1 < downloadBases().size()) {
+                        if (m_baseIndex + 1 < m_bases.size()) {
                             ++m_baseIndex;
                             fetch();
                             return;
@@ -443,6 +489,8 @@ void WhisperModels::fetch()
                     fail(tr("Cannot write %1: %2").arg(dest, part.errorString()));
                     return;
                 }
+                if (m_settings)
+                    m_settings->setTranscriptionDownloadBase(m_bases.value(m_baseIndex));
                 m_progress = 1;
                 m_downloadTier.clear();
                 emit progressChanged();

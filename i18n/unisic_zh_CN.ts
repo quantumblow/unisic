@@ -504,7 +504,7 @@
         <location line="+44"/>
         <location line="+59"/>
         <location line="+11"/>
-        <location filename="../src/main.cpp" line="+361"/>
+        <location filename="../src/main.cpp" line="+362"/>
         <source>Another capture is already active</source>
         <translation>已有一个截图正在进行</translation>
     </message>
@@ -848,7 +848,7 @@
         <translation>Dev: 原生快捷键：%1</translation>
     </message>
     <message>
-        <location line="+457"/>
+        <location line="+462"/>
         <source>Dev: transcribing %1 in the background</source>
         <translation>开发：正在后台转写 %1</translation>
     </message>
@@ -898,7 +898,7 @@
         <translation>开发者: 历史记录里没有带转写的录像</translation>
     </message>
     <message>
-        <location line="+1979"/>
+        <location line="+1989"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -933,7 +933,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-6266"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-6281"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1938,7 +1938,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+2760"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+2775"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -2079,7 +2079,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-2789"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-2804"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -4432,7 +4432,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="+178"/>
+        <location filename="../qml/NotificationPopup.qml" line="+179"/>
         <source>Edit</source>
         <translation>编辑</translation>
     </message>
@@ -4483,11 +4483,16 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+1"/>
+        <source>Transcribe</source>
+        <translation>转写</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+88"/>
         <source>Capture thumbnail</source>
         <translation>截图缩略图</translation>
     </message>
@@ -10732,6 +10737,26 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+10"/>
+        <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
+        <translation>如果这里下载不通，可以自己保存 %1 并放到模型文件夹里。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Open the download page</source>
+        <translation>打开下载页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the mirror page</source>
+        <translation>打开镜像页面</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open the model folder</source>
+        <translation>打开模型文件夹</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.</source>
         <translation>打开历史记录，在某个录制上点击“转写”，即可把其中的语音转成文字。结果会以 SRT、WebVTT 和纯文本格式保存在录制文件旁边。</translation>
     </message>
@@ -11527,6 +11552,11 @@ Applies to the next capture.</source>
         <location line="+1"/>
         <source>Trim recording</source>
         <translation>剪辑录像</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Transcribe</source>
+        <translation>转写</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12668,7 +12698,7 @@ Applies to the next capture.</source>
 <context>
     <name>WhisperModels</name>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="+34"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="+36"/>
         <source>Base</source>
         <translation>Base</translation>
     </message>
@@ -12678,14 +12708,14 @@ Applies to the next capture.</source>
         <translation>Small</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+229"/>
         <location line="+47"/>
-        <location line="+27"/>
+        <location line="+30"/>
         <source>Unknown Whisper model &quot;%1&quot;</source>
         <translation>未知的 Whisper 模型“%1”</translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-70"/>
         <source>The Whisper %1 model is not downloaded. Download it in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Whisper %1 模型尚未下载。请在“设置 &gt; 录制 &gt; 转写”中下载。</translation>
     </message>
@@ -12700,21 +12730,21 @@ Applies to the next capture.</source>
         <translation>Whisper %1 模型文件与其固定的校验和不匹配。请在“设置 &gt; 录制 &gt; 转写”中删除它并重新下载。</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+66"/>
         <location line="+19"/>
-        <location line="+32"/>
+        <location line="+34"/>
         <location line="+14"/>
-        <location line="+53"/>
+        <location line="+61"/>
         <source>Cannot write %1: %2</source>
         <translation>无法写入 %1：%2</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-63"/>
         <source>The download is larger than expected, so it was not kept</source>
         <translation>下载内容比预期大，因此未保留</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+37"/>
         <source>Download failed: %1</source>
         <translation>下载失败：%1</translation>
     </message>

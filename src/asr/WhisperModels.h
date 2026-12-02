@@ -45,6 +45,10 @@ class WhisperModels : public QObject
     Q_PROPERTY(bool ready READ ready NOTIFY stateChanged)
     // The selected tier's size, localized ("141 MB"); "" for an unknown id.
     Q_PROPERTY(QString selectedSizeText READ selectedSizeText NOTIFY stateChanged)
+    // The pinned file name ("ggml-base.bin"), for the manual-download hint.
+    Q_PROPERTY(QString selectedFile READ selectedFile NOTIFY tierChanged)
+    // <AppDataLocation>/whisper, created on demand by openFolder().
+    Q_PROPERTY(QString folder READ folder NOTIFY stateChanged)
 
 public:
     explicit WhisperModels(Settings *settings = nullptr, QObject *parent = nullptr);
@@ -64,6 +68,8 @@ public:
     static QStringList downloadBases();
     // The URL a tier is fetched from: the first base plus the pinned file.
     static QString downloadUrl(const QString &tier);
+    // downloadBases() with the host that last worked moved to the front.
+    static QStringList orderedBases(const QStringList &bases, const QString &preferred);
     static bool known(const QString &tier);
 
     QString tier() const;
@@ -72,6 +78,8 @@ public:
     bool ready() const { return installed(tier()); }
     QString selectedPath() const;
     QString selectedSizeText() const;
+    QString selectedFile() const;
+    QString folder() const;
     QVariantList tierStates() const;
     // Out of line: QPointer::operator== needs QNetworkReply complete, and this
     // header only forward-declares it. Qt 6.8 (Ubuntu's, and the AppImage's Qt)
@@ -87,6 +95,13 @@ public:
     // a message that names the model.
     static bool verify(const QString &tier, QString *error);
 
+    // Manual fallback: the file's download page in the desktop browser, and the
+    // model folder (created if missing) for a file fetched by hand.
+    Q_INVOKABLE void openDownloadPage(const QString &tier) const;
+    // The transport mirror's file listing, for a network where the official
+    // page is unreachable from the browser too.
+    Q_INVOKABLE void openMirrorPage() const;
+    Q_INVOKABLE void openFolder();
     Q_INVOKABLE void download(const QString &tier);
     Q_INVOKABLE void cancelDownload();
     Q_INVOKABLE void remove(const QString &tier);
@@ -109,6 +124,7 @@ private:
     QPointer<QNetworkReply> m_reply;
     QString m_downloadTier;
     int m_baseIndex = 0;
+    QStringList m_bases;
     QString m_error;
     QByteArray m_sha;
     qint64 m_bytes = 0;

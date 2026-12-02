@@ -781,6 +781,11 @@ public:
     // Transcription runs on whisper.cpp with a downloaded ggml model. base is
     // the default (147,951,465 bytes), small the accurate tier (487,601,967).
     U_SETTING(QString, transcriptionTier, setTranscriptionTier, "transcription/tier", QStringLiteral("base"))
+    // The download host that last served a model, so the next download asks it
+    // first instead of paying the unreachable host's timeout again. Empty on a
+    // fresh install; an operator's UNISIC_WHISPER_MODEL_BASE still wins.
+    U_SETTING(QString, transcriptionDownloadBase, setTranscriptionDownloadBase,
+              "transcription/downloadBase", QString())
     U_SETTING(QString, transcriptionEngine, setTranscriptionEngine, "transcription/engine", QStringLiteral("local"))
     U_SETTING(QString, transcriptionProvider, setTranscriptionProvider, "transcription/provider", QStringLiteral("siliconflow"))
     U_SETTING(QString, transcriptionEndpoint, setTranscriptionEndpoint, "transcription/endpoint", QStringLiteral("https://api.siliconflow.cn/v1"))
@@ -1084,6 +1089,7 @@ signals:
     void ocrEngineChanged();
     void paddleTierChanged();
     void transcriptionTierChanged();
+    void transcriptionDownloadBaseChanged();
     void transcriptionEngineChanged();
     void transcriptionProviderChanged();
     void transcriptionEndpointChanged();

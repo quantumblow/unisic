@@ -560,7 +560,7 @@
         <location filename="../src/AppContext.cpp" line="1913"/>
         <location filename="../src/AppContext.cpp" line="1972"/>
         <location filename="../src/AppContext.cpp" line="1983"/>
-        <location filename="../src/main.cpp" line="361"/>
+        <location filename="../src/main.cpp" line="362"/>
         <source>Another capture is already active</source>
         <translation>Es läuft bereits eine andere Aufnahme</translation>
     </message>
@@ -849,62 +849,62 @@
         <translation>Dev: native Tastenkürzel: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7379"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7384"/>
         <source>Dev: transcribing %1 in the background</source>
         <translation>Dev: %1 wird im Hintergrund transkribiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7382"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7387"/>
         <source>Dev: no saved recording in History</source>
         <translation>Dev: keine gespeicherte Aufnahme im Verlauf</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7390"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7395"/>
         <source>Dev: remote transcription: %1</source>
         <translation>Dev: Remote-Transkription: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7403"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7408"/>
         <source>Dev: transcription: %1 (no sample fixture in this build)</source>
         <translation>Dev: Transkription: %1 (keine Beispielaufnahme in diesem Build)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7417"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7422"/>
         <source>Dev: transcription: %1</source>
         <translation>Dev: Transkription: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7430"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7435"/>
         <source>Dev: could not build the no-audio fixture</source>
         <translation>Dev: Die Datei ohne Tonspur konnte nicht erzeugt werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7434"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7439"/>
         <source>Dev: transcribing a recording with no audio track</source>
         <translation>Dev: Aufnahme ohne Tonspur wird transkribiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7442"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7447"/>
         <source>Dev: subtitle burn: %1</source>
         <translation>Dev: Untertitel einbrennen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7455"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7460"/>
         <source>Dev: burning subtitles into %1</source>
         <translation>Dev: Untertitel werden in %1 eingebrannt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7458"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7463"/>
         <source>Dev: no recording with a transcript in History</source>
         <translation>Dev: Keine Aufnahme mit Transkript im Verlauf</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9437"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="9452"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: Bildlauf-Übergabe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9444"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="9459"/>
         <source>Dev: scrolling stitch: %1</source>
         <translation>Dev: Scroll-Zusammenfügung: %1</translation>
     </message>
@@ -1983,7 +1983,7 @@
         <translation>Unisic-Tastenkürzel aus %1 entfernt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9286"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="9301"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: Tastenkürzel der Arbeitsumgebung: %1</translation>
     </message>
@@ -4626,121 +4626,126 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="178"/>
+        <location filename="../qml/NotificationPopup.qml" line="179"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="179"/>
+        <location filename="../qml/NotificationPopup.qml" line="180"/>
         <source>Copy image</source>
         <translation>Bild kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="179"/>
+        <location filename="../qml/NotificationPopup.qml" line="180"/>
         <source>Copy file</source>
         <translation>Datei kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="180"/>
+        <location filename="../qml/NotificationPopup.qml" line="181"/>
         <source>Copy link</source>
         <translation>Link kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="181"/>
+        <location filename="../qml/NotificationPopup.qml" line="182"/>
         <source>Show QR code</source>
         <translation>QR-Code anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="182"/>
+        <location filename="../qml/NotificationPopup.qml" line="183"/>
         <source>Show in folder</source>
         <translation>Im Ordner anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="184"/>
+        <location filename="../qml/NotificationPopup.qml" line="185"/>
         <source>Upload (right-click to choose the server)</source>
         <translation>Hochladen (Rechtsklick, um den Server zu wählen)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="185"/>
+        <location filename="../qml/NotificationPopup.qml" line="186"/>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="186"/>
+        <location filename="../qml/NotificationPopup.qml" line="187"/>
         <source>Copy text (OCR)</source>
         <translation>Text kopieren (OCR)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="187"/>
+        <location filename="../qml/NotificationPopup.qml" line="188"/>
         <source>Trim recording</source>
         <translation>Aufnahme zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="188"/>
+        <location filename="../qml/NotificationPopup.qml" line="189"/>
+        <source>Transcribe</source>
+        <translation>Transkribieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/NotificationPopup.qml" line="190"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="272"/>
+        <location filename="../qml/NotificationPopup.qml" line="278"/>
         <source>Capture thumbnail</source>
         <translation>Vorschaubild der Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="274"/>
+        <location filename="../qml/NotificationPopup.qml" line="280"/>
         <source>Opens the floating preview. Drag it to another app to hand over the file.</source>
         <translation>Öffnet die schwebende Vorschau. Ziehen Sie sie in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="275"/>
+        <location filename="../qml/NotificationPopup.qml" line="281"/>
         <source>Drag it to another app to hand over the file.</source>
         <translation>Ziehen Sie es in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="315"/>
+        <location filename="../qml/NotificationPopup.qml" line="321"/>
         <source>Uploading…</source>
         <translation>Wird hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="317"/>
-        <location filename="../qml/NotificationPopup.qml" line="339"/>
+        <location filename="../qml/NotificationPopup.qml" line="323"/>
+        <location filename="../qml/NotificationPopup.qml" line="345"/>
         <source>Upload failed: %1</source>
         <translation>Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="319"/>
+        <location filename="../qml/NotificationPopup.qml" line="325"/>
         <source>Not saved</source>
         <translation>Nicht gespeichert</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="337"/>
+        <location filename="../qml/NotificationPopup.qml" line="343"/>
         <source>Uploading a capture</source>
         <translation>Eine Aufnahme wird hochgeladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="338"/>
+        <location filename="../qml/NotificationPopup.qml" line="344"/>
         <source>Capture uploaded: %1</source>
         <translation>Aufnahme hochgeladen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="340"/>
+        <location filename="../qml/NotificationPopup.qml" line="346"/>
         <source>Capture ready: %1</source>
         <translation>Aufnahme fertig: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="341"/>
-        <location filename="../qml/NotificationPopup.qml" line="433"/>
+        <location filename="../qml/NotificationPopup.qml" line="347"/>
+        <location filename="../qml/NotificationPopup.qml" line="439"/>
         <source>Capture ready</source>
         <translation>Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="504"/>
-        <location filename="../qml/NotificationPopup.qml" line="544"/>
-        <location filename="../qml/NotificationPopup.qml" line="625"/>
+        <location filename="../qml/NotificationPopup.qml" line="510"/>
+        <location filename="../qml/NotificationPopup.qml" line="550"/>
+        <location filename="../qml/NotificationPopup.qml" line="631"/>
         <source>Dismiss</source>
         <translation>Ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="564"/>
+        <location filename="../qml/NotificationPopup.qml" line="570"/>
         <source>Open the floating preview</source>
         <translation>Die schwebende Vorschau öffnen</translation>
     </message>
@@ -11046,53 +11051,73 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/TranscriptWindow.qml" line="536"/>
+        <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
+        <translation>Wenn der Download hier nicht funktioniert, speichern Sie %1 selbst und legen Sie es im Modellordner ab.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="549"/>
+        <source>Open the download page</source>
+        <translation>Downloadseite öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="556"/>
+        <source>Open the mirror page</source>
+        <translation>Mirror-Seite öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="563"/>
+        <source>Open the model folder</source>
+        <translation>Modellordner öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="581"/>
         <source>Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.</source>
         <translation>Im Verlauf eine Aufnahme öffnen und auf Transkribieren drücken, um ihre Sprache in Text umzuwandeln. Das Ergebnis wird neben der Aufnahme als SRT-, WebVTT- und reine Textdatei gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="549"/>
+        <location filename="../qml/TranscriptWindow.qml" line="594"/>
         <source>All tracks</source>
         <translation>Alle Tonspuren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="557"/>
+        <location filename="../qml/TranscriptWindow.qml" line="602"/>
         <source>%1 (no speech)</source>
         <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
         <translation>%1 (keine Sprache)</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="579"/>
+        <location filename="../qml/TranscriptWindow.qml" line="624"/>
         <source>Transcript segments</source>
         <translation>Transkriptsegmente</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="580"/>
+        <location filename="../qml/TranscriptWindow.qml" line="625"/>
         <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
         <translation>Pfeiltasten bewegen, Strg+C kopiert das ganze Transkript, Esc schließt</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="642"/>
-        <location filename="../qml/TranscriptWindow.qml" line="643"/>
+        <location filename="../qml/TranscriptWindow.qml" line="687"/>
+        <location filename="../qml/TranscriptWindow.qml" line="688"/>
         <source>Copy this line</source>
         <translation>Diese Zeile kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="654"/>
+        <location filename="../qml/TranscriptWindow.qml" line="699"/>
         <source>No speech was detected on this track.</source>
         <translation>Auf dieser Tonspur wurde keine Sprache erkannt.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="654"/>
+        <location filename="../qml/TranscriptWindow.qml" line="699"/>
         <source>No speech was detected.</source>
         <translation>Es wurde keine Sprache erkannt.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="670"/>
+        <location filename="../qml/TranscriptWindow.qml" line="715"/>
         <source>Saved next to the recording: %1, %2 and %3</source>
         <translation>Neben der Aufnahme gespeichert: %1, %2 und %3</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="677"/>
+        <location filename="../qml/TranscriptWindow.qml" line="722"/>
         <source>Uploaded %1 of audio</source>
         <translation>%1 Audio hochgeladen</translation>
     </message>
@@ -11845,31 +11870,36 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/components/UNotifPreview.qml" line="45"/>
+        <source>Transcribe</source>
+        <translation>Transkribieren</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/UNotifPreview.qml" line="46"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="311"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="312"/>
         <source>Hidden from the card</source>
         <translation>Von der Karte ausgeblendet</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="312"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="313"/>
         <source>Shown on the card. Drag to reorder.</source>
         <translation>Auf der Karte gezeigt. Ziehen ändert die Reihenfolge.</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="313"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="314"/>
         <source>Shown on the card</source>
         <translation>Auf der Karte gezeigt</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="375"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="376"/>
         <source>Capture ready</source>
         <translation>Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="139"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="140"/>
         <source>Preview</source>
         <translation>Anhören</translation>
     </message>
@@ -12991,69 +13021,69 @@ Gilt ab der nächsten Aufnahme.</translation>
 <context>
     <name>WhisperModels</name>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="34"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="36"/>
         <source>Base</source>
         <translation>Base</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="36"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="38"/>
         <source>Small</source>
         <translation>Small</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="198"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="245"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="272"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="267"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="314"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="344"/>
         <source>Unknown Whisper model &quot;%1&quot;</source>
         <translation>Unbekanntes Whisper-Modell „%1“</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="205"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="274"/>
         <source>The Whisper %1 model is not downloaded. Download it in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Das Whisper-Modell %1 ist nicht heruntergeladen. Unter Einstellungen &gt; Aufzeichnung &gt; Transkription herunterladen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="211"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="280"/>
         <source>The Whisper %1 model file is incomplete (%2 of %3 bytes). Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
         <translation>Die Datei des Whisper-Modells %1 ist unvollständig (%2 von %3 Bytes). Unter Einstellungen &gt; Aufzeichnung &gt; Transkription löschen und erneut herunterladen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="226"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="295"/>
         <source>The Whisper %1 model file does not match its pinned checksum. Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
         <translation>Die Datei des Whisper-Modells %1 stimmt nicht mit ihrer festgelegten Prüfsumme überein. Unter Einstellungen &gt; Aufzeichnung &gt; Transkription löschen und erneut herunterladen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="289"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="308"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="340"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="354"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="407"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="361"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="380"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="414"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="428"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="489"/>
         <source>Cannot write %1: %2</source>
         <translation>%1 kann nicht geschrieben werden: %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="352"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="426"/>
         <source>The download is larger than expected, so it was not kept</source>
         <translation>Der Download ist größer als erwartet und wurde daher verworfen</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="381"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="463"/>
         <source>Download failed: %1</source>
         <translation>Download fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="383"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="465"/>
         <source>Download stopped: nothing arrived for a minute</source>
         <translation>Download gestoppt: eine Minute lang keine Daten empfangen</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="387"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="469"/>
         <source>Download cancelled</source>
         <translation>Download abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/asr/WhisperModels.cpp" line="394"/>
-        <location filename="../src/asr/WhisperModels.cpp" line="400"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="476"/>
+        <location filename="../src/asr/WhisperModels.cpp" line="482"/>
         <source>The download does not match the expected file, so it was not kept</source>
         <translation>Der Download stimmt nicht mit der erwarteten Datei überein und wurde daher verworfen</translation>
     </message>
