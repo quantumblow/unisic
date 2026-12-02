@@ -1982,12 +1982,12 @@
     <message>
         <location line="-6000"/>
         <source>Transcription failed</source>
-        <translation>转写失败</translation>
+        <translation>ASR 转写失败</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Transcript ready</source>
-        <translation>转写完成</translation>
+        <translation>ASR 转写完成</translation>
     </message>
     <message>
         <location line="+398"/>
@@ -4075,13 +4075,13 @@
         <location line="+33"/>
         <location line="+79"/>
         <source>Open transcript</source>
-        <translation>打开转写文本</translation>
+        <translation>打开 ASR 转写</translation>
     </message>
     <message>
         <location line="-79"/>
         <location line="+82"/>
         <source>Transcribe</source>
-        <translation>转写</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <location line="-55"/>
@@ -4211,7 +4211,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     <message>
         <location line="+11"/>
         <source>Transcribe again</source>
-        <translation>重新转写</translation>
+        <translation>重新 ASR 转写</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -4484,7 +4484,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     <message>
         <location line="+1"/>
         <source>Transcribe</source>
-        <translation>转写</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7419,7 +7419,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <location line="+473"/>
         <location line="+2463"/>
         <source>Transcription</source>
-        <translation>转写</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <source>Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Whisper runs on this computer and nothing is uploaded; the model is a one-time download into your data folder and is checked against its pinned checksum.</source>
@@ -7936,12 +7936,12 @@ Applies to the next capture.</source>
     <message>
         <location line="+16"/>
         <source>Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.</source>
-        <translation>把录制中的语音转换成与录制放在一起的 SRT、WebVTT 和纯文本文件。历史记录中的每个录制都有“转写”操作。本地会在下载一次模型后，在这台电脑上使用 whisper.cpp；远程会把所选音轨的音频发送到兼容 OpenAI 的服务，该服务也可以是本机上的 FunASR/SenseVoice 服务器。在你按下“转写”之前，不会发送任何内容。</translation>
+        <translation>把录制中的语音转换成与录制放在一起的 SRT、WebVTT 和纯文本文件。历史记录中的每个录制都有“ASR 转写”操作。本地会在下载一次模型后，在这台电脑上使用 whisper.cpp；远程会把所选音轨的音频发送到兼容 OpenAI 的服务，该服务也可以是本机上的 FunASR/SenseVoice 服务器。在你按下“ASR 转写”之前，不会发送任何内容。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Transcription engine</source>
-        <translation>转写引擎</translation>
+        <translation>ASR 转写引擎</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8016,7 +8016,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+6"/>
         <source>Transcribe after recording</source>
-        <translation>录制后自动转写</translation>
+        <translation>录制后自动 ASR 转写</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8076,7 +8076,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+10"/>
         <source>Transcription provider</source>
-        <translation>转写服务商</translation>
+        <translation>ASR 转写服务商</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -10082,7 +10082,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+2"/>
         <source>Transcription (remote mock)</source>
-        <translation>转写（远程模拟）</translation>
+        <translation>ASR 转写（远程模拟）</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -10102,7 +10102,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+1"/>
         <source>Transcript viewer</source>
-        <translation>转写窗口</translation>
+        <translation>ASR 转写窗口</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -10190,7 +10190,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+22"/>
         <source>There is no transcript for this recording yet.</source>
-        <translation>这条录像还没有转写。</translation>
+        <translation>这条录像还没有 ASR 转写。</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -10569,7 +10569,7 @@ Applies to the next capture.</source>
         <location filename="../qml/TranscriptWindow.qml" line="+23"/>
         <location line="+157"/>
         <source>Transcript</source>
-        <translation>转写文本</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <source>%1, %2, %3 segments</source>
@@ -10588,7 +10588,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+2"/>
         <source>Remote transcription is not configured</source>
-        <translation>未配置远程转写</translation>
+        <translation>未配置远程 ASR 转写</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -10628,7 +10628,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+1"/>
         <source>Choose a recording in History and press Transcribe</source>
-        <translation>请在历史记录中选择一个录制，然后点击“转写”</translation>
+        <translation>请在历史记录中选择一个录制，然后点击“ASR 转写”</translation>
     </message>
     <message>
         <location line="+77"/>
@@ -10706,7 +10706,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+50"/>
         <source>You can close this window; the transcription keeps running in the background.</source>
-        <translation>你可以关闭此窗口，转写会在后台继续运行。</translation>
+        <translation>你可以关闭此窗口，ASR 转写会在后台继续运行。</translation>
     </message>
     <message>
         <location line="+23"/>
@@ -10736,7 +10736,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+9"/>
         <source>Transcribe</source>
-        <translation>转写</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <location line="+30"/>
@@ -10852,33 +10852,33 @@ Applies to the next capture.</source>
     <message>
         <location line="-703"/>
         <source>Transcription settings are unavailable</source>
-        <translation>转写设置不可用</translation>
+        <translation>ASR 转写设置不可用</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Add the transcription endpoint in Settings &gt; Recording &gt; Transcription.</source>
-        <translation>请在“设置 &gt; 录制 &gt; 转写”中添加转写接口地址。</translation>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加转写接口地址。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Add the transcription model name in Settings &gt; Recording &gt; Transcription.</source>
-        <translation>请在“设置 &gt; 录制 &gt; 转写”中添加转写模型名称。</translation>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加转写模型名称。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Add the %1 API key in Settings &gt; Recording &gt; Transcription.</source>
-        <translation>请在“设置 &gt; 录制 &gt; 转写”中添加 %1 API 密钥。</translation>
+        <translation>请在“设置 &gt; 录制 &gt; ASR 转写”中添加 %1 API 密钥。</translation>
     </message>
     <message>
         <location line="+202"/>
         <source>This recording is already being transcribed</source>
-        <translation>该录制正在转写</translation>
+        <translation>该录制正在 ASR 转写</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+645"/>
         <source>A transcription is already running. Finish or cancel it first.</source>
-        <translation>已有转写正在进行。请先完成或取消它。</translation>
+        <translation>已有 ASR 转写正在进行。请先完成或取消它。</translation>
     </message>
     <message>
         <location line="-636"/>
@@ -10932,12 +10932,12 @@ Applies to the next capture.</source>
         <location line="-15"/>
         <location line="+21"/>
         <source>The Whisper %1 model is not downloaded (%2). Download it here, or in Settings &gt; Recording &gt; Transcription.</source>
-        <translation>Whisper %1 模型尚未下载（%2）。请在此处下载，或在“设置 &gt; 录制 &gt; 转写”中下载。</translation>
+        <translation>Whisper %1 模型尚未下载（%2）。请在此处下载，或在“设置 &gt; 录制 &gt; ASR 转写”中下载。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Starting the transcription...</source>
-        <translation>正在开始转写...</translation>
+        <translation>正在开始 ASR 转写...</translation>
     </message>
     <message>
         <location line="+58"/>
@@ -10986,13 +10986,13 @@ Applies to the next capture.</source>
         <location line="+90"/>
         <location line="+12"/>
         <source>Transcription cancelled.</source>
-        <translation>转写已取消。</translation>
+        <translation>ASR 转写已取消。</translation>
     </message>
     <message>
         <location line="-230"/>
         <location line="+131"/>
         <source>Transcription cancelled</source>
-        <translation>转写已取消</translation>
+        <translation>ASR 转写已取消</translation>
     </message>
     <message>
         <location line="-112"/>
@@ -11012,7 +11012,7 @@ Applies to the next capture.</source>
         <location line="+166"/>
         <location line="+110"/>
         <source>Transcription finished.</source>
-        <translation>转写已完成。</translation>
+        <translation>ASR 转写已完成。</translation>
     </message>
     <message>
         <location line="-271"/>
@@ -11041,7 +11041,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+20"/>
         <source>Starting the remote transcription...</source>
-        <translation>正在开始远程转写...</translation>
+        <translation>正在开始远程 ASR 转写...</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -11051,7 +11051,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+161"/>
         <source>There is no transcript for this recording yet.</source>
-        <translation>该录制还没有转写文本。</translation>
+        <translation>这条录像还没有 ASR 转写。</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -11584,7 +11584,7 @@ Applies to the next capture.</source>
     <message>
         <location line="+1"/>
         <source>Transcribe</source>
-        <translation>转写</translation>
+        <translation>ASR 转写</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -12745,17 +12745,17 @@ Applies to the next capture.</source>
     <message>
         <location line="-70"/>
         <source>The Whisper %1 model is not downloaded. Download it in Settings &gt; Recording &gt; Transcription.</source>
-        <translation>Whisper %1 模型尚未下载。请在“设置 &gt; 录制 &gt; 转写”中下载。</translation>
+        <translation>Whisper %1 模型尚未下载。请在“设置 &gt; 录制 &gt; ASR 转写”中下载。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The Whisper %1 model file is incomplete (%2 of %3 bytes). Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
-        <translation>Whisper %1 模型文件不完整（%2 / %3 字节）。请在“设置 &gt; 录制 &gt; 转写”中删除它并重新下载。</translation>
+        <translation>Whisper %1 模型文件不完整（%2 / %3 字节）。请在“设置 &gt; 录制 &gt; ASR 转写”中删除它并重新下载。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>The Whisper %1 model file does not match its pinned checksum. Delete it in Settings &gt; Recording &gt; Transcription and download it again.</source>
-        <translation>Whisper %1 模型文件与其固定的校验和不匹配。请在“设置 &gt; 录制 &gt; 转写”中删除它并重新下载。</translation>
+        <translation>Whisper %1 模型文件与其固定的校验和不匹配。请在“设置 &gt; 录制 &gt; ASR 转写”中删除它并重新下载。</translation>
     </message>
     <message>
         <location line="+66"/>

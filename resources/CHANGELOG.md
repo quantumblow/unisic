@@ -28,6 +28,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -46,6 +47,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -64,6 +66,7 @@ individual change).
 - **Mniejszy domyślny rozmiar napisów przy wypalaniu**: domyślny rozmiar czcionki spada z 22 do 18 (około 4 procent wysokości obrazu przy 1080p), bo test end-to-end uznał poprzedni za zbyt duży; pozycja pozostaje na dole pośrodku.
 - **Ręczne pobieranie modeli jako wyjście awaryjne**: pobieranie zapamiętuje host, który ostatnio zadziałał, i pyta go najpierw. Jeśli pobieranie w aplikacji nadal nie przechodzi, stan brakującego modelu podaje nazwę pliku oraz stronę oficjalną, stronę lustra i folder modeli, więc plik można pobrać ręcznie i włożyć na miejsce (rozmiar i SHA-256 są nadal sprawdzane przed użyciem).
 - **Pobieranie modeli znów w Ustawieniach**: Ustawienia > Nagrywanie > Transkrypcja zawsze pokazuje modele Whisper i przyciski pobierania (także przy silniku Remote, żeby przygotować model lokalny wcześniej), a nieudane pobieranie oferuje tam nazwę pliku, stronę oficjalną, stronę lustra i folder modeli, zamiast odsyłać najpierw do okna transkrypcji.
+- **Jedna nazwa funkcji po chińsku**: chiński interfejs nazywa ją teraz wszędzie „ASR 转写”: tytuł sekcji Ustawienia > Nagrywanie i wiersz silnika, akcje w historii i na karcie powiadomienia (dawne „打开转写文本” to teraz „打开 ASR 转写”, a ponowne uruchomienie to „重新 ASR 转写”) oraz tytuł okna transkrypcji i linie stanu.
 
 ## 0.9.2
 
@@ -92,6 +95,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Saving a recording is no longer slower than it has to be.**
@@ -118,6 +122,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Zapisywanie nagrania nie trwa już dłużej, niż musi.**
@@ -164,6 +169,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Unisic 0.9.1 brings the Windows preview in line with Linux.** The Windows setup wizard now offers Simplified Chinese, and OCR there is the same PaddleOCR as on Linux: the Tiny model is included in the binary, ONNX Runtime ships with the zip and the installer, and Settings > General > Text recognition has the engine picker and the model downloads. Chinese text reads out of the box instead of waiting for a Tesseract language pack that the Windows bundle never carried.
@@ -191,6 +197,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Unisic 0.9.1 doprowadza podglądową wersję dla systemu Windows do zgodności z Linuksem.** Kreator instalacji w systemie Windows oferuje teraz chiński uproszczony, a OCR działa tam tak samo jak na Linuksie: model malutki jest wbudowany w plik wykonywalny, ONNX Runtime jest dołączony do zipa i instalatora, a Ustawienia > Ogólne > Rozpoznawanie tekstu mają wybór silnika i pobieranie modeli. Chiński tekst jest czytany od razu, zamiast czekać na pakiet językowy Tesseracta, którego pakiet dla systemu Windows nigdy nie zawierał.
@@ -241,6 +248,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Unisic 0.9.0 is the OCR release.** PP-OCRv6 runs on this computer with the Tiny model included, reads Chinese, Japanese and 48 Latin-script languages, and eight optional PP-OCRv5 models add Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek. The result window keeps the untouched picture beside selectable text and can translate it with any OpenAI-compatible service, including a local Ollama, then lay the translation back over the picture line by line. The interface now ships in Simplified Chinese as its eighth language. On X11 desktops with fractional scaling, including Ubuntu at 125%, large-text setups and mixed resolutions, full-screen, single-monitor and region captures keep the whole screen instead of losing its bottom strip. The rest of this release is below.
@@ -295,6 +303,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Unisic 0.9.0 to wydanie OCR.** PP-OCRv6 działa na tym komputerze z wbudowanym modelem malutkim, czyta chiński, japoński i 48 języków łacińskich, a osiem opcjonalnych modeli PP-OCRv5 dodaje koreański, arabski, cyrylicę, tajski, devanagari, tamilski, telugu i grecki. Okno wyniku trzyma nietknięty obraz obok tekstu do zaznaczania i tłumaczy go przez dowolną usługę zgodną z OpenAI, także lokalną Ollamę, a tłumaczenie kładzie z powrotem na obraz wiersz po wierszu. Interfejs mówi teraz po chińsku uproszczonym jako ósmy język. Na pulpitach X11 ze skalowaniem ułamkowym, m.in. w Ubuntu przy 125%, przy dużym tekście i mieszanych rozdzielczościach, zrzuty pełnoekranowe, jednego monitora i obszaru zachowują cały ekran, zamiast tracić dolny pas. Pozostałe zmiany tego wydania są poniżej.
@@ -351,6 +360,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -400,6 +410,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -451,6 +462,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -492,6 +504,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -535,6 +548,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -587,6 +601,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -641,6 +656,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -660,6 +676,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -681,6 +698,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Improved**
@@ -709,6 +727,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Ulepszone**
@@ -739,6 +758,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -763,6 +783,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -789,6 +810,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -827,6 +849,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -867,6 +890,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Added**
@@ -890,6 +914,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Dodane**
@@ -915,6 +940,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Fixed**
@@ -934,6 +960,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Naprawione**
@@ -955,6 +982,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Improved**
@@ -1007,6 +1035,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Ulepszone**
@@ -1061,6 +1090,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Improved**
@@ -1081,6 +1111,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Ulepszone**
@@ -1103,6 +1134,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1138,6 +1170,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowe**
@@ -1175,6 +1208,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1204,6 +1238,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1235,6 +1270,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1266,6 +1302,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1299,6 +1336,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1340,6 +1378,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1383,6 +1422,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1435,6 +1475,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1489,6 +1530,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1507,6 +1549,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1527,6 +1570,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Fixed**
@@ -1545,6 +1589,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Poprawki**
@@ -1565,6 +1610,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1581,6 +1627,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1599,6 +1646,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1613,6 +1661,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
@@ -1629,6 +1678,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **Fixed**
@@ -1643,6 +1693,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Poprawki**
@@ -1659,6 +1710,7 @@ individual change).
 - **烧录字幕的默认字号调小**: 字号从 22 降到 18（1080p 下约占画面高度的 4%），端到端测试反馈原来的偏大；位置仍是底部居中。
 - **模型下载的手动兜底**: 下载会记住上次成功的下载源，下次先问它；如果应用内还是下载不通，模型缺失界面会给出文件名、官方下载页、镜像页和模型文件夹，手动放进去即可（加载前仍会校验大小和 SHA-256）。
 - **模型下载入口放回设置**: 设置 > 录制 > 转写 现在始终列出 Whisper 模型和下载按钮（引擎选远端时也能提前下载本地模型），下载失败时同一处给出文件名、官方页、镜像页和模型文件夹，不用先录一段再去转写窗口里找。
+- **中文界面统一叫“ASR 转写”**: 这个功能在中文界面里统一成“ASR 转写”：设置 > 录制的分区标题和引擎选项、历史记录与通知卡的动作（原来的“打开转写文本”改为“打开 ASR 转写”，再次运行为“重新 ASR 转写”）、转写窗口的标题和状态提示都用同一个名字，找起来不再靠猜。
 
 ### English
 **New**
@@ -1674,6 +1726,7 @@ individual change).
 - **Smaller default subtitle size when burning in**: the default font size drops from 22 to 18 (about 4 percent of the frame height at 1080p), because the end-to-end test called the old one too large; the position stays bottom-centre.
 - **A manual fallback for model downloads**: the downloader remembers the host that last worked and asks it first next time. If the in-app download still cannot get through, the missing-model state names the file and offers the official page, the mirror page and the model folder, so the file can be fetched by hand and dropped in (the size and SHA-256 are still checked before it is used).
 - **The model download entry is in Settings again**: Settings > Recording > Transcription always lists the Whisper models and their download buttons (also while the engine is Remote, so a local model can be prepared ahead of time), and a failed download offers the file name, the official page, the mirror page and the model folder right there instead of sending the user into a transcript window first.
+- **One name for the feature in Chinese**: the Chinese interface now calls it "ASR 转写" everywhere: the Settings > Recording section title and engine row, the History and notification actions (the old "打开转写文本" is now "打开 ASR 转写", and re-running is "重新 ASR 转写"), and the transcript window title and status lines, so the feature no longer has several aliases.
 
 ### Polski
 **Nowości**
