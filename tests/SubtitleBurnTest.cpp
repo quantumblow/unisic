@@ -1,4 +1,5 @@
 #include <QTemporaryDir>
+#include <QDir>
 #include <QFile>
 #include <QtTest>
 
@@ -58,10 +59,13 @@ void SubtitleBurnTest::buildsTheSubtitleFilter()
 
 void SubtitleBurnTest::namesTheSrtBesideTheRecording()
 {
-    QCOMPARE(SubtitleBurn::subtitlePathFor(QStringLiteral("/videos/talk.mp4")),
-             QStringLiteral("/videos/talk.srt"));
-    QCOMPARE(SubtitleBurn::subtitlePathFor(QStringLiteral("/videos/my talk.webm")),
-             QStringLiteral("/videos/my talk.srt"));
+    // Platform temp dir, not "/videos": on Windows a rooted POSIX path gains
+    // the current drive and the comparison fails (the first Windows CI run).
+    const QString dir = QDir::tempPath();
+    QCOMPARE(SubtitleBurn::subtitlePathFor(dir + QStringLiteral("/talk.mp4")),
+             dir + QStringLiteral("/talk.srt"));
+    QCOMPARE(SubtitleBurn::subtitlePathFor(dir + QStringLiteral("/my talk.webm")),
+             dir + QStringLiteral("/my talk.srt"));
 }
 
 void SubtitleBurnTest::numbersASecondBurn()

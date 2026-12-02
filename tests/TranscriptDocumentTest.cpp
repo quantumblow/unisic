@@ -1,3 +1,4 @@
+#include <QDir>
 #include <QtTest>
 
 #include "asr/AudioLevel.h"
@@ -25,15 +26,19 @@ private slots:
 
 void TranscriptDocumentTest::artifactPathsUseTheRecordingStem()
 {
-    QCOMPARE(Transcript::artifactPath(QStringLiteral("/tmp/talk.mp4"), QStringLiteral("srt")),
-             QStringLiteral("/tmp/talk.srt"));
-    QCOMPARE(Transcript::artifactPath(QStringLiteral("/tmp/talk.mp4"),
+    // Absolute paths from the platform's temp dir, not a literal "/tmp": on
+    // Windows a rooted "/tmp/x" resolves onto the current drive, so the
+    // expected string would never match what QFileInfo reports.
+    const QString dir = QDir::tempPath();
+    QCOMPARE(Transcript::artifactPath(dir + QStringLiteral("/talk.mp4"), QStringLiteral("srt")),
+             dir + QStringLiteral("/talk.srt"));
+    QCOMPARE(Transcript::artifactPath(dir + QStringLiteral("/talk.mp4"),
                                       QStringLiteral("transcript.json")),
-             QStringLiteral("/tmp/talk.transcript.json"));
+             dir + QStringLiteral("/talk.transcript.json"));
     // A dot in the stem is still part of the stem.
-    QCOMPARE(Transcript::artifactPath(QStringLiteral("/tmp/2026.12.review.webm"),
+    QCOMPARE(Transcript::artifactPath(dir + QStringLiteral("/2026.12.review.webm"),
                                       QStringLiteral("vtt")),
-             QStringLiteral("/tmp/2026.12.review.vtt"));
+             dir + QStringLiteral("/2026.12.review.vtt"));
     QVERIFY(Transcript::artifactPath(QString(), QStringLiteral("srt")).isEmpty());
 }
 
