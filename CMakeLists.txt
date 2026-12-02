@@ -156,10 +156,17 @@ set(WHISPER_BUILD_IS_DEV OFF CACHE BOOL "" FORCE)
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 # Static, so packaging does not grow three more shared objects (and a DLL set on
 # Windows) that every install would have to carry and keep in step.
-set(_unisic_shared_libs ${BUILD_SHARED_LIBS})
-set(BUILD_SHARED_LIBS OFF)
+# A NORMAL variable is not enough: whisper.cpp's CMake predates CMP0077 and its
+# own old cmake_minimum_required resets the policy, so option(BUILD_SHARED_LIBS)
+# ignores the normal value and falls back to its cache default - ON on Linux.
+# That linked libwhisper.so.1 into the AppImage/Deb/RPM/Arch/Flatpak binaries
+# (dpkg-shlibdeps failed, and an installed package would not start); Windows
+# defaults to static, which is why it looked fine. Force the cache entry for the
+# subdirectory, then put the previous value back.
+set(_unisic_shared_libs "${BUILD_SHARED_LIBS}")
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build whisper.cpp and ggml as static libraries" FORCE)
 add_subdirectory(external/whisper.cpp EXCLUDE_FROM_ALL)
-set(BUILD_SHARED_LIBS ${_unisic_shared_libs})
+set(BUILD_SHARED_LIBS "${_unisic_shared_libs}" CACHE BOOL "" FORCE)
 
 qt_add_executable(unisic
     src/main.cpp
