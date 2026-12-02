@@ -53,6 +53,15 @@ private slots:
     }
     void init() { wipeConfig(); }
 
+    void tesseractLanguageFollowsUiLanguage()
+    {
+        QCOMPARE(Settings::tesseractLanguageForUi(QStringLiteral("en")), QStringLiteral("eng"));
+        QCOMPARE(Settings::tesseractLanguageForUi(QStringLiteral("zh_CN")), QStringLiteral("chi_sim"));
+        QCOMPARE(Settings::tesseractLanguageForUi(QStringLiteral("pl")), QStringLiteral("pol"));
+        QCOMPARE(Settings::tesseractLanguageForUi(QStringLiteral("de")), QStringLiteral("deu"));
+        QCOMPARE(Settings::tesseractLanguageForUi(QStringLiteral("xx")), QStringLiteral("eng"));
+    }
+
     void defaultsOnFreshConfig()
     {
         Settings s;

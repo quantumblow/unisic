@@ -171,6 +171,7 @@ AppContext::AppContext(QObject *parent)
     , m_hotkeys(new GlobalHotkeys(this))
     , m_recorder(new GifRecorder(m_settings, this))
 {
+    m_settings->migrateOcrLanguageDefault();
     m_notifier = new DesktopNotifier(this, this);
     m_dnd = new NotificationInhibitor(this);
     m_actionRunner = new ExternalActionRunner(this);
@@ -885,6 +886,13 @@ bool AppContext::capScreenCastPortal() const
     return m_screenCastPortalPresent;
 }
 
+QString AppContext::ocrLanguageDefault() const
+{
+    return Settings::tesseractLanguageForUi(m_uiLanguage.isEmpty()
+                                                ? m_settings->uiLanguage()
+                                                : m_uiLanguage);
+}
+
 bool AppContext::ocrHasLanguages() const
 {
     // Tesseract is always linked in, but the traineddata files are a separate
@@ -1115,7 +1123,11 @@ QString AppContext::effectiveOcrLanguages() const
         if (!detected.isEmpty())
             return detected;
     }
-    return m_settings->ocrLanguages();
+    // The field is empty unless the user typed a spec: follow the interface
+    // language (a Chinese UI should read Chinese without visiting Settings).
+    if (m_settings->ocrLanguagesCustom() && !m_settings->ocrLanguages().isEmpty())
+        return m_settings->ocrLanguages();
+    return ocrLanguageDefault();
 }
 
 // The result window and the clipboard must agree character for character; both
@@ -1211,6 +1223,7 @@ void AppContext::applyLanguage()
 {
     const QString code = Settings::resolveUiLanguage(m_settings->uiLanguage());
     m_uiLanguage = code;
+    emit ocrLanguageDefaultChanged();
     if (m_engine)
         m_engine->setUiLanguage(code);
 

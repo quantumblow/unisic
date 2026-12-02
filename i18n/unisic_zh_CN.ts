@@ -4,7 +4,7 @@
 <context>
     <name>AppContext</name>
     <message>
-        <location filename="../src/AppContext.cpp" line="+297"/>
+        <location filename="../src/AppContext.cpp" line="+298"/>
         <source>Encoding…</source>
         <translation>正在编码…</translation>
     </message>
@@ -19,25 +19,25 @@
         <translation>无法将 %1 移到回收站，文件仍在磁盘上</translation>
     </message>
     <message>
-        <location line="+3694"/>
+        <location line="+3707"/>
         <location line="+1952"/>
         <location line="+20"/>
         <source>Copied to clipboard</source>
         <translation>已复制到剪贴板</translation>
     </message>
     <message>
-        <location line="-4882"/>
+        <location line="-4884"/>
         <location line="+59"/>
         <source>Nothing to recognize</source>
         <translation>没有可识别的内容</translation>
     </message>
     <message>
-        <location line="-963"/>
+        <location line="-974"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 已安装，下次启动时将使用新版本</translation>
     </message>
     <message>
-        <location line="+907"/>
+        <location line="+918"/>
         <source>Recognizing text…</source>
         <translation>正在识别文本…</translation>
     </message>
@@ -52,7 +52,7 @@
         <translation>文本已复制</translation>
     </message>
     <message>
-        <location line="+222"/>
+        <location line="+223"/>
         <source>Capture failed: %1</source>
         <translation>截图失败：%1</translation>
     </message>
@@ -82,7 +82,7 @@
         <translation>Dev: 形状编辑：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+5561"/>
+        <location filename="../src/AppContext.cpp" line="+5562"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+810"/>
         <location line="+3451"/>
         <source>Quit</source>
@@ -114,7 +114,7 @@
         <translation>Dev: 释放时截图：%1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="-6738"/>
+        <location filename="../src/AppContext.cpp" line="-6751"/>
         <source>Opened a terminal to install the update.</source>
         <translation>已打开终端以安装更新。</translation>
     </message>
@@ -124,7 +124,7 @@
         <translation>无法启动更新：%1</translation>
     </message>
     <message>
-        <location line="+1240"/>
+        <location line="+1252"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>读取按键需要访问输入设备。运行 “%1”，然后注销并重新登录。</translation>
     </message>
@@ -163,8 +163,8 @@
         <translation>保存的区域已不适合该屏幕</translation>
     </message>
     <message>
-        <location line="-1120"/>
-        <location line="+1264"/>
+        <location line="-1132"/>
+        <location line="+1276"/>
         <location line="+55"/>
         <source>Recording a single window needs a window picker this desktop does not provide - record the screen or a region instead.</source>
         <translation>录制单个窗口需要窗口选择器，而此桌面不提供该功能，请改为录制屏幕或区域。</translation>
@@ -326,7 +326,7 @@
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+4033"/>
+        <location filename="../src/AppContext.cpp" line="+4034"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+8"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys, or free it in System Settings → Shortcuts.</source>
         <translation>快捷键已被其他应用占用：%1。请在 设置 → 快捷键 中换一个按键，或在 系统设置 → 快捷键 中释放它。</translation>
@@ -461,7 +461,7 @@
         <translation>已上传，链接已复制</translation>
     </message>
     <message>
-        <location line="-3878"/>
+        <location line="-3891"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 已发布，正在自动更新</translation>
     </message>
@@ -476,7 +476,7 @@
         <translation>即时回放失败：%1</translation>
     </message>
     <message>
-        <location line="+1045"/>
+        <location line="+1057"/>
         <location line="+5"/>
         <source>Capture in %1…</source>
         <translation>将在 %1 秒后截图…</translation>
@@ -1009,7 +1009,7 @@
         <translation>保存截图（开发测试）</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="+1123"/>
+        <location filename="../src/AppContext.cpp" line="+1124"/>
         <location line="+1115"/>
         <location filename="../src/diag/SmokeTests.cpp" line="+2"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
@@ -1265,7 +1265,7 @@
         <translation>无法编码截图</translation>
     </message>
     <message>
-        <location line="-2328"/>
+        <location line="-2329"/>
         <location line="+1"/>
         <source>Selection is too small for scrolling capture</source>
         <translation>选区太小，无法进行滚动截图</translation>
@@ -1283,7 +1283,7 @@
         <translation>此安装中缺少：%1。</translation>
     </message>
     <message>
-        <location line="+1484"/>
+        <location line="+1485"/>
         <source>Choose watermark image</source>
         <translation>选择水印图片</translation>
     </message>
@@ -1980,7 +1980,7 @@
         <translation>开始/保存即时回放</translation>
     </message>
     <message>
-        <location line="-6000"/>
+        <location line="-6013"/>
         <source>Transcription failed</source>
         <translation>ASR 转写失败</translation>
     </message>
@@ -1991,7 +1991,7 @@
     </message>
     <message>
         <location line="+398"/>
-        <location line="+1445"/>
+        <location line="+1457"/>
         <source>Pick a window from the Window menu.</source>
         <translation>请从“窗口”菜单中选择一个窗口。</translation>
     </message>
@@ -2032,7 +2032,7 @@
         <translation>当前安装缺少该组件。OCR 书写系统检测需要 Tesseract 的 “osd” 语言包。</translation>
     </message>
     <message>
-        <location line="+1150"/>
+        <location line="+1151"/>
         <source>Better Blur blurs the screen under Unisic&apos;s capture frame, so this capture came out blurred. Exclude Unisic in Better Blur&apos;s window list (System Settings › Desktop Effects) or turn the effect off.</source>
         <translation>Better Blur 会模糊 Unisic 截图框下方的屏幕，因此这次截图是模糊的。请在 Better Blur 的窗口列表中排除 Unisic（系统设置 › 桌面效果），或关闭该效果。</translation>
     </message>
@@ -4446,7 +4446,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="+168"/>
+        <location filename="../qml/NotificationPopup.qml" line="+172"/>
         <source>Screenshot ready</source>
         <translation>截图已就绪</translation>
     </message>
@@ -5887,34 +5887,34 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-875"/>
-        <location line="+3422"/>
+        <location line="+3450"/>
         <source>Appearance</source>
         <translation>外观</translation>
     </message>
     <message>
-        <location line="-3423"/>
+        <location line="-3451"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1831"/>
+        <location line="+1859"/>
         <source>Recording</source>
         <translation>录制</translation>
     </message>
     <message>
-        <location line="-1830"/>
+        <location line="-1858"/>
         <source>Hotkeys</source>
         <translation>快捷键</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+4254"/>
+        <location line="+4282"/>
         <source>Developer</source>
         <translation>开发者</translation>
     </message>
     <message>
-        <location line="-4238"/>
+        <location line="-4266"/>
         <source>System Theme</source>
         <translation>系统主题</translation>
     </message>
@@ -6018,12 +6018,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="+159"/>
-        <location line="+3674"/>
+        <location line="+3702"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="-3673"/>
+        <location line="-3701"/>
         <source>Language of the Unisic interface.</source>
         <translation>Unisic 界面的语言。</translation>
     </message>
@@ -6039,7 +6039,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
     </message>
     <message>
         <location line="-885"/>
-        <location line="+3113"/>
+        <location line="+3141"/>
         <source>Notifications</source>
         <translation>通知</translation>
     </message>
@@ -6084,7 +6084,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>使用通知服务器的抑制状态（全屏应用、勿扰模式、屏幕共享）。Unisic 启动时已经卡住的抑制会被忽略，因此行为异常的第三方应用无法永久屏蔽你的截图反馈。</translation>
     </message>
     <message>
-        <location line="-2123"/>
+        <location line="-2128"/>
         <source>OCR languages</source>
         <translation>OCR 语言</translation>
     </message>
@@ -6094,12 +6094,11 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>识别文本时使用的 Tesseract 语言代号。</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.</source>
-        <translation>用“+”组合语言，例如“pol+eng”；每种语言都需要安装对应的 Tesseract 语言包。OCR 也会扫描二维码和条形码：区域中找到的码会复制其内容，而不是周围的文本。</translation>
+        <translation type="vanished">用“+”组合语言，例如“pol+eng”；每种语言都需要安装对应的 Tesseract 语言包。OCR 也会扫描二维码和条形码：区域中找到的码会复制其内容，而不是周围的文本。</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+106"/>
         <source>Closing the window minimizes to tray</source>
         <translation>关闭窗口时最小化到系统托盘</translation>
     </message>
@@ -6367,9 +6366,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>有新版本 %1 可用</translation>
     </message>
     <message>
-        <location line="-339"/>
-        <location line="+82"/>
-        <location line="+269"/>
+        <location line="-367"/>
+        <location line="+379"/>
         <location line="+810"/>
         <location line="+389"/>
         <source>Downloading… %1%</source>
@@ -7033,7 +7031,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>GIF 最长时长</translation>
     </message>
     <message>
-        <location line="-1839"/>
+        <location line="-1867"/>
         <source>Capture</source>
         <translation>截图</translation>
     </message>
@@ -7073,11 +7071,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <location line="+1"/>
         <location line="+18"/>
         <location line="+37"/>
+        <location line="+1110"/>
         <source>Downloaded</source>
         <translation>已下载</translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-1164"/>
         <location line="+19"/>
         <location line="+37"/>
         <source>Not downloaded</source>
@@ -7152,7 +7151,7 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>极小号已内置，无需下载模型。它可识别中文和拉丁文字；小号还能识别日文，也更准确。</translation>
     </message>
     <message>
-        <location line="+208"/>
+        <location line="+236"/>
         <source>Test the connection</source>
         <translation>测试连接</translation>
     </message>
@@ -7178,12 +7177,12 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>测试连接</translation>
     </message>
     <message>
-        <location line="-3439"/>
+        <location line="-3444"/>
         <source>Detect languages automatically</source>
         <translation>自动检测语言</translation>
     </message>
     <message>
-        <location line="-1343"/>
+        <location line="-1366"/>
         <source>Delete the %1 model?</source>
         <translation>删除 %1 模型？</translation>
     </message>
@@ -7219,22 +7218,25 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>Unisic 已内置 Tiny，因此 PaddleOCR 无需下载模型即可使用；它读取中文和拉丁文本，但不读取日文，而且精度最低。Small 是推荐的下载：它还读取日文，在 4 核 CPU 上每页约需一秒。Medium 精度最高、体积最大，加载时占用约 1 GB 内存。下面的脚本模型是单独的下载，只改变识别；检测始终使用此处选择的 PP-OCRv6 模型。下载的文件会按固定的 SHA-256 校验，并可离线运行。在下载某个档位之前，由内置的 Tiny 工作，此列表会显示实际使用的档位。</translation>
     </message>
     <message>
-        <location line="+116"/>
         <source>Other scripts (PP-OCRv5)</source>
-        <translation>其他脚本（PP-OCRv5）</translation>
+        <translation type="vanished">其他脚本（PP-OCRv5）</translation>
     </message>
     <message>
-        <location line="+6"/>
         <source>Detection still uses the PP-OCRv6 model selected above. Each PP-OCRv5 model adds recognition for one script plus English; a script whose model is not downloaded stays on Tesseract. Auto detects the script of each capture with the OSD data first.</source>
-        <translation>检测仍使用上方选择的 PP-OCRv6 模型。每个 PP-OCRv5 模型增加一种脚本加英文的识别；未下载对应模型的脚本仍使用 Tesseract。自动模式会先用 OSD 数据检测每次截图的脚本。</translation>
+        <translation type="vanished">检测仍使用上方选择的 PP-OCRv6 模型。每个 PP-OCRv5 模型增加一种脚本加英文的识别；未下载对应模型的脚本仍使用 Tesseract。自动模式会先用 OSD 数据检测每次截图的脚本。</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+220"/>
         <source>No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script&apos;s installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.</source>
         <translation>无需了解 Tesseract 语言代码。安装 OSD 数据（Tesseract 的“osd”包）后，Unisic 会检测每次截图的脚本 - 拉丁、阿拉伯、希伯来、中文/日文/韩文、天城文等 - 并只用该脚本已安装的语言包识别，这比加载全部语言包更快、更准确。已下载的 PP-OCRv5 脚本模型会优先处理对应脚本。没有 OSD 包时会回退到加载全部已安装的语言包。请为使用的脚本安装相应语言包。</translation>
     </message>
     <message>
-        <location line="+188"/>
+        <location line="+7"/>
+        <source>Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. Leave the field empty to follow the interface language (%1). OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.</source>
+        <translation>用“+”组合语言，例如“pol+eng”；每种语言都需要安装对应的 Tesseract 语言包。留空则跟随界面语言（%1）。OCR 也会扫描二维码和条形码：区域内找到的码会复制其内容，而不是周围的文字。</translation>
+    </message>
+    <message>
+        <location line="+186"/>
         <source>Update channel</source>
         <translation>更新通道</translation>
     </message>
@@ -7742,7 +7744,7 @@ Applies to the next capture.</source>
         <translation>录制前倒计时</translation>
     </message>
     <message>
-        <location line="-1643"/>
+        <location line="-1671"/>
         <source>More about %1</source>
         <translation>关于 %1 的更多信息</translation>
     </message>
@@ -7752,7 +7754,7 @@ Applies to the next capture.</source>
         <translation>设置面板</translation>
     </message>
     <message>
-        <location line="+672"/>
+        <location line="+695"/>
         <source>Detects the script and recognizes with the matching language pack.</source>
         <translation>检测书写系统，并用匹配的语言包进行识别。</translation>
     </message>
@@ -7761,17 +7763,17 @@ Applies to the next capture.</source>
         <translation type="vanished">不需要了解 Tesseract 的语言代码。安装 OSD 数据（即“osd”Tesseract 语言包）后，Unisic 会检测每次截图所用的文字系统，例如拉丁字母、阿拉伯文、希伯来文、中文/日文/韩文、天城文等，然后只用该文字系统已安装的语言包识别，比全部加载更快也更准确。没有 OSD 语言包时，它会退回到加载所有已安装的语言包。请安装你所用文字系统的语言包。</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+27"/>
         <source>No Tesseract language pack is installed, so OCR can&apos;t recognize anything yet. Install one, e.g. “tesseract-langpack-eng”.</source>
         <translation>没有安装任何 Tesseract 语言包，OCR 现在还无法识别任何内容。请安装一个，例如“tesseract-langpack-eng”。</translation>
     </message>
     <message>
-        <location line="+141"/>
+        <location line="+142"/>
         <source>Open the release notes</source>
         <translation>打开更新日志</translation>
     </message>
     <message>
-        <location line="-1703"/>
+        <location line="-1731"/>
         <source>Flatpak installs are updated by Flatpak - Unisic does not check on its own.</source>
         <translation>Flatpak 安装的版本由 Flatpak 更新，Unisic 不会自行检查。</translation>
     </message>
@@ -7781,7 +7783,7 @@ Applies to the next capture.</source>
         <translation>这份副本来自 AUR，由你的 AUR 助手更新，因此 Unisic 不会自行检查。</translation>
     </message>
     <message>
-        <location line="+4002"/>
+        <location line="+4030"/>
         <source>A zoomed pixel grid follows the cursor with the hovered pixel highlighted, plus its position and colour - so a selection edge lands on exactly the pixel you mean. Scroll on the overlay to zoom it in and out; scroll all the way out to hide the loupe. Purely visual and never captured into the image.</source>
         <translation>放大的像素网格会跟随光标，高亮当前悬停的像素，并显示其位置和颜色，这样选区边缘就能准确落在你想要的那个像素上。在覆盖层上滚动可以放大或缩小网格，一直缩小到底则隐藏放大镜。它只用于显示，绝不会被截取进图像。</translation>
     </message>
@@ -8411,7 +8413,7 @@ Applies to the next capture.</source>
         <translation>全局快捷键</translation>
     </message>
     <message>
-        <location line="-4185"/>
+        <location line="-4213"/>
         <source>Delete the background removal files?</source>
         <translation>删除背景移除文件？</translation>
     </message>
@@ -8425,13 +8427,12 @@ Applies to the next capture.</source>
         <location line="+8"/>
         <location line="+10"/>
         <location line="+10"/>
-        <location line="+1318"/>
-        <location line="+1086"/>
+        <location line="+2432"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="-1353"/>
+        <location line="-1381"/>
         <source>Support Unisic</source>
         <translation>支持 Unisic</translation>
     </message>
@@ -8446,7 +8447,42 @@ Applies to the next capture.</source>
         <translation>在 Ko-fi 上捐赠</translation>
     </message>
     <message>
-        <location line="+811"/>
+        <location line="+159"/>
+        <source>Runtime dependencies (PP-OCRv5)</source>
+        <translation>运行时依赖（PP-OCRv5）</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Detection always uses the PP-OCRv6 model selected above; each pack only adds recognition for one script plus English. Download a pack when you read that script, because without it the script is left to the built-in Tesseract, which needs its own language pack. Each pack is checked against its pinned SHA-256 and runs offline.</source>
+        <translation>检测始终使用上面选中的 PP-OCRv6 模型；每个包只增加一种文字（外加英文）的识别能力。需要读某种文字时再下载：没有它，这种文字会交给内置 Tesseract，而 Tesseract 需要自己的语言包。每个包都会按固定的 SHA-256 校验，离线运行。</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Download</source>
+        <translation>下载</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cancel the download of %1</source>
+        <translation>取消下载 %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Download %1</source>
+        <translation>下载 %1</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Delete %1</source>
+        <translation>删除 %1</translation>
+    </message>
+    <message>
+        <location line="+605"/>
         <source>Shorten the link</source>
         <translation>缩短链接</translation>
     </message>
@@ -8558,15 +8594,14 @@ Applies to the next capture.</source>
         <translation>模型：未下载</translation>
     </message>
     <message>
-        <location line="-1527"/>
-        <location line="+82"/>
-        <location line="+1079"/>
+        <location line="-1555"/>
+        <location line="+1189"/>
         <location line="+389"/>
         <source>Download (%1)</source>
         <translation>下载（%1）</translation>
     </message>
     <message>
-        <location line="-2799"/>
+        <location line="-2827"/>
         <source>Delete the PaddleOCR models?</source>
         <translation>删除 PaddleOCR 模型？</translation>
     </message>
@@ -8607,11 +8642,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+0"/>
+        <location line="+220"/>
         <source>Tesseract (built in)</source>
         <translation>Tesseract（内置）</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-220"/>
         <source>PaddleOCR v6</source>
         <translation>PaddleOCR v6</translation>
     </message>
@@ -8662,25 +8698,24 @@ Applies to the next capture.</source>
     <message>
         <location line="-1075"/>
         <location line="+1152"/>
-        <location line="+34"/>
-        <location line="+1127"/>
+        <location line="+76"/>
+        <location line="+1113"/>
         <location line="+389"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-1539"/>
-        <location line="+1547"/>
+        <location line="-1567"/>
+        <location line="+1575"/>
         <source>Delete downloaded files</source>
         <translation>删除已下载的文件</translation>
     </message>
     <message>
-        <location line="-1463"/>
         <source>Tesseract</source>
-        <translation>Tesseract</translation>
+        <translation type="vanished">Tesseract</translation>
     </message>
     <message>
-        <location line="+1636"/>
+        <location line="+173"/>
         <source>File format for saved captures: PNG, JPEG, WebP or GIF.</source>
         <translation>保存截图的文件格式：PNG、JPEG、WebP 或 GIF。</translation>
     </message>
@@ -11573,7 +11608,7 @@ Applies to the next capture.</source>
 <context>
     <name>UNotifPreview</name>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="+37"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="+39"/>
         <source>Edit</source>
         <translation>编辑</translation>
     </message>

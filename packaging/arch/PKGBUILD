@@ -50,7 +50,7 @@ license=('GPL-3.0-or-later')
 # packages are required.
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'qt6-multimedia'
          'qt6-multimedia-ffmpeg' 'pipewire' 'pipewire-audio' 'ffmpeg' 'grim' 'wl-clipboard' 'curl' 'zip'
-         'xdg-desktop-portal' 'tesseract' 'leptonica' 'tesseract-data-eng' 'tesseract-data-pol'
+         'xdg-desktop-portal' 'tesseract' 'leptonica' 'tesseract-data-eng' 'tesseract-data-pol' 'tesseract-data-chi_sim'
          'tesseract-data-osd' 'layer-shell-qt' 'zxing-cpp' 'kguiaddons' 'libinput'
          'hicolor-icon-theme' 'libx11' 'libxext' 'libxfixes' 'libxcomposite' 'libxcb')
 # plasma-wayland-protocols carries zkde-screencast-unstable-v1.xml, which

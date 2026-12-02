@@ -206,6 +206,9 @@ class AppContext : public QObject
     // RUNTIME install: with no traineddata OCR can't recognize anything yet -
     // the OCR settings surface an install hint on this.
     Q_PROPERTY(bool ocrHasLanguages READ ocrHasLanguages CONSTANT)
+    // The Tesseract pack that matches the interface language; the OCR language
+    // field shows this when the user has not typed a spec.
+    Q_PROPERTY(QString ocrLanguageDefault READ ocrLanguageDefault NOTIFY ocrLanguageDefaultChanged)
     // ffmpeg is in PATH. Recording already reports its own absence when it
     // fails; this exists so the GIF actions can grey out with a reason BEFORE
     // the user picks one, rather than failing afterwards.
@@ -580,6 +583,7 @@ public:
     int editorWindowsOpen() const { return m_editorWindows; }
     bool watchFolderActive() const;
     bool ocrHasLanguages() const;
+    QString ocrLanguageDefault() const;
     bool ffmpegAvailable() const;
     QString watermarkPreviewSource() const;
     bool vaapiAvailable() const { return m_vaapiAvailable; }
@@ -959,6 +963,7 @@ public:
     QString captureErrorGuidance(const QString &err);
 
 signals:
+    void ocrLanguageDefaultChanged();
     void audioApplicationNodesReady(const QVariantList &nodes);
     void audioInputDevicesReady(const QVariantList &devices);
     void recordingChanged();

@@ -20,10 +20,10 @@ Non-goals for this change:
   `### 简体中文` block from 0.9.0 (key-point summary) and 0.9.1 onward (full
   translation), and the in-app "What's new" offers 中文 / EN / PL. Versions
   before 0.9.0 fall back to English when Chinese is selected.
-- Shipping a Tesseract `chi_sim` pack. OCR already maps the Han script to an
-  installed `chi_sim` / `chi_tra` pack, so Chinese text recognition works as
-  soon as the user installs the pack; bundling it is a packaging decision with
-  a 40 MB+ size cost.
+- ~~Shipping a Tesseract `chi_sim` pack.~~ Done in 0.9.4: the 2.4 MB
+  `tessdata_fast` file ships in the AppImage, the Flatpak and the Windows
+  bundle, deb/rpm/Arch depend on the distribution's `chi_sim` package, and the
+  OCR language field follows the interface language (Chinese -> `chi_sim`).
 - ~~Translating the Windows installer wizard.~~ Done in 0.9.1:
   `packaging/windows/ChineseSimplified.isl`, vendored from Inno Setup's own
   source tree, backs `zh_CN` beside the other seven languages
