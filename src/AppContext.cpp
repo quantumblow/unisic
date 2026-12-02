@@ -69,6 +69,8 @@
 #include "ocr/Barcode.h"
 #include "ocr/OcrEngine.h"
 #include "ocr/OcrResultController.h"
+#include "asr/WhisperModels.h"
+#include "asr/TranscriptionController.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/Translator.h"
 // zxing-cpp 3 removed MultiFormatWriter/BitMatrix in favour of CreateBarcode.
@@ -379,6 +381,23 @@ AppContext::AppContext(QObject *parent)
     m_ocrResult = new OcrResultController(m_settings, this);
     connect(m_settings, &Settings::ocrEngineChanged, this,
             [this] { m_ocr->setBackend(m_settings->ocrEngine()); });
+
+    // Transcription: the model store and the job/viewer controller. The
+    // controller's own status line lives in the transcript window; these two
+    // connections put the same news in the main window's toast for the cases
+    // where the transcript window is closed (a background job finishing) or the
+    // action failed before there was anything to show.
+    m_whisperModels = new WhisperModels(m_settings, this);
+    m_transcription = new TranscriptionController(m_settings, m_whisperModels, this);
+    connect(m_transcription, &TranscriptionController::toast, this,
+            [this](const QString &text, bool important) { showToast(text, important); });
+    connect(m_transcription, &TranscriptionController::finished, this,
+            [this](const QString &file, bool ok, const QString &message) {
+        if (message.isEmpty())
+            return;
+        if (!ok || !m_transcription->viewerOpen() || file != m_transcription->filePath())
+            showToast(message, !ok);
+    });
 }
 
 PaddleOcr *AppContext::paddleOcr() const

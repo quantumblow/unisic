@@ -1066,6 +1066,12 @@ Window {
     OcrResultWindow {
         id: ocrResultWindow
     }
+    // The transcript viewer is kept alive the same way: a background
+    // transcription job lives in App.transcription, so closing the window must
+    // not cancel it, and the History action reopens this one.
+    TranscriptWindow {
+        id: transcriptWindow
+    }
 
     Connections {
         target: App

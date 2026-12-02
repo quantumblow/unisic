@@ -534,6 +534,14 @@ Item {
 
                     readonly property bool selected: page.isSelected(entryId)
                     readonly property bool current: grid.activeFocus && grid.currentIndex === index
+                    // Reading the revision first makes this binding re-evaluate
+                    // when a background transcription finishes, so the tile and
+                    // its menu switch from "Transcribe" to "Open transcript"
+                    // without waiting for the delegate to be recreated.
+                    readonly property bool hasTranscript: {
+                        App.transcription.transcriptRevision
+                        return App.transcription.hasTranscript(filePath)
+                    }
                     // URL of the thumbnail image, shared by the tile image and the
                     // drag pixmap. Built in C++: "file://" + "C:/..." makes "C" a
                     // host, a UNC share Windows tries to reach over SMB.
@@ -835,6 +843,20 @@ Item {
                                             }
                                             UIconButton {
                                                 activeFocusOnTab: false
+                                                iconName: "text-outline"
+                                                tooltip: kind === "video" && hasTranscript
+                                                         ? qsTr("Open transcript") : qsTr("Transcribe")
+                                                iconSize: 16; width: 30; height: 30
+                                                visible: kind === "video" && filePath !== ""
+                                                onClicked: {
+                                                    if (hasTranscript)
+                                                        App.transcription.openTranscript(filePath)
+                                                    else
+                                                        App.transcription.start(filePath)
+                                                }
+                                            }
+                                            UIconButton {
+                                                activeFocusOnTab: false
                                                 iconName: "cut"
                                                 tooltip: qsTr("Trim recording")
                                                 iconSize: 16; width: 30; height: 30
@@ -898,6 +920,16 @@ Item {
                                                                      trigger: function() { App.convertFileTo(filePath, code) } })
                                                             first = false
                                                         }
+                                                    }
+                                                    if (kind === "video" && filePath !== "") {
+                                                        var transcriptExists = tile.hasTranscript
+                                                        if (transcriptExists)
+                                                            a.push({ label: qsTr("Open transcript"), iconName: "text-outline",
+                                                                     separatorBefore: a.length > 0,
+                                                                     trigger: function() { App.transcription.openTranscript(filePath) } })
+                                                        a.push({ label: transcriptExists ? qsTr("Transcribe again") : qsTr("Transcribe"),
+                                                                 iconName: "text-outline", separatorBefore: a.length > 0 && !transcriptExists,
+                                                                 trigger: function() { App.transcription.start(filePath) } })
                                                     }
                                                     a.push({ label: favorite ? qsTr("Starred. Unstar to allow deleting")
                                                                              : qsTr("Delete (moves file to trash)"),

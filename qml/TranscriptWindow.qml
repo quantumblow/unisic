@@ -1,0 +1,538 @@
+import QtQuick
+import QtQuick.Window
+import QtQuick.Layouts
+import QtQuick.Controls
+import Unisic
+import Unisic.Kit
+import "components"
+
+// The transcript viewer and the one place a transcription job reports what it
+// is doing. It is a view over App.transcription (the job lives there), so
+// closing this window does NOT cancel a running decode: the History action
+// reopens it, and Cancel is the explicit way out.
+//
+// States come straight from the controller: idle, probing, choose (several
+// audio tracks), working, done, failed, nomodel, noaudio, nospeech, cancelled.
+Window {
+    id: transcriptWindow
+    width: Math.min(1060, Math.floor(Screen.width * 0.82))
+    height: Math.min(760, Math.floor(Screen.height * 0.84))
+    minimumWidth: 620
+    minimumHeight: 460
+    visible: App.transcription.viewerOpen
+    title: qsTr("Transcript")
+    color: Theme.background
+    flags: App.settings.useSystemDecoration ? Qt.Window : (Qt.Window | Qt.FramelessWindowHint)
+    readonly property int chromeTop: App.settings.useSystemDecoration ? 0 : 38
+    readonly property var tx: App.transcription
+    readonly property bool busy: tx.state === "working" || tx.state === "probing"
+
+    function stemOf(name) {
+        var dot = name.lastIndexOf(".");
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+    function stateSummary() {
+        if (tx.state === "done")
+            return qsTr("%1, %2, %3 segments").arg(tx.modelName).arg(tx.languageName).arg(tx.totalSegmentCount);
+        if (tx.state === "working")
+            return tx.progressText;
+        if (tx.state === "probing")
+            return qsTr("Reading the audio tracks");
+        if (tx.state === "choose")
+            return qsTr("%1 audio tracks").arg(tx.trackChoices.length);
+        if (tx.state === "nomodel")
+            return qsTr("Model download needed");
+        if (tx.state === "noaudio")
+            return qsTr("No audio");
+        if (tx.state === "nospeech")
+            return qsTr("No speech detected");
+        if (tx.state === "cancelled")
+            return qsTr("Cancelled");
+        if (tx.state === "failed")
+            return qsTr("Failed");
+        return qsTr("Choose a recording in History and press Transcribe");
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            raise();
+            requestActivate();
+            segmentList.forceActiveFocus();
+        }
+    }
+    onClosing: App.transcription.closeViewer()
+
+    Shortcut {
+        sequence: "Esc"
+        onActivated: transcriptWindow.close()
+    }
+    Shortcut {
+        sequence: "Ctrl+C"
+        onActivated: App.transcription.copyPlainText()
+    }
+
+    // ---------- custom title bar (frameless decoration) ----------
+    Rectangle {
+        id: titleBar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: transcriptWindow.chromeTop
+        visible: !App.settings.useSystemDecoration
+        z: 20
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: Qt.lighter(Theme.primary, 1.12)
+            }
+            GradientStop {
+                position: 1.0
+                color: Theme.primary
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            property real pressX: 0
+            property real pressY: 0
+            property bool moving: false
+            onPressed: m => {
+                pressX = m.x;
+                pressY = m.y;
+                moving = false;
+            }
+            onPositionChanged: m => {
+                if (!moving && (Math.abs(m.x - pressX) > 6 || Math.abs(m.y - pressY) > 6)) {
+                    moving = true;
+                    transcriptWindow.startSystemMove();
+                }
+            }
+            onDoubleClicked: transcriptWindow.visibility === Window.Maximized ? transcriptWindow.showNormal() : transcriptWindow.showMaximized()
+        }
+        Text {
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.spacingL
+            anchors.verticalCenter: parent.verticalCenter
+            text: transcriptWindow.title
+            color: Theme.textPrimary
+            font.pixelSize: Theme.fontM
+            font.weight: Font.DemiBold
+        }
+        Row {
+            anchors.right: parent.right
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            UIconButton {
+                iconName: "minus"
+                iconSize: 14
+                width: 30
+                height: 30
+                tooltip: qsTr("Minimize")
+                onClicked: transcriptWindow.showMinimized()
+            }
+            UIconButton {
+                iconName: "window"
+                iconSize: 13
+                width: 30
+                height: 30
+                tooltip: qsTr("Maximize")
+                onClicked: transcriptWindow.visibility === Window.Maximized ? transcriptWindow.showNormal() : transcriptWindow.showMaximized()
+            }
+            UIconButton {
+                iconName: "close"
+                iconSize: 14
+                width: 30
+                height: 30
+                tooltip: qsTr("Close")
+                onClicked: transcriptWindow.close()
+            }
+        }
+    }
+
+    UCard {
+        anchors.fill: parent
+        anchors.margins: Theme.spacingL
+        anchors.topMargin: Theme.spacingL + transcriptWindow.chromeTop
+
+        Column {
+            id: contentLayout
+            anchors.fill: parent
+            spacing: Theme.spacingM
+
+            // ---------- file identity + actions ----------
+            RowLayout {
+                width: parent.width
+                spacing: Theme.spacingM
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+                    Text {
+                        Layout.fillWidth: true
+                        text: transcriptWindow.tx.fileName !== "" ? transcriptWindow.tx.fileName : qsTr("Transcript")
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontL
+                        font.weight: Font.DemiBold
+                        elide: Text.ElideMiddle
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: transcriptWindow.stateSummary()
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                        elide: Text.ElideRight
+                    }
+                }
+                UButton {
+                    compact: true
+                    variant: "tonal"
+                    iconName: "content-copy"
+                    text: qsTr("Copy")
+                    enabled: transcriptWindow.tx.canExport
+                    accessibleDescription: qsTr("Copy the whole transcript as text")
+                    onClicked: transcriptWindow.tx.copyPlainText()
+                }
+                UMenuButton {
+                    iconName: "document-save"
+                    text: qsTr("Export")
+                    enabled: transcriptWindow.tx.canExport
+                    actions: [
+                        {
+                            label: qsTr("SRT subtitles"),
+                            iconName: "document-save",
+                            trigger: function () {
+                                transcriptWindow.tx.exportTranscript("srt");
+                            }
+                        },
+                        {
+                            label: qsTr("WebVTT subtitles"),
+                            iconName: "document-save",
+                            trigger: function () {
+                                transcriptWindow.tx.exportTranscript("vtt");
+                            }
+                        },
+                        {
+                            label: qsTr("Plain text"),
+                            iconName: "document-save",
+                            trigger: function () {
+                                transcriptWindow.tx.exportTranscript("txt");
+                            }
+                        }
+                    ]
+                }
+            }
+
+            // ---------- progress ----------
+            ColumnLayout {
+                width: parent.width
+                visible: transcriptWindow.busy
+                spacing: Theme.spacingS
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 6
+                    height: 6
+                    radius: 3
+                    color: Theme.surfaceHi
+                    Rectangle {
+                        width: transcriptWindow.tx.state === "probing" ? parent.width * 0.15 : parent.width * Math.max(0, transcriptWindow.tx.progress)
+                        height: parent.height
+                        radius: 3
+                        color: Theme.accent
+                        Behavior on width {
+                            NumberAnimation {
+                                duration: Theme.animFast
+                            }
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingM
+                    Text {
+                        Layout.fillWidth: true
+                        text: transcriptWindow.tx.progressText
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                        wrapMode: Text.WordWrap
+                    }
+                    UButton {
+                        compact: true
+                        variant: "tonal"
+                        text: qsTr("Cancel")
+                        onClicked: transcriptWindow.tx.cancel()
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: transcriptWindow.tx.state === "working"
+                    text: qsTr("You can close this window; the transcription keeps running in the background.")
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            // ---------- track picker ----------
+            ColumnLayout {
+                width: parent.width
+                visible: transcriptWindow.tx.state === "choose"
+                spacing: Theme.spacingS
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("This recording has several audio tracks. Choose which ones to transcribe: separate tracks are transcribed on their own and labelled, and the mix is never included because it repeats them.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+                Repeater {
+                    model: transcriptWindow.tx.trackChoices
+                    delegate: Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 44
+                        radius: Theme.radiusM
+                        color: Theme.surface
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Theme.spacingM
+                            anchors.rightMargin: Theme.spacingS
+                            spacing: Theme.spacingM
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.title + (modelData.durationText !== "" ? " · " + modelData.durationText : "")
+                                color: Theme.textPrimary
+                                font.pixelSize: Theme.fontS
+                                elide: Text.ElideRight
+                            }
+                            USwitch {
+                                checked: modelData.enabled
+                                enabled: !transcriptWindow.tx.working
+                                onToggled: checked => transcriptWindow.tx.setTrackEnabled(modelData.index, checked)
+                                Accessible.name: qsTr("Transcribe %1").arg(modelData.title)
+                            }
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingM
+                    UButton {
+                        text: qsTr("Transcribe")
+                        iconName: "text-outline"
+                        enabled: transcriptWindow.tx.trackChoices.some(function (t) {
+                            return t.enabled;
+                        })
+                        onClicked: transcriptWindow.tx.transcribeSelected()
+                    }
+                    UButton {
+                        variant: "ghost"
+                        text: qsTr("Cancel")
+                        onClicked: transcriptWindow.tx.cancel()
+                    }
+                }
+            }
+
+            // ---------- missing model / failure / empty states ----------
+            ColumnLayout {
+                width: parent.width
+                visible: transcriptWindow.tx.state === "nomodel" || transcriptWindow.tx.state === "failed" || transcriptWindow.tx.state === "noaudio" || transcriptWindow.tx.state === "nospeech" || transcriptWindow.tx.state === "cancelled"
+                spacing: Theme.spacingS
+                Text {
+                    Layout.fillWidth: true
+                    text: transcriptWindow.tx.error
+                    color: transcriptWindow.tx.state === "cancelled" ? Theme.textSecondary : Theme.danger
+                    font.pixelSize: Theme.fontM
+                    wrapMode: Text.WordWrap
+                }
+                Text {
+                    Layout.fillWidth: true
+                    visible: transcriptWindow.tx.state === "nomodel"
+                    text: qsTr("Transcription runs on this computer and nothing is uploaded. The model is a one-time download (%1) into your data folder; the recording itself is not touched.").arg(transcriptWindow.tx.modelSizeText)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                    wrapMode: Text.WordWrap
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingM
+                    UButton {
+                        visible: transcriptWindow.tx.state === "nomodel"
+                        variant: "filled"
+                        iconName: "folder-cloud"
+                        enabled: !transcriptWindow.tx.downloadingModel
+                        text: transcriptWindow.tx.downloadingModel ? qsTr("Downloading… %1%").arg(Math.round(transcriptWindow.tx.modelProgress * 100)) : qsTr("Download the model (%1)").arg(transcriptWindow.tx.modelSizeText)
+                        onClicked: transcriptWindow.tx.downloadModel()
+                    }
+                    UButton {
+                        visible: transcriptWindow.tx.state === "nomodel" && transcriptWindow.tx.downloadingModel
+                        variant: "tonal"
+                        text: qsTr("Cancel download")
+                        onClicked: App.whisperModels.cancelDownload()
+                    }
+                    UButton {
+                        visible: transcriptWindow.tx.state !== "nomodel"
+                        variant: "tonal"
+                        iconName: "play"
+                        text: qsTr("Try again")
+                        onClicked: transcriptWindow.tx.retry()
+                    }
+                }
+            }
+
+            // ---------- idle hint ----------
+            Text {
+                width: parent.width
+                visible: transcriptWindow.tx.state === "idle"
+                text: qsTr("Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontM
+                wrapMode: Text.WordWrap
+            }
+
+            // ---------- per-track filter ----------
+            Flow {
+                width: parent.width
+                height: implicitHeight
+                visible: transcriptWindow.tx.canExport && transcriptWindow.tx.tracks.length > 1
+                spacing: Theme.spacingS
+                UFilterChip {
+                    text: qsTr("All tracks")
+                    checked: transcriptWindow.tx.trackFilter === ""
+                    onClicked: transcriptWindow.tx.trackFilter = ""
+                }
+                Repeater {
+                    model: transcriptWindow.tx.tracks
+                    delegate: UFilterChip {
+                        //: Filter chip for one recording track; appended note when it produced no text.
+                        text: modelData.silent ? qsTr("%1 (no speech)").arg(modelData.title) : modelData.title
+                        checked: transcriptWindow.tx.trackFilter === modelData.id
+                        onClicked: transcriptWindow.tx.trackFilter = modelData.id
+                    }
+                }
+            }
+
+            // ---------- segments ----------
+            Item {
+                width: parent.width
+                height: Math.max(0, contentLayout.height - y - (transcriptFooter.visible ? transcriptFooter.height + contentLayout.spacing : 0))
+                visible: transcriptWindow.tx.canExport
+
+                ListView {
+                    id: segmentList
+                    anchors.fill: parent
+                    clip: true
+                    model: transcriptWindow.tx.segments
+                    boundsBehavior: Flickable.StopAtBounds
+                    spacing: Theme.spacingXS
+                    activeFocusOnTab: true
+                    Accessible.role: Accessible.List
+                    Accessible.name: qsTr("Transcript segments")
+                    Accessible.description: qsTr("Arrow keys move, Ctrl+C copies the whole transcript, Escape closes")
+                    MiddleScroll {
+                        flickable: segmentList
+                    }
+
+                    delegate: Rectangle {
+                        width: segmentList.width
+                        height: Math.max(34, textColumn.implicitHeight + Theme.spacingM)
+                        radius: Theme.radiusM
+                        color: rowHover.hovered ? Theme.surfaceHi : "transparent"
+
+                        HoverHandler {
+                            id: rowHover
+                        }
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Theme.spacingS
+                            anchors.rightMargin: 4
+                            spacing: Theme.spacingM
+
+                            Text {
+                                Layout.preferredWidth: 66
+                                text: modelData.time
+                                color: Theme.textTertiary
+                                font.pixelSize: Theme.fontS
+                                font.family: "monospace"
+                                verticalAlignment: Text.AlignTop
+                            }
+                            Rectangle {
+                                visible: modelData.track !== ""
+                                Layout.preferredHeight: 20
+                                Layout.preferredWidth: trackLabel.implicitWidth + 14
+                                radius: 10
+                                color: Theme.tertiary
+                                Text {
+                                    id: trackLabel
+                                    anchors.centerIn: parent
+                                    text: modelData.track
+                                    color: Theme.textPrimary
+                                    font.pixelSize: Theme.fontS - 1
+                                    elide: Text.ElideRight
+                                }
+                            }
+                            ColumnLayout {
+                                id: textColumn
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.text
+                                    color: Theme.textPrimary
+                                    font.pixelSize: Theme.fontM
+                                    wrapMode: Text.WordWrap
+                                }
+                            }
+                            UIconButton {
+                                activeFocusOnTab: false
+                                iconName: "content-copy"
+                                iconSize: 14
+                                width: 28
+                                height: 28
+                                tooltip: qsTr("Copy this line")
+                                Accessible.name: qsTr("Copy this line")
+                                onClicked: transcriptWindow.tx.copySegment(index)
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.width - 2 * Theme.spacingXL
+                    visible: segmentList.count === 0
+                    text: transcriptWindow.tx.trackFilter !== "" ? qsTr("No speech was detected on this track.") : qsTr("No speech was detected.")
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontM
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            // ---------- footer ----------
+            RowLayout {
+                id: transcriptFooter
+                width: parent.width
+                visible: transcriptWindow.tx.canExport
+                spacing: Theme.spacingM
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Saved next to the recording: %1, %2 and %3").arg(transcriptWindow.stemOf(transcriptWindow.tx.fileName) + ".srt").arg(transcriptWindow.stemOf(transcriptWindow.tx.fileName) + ".vtt").arg(transcriptWindow.stemOf(transcriptWindow.tx.fileName) + ".txt")
+                    color: Theme.textTertiary
+                    font.pixelSize: Theme.fontS
+                    elide: Text.ElideMiddle
+                }
+                Text {
+                    text: transcriptWindow.tx.statusText
+                    color: transcriptWindow.tx.statusIsError ? Theme.danger : Theme.accent
+                    font.pixelSize: Theme.fontS
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: 260
+                }
+            }
+        }
+    }
+
+    UWindowResizer {
+        active: !App.settings.useSystemDecoration
+    }
+}

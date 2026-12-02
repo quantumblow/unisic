@@ -248,6 +248,16 @@ Item {
         onAccepted: App.paddleOcr.deleteScriptDownloads(scriptId)
     }
     UConfirmDialog {
+        id: whisperDeleteConfirm
+        property string tierId: ""
+        property string tierName: ""
+        title: qsTr("Delete the %1 Whisper model?").arg(tierName)
+        text: qsTr("The model and any partial download are removed. Transcribing a recording needs it downloaded again.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.whisperModels.remove(tierId)
+    }
+    UConfirmDialog {
         id: helpDialog
         showCancel: false
         confirmText: qsTr("Close")
@@ -395,6 +405,24 @@ Item {
         if (state === "downloaded") return qsTr("Downloaded")
         if (state === "partial") return qsTr("Interrupted")
         return qsTr("Not downloaded")
+    }
+
+    // Whisper transcription models. The tiers and their sizes come from the
+    // pinned store, so a pin change cannot leave the picker claiming an old
+    // size; only the state wording lives here.
+    readonly property var whisperTiers: App.whisperModels.tierStates
+    function whisperTierIndex() {
+        for (var i = 0; i < whisperTiers.length; ++i)
+            if (whisperTiers[i].id === App.whisperModels.tier) return i
+        return 0
+    }
+    function whisperStateLine(entry) {
+        var state = entry.state === "downloaded" ? qsTr("Downloaded")
+                  : entry.state === "partial" ? qsTr("Interrupted")
+                  : qsTr("Not downloaded")
+        return entry.id === App.whisperModels.tier
+                ? qsTr("%1: %2, in use").arg(entry.name).arg(state)
+                : qsTr("%1: %2").arg(entry.name).arg(state)
     }
 
     // FPS dropdown options (15/30/45/60); snap a stored value to the nearest.
@@ -2491,6 +2519,114 @@ Item {
                         text: qsTr("Applies to video recordings (MP4/WebM); GIFs have no audio.")
                         color: Theme.textTertiary
                         font.pixelSize: Theme.fontS
+                    }
+                }
+            }
+
+            SettingsGroup {
+                width: page.cardWidth
+                Column {
+                    width: parent.width
+                    spacing: Theme.spacingS
+                    SectionTitle { text: qsTr("Transcription") }
+                    Text {
+                        width: parent.width
+                        wrapMode: Text.WordWrap
+                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Whisper runs on this computer and nothing is uploaded; the model is a one-time download into your data folder and is checked against its pinned checksum.")
+                        color: Theme.textSecondary
+                        font.pixelSize: Theme.fontS
+                    }
+                    SettingRow {
+                        label: qsTr("Whisper model")
+                        help: qsTr("Model size and accuracy trade-off for local transcription.")
+                        helpDetail: qsTr("Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.")
+                        UComboBox {
+                            width: 230
+                            model: page.whisperTiers.map(function(t) { return t.name + " (" + t.sizeText + ")" })
+                            currentIndex: page.whisperTierIndex()
+                            accessibleName: qsTr("Whisper model")
+                            onActivated: (i) => App.whisperModels.tier = page.whisperTiers[i].id
+                        }
+                    }
+                    Column {
+                        width: parent.width
+                        spacing: Theme.spacingS
+                        Repeater {
+                            model: page.whisperTiers
+                            delegate: Row {
+                                width: parent.width
+                                spacing: Theme.spacingM
+                                Column {
+                                    width: Math.max(120, parent.width - 210)
+                                    spacing: 1
+                                    Text {
+                                        width: parent.width
+                                        text: page.whisperStateLine(modelData)
+                                        color: modelData.id === App.whisperModels.tier
+                                               ? Theme.textPrimary : Theme.textSecondary
+                                        font.pixelSize: Theme.fontS
+                                        wrapMode: Text.WordWrap
+                                    }
+                                    Text {
+                                        width: parent.width
+                                        text: modelData.sizeText
+                                        color: Theme.textTertiary
+                                        font.pixelSize: Theme.fontS
+                                    }
+                                }
+                                Row {
+                                    spacing: Theme.spacingS
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "folder-cloud"
+                                        visible: modelData.state !== "downloaded"
+                                        enabled: !App.whisperModels.downloading
+                                        text: App.whisperModels.downloadingTier === modelData.id
+                                              ? qsTr("Downloading… %1%").arg(Math.round(App.whisperModels.progress * 100))
+                                              : qsTr("Download (%1)").arg(modelData.sizeText)
+                                        onClicked: App.whisperModels.download(modelData.id)
+                                    }
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        visible: App.whisperModels.downloadingTier === modelData.id
+                                        text: qsTr("Cancel")
+                                        onClicked: App.whisperModels.cancelDownload()
+                                    }
+                                    UButton {
+                                        compact: true
+                                        variant: "tonal"
+                                        iconName: "edit-delete"
+                                        visible: modelData.state !== "missing"
+                                        enabled: !App.whisperModels.downloading
+                                        text: qsTr("Delete")
+                                        onClicked: {
+                                            whisperDeleteConfirm.tierId = modelData.id
+                                            whisperDeleteConfirm.tierName = modelData.name
+                                            whisperDeleteConfirm.open()
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: App.whisperModels.error !== ""
+                            text: App.whisperModels.error
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            visible: !App.whisperModels.ready
+                            text: qsTr("No model is downloaded yet, so Transcribe offers the download (%1) in its window before it starts.")
+                                  .arg(App.whisperModels.selectedSizeText)
+                            color: Theme.textTertiary
+                            font.pixelSize: Theme.fontS
+                        }
                     }
                 }
             }
@@ -4704,6 +4840,8 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR result image"); onClicked: App.devTestOcrResultImage() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR result window"); onClicked: App.devTestOcrResultWindow() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR action"); onClicked: App.devTestOcrAction() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcription"); onClicked: App.devTestTranscription() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation overlay"); onClicked: App.devTestTranslationOverlay() }

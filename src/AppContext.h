@@ -21,6 +21,8 @@
 #include "editor/BackgroundRemover.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/OcrResultController.h"
+#include "asr/WhisperModels.h"
+#include "asr/TranscriptionController.h"
 #include "hotkeys/ShortcutBinder.h"
 #include "hotkeys/PrintKeyRelay.h"
 
@@ -72,6 +74,11 @@ class AppContext : public QObject
     Q_PROPERTY(BackgroundRemover *backgroundRemover READ backgroundRemover CONSTANT)
     // PP-OCRv6 (PaddleOCR) engine state + model download, for Settings.
     Q_PROPERTY(PaddleOcr *paddleOcr READ paddleOcr CONSTANT)
+    // The whisper.cpp model store (downloads live in Settings > Recording >
+    // Transcription) and the transcription viewer/job controller behind
+    // History's "Transcribe" action.
+    Q_PROPERTY(WhisperModels *whisperModels READ whisperModels CONSTANT)
+    Q_PROPERTY(TranscriptionController *transcription READ transcription CONSTANT)
     // The last OCR result shown in the result window (image + selectable text).
     Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
     // Settings > General > Translation's Test connection probe: one small
@@ -251,6 +258,8 @@ public:
     UpdateChecker *updater() const { return m_updater; }
     BackgroundRemover *backgroundRemover() const { return m_bgRemover; }
     PaddleOcr *paddleOcr() const;
+    WhisperModels *whisperModels() const { return m_whisperModels; }
+    TranscriptionController *transcription() const { return m_transcription; }
     OcrResultController *ocrResult() const { return m_ocrResult; }
     QString translationTestStatus() const { return m_translationTestStatus; }
     bool translationTestRunning() const { return m_translationTestRunning; }
@@ -460,6 +469,9 @@ public:
     // endpoint.
     Q_INVOKABLE void devTestOcrResultImage();
     Q_INVOKABLE void devTestOcrResultWindow();
+    // Transcription: the model store, track selection, a real job with
+    // progress/cancel, and the viewer's data path.
+    Q_INVOKABLE void devTestTranscription();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the
@@ -1391,6 +1403,8 @@ private:
     ScrollCaptureController *m_scrollCapture = nullptr;
     OcrEngine *m_ocr = nullptr;
     OcrResultController *m_ocrResult = nullptr;
+    WhisperModels *m_whisperModels = nullptr;
+    TranscriptionController *m_transcription = nullptr;
     // Which presentation the M4.6 Developer preview opens next: false = cover,
     // true = callout. Toggled on each press so one button shows both.
     bool m_partialPreviewLong = false;

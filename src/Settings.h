@@ -171,6 +171,10 @@ class Settings : public QObject
     Q_PROPERTY(QString ocrEngine READ ocrEngine WRITE setOcrEngine NOTIFY ocrEngineChanged)
     // PP-OCRv6 model tier: "tiny" | "small" | "medium".
     Q_PROPERTY(QString paddleTier READ paddleTier WRITE setPaddleTier NOTIFY paddleTierChanged)
+    // Whisper model tier for transcription: "base" (the default download) or
+    // "small" (the accurate one). Nothing ships inside the binary; both are
+    // pinned downloads in <AppData>/whisper/.
+    Q_PROPERTY(QString transcriptionTier READ transcriptionTier WRITE setTranscriptionTier NOTIFY transcriptionTierChanged)
     // The OCR result window's layout: the picture's share of the split (0 means
     // "auto", derived from the picture at 100%), and the text pane's font size
     // in pixels (0 follows the theme). Both are remembered because a reader who
@@ -754,6 +758,9 @@ public:
     // group named "general" (see AGENTS.md).
     U_SETTING(QString, ocrEngine, setOcrEngine, "ocr/engine", QStringLiteral("auto"))
     U_SETTING(QString, paddleTier, setPaddleTier, "ocr/paddleTier", QStringLiteral("small"))
+    // Transcription runs on whisper.cpp with a downloaded ggml model. base is
+    // the default (147,951,465 bytes), small the accurate tier (487,601,967).
+    U_SETTING(QString, transcriptionTier, setTranscriptionTier, "transcription/tier", QStringLiteral("base"))
     U_SETTING(double, ocrResultSplit, setOcrResultSplit, "ocr/resultSplit", 0.0)
     U_SETTING(int, ocrResultTextSize, setOcrResultTextSize, "ocr/resultTextSize", 0)
     // Translation is off until the user fills an endpoint and a model. The text
@@ -1048,6 +1055,7 @@ signals:
     void ocrLanguagesChanged();
     void ocrEngineChanged();
     void paddleTierChanged();
+    void transcriptionTierChanged();
     void ocrResultSplitChanged();
     void ocrResultTextSizeChanged();
     void translationEndpointChanged();

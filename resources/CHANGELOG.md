@@ -9,6 +9,23 @@ Polish (the app falls back to English when Chinese is chosen). Keep the newest
 version at the top; each version is translated as a whole per release (not per
 individual change).
 
+## 0.9.3
+
+### 简体中文
+**新增**
+- **"开始回放"按钮现在会解释自己在做什么**: 把鼠标悬停在按钮上会说明，它启动的是一个只保留最近若干秒画面的滚动缓冲区，在你要求保存之前不会写出任何文件；按钮变成"保存回放"后，提示会改为说明缓冲区仍在运行，可以再保存一段。此前这个标签很容易被理解成播放已有的录像。屏幕阅读器会读出同一段说明。
+- **把录制转成文字（本地）**: 历史记录中的视频现在有"转写"按钮。whisper.cpp 已内置在应用里，模型按需下载（Base 约 141 MB 为默认，Small 约 465 MB 更准确），识别全部在本机完成，不联网、不上传。多音轨录制会先用 ffprobe 列出音轨：默认跳过重复的混音轨，只转写分轨，混音不会被重复计算。任务在后台运行，转写窗口显示进度并可随时取消；结果写入录像旁边的 SRT、WebVTT、纯文本和内部 JSON，窗口里可以按音轨筛选、复制单行或整篇，并导出这三种字幕格式。模型缺失时窗口会点名缺少哪个模型并提供下载，而不是抛出一个解码错误。
+
+### English
+**Added**
+- **The Start replay button now explains itself**: hovering it says that it starts a rolling buffer of the last few seconds and that nothing is written until you save, then switches to say the buffer keeps running after a save so another moment can be grabbed. The label alone read like playback of an existing file. Screen readers hear the same text as the button's description.
+- **Transcribe recordings locally**: video entries in History now have a Transcribe action. whisper.cpp is built into the app and the models are one-time downloads (Base, about 141 MB, is the default; Small, about 465 MB, is the accurate one), and the recognition runs entirely on this computer with no network and no upload. A multi-track recording is listed through ffprobe first: the duplicate mix is skipped and the separate tracks are transcribed, so the mix is never counted twice. The job runs in the background with a progress bar and Cancel in the transcript window; results are written next to the recording as SRT, WebVTT, plain text and an internal JSON, and the window filters by track, copies a single line or the whole transcript, and exports all three subtitle formats. A missing model names itself and offers the download instead of failing with a decoder error.
+
+### Polski
+**Dodane**
+- **Przycisk "Rozpocznij powtórkę" tłumaczy teraz, co robi**: po najechaniu mówi, że uruchamia bufor cykliczny z ostatnimi sekundami i że plik powstaje dopiero po zapisaniu, a po zmianie na "Zapisz powtórkę" - że bufor nadal działa i można zachować kolejny moment. Sama etykieta brzmiała jak odtwarzanie istniejącego nagrania. Czytniki ekranu odczytują ten sam tekst jako opis przycisku.
+- **Transkrypcja nagrań lokalnie**: wpisy wideo w historii mają teraz akcję "Transkrybuj". whisper.cpp jest wbudowany w aplikację, a modele są jednorazowym pobraniem (Base, około 141 MB, jest domyślny; Small, około 465 MB, jest dokładniejszy) i rozpoznawanie odbywa się w całości na tym komputerze, bez sieci i bez wysyłania. Nagranie z wieloma ścieżkami jest najpierw odczytywane przez ffprobe: zduplikowana ścieżka miksowana jest pomijana, a transkrybowane są osobne ścieżki, więc miks nie liczy się dwa razy. Zadanie działa w tle z paskiem postępu i przyciskiem Anuluj w oknie transkrypcji; wynik trafia obok nagrania jako SRT, WebVTT, czysty tekst i wewnętrzny JSON, a okno filtruje po ścieżce, kopiuje wiersz lub całość i eksportuje wszystkie trzy formaty napisów. Brakujący model jest nazwany i oferuje pobranie, zamiast kończyć się błędem dekodera.
+
 ## 0.9.2
 
 ### 简体中文

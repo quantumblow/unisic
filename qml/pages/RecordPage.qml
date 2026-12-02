@@ -29,6 +29,15 @@ Item {
         }
         return best
     }
+
+    // The replay button's label is two words long, and "replay" alone reads like
+    // playback of a file that already exists. The label cannot grow (the row is
+    // deliberately stable), so the hover tip and the spoken description carry
+    // what the button actually does, in whichever state it is in.
+    readonly property string replayHint: App.instantReplayActive
+        ? qsTr("Saves the last %1 seconds of the screen as a video. The buffer keeps running, so press again for another moment.").arg(App.settings.instantReplaySeconds)
+        : qsTr("Starts instant replay: the last %1 seconds of the screen stay in a rolling buffer and are saved only when you ask.").arg(App.settings.instantReplaySeconds)
+
     Flickable {
         id: pageFlick
         anchors.fill: parent
@@ -177,6 +186,7 @@ Item {
                     onClicked: App.stopRecording()
                 }
                 UButton {
+                    id: replayButton
                     // Instant replay always writes a video, in both modes: this
                     // is its only in-window entry point, so disabling it in GIF
                     // mode would just hide the feature.
@@ -184,8 +194,12 @@ Item {
                     text: App.instantReplayActive ? qsTr("Save replay") : qsTr("Start replay")
                     variant: App.instantReplayActive ? "primary" : "tonal"
                     enabled: App.recordingAvailable && (!App.recording || App.instantReplayActive)
-                    accessibleDescription: qsTr("Instant replay always saves a video, never a GIF")
+                    // Instant replay always writes a video, and the hint (which
+                    // also says that nothing is saved until asked) is the only
+                    // place a screen reader hears what the label cannot carry.
+                    accessibleDescription: page.replayHint
                     onClicked: App.instantReplayActive ? App.saveInstantReplay() : App.startInstantReplay()
+                    HoverHandler { id: replayHover }
                 }
             }
 
@@ -436,5 +450,15 @@ Item {
                 }
             }
         }
+    }
+
+    // The replay button's explanation, anchored in the window overlay so the
+    // Flickable can never clip it. UButton owns its own MouseArea and exposes no
+    // hover signal, so a HoverHandler next to it is the one hook that does not
+    // disturb its press handling.
+    UHoverTip {
+        anchor: replayButton
+        text: page.replayHint
+        show: replayHover.hovered
     }
 }

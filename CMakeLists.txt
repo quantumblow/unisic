@@ -144,6 +144,23 @@ endif()
 # single source for those files - see external/unisic-kit/UPSTREAM.md.
 add_subdirectory(external/unisic-kit)
 
+# Speech to text. whisper.cpp and its ggml backend are vendored as a submodule
+# and built into the binary: the app ships no optional feature, so the engine is
+# always present and only the model files are downloads. GGML_NATIVE stays OFF
+# so a package built on a CI runner does not emit instructions the user's CPU
+# lacks; ggml still dispatches at runtime.
+set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_IS_DEV OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+# Static, so packaging does not grow three more shared objects (and a DLL set on
+# Windows) that every install would have to carry and keep in step.
+set(_unisic_shared_libs ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF)
+add_subdirectory(external/whisper.cpp EXCLUDE_FROM_ALL)
+set(BUILD_SHARED_LIBS ${_unisic_shared_libs})
+
 qt_add_executable(unisic
     src/main.cpp
     src/AppContext.h src/AppContext.cpp
@@ -286,9 +303,23 @@ target_sources(unisic PRIVATE src/ocr/OcrEngine.h src/ocr/OcrEngine.cpp)
 target_sources(unisic PRIVATE src/ocr/Barcode.h src/ocr/Barcode.cpp
                              src/ocr/PaddleOcr.h src/ocr/PaddleOcr.cpp
                              src/ocr/OcrResultController.h src/ocr/OcrResultController.cpp
-                             src/ocr/Translator.h src/ocr/Translator.cpp)
+                             src/ocr/Translator.h src/ocr/Translator.cpp
+                             src/translate/TextGuards.h src/translate/TextGuards.cpp)
 target_link_libraries(unisic PRIVATE PkgConfig::TESSERACT ZXing::ZXing)
 target_compile_definitions(unisic PRIVATE HAVE_TESSERACT HAVE_ZXING)
+
+target_sources(unisic PRIVATE src/asr/AudioTracks.h src/asr/AudioTracks.cpp
+                              src/asr/TranscriptWriter.h src/asr/TranscriptWriter.cpp
+                              src/asr/TranscriptDocument.h src/asr/TranscriptDocument.cpp
+                              src/asr/AudioLevel.h
+                              src/asr/AudioExtractor.h src/asr/AudioExtractor.cpp
+                              src/asr/WhisperAsr.h src/asr/WhisperAsr.cpp
+                              src/asr/WhisperModels.h src/asr/WhisperModels.cpp
+                              src/asr/TranscriptionController.h
+                              src/asr/TranscriptionController.cpp)
+target_link_libraries(unisic PRIVATE whisper)
+target_include_directories(unisic PRIVATE external/whisper.cpp/include
+                                             external/whisper.cpp/ggml/include)
 
 target_sources(unisic PRIVATE src/notify/LayerShellNotifier.h src/notify/LayerShellNotifier.cpp
                               src/notify/CardSurface.cpp)
@@ -340,6 +371,7 @@ qt_add_qml_module(unisic
         qml/PreviewWindow.qml
         qml/TrimWindow.qml
         qml/OcrResultWindow.qml
+        qml/TranscriptWindow.qml
         qml/pages/CapturePage.qml
         qml/pages/RecordPage.qml
         qml/pages/EditPage.qml
@@ -730,6 +762,41 @@ if(BUILD_TESTING)
     target_compile_definitions(unisic_translator_test PRIVATE UNISIC_VERSION="test")
     target_link_libraries(unisic_translator_test PRIVATE Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
     add_test(NAME unisic_translator_test COMMAND unisic_translator_test)
+
+    # ffprobe stream parsing and the mix-vs-stems rule for transcription.
+    qt_add_executable(unisic_asr_tracks_test
+        tests/AsrTracksTest.cpp
+        src/asr/AudioTracks.cpp src/asr/AudioTracks.h)
+    target_include_directories(unisic_asr_tracks_test PRIVATE src)
+    target_link_libraries(unisic_asr_tracks_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_asr_tracks_test COMMAND unisic_asr_tracks_test)
+
+    # SRT/WebVTT/plain output: the files land next to the recording.
+    qt_add_executable(unisic_transcript_writer_test
+        tests/TranscriptWriterTest.cpp
+        src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h)
+    target_include_directories(unisic_transcript_writer_test PRIVATE src)
+    target_link_libraries(unisic_transcript_writer_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_transcript_writer_test COMMAND unisic_transcript_writer_test)
+
+    # The internal .transcript.json the viewer reopens, and the artifact paths
+    # written beside a recording.
+    qt_add_executable(unisic_transcript_document_test
+        tests/TranscriptDocumentTest.cpp
+        src/asr/TranscriptDocument.cpp src/asr/TranscriptDocument.h
+        src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h)
+    target_include_directories(unisic_transcript_document_test PRIVATE src)
+    target_link_libraries(unisic_transcript_document_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_transcript_document_test COMMAND unisic_transcript_document_test)
+
+    # The local NMT text guards: punctuation, acronym wrapping and the
+    # degenerate-repetition check measured on real Opus-MT output.
+    qt_add_executable(unisic_text_guards_test
+        tests/TextGuardsTest.cpp
+        src/translate/TextGuards.cpp src/translate/TextGuards.h)
+    target_include_directories(unisic_text_guards_test PRIVATE src)
+    target_link_libraries(unisic_text_guards_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_text_guards_test COMMAND unisic_text_guards_test)
 
     qt_add_executable(unisic_ocr_result_test
         tests/OcrResultTest.cpp

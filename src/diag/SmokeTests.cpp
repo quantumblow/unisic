@@ -79,6 +79,11 @@
 #include "ocr/OcrEngine.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/Translator.h"
+#include "asr/AudioLevel.h"
+#include "asr/AudioTracks.h"
+#include "asr/TranscriptDocument.h"
+#include "asr/TranscriptionController.h"
+#include "asr/WhisperModels.h"
 // Clipboard offers (the KDE force-image-copy hint), clipboard reads and drop
 // payloads all speak QMimeData; KSystemClipboard consumes the same objects.
 #include <QMimeData>
@@ -118,6 +123,7 @@
 #include <QCoreApplication>
 #include <QBuffer>
 #include <QTimer>
+#include <QTemporaryDir>
 #include <QProcess>
 #include <QPainter>
 #include <QFile>
@@ -6905,6 +6911,104 @@ void AppContext::devTestX11Hotkeys()
     showToast(tr("Dev: native hotkeys: %1").arg(r), r.startsWith(QLatin1String("FAIL")));
 }
 
+// The whisper.cpp sample the prep round measured: 11 s of real speech, small
+// enough that a base decode is about half a second. A dev build runs from the
+// source tree, so the fixture is reachable without shipping it.
+static QString asrSmokeFixture()
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QStringList candidates{
+        appDir + QStringLiteral("/../external/whisper.cpp/samples/jfk.wav"),
+        appDir + QStringLiteral("/../../external/whisper.cpp/samples/jfk.wav"),
+        QStringLiteral("/src/external/whisper.cpp/samples/jfk.wav"),
+    };
+    for (const QString &path : candidates) {
+        const QFileInfo fi(path);
+        if (fi.exists() && fi.size() > 1000)
+            return fi.absoluteFilePath();
+    }
+    return {};
+}
+
+// The pure half of the transcription feature: History's routing rule, the
+// artifact names, the JSON round trip, the silence guard and the pinned model
+// sizes. No model file, no runtime and no audio needed.
+static QString transcriptionRulesCheck()
+{
+    QStringList issues;
+    if (!TranscriptionController::canTranscribeKind(QStringLiteral("video")))
+        issues << QStringLiteral("video refused");
+    if (TranscriptionController::canTranscribeKind(QStringLiteral("gif")))
+        issues << QStringLiteral("gif offered");
+    if (TranscriptionController::canTranscribeKind(QStringLiteral("image")))
+        issues << QStringLiteral("image offered");
+    if (TranscriptionController::transcriptPath(QStringLiteral("/tmp/a b.mp4"))
+        != QStringLiteral("/tmp/a b.transcript.json"))
+        issues << QStringLiteral("transcript path");
+    if (Transcript::artifactPath(QStringLiteral("/tmp/talk.webm"), QStringLiteral("srt"))
+        != QStringLiteral("/tmp/talk.srt"))
+        issues << QStringLiteral("srt path");
+
+    Transcript::Document document;
+    document.recordingPath = QStringLiteral("/tmp/talk.mp4");
+    document.engine = QStringLiteral("whisper.cpp");
+    document.model = QStringLiteral("base");
+    document.language = QStringLiteral("en");
+    document.created = QDateTime::currentDateTimeUtc();
+    document.tracks = {{1, QStringLiteral("Microphone"), QStringLiteral("en")}};
+    document.segments = {{0, 1000, QStringLiteral("hello"), QString()}};
+    Transcript::Document parsed;
+    QString parseError;
+    if (!Transcript::fromJson(Transcript::toJson(document).toUtf8(), &parsed, &parseError)
+        || parsed.segments.size() != 1 || parsed.segments[0].text != QStringLiteral("hello")
+        || parsed.tracks.size() != 1)
+        issues << QStringLiteral("json round trip");
+
+    std::vector<float> silence(1000, 0.0f);
+    if (!AudioLevel::isSilent(silence.data(), silence.size()))
+        issues << QStringLiteral("silence not detected");
+
+    const QVector<AudioTrack> all{{0, QStringLiteral("Mix"), QStringLiteral("aac"), 48000, 2, 1000},
+                                  {1, QStringLiteral("Microphone"), QStringLiteral("aac"), 48000, 1, 1000}};
+    const QVector<AudioTrack> stems = AudioTracks::transcribable(all);
+    if (stems.size() != 1 || stems[0].title != QStringLiteral("Microphone"))
+        issues << QStringLiteral("mix-vs-stems rule");
+
+    if (WhisperModels::tierBytes(QStringLiteral("base")) != 147951465)
+        issues << QStringLiteral("base pin");
+    if (WhisperModels::tierBytes(QStringLiteral("small")) != 487601967)
+        issues << QStringLiteral("small pin");
+    return issues.isEmpty()
+               ? QStringLiteral("PASS (routing, paths, JSON, silence, track rule, model pins)")
+               : QStringLiteral("FAIL (%1)").arg(issues.join(QStringLiteral(", ")));
+}
+
+void AppContext::devTestTranscription()
+{
+    if (!devBuild())
+        return;
+    const QString rules = transcriptionRulesCheck();
+    const QString fixture = asrSmokeFixture();
+    if (fixture.isEmpty()) {
+        m_transcription->openViewer();
+        showToast(tr("Dev: transcription: %1 (no sample fixture in this build)")
+                      .arg(rules),
+                  rules.startsWith(QLatin1String("FAIL")));
+        return;
+    }
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::TempLocation)
+                        + QStringLiteral("/unisic-asr-dev");
+    QDir().mkpath(dir);
+    const QString copy = dir + QStringLiteral("/jfk.wav");
+    QFile::remove(copy);
+    if (QFile::copy(fixture, copy))
+        m_transcription->start(copy);
+    else
+        m_transcription->openViewer();
+    showToast(tr("Dev: transcription: %1").arg(rules),
+              rules.startsWith(QLatin1String("FAIL")));
+}
+
 void AppContext::runSmokeTest()
 {
     // Dev-only, defense in depth: the F8 dispatch and the QML pane already
@@ -8390,6 +8494,86 @@ void AppContext::runSmokeTest()
                      .arg(m_settings->updateChannel(),
                           autostartEnabled() ? QStringLiteral("enabled") : QStringLiteral("disabled")));
         smokeNext();
+    });
+
+    // 6c) Transcription: the model store, track probe, a real decode through
+    // the controller and the artifacts beside the recording. The fixture is
+    // whisper.cpp's own sample, so an installed dev build reports SKIP; a
+    // missing model is a PASS too when it names itself and offers the download.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("transcription rules: ") + transcriptionRulesCheck());
+        const QString fixture = asrSmokeFixture();
+        if (fixture.isEmpty()) {
+            smokeLog(QStringLiteral("transcription: SKIP (whisper.cpp sample not found)"));
+            smokeNext();
+            return;
+        }
+        auto dir = std::make_shared<QTemporaryDir>();
+        const QString copy = dir->filePath(QStringLiteral("smoke-asr.wav"));
+        if (!dir->isValid() || !QFile::copy(fixture, copy)) {
+            smokeLog(QStringLiteral("transcription: FAIL (could not stage the sample)"));
+            smokeNext();
+            return;
+        }
+        auto elapsed = std::make_shared<QElapsedTimer>();
+        elapsed->start();
+        auto *timer = new QTimer(this);
+        timer->setInterval(200);
+        connect(timer, &QTimer::timeout, this, [this, timer, elapsed, dir, copy] {
+            const QString state = m_transcription->state();
+            const bool settled = state == QLatin1String("done")
+                                 || state == QLatin1String("failed")
+                                 || state == QLatin1String("nomodel")
+                                 || state == QLatin1String("noaudio")
+                                 || state == QLatin1String("nospeech")
+                                 || state == QLatin1String("cancelled");
+            if (!settled && elapsed->elapsed() < 180000)
+                return;
+            timer->stop();
+            timer->deleteLater();
+            if (!settled) {
+                m_transcription->cancel();
+                smokeLog(QStringLiteral("transcription: FAIL (timed out in state '%1')").arg(state));
+                m_transcription->closeViewer();
+                smokeNext();
+                return;
+            }
+            if (state == QLatin1String("nomodel")) {
+                const bool names = m_transcription->error().contains(QStringLiteral("not downloaded"))
+                                   && m_transcription->error().contains(
+                                       m_transcription->selectedModelName());
+                smokeLog(QStringLiteral("transcription: %1 (%2)")
+                             .arg(names ? QStringLiteral("PASS (missing model named itself, download offered)")
+                                        : QStringLiteral("FAIL"),
+                                  m_transcription->error()));
+                m_transcription->closeViewer();
+                smokeNext();
+                return;
+            }
+            if (state != QLatin1String("done")) {
+                smokeLog(QStringLiteral("transcription: FAIL (state '%1': %2)")
+                             .arg(state, m_transcription->error()));
+                m_transcription->closeViewer();
+                smokeNext();
+                return;
+            }
+            const QString srt = TranscriptionController::exportPath(copy, QStringLiteral("srt"));
+            const QString vtt = TranscriptionController::exportPath(copy, QStringLiteral("vtt"));
+            const QString txt = TranscriptionController::exportPath(copy, QStringLiteral("txt"));
+            const QString json = TranscriptionController::transcriptPath(copy);
+            const bool files = QFileInfo(srt).size() > 0 && QFileInfo(vtt).size() > 0
+                               && QFileInfo(txt).size() > 0 && QFileInfo(json).size() > 0;
+            const QString text = m_transcription->plainText();
+            const bool speech = text.contains(QStringLiteral("ask not"), Qt::CaseInsensitive);
+            smokeLog(QStringLiteral("transcription: %1 (%2 segments, %3, %4)")
+                         .arg(files && speech ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
+                         .arg(m_transcription->totalSegmentCount())
+                         .arg(m_transcription->languageName(), text.left(40)));
+            m_transcription->closeViewer();
+            smokeNext();
+        });
+        m_transcription->start(copy);
+        timer->start();
     });
 
     // 7) cleanup: close every editor/preview window the run opened and give the
