@@ -69,6 +69,11 @@ class TranscriptionController : public QObject
     // `path` is the identity the window selects on.
     Q_PROPERTY(QVariantList translationChoices READ translationChoices NOTIFY translationsChanged)
     Q_PROPERTY(QString selectedTranslationPath READ selectedTranslationPath NOTIFY translationsChanged)
+    // The sidecar a control offers when nothing is selected: the Settings target
+    // when it is among the sidecars, else the first the listing produced. Source
+    // mode clears selectedTranslationPath, so the burn dialog reads THIS to offer
+    // "original + translation" on a first open instead of demanding a mode switch.
+    Q_PROPERTY(QString defaultTranslationPath READ defaultTranslationPath NOTIFY translationsChanged)
     // "source" | "translation" | "both". Source is the default, and a finished
     // translation for this recording switches the window to Both.
     Q_PROPERTY(QString showMode READ showMode WRITE setShowMode NOTIFY showModeChanged)
@@ -156,6 +161,12 @@ public:
     void setTrackFilter(const QString &track);
     QVariantList translationChoices() const;
     QString selectedTranslationPath() const { return m_selectedTranslationPath; }
+    QString defaultTranslationPath() const;
+    // The bilingual SRT/VTT that already sits beside the preferred sidecar, for
+    // the viewer's "Open the bilingual ..." entries. Empty when there is no
+    // translation, the format is not srt/vtt, or the file is not on disk any
+    // more, so the menu can disable the entry instead of opening nothing.
+    Q_INVOKABLE QString translationSubtitlePath(const QString &format) const;
     QString showMode() const { return m_showMode; }
     QString translationNotice() const { return m_translationNotice; }
     int translatedRows() const { return m_translatedRows; }

@@ -65,6 +65,19 @@ Window {
         }
         return tx.languageName
     }
+    // The language name of the translation the window would offer, so the
+    // export menu can put it beside "Open the bilingual SRT". It reads the same
+    // preferred sidecar the burn dialog uses, and reading translationChoices
+    // here is also what re-evaluates that menu when a translation appears.
+    function translationTargetName() {
+        const path = tx.defaultTranslationPath
+        const choices = tx.translationChoices
+        for (let i = 0; i < choices.length; ++i) {
+            if (choices[i].path === path)
+                return choices[i].target
+        }
+        return ""
+    }
     function stateSummary() {
         if (tx.state === "done") {
             var parts = [tx.modelName];
@@ -279,6 +292,27 @@ Window {
                             iconName: "document-save",
                             trigger: function () {
                                 transcriptWindow.tx.exportTranscript("txt");
+                            }
+                        },
+                        // BL4: the portable files a translation already wrote.
+                        // They stay listed and disable, so a translation
+                        // appearing never pushes the entries below them.
+                        {
+                            label: qsTr("Open the bilingual SRT"),
+                            hint: transcriptWindow.translationTargetName(),
+                            iconName: "document-open",
+                            separatorBefore: true,
+                            enabled: transcriptWindow.tx.translationSubtitlePath("srt") !== "",
+                            trigger: function () {
+                                App.openFile(transcriptWindow.tx.translationSubtitlePath("srt"));
+                            }
+                        },
+                        {
+                            label: qsTr("Open the bilingual WebVTT"),
+                            iconName: "document-open",
+                            enabled: transcriptWindow.tx.translationSubtitlePath("vtt") !== "",
+                            trigger: function () {
+                                App.openFile(transcriptWindow.tx.translationSubtitlePath("vtt"));
                             }
                         },
                         {
@@ -1058,11 +1092,26 @@ Window {
             return qsTr("Track: %1. The original recording is not changed.")
                 .arg(transcriptWindow.tx.trackFilter)
         }
+        // Why "original + translation" cannot be picked, as one sentence. The
+        // three states are genuinely different and used to share one hint that
+        // sent the user to a control the dialog cannot see.
+        function bilingualReason() {
+            if (transcriptWindow.tx.translationChoices.length === 0)
+                return qsTr("This recording has no translation yet. Translate the transcript first.")
+            if (burnSidecar === "")
+                return qsTr("Pick a translation language in the transcript first.")
+            return qsTr("This translation was made for the %1 track. Show that track, or all tracks, first.")
+                .arg(selectedTranslationTrack)
+        }
         function openFor() {
             // A sidecar can disappear while the viewer is open; rescan before
             // deciding whether the bilingual source applies.
             transcriptWindow.tx.refreshTranslations()
-            burnSidecar = transcriptWindow.tx.selectedTranslationPath
+            // The viewer's picked language wins; Source mode has none (it
+            // clears the selection on purpose), so fall back to the preferred
+            // sidecar instead of opening with "original + translation"
+            // disabled over a translation that already exists.
+            burnSidecar = transcriptWindow.tx.defaultTranslationPath
             ensurePairTracks()
             burnMode = transcriptWindow.tx.trackFilter !== "" ? "track" : "all"
             open()
@@ -1139,7 +1188,7 @@ Window {
                     opacity: enabled ? 1.0 : 0.5
                     accessibleDescription: burnDialog.bilingualAvailable
                                            ? qsTr("Burn the original and the selected translation on two lines.")
-                                           : qsTr("Pick a translation language in the transcript first.")
+                                           : burnDialog.bilingualReason()
                     onClicked: {
                         burnDialog.burnMode = "bilingual"
                         burnDialog.requestPreview()

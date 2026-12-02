@@ -15,6 +15,7 @@ class BilingualSubtitlesTest : public QObject
 private slots:
     void languageTags();
     void pathsBesideTheRecording();
+    void sidecarBilingualPaths();
     void bilingualSrtHasTwoLines();
     void translationFirstWritesTranslationAbove();
     void failedSegmentKeepsOnlyTheSource();
@@ -128,6 +129,29 @@ void BilingualSubtitlesTest::pathsBesideTheRecording()
                                      QStringLiteral("Japanese"), QStringLiteral("ass"))
                 .isEmpty());
     QVERIFY(Bilingual::sidecarPath(QString(), QStringLiteral("English")).isEmpty());
+}
+
+void BilingualSubtitlesTest::sidecarBilingualPaths()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = dir.filePath(QStringLiteral("talk.mp4"));
+    const QString sidecar = Bilingual::sidecarPath(recording, QStringLiteral("Polish"));
+    QCOMPARE(sidecar, dir.filePath(QStringLiteral("talk.pl.transcript.json")));
+    // Same name the writer used, so opening and writing cannot disagree.
+    QCOMPARE(Bilingual::bilingualPathForSidecar(sidecar, QStringLiteral("srt")),
+             Bilingual::bilingualPath(recording, QStringLiteral("Polish"), QStringLiteral("srt")));
+    QCOMPARE(Bilingual::bilingualPathForSidecar(sidecar, QStringLiteral("VTT")),
+             Bilingual::bilingualPath(recording, QStringLiteral("Polish"), QStringLiteral("vtt")));
+    // Two targets that resolve to the same tag still each own their own file:
+    // the name comes from the sidecar, never rebuilt from the target name.
+    QCOMPARE(Bilingual::bilingualPathForSidecar(
+                 dir.filePath(QStringLiteral("talk.zh.extra.transcript.json")),
+                 QStringLiteral("srt")),
+             dir.filePath(QStringLiteral("talk.zh.extra.bilingual.srt")));
+    QVERIFY(Bilingual::bilingualPathForSidecar(sidecar, QStringLiteral("ass")).isEmpty());
+    QVERIFY(Bilingual::bilingualPathForSidecar(recording, QStringLiteral("srt")).isEmpty());
+    QVERIFY(Bilingual::bilingualPathForSidecar(QString(), QStringLiteral("srt")).isEmpty());
 }
 
 void BilingualSubtitlesTest::bilingualSrtHasTwoLines()

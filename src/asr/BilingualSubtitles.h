@@ -60,6 +60,13 @@ QString languageTag(const QString &target);
 QString sidecarPath(const QString &recordingPath, const QString &target);
 QString bilingualPath(const QString &recordingPath, const QString &target,
                       const QString &format);
+// The portable file a given sidecar's writer put beside it:
+// "<stem>.<tag>.transcript.json" -> "<stem>.<tag>.bilingual.srt" (or ".vtt").
+// Derived from the sidecar's OWN name, not from its target name: BL2 selects a
+// translation by path because two targets can resolve to the same tag, and this
+// keeps the opened file tied to the sidecar that was actually selected. An
+// unknown format or a name without the sidecar suffix yields "".
+QString bilingualPathForSidecar(const QString &sidecarPath, const QString &format);
 
 // One cue, at most two lines. A failed segment keeps its source line and
 // writes no translation, even if the job left a stale translation behind.

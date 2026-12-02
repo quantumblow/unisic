@@ -427,6 +427,18 @@ QString bilingualPath(const QString &recordingPath, const QString &target,
                                         + suffix);
 }
 
+QString bilingualPathForSidecar(const QString &sidecarPath, const QString &format)
+{
+    const QString suffix = format.trimmed().toLower();
+    if (suffix != QLatin1String("srt") && suffix != QLatin1String("vtt"))
+        return {};
+    const QString path = sidecarPath.trimmed();
+    const QString marker = QStringLiteral(".transcript.json");
+    if (!path.endsWith(marker))
+        return {};
+    return path.left(path.size() - marker.size()) + QStringLiteral(".bilingual.") + suffix;
+}
+
 QString toBilingualSrt(const QVector<Segment> &segments, bool translationFirst)
 {
     QString out;

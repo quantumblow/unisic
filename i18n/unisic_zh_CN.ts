@@ -883,13 +883,14 @@
         <translation>开发者: 正在转写一条没有音轨的录像</translation>
     </message>
     <message>
-        <location line="+528"/>
-        <location line="+48"/>
+        <location line="+570"/>
+        <location line="+40"/>
+        <location line="+22"/>
         <source>Dev: opening %1</source>
         <translation>开发：正在打开 %1</translation>
     </message>
     <message>
-        <location line="-45"/>
+        <location line="-59"/>
         <source>Dev: no recording with an SRT in History</source>
         <translation>开发：历史记录里没有带 SRT 的录像</translation>
     </message>
@@ -899,7 +900,7 @@
         <translation>开发者：双语字幕：%1</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+47"/>
         <location line="+23"/>
         <location line="+54"/>
         <source>Dev: no recording with bilingual subtitles in History</source>
@@ -923,8 +924,8 @@
         <translation>开发者: 正在把字幕烧录进 %1</translation>
     </message>
     <message>
-        <location line="-72"/>
-        <location line="+75"/>
+        <location line="-86"/>
+        <location line="+89"/>
         <source>Dev: no recording with a transcript in History</source>
         <translation>开发者: 历史记录里没有带转写的录像</translation>
     </message>
@@ -944,7 +945,7 @@
         <translation>开发者：历史记录里没有带两条有字幕音轨的录像</translation>
     </message>
     <message>
-        <location line="+2220"/>
+        <location line="+2206"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: 滚动交接：%1</translation>
     </message>
@@ -979,7 +980,7 @@
         <translation>主窗口可见</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="-7179"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-7221"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR 高亮与涂黑：失败（%1）</translation>
     </message>
@@ -1984,7 +1985,7 @@
         <translation>已从 %1 移除 Unisic 快捷键</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="+3673"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="+3715"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: 桌面快捷键：%1</translation>
     </message>
@@ -2125,7 +2126,7 @@
     </message>
     <message>
         <location line="+51"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="-3702"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="-3744"/>
         <source>Capture monitor</source>
         <translation>截取显示器</translation>
     </message>
@@ -10930,7 +10931,7 @@ Applies to the next capture.</source>
     <name>TranscriptWindow</name>
     <message>
         <location filename="../qml/TranscriptWindow.qml" line="+23"/>
-        <location line="+191"/>
+        <location line="+204"/>
         <source>Transcript</source>
         <translation>ASR 转写</translation>
     </message>
@@ -11005,12 +11006,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+1413"/>
+        <location line="+1452"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="-1370"/>
+        <location line="-1409"/>
         <source>Copy</source>
         <translation>复制</translation>
     </message>
@@ -11035,12 +11036,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1341"/>
+        <location line="+1380"/>
         <source>Translate</source>
         <translation>翻译</translation>
     </message>
     <message>
-        <location line="-1337"/>
+        <location line="-1376"/>
         <source>Translate the transcript into another language and save bilingual subtitles</source>
         <translation>把转写翻译成另一种语言并保存双语字幕</translation>
     </message>
@@ -11065,7 +11066,12 @@ Applies to the next capture.</source>
         <translation>纯文本</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+20"/>
+        <source>Open the bilingual WebVTT</source>
+        <translation>打开双语 WebVTT</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Open the SRT file</source>
         <translation>打开 SRT 文件</translation>
     </message>
@@ -11074,13 +11080,13 @@ Applies to the next capture.</source>
         <location line="+50"/>
         <location line="+54"/>
         <location line="+59"/>
-        <location line="+805"/>
+        <location line="+823"/>
         <location line="+244"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-1205"/>
+        <location line="-1223"/>
         <source>The original recording is not modified; the copy is saved beside it.</source>
         <translation>原录像不会被修改，副本保存在它旁边。</translation>
     </message>
@@ -11171,13 +11177,13 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+487"/>
-        <location line="+305"/>
+        <location line="+503"/>
+        <location line="+307"/>
         <source>All tracks</source>
         <translation>全部音轨</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-802"/>
         <source>%1 (no speech)</source>
         <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
         <translation>%1（无语音）</translation>
@@ -11298,7 +11304,17 @@ Applies to the next capture.</source>
         <translation>音轨：%1。原录像不会被修改。</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+8"/>
+        <source>This recording has no translation yet. Translate the transcript first.</source>
+        <translation>这条录像还没有译文。请先翻译转写文本。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This translation was made for the %1 track. Show that track, or all tracks, first.</source>
+        <translation>这份译文是为音轨“%1”生成的。请先显示该音轨或全部音轨。</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Burn subtitles</source>
         <translation>烧录字幕</translation>
     </message>
@@ -11313,7 +11329,7 @@ Applies to the next capture.</source>
         <translation>本音轨</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Burn only the track selected in the transcript.</source>
         <translation>只烧录转写里选中的音轨。</translation>
     </message>
@@ -11328,22 +11344,22 @@ Applies to the next capture.</source>
         <translation>原文 + 译文</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Burn the original and the selected translation on two lines.</source>
         <translation>把原文和选中的译文烧成两行。</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-88"/>
         <source>Pick a translation language in the transcript first.</source>
         <translation>请先在转写里选择译文语言。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+96"/>
         <source>Two tracks</source>
         <translation>双音轨</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Pair two tracks by time and burn the pairs on two lines.</source>
         <translation>按时间配对两条音轨，并把配对烧成两行。</translation>
     </message>
@@ -11452,7 +11468,8 @@ Applies to the next capture.</source>
         <translation>只会发送转写文本，不会发送录像。每个主机只询问一次。</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="-1250"/>
+        <location line="+1313"/>
         <source>Open the bilingual SRT</source>
         <translation>打开双语 SRT</translation>
     </message>
@@ -11471,12 +11488,12 @@ Applies to the next capture.</source>
     </message>
     <message>
         <location line="+81"/>
-        <location line="+1181"/>
+        <location line="+1202"/>
         <source>Upload cancelled.</source>
         <translation>上传已取消。</translation>
     </message>
     <message>
-        <location line="-1065"/>
+        <location line="-1086"/>
         <source>Transcription settings are unavailable</source>
         <translation>ASR 转写设置不可用</translation>
     </message>
@@ -11502,7 +11519,7 @@ Applies to the next capture.</source>
         <translation>无法读取译文：%1</translation>
     </message>
     <message>
-        <location line="+211"/>
+        <location line="+232"/>
         <source>This translation has no translated lines.</source>
         <translation>这份翻译没有已翻译的行。</translation>
     </message>

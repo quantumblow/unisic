@@ -7726,6 +7726,21 @@ QString bilingualViewerCheck(AppContext *app)
     }
     translated.close();
 
+    // BL4's export entries open the portable files the translation already
+    // wrote; stage both so the resolver has something real to find.
+    const QString bilingualSrt = Bilingual::bilingualPath(recording, QStringLiteral("Polish"),
+                                                          QStringLiteral("srt"));
+    const QString bilingualVtt = Bilingual::bilingualPath(recording, QStringLiteral("Polish"),
+                                                          QStringLiteral("vtt"));
+    for (const auto &pair : {qMakePair(bilingualSrt, Bilingual::toBilingualSrt(sidecar.segments)),
+                             qMakePair(bilingualVtt, Bilingual::toBilingualVtt(sidecar.segments))}) {
+        QFile file(pair.first);
+        if (!file.open(QIODevice::WriteOnly)
+            || file.write(pair.second.toUtf8()) < 0) {
+            return QStringLiteral("FAIL (could not write the bilingual file)");
+        }
+    }
+
     const bool oldFirst = settings->subtitleTranslationFirst();
     auto restore = [settings, oldFirst, controller] {
         settings->setSubtitleTranslationFirst(oldFirst);
@@ -7807,8 +7822,35 @@ QString bilingualViewerCheck(AppContext *app)
         return fail(QStringLiteral("original only did not restore the source view"));
     }
 
+    // The preferred sidecar outlives Source mode (which clears the selection on
+    // purpose) and is what a mode picks when no language was chosen. This is
+    // the rule the burn dialog reads, so an existing translation can be offered
+    // there without the user switching the viewer to Both first.
+    if (controller->defaultTranslationPath() != choice.value(QStringLiteral("path")).toString())
+        return fail(QStringLiteral("the preferred sidecar is not the discovered one"));
+    controller->setShowMode(QStringLiteral("both"));
+    if (controller->selectedTranslationPath()
+            != choice.value(QStringLiteral("path")).toString()
+        || controller->showMode() != QLatin1String("both")) {
+        return fail(QStringLiteral("both did not load the preferred sidecar"));
+    }
+
+    // The export menu's "Open the bilingual ..." entries resolve the portable
+    // files from the preferred sidecar's own name, and report nothing when the
+    // file is gone instead of opening an empty path.
+    if (controller->translationSubtitlePath(QStringLiteral("srt")) != bilingualSrt)
+        return fail(QStringLiteral("the bilingual SRT was not resolved"));
+    if (controller->translationSubtitlePath(QStringLiteral("vtt")) != bilingualVtt)
+        return fail(QStringLiteral("the bilingual VTT was not resolved"));
+    if (!controller->translationSubtitlePath(QStringLiteral("txt")).isEmpty())
+        return fail(QStringLiteral("an unknown format resolved to a file"));
+    QFile::remove(bilingualVtt);
+    if (!controller->translationSubtitlePath(QStringLiteral("vtt")).isEmpty())
+        return fail(QStringLiteral("a deleted bilingual file was still opened"));
+
     restore();
-    return QStringLiteral("PASS (discovery, both/translation order, failed fallback, counts)");
+    return QStringLiteral("PASS (discovery, both/translation order, failed fallback, counts, "
+                          "preferred sidecar, bilingual files)");
 }
 
 // BL3 fixtures: a real clip plus the internal transcript and, for the
@@ -7998,6 +8040,20 @@ void AppContext::devOpenBilingualSrt()
 {
     if (!devBuild())
         return;
+    // The viewer's own resolver first: that is the path the transcript window's
+    // export menu uses, and it follows the preferred sidecar (the Settings
+    // target, else the first one) instead of whichever bilingual file the
+    // history happens to list first.
+    if (m_transcription && !m_transcription->filePath().isEmpty()) {
+        for (const QString &format : {QStringLiteral("srt"), QStringLiteral("vtt")}) {
+            const QString open = m_transcription->translationSubtitlePath(format);
+            if (open.isEmpty())
+                continue;
+            QDesktopServices::openUrl(QUrl::fromLocalFile(open));
+            showToast(tr("Dev: opening %1").arg(QFileInfo(open).fileName()));
+            return;
+        }
+    }
     for (int row = 0; row < m_history->rowCount(); ++row) {
         const QVariantMap entry = m_history->entryById(
             m_history->index(row).data(HistoryStore::EntryIdRole).toULongLong());

@@ -461,6 +461,38 @@ void TranscriptionController::refreshTranslations()
     rebuildRows();
 }
 
+QString TranscriptionController::defaultTranslationPath() const
+{
+    if (!m_selectedTranslationPath.isEmpty())
+        return m_selectedTranslationPath;
+    if (m_translations.isEmpty())
+        return {};
+    // No language picked yet: prefer the Settings target when it is among the
+    // sidecars, then the first one the listing produced. Source mode clears the
+    // selection on purpose ("Original" means original only), so this is also
+    // what keeps the burn dialog able to offer an existing translation without
+    // making the user switch the viewer to Translation or Both first.
+    if (m_settings) {
+        const QString tag = Bilingual::languageTag(m_settings->translationTarget());
+        for (const Bilingual::TranslationInfo &info : m_translations) {
+            if (info.tag == tag)
+                return info.path;
+        }
+    }
+    return m_translations.first().path;
+}
+
+QString TranscriptionController::translationSubtitlePath(const QString &format) const
+{
+    const QString sidecar = defaultTranslationPath();
+    if (sidecar.isEmpty())
+        return {};
+    const QString path = Bilingual::bilingualPathForSidecar(sidecar, format);
+    if (path.isEmpty() || !QFileInfo::exists(path))
+        return {};
+    return path;
+}
+
 void TranscriptionController::selectTranslation(const QString &sidecarPath)
 {
     if (sidecarPath.trimmed().isEmpty()) {
@@ -537,20 +569,9 @@ void TranscriptionController::setShowMode(const QString &mode)
         emit showModeChanged();
     }
     if (m_selectedTranslationPath.isEmpty()) {
-        // No language picked yet: prefer the Settings target when it is among
-        // the sidecars, then the first one the listing produced.
-        QString chosen;
-        if (m_settings) {
-            const QString tag = Bilingual::languageTag(m_settings->translationTarget());
-            for (const Bilingual::TranslationInfo &info : m_translations) {
-                if (info.tag == tag) {
-                    chosen = info.path;
-                    break;
-                }
-            }
-        }
-        if (chosen.isEmpty() && !m_translations.isEmpty())
-            chosen = m_translations.first().path;
+        // No language picked yet: the ONE preferred-sidecar rule, shared with
+        // the burn dialog so the two cannot name different defaults.
+        const QString chosen = defaultTranslationPath();
         if (!chosen.isEmpty() && !loadTranslationContent(chosen)) {
             // The file was listed a moment ago but cannot be read now. Do not
             // leave a Translation chip checked over a source-only list.
