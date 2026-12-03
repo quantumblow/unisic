@@ -179,6 +179,12 @@ set(BUILD_SHARED_LIBS "${_unisic_shared_libs}" CACHE BOOL "" FORCE)
 # cannot decode. OpenMP is the compiler's runtime, not a second package.
 # Static, for the same reason as whisper.cpp: another versioned .so (or a DLL
 # set on Windows) is one more file every package has to carry in step.
+# CMake 4 removed compatibility with a cmake_minimum_required below 3.5, and
+# the cpu_features revision CTranslate2 4.9.1 pins still declares 3.0. Raise
+# the floor for the bundled runtimes instead of patching a pinned submodule, so
+# a distro whose CMake is 4.x (Fedora 45, Arch, MSYS2) still configures them.
+# CMake 3.x ignores this variable, so older builders are unaffected.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
 set(_unisic_shared_libs "${BUILD_SHARED_LIBS}")
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build the translation runtimes as static libraries" FORCE)
 set(BUILD_CLI OFF CACHE BOOL "Do not build the CTranslate2 command line tools" FORCE)
@@ -729,7 +735,7 @@ set(UNISIC_DEBIAN_RUNTIME_DEPENDS
     curl
     ffmpeg
     grim
-    libdnnl3
+    libdnnl3.6
     libqt6svg6
     pipewire
     pipewire-bin
