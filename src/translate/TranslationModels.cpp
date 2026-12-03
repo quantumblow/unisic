@@ -408,6 +408,22 @@ void TranslationModels::startNextFile()
         fail(tr("Unknown translation model \"%1\"").arg(m_pack));
         return;
     }
+    // A resumed pack already has some files at their pinned size; count them
+    // and skip them instead of fetching them again, so the overall progress
+    // starts where the previous attempt stopped.
+    while (m_fileIndex < m_files.size()) {
+        const FilePin &done = pin->files[m_fileIndex];
+        const QFileInfo info(packDir(m_pack) + QLatin1Char('/')
+                             + QLatin1String(done.name));
+        if (!info.isFile() || info.size() != done.bytes)
+            break;
+        m_doneBytes += done.bytes;
+        ++m_fileIndex;
+    }
+    if (m_fileIndex >= m_files.size()) {
+        finishPack();
+        return;
+    }
     const FilePin &file = pin->files[m_fileIndex];
     const QString name = QString::fromLatin1(file.name);
     const QString dest = packDir(m_pack) + QLatin1Char('/') + name;
@@ -454,6 +470,10 @@ void TranslationModels::startNextFile()
     m_fileSha = QByteArray(file.sha256);
     m_fileReceived = offset;
     m_resume = offset > 0;
+    m_progress = m_packBytes > 0
+                     ? qMin<qreal>(1.0, qreal(m_doneBytes + offset) / qreal(m_packBytes))
+                     : 0;
+    emit progressChanged();
 
     const QString link = downloadUrl(m_pack, name);
     QNetworkRequest request{QUrl(link)};
