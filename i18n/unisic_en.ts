@@ -7970,9 +7970,8 @@ Applies to the next capture.</translation>
         <translation>The model and any partial download are removed. Translating offline needs it downloaded again.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
         <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
-        <translation>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</translation>
+        <translation type="vanished">Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1667"/>
@@ -8835,9 +8834,8 @@ Applies to the next capture.</translation>
         <translation>Hide the buttons you never press; the rest spread out over the freed room. A button still only appears when the capture can back it - an upload link, OCR support, a saved file.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</translation>
+        <translation type="vanished">Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3942"/>
@@ -9939,6 +9937,16 @@ Applies to the next capture.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="5016"/>
         <source>Running…</source>
         <translation>Running…</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
+        <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
+        <translation>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.</source>
+        <translation>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2600"/>

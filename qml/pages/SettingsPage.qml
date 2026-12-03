@@ -1660,7 +1660,7 @@ Item {
                     SettingRow {
                         label: qsTr("Engine")
                         help: qsTr("Which backend Translate uses.")
-                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.")
+                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.")
                         UComboBox {
                             width: 220
                             model: [qsTr("Automatic"), qsTr("Built-in (offline)"),
@@ -1769,7 +1769,7 @@ Item {
                             Text {
                                 width: parent.width
                                 wrapMode: Text.WordWrap
-                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.")
+                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.")
                                 color: Theme.textTertiary
                                 font.pixelSize: Theme.fontS
                             }

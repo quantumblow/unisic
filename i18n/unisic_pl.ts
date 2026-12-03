@@ -6337,6 +6337,16 @@ Oznaczone (ulubione) przechwycenia są zachowywane, zarówno wpis, jak i plik.</
         <translation>Skopiowano „%1”. Uruchom to w terminalu, potem wyloguj się i zaloguj ponownie.</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
+        <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
+        <translation>Automatyczny używa wbudowanego modelu offline, gdy zainstalowany jest pasujący pakiet chińsko-angielski, a w przeciwnym razie skonfigurowanego endpointu. Wbudowany to model Helsinki-NLP Opus-MT uruchamiany przez CTranslate2; tekst zostaje na tym komputerze i endpoint nie jest w ogóle kontaktowany. Opcja zgodna z OpenAI zawsze używa endpointu, którym może być serwer na tym komputerze (Ollama, llama.cpp) albo usługa hostowana.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.</source>
+        <translation>Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze otwieranym przez Otwórz folder.</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1965"/>
         <source>Automatic checks are disabled in dev builds.</source>
         <translation>Automatyczne sprawdzanie jest wyłączone w wersjach deweloperskich.</translation>
@@ -7187,9 +7197,8 @@ Oznaczone (ulubione) przechwycenia są zachowywane, zarówno wpis, jak i plik.</
         <translation>Nie musisz znać kodów języków Tesseracta. Po zainstalowaniu danych OSD (pakiet Tesseracta „osd”) Unisic wykrywa skrypt każdego zrzutu - łaciński, arabski, hebrajski, chiński/japoński/koreański, devanagari i tak dalej - i rozpoznaje tylko zainstalowanymi pakietami tego skryptu, co jest szybsze i dokładniejsze niż ładowanie wszystkich. Pobrany model skryptu PP-OCRv5 ma pierwszeństwo dla swojego skryptu. Bez pakietu OSD wraca do ładowania wszystkich zainstalowanych pakietów. Zainstaluj pakiety dla używanych skryptów.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze otwieranym przez Otwórz folder albo ustaw UNISIC_TRANSLATION_MODEL_BASE na mirror przed uruchomieniem Unisica.</translation>
+        <translation type="vanished">Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze otwieranym przez Otwórz folder albo ustaw UNISIC_TRANSLATION_MODEL_BASE na mirror przed uruchomieniem Unisica.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
@@ -10695,9 +10704,8 @@ Dotyczy następnego przechwycenia.</translation>
         <translation>Model i częściowe pobranie zostaną usunięte. Tłumaczenie offline wymaga ponownego pobrania.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
         <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
-        <translation>Automatyczny używa wbudowanego modelu offline, gdy zainstalowany jest pasujący pakiet chińsko-angielski, a w przeciwnym razie skonfigurowanego punktu końcowego. Wbudowany trzyma tekst na tej maszynie i nigdy nie łączy się z punktem końcowym. Opcja zgodna z OpenAI zawsze używa punktu końcowego, którym może być serwer na tej maszynie (Ollama, llama.cpp) lub usługa zdalna.</translation>
+        <translation type="vanished">Automatyczny używa wbudowanego modelu offline, gdy zainstalowany jest pasujący pakiet chińsko-angielski, a w przeciwnym razie skonfigurowanego punktu końcowego. Wbudowany trzyma tekst na tej maszynie i nigdy nie łączy się z punktem końcowym. Opcja zgodna z OpenAI zawsze używa punktu końcowego, którym może być serwer na tej maszynie (Ollama, llama.cpp) lub usługa zdalna.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1667"/>

@@ -6690,6 +6690,16 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>通知样式</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
+        <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
+        <translation>自动模式在已安装与文本匹配的中英模型时使用内置离线模型，否则使用已配置的端点。内置引擎是运行在 CTranslate2 上的 Helsinki-NLP Opus-MT 模型，文本留在这台电脑上，绝不联系端点。OpenAI 兼容选项始终使用端点，端点可以是本机服务（Ollama、llama.cpp）或托管服务。</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.</source>
+        <translation>下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进“打开文件夹”所打开的文件夹。</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3030"/>
         <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
         <translation>自动模式会在正在保存的录制片段上实测 NVENC、QSV、AMF、Media Foundation 和 VAAPI，跳过只是被列出、实际损坏或比软件更慢的硬件编码器。MP4 使用录制页选择的 H.264 或 H.265；WebM 使用 VP9，NVIDIA 显卡带 AV1 编码器时（RTX 40 及更新）使用 AV1。</translation>
@@ -6876,9 +6886,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>模型和未完成的下载会被删除。离线翻译需要重新下载。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1663"/>
         <source>Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.</source>
-        <translation>自动：如果已安装与文本匹配的中英模型包，就使用内置离线模型，否则使用配置的端点。内置：文本始终留在本机，绝不连接端点。OpenAI 兼容：始终使用端点，端点可以是本机上的服务（Ollama、llama.cpp）或远程服务。</translation>
+        <translation type="vanished">自动：如果已安装与文本匹配的中英模型包，就使用内置离线模型，否则使用配置的端点。内置：文本始终留在本机，绝不连接端点。OpenAI 兼容：始终使用端点，端点可以是本机上的服务（Ollama、llama.cpp）或远程服务。</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1667"/>
@@ -8758,9 +8767,8 @@ Applies to the next capture.</source>
         <translation>缩短链接</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进“打开文件夹”所打开的文件夹，或在启动 Unisic 前把 UNISIC_TRANSLATION_MODEL_BASE 设为镜像地址。</translation>
+        <translation type="vanished">下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进“打开文件夹”所打开的文件夹，或在启动 Unisic 前把 UNISIC_TRANSLATION_MODEL_BASE 设为镜像地址。</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2361"/>
