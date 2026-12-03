@@ -718,6 +718,15 @@ void TranslationModels::openFolder()
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
 }
 
+void TranslationModels::openPackFolder(const QString &id)
+{
+    if (!known(id))
+        return;
+    const QString dir = packDir(id);
+    QDir().mkpath(dir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+}
+
 void TranslationModels::openDownloadPage(const QString &id) const
 {
     const QString page = releasePage(id);

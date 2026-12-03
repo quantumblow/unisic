@@ -7553,6 +7553,11 @@ Se aplica a la próxima captura.</translation>
         <translation>El portal básico de capturas no puede incluir el cursor en este escritorio.</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>Las descargas vienen de github.com/quantumblow/unisic-models, un zip por dirección. Si aquí no funcionan, abre la página de descarga y pon los cinco archivos del zip en la carpeta que abre Abrir carpeta, o define UNISIC_TRANSLATION_MODEL_BASE con un espejo antes de iniciar Unisic.</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2247"/>
         <source>KWin ScreenShot2, grim and recording ScreenCast streams support cursor embedding. The plain portal Screenshot API does not expose a cursor mode.</source>
         <translation>KWin ScreenShot2, grim y los flujos de grabación ScreenCast permiten incrustar el cursor. La API básica del portal Screenshot no ofrece un modo de cursor.</translation>
@@ -9302,9 +9307,8 @@ Se aplica a la próxima captura.</translation>
         <translation>Unisic incluye el motor de traducción pero no los datos del modelo. Descarga una vez la dirección a la que traduces y funcionará sin endpoint ni conexión de red. Cada dirección es un zip de unos 79 MB con los cinco archivos del modelo y la licencia. La aplicación comprueba el SHA-256 del zip, lo descomprime y verifica cada archivo contra su fijación antes de usar el paquete. La descarga se reanuda donde se detuvo. El texto del OCR nunca sale de este equipo con el motor integrado.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Las descargas vienen de github.com/quantumblow/unisic-models, un zip por dirección. Si aquí no funcionan, abre la página de descarga y pon los cinco archivos del zip en la carpeta de abajo, o define UNISIC_TRANSLATION_MODEL_BASE con un espejo antes de iniciar Unisic.</translation>
+        <translation type="vanished">Las descargas vienen de github.com/quantumblow/unisic-models, un zip por dirección. Si aquí no funcionan, abre la página de descarga y pon los cinco archivos del zip en la carpeta de abajo, o define UNISIC_TRANSLATION_MODEL_BASE con un espejo antes de iniciar Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2764"/>
@@ -12546,7 +12550,8 @@ Se aplica a la próxima captura.</translation>
         <translation>No se pudo descomprimir el archivo del modelo descargado: %1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
         <translation>No se puede instalar el modelo de traducción en %1</translation>
     </message>

@@ -8533,9 +8533,8 @@ Applies to the next capture.</source>
         <translation>Unisic поставляет движок перевода, но не данные модели. Скачайте один раз нужное направление, и оно будет работать без endpoint и без сети. Каждое направление - один zip около 79 МБ с пятью файлами модели и лицензией. Приложение проверяет SHA-256 zip, распаковывает его и сверяет каждый файл с его pin перед использованием. Загрузка продолжается с места остановки. Со встроенным движком текст OCR никогда не покидает этот компьютер.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Загрузка идёт с github.com/quantumblow/unisic-models, по одному zip на направление. Если здесь она не работает, откройте страницу загрузки и положите пять файлов из zip в папку ниже или задайте UNISIC_TRANSLATION_MODEL_BASE на зеркало перед запуском Unisic.</translation>
+        <translation type="vanished">Загрузка идёт с github.com/quantumblow/unisic-models, по одному zip на направление. Если здесь она не работает, откройте страницу загрузки и положите пять файлов из zip в папку ниже или задайте UNISIC_TRANSLATION_MODEL_BASE на зеркало перед запуском Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
@@ -8836,6 +8835,11 @@ Applies to the next capture.</source>
         <location filename="../qml/pages/SettingsPage.qml" line="3830"/>
         <source>Hide the buttons you never press; the rest spread out over the freed room. A button still only appears when the capture can back it - an upload link, OCR support, a saved file.</source>
         <translation>Скройте кнопки, которые никогда не нажимаете; остальные разойдутся по освободившемуся месту. Кнопка всё равно появляется только тогда, когда снимок может её обеспечить: ссылка отправки, поддержка OCR, сохранённый файл.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>Загрузка идёт с github.com/quantumblow/unisic-models, по одному zip на направление. Если здесь она не работает, откройте страницу загрузки и положите пять файлов из zip в папку, которую открывает Открыть папку, или задайте UNISIC_TRANSLATION_MODEL_BASE на зеркало перед запуском Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3942"/>
@@ -12548,7 +12552,8 @@ Applies to the next capture.</source>
         <translation>Не удалось распаковать загруженный архив модели: %1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
         <translation>Не удалось установить модель перевода в %1</translation>
     </message>

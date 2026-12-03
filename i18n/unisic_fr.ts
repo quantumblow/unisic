@@ -8528,12 +8528,11 @@ S’applique à la prochaine capture.</translation>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1677"/>
         <source>Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each direction is one zip, about 79 MB, holding the five model files plus the license. The app checks the zip&apos;s SHA-256, unpacks it, and verifies every file against its own pin before the pack is used. A download resumes where it stopped. The OCR text never leaves this machine on the built-in engine.</source>
-        <translation>Unisic fournit le moteur de traduction mais pas les données du modèle. Téléchargez une fois la direction vers laquelle vous traduisez et elle fonctionnera sans endpoint ni connexion réseau. Chaque direction est un zip d'environ 79 Mo contenant les cinq fichiers du modèle et la licence. L'application vérifie le SHA-256 du zip, l'extrait et vérifie chaque fichier par rapport à son empreinte avant d'utiliser le paquet. Le téléchargement reprend là où il s'est arrêté. Avec le moteur intégré, le texte OCR ne quitte jamais cette machine.</translation>
+        <translation>Unisic fournit le moteur de traduction mais pas les données du modèle. Téléchargez une fois la direction vers laquelle vous traduisez et elle fonctionnera sans endpoint ni connexion réseau. Chaque direction est un zip d&apos;environ 79 Mo contenant les cinq fichiers du modèle et la licence. L&apos;application vérifie le SHA-256 du zip, l&apos;extrait et vérifie chaque fichier par rapport à son empreinte avant d&apos;utiliser le paquet. Le téléchargement reprend là où il s&apos;est arrêté. Avec le moteur intégré, le texte OCR ne quitte jamais cette machine.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Les téléchargements viennent de github.com/quantumblow/unisic-models, un zip par direction. S'ils ne fonctionnent pas ici, ouvrez la page de téléchargement et placez les cinq fichiers du zip dans le dossier ci-dessous, ou définissez UNISIC_TRANSLATION_MODEL_BASE vers un miroir avant de lancer Unisic.</translation>
+        <translation type="vanished">Les téléchargements viennent de github.com/quantumblow/unisic-models, un zip par direction. S&apos;ils ne fonctionnent pas ici, ouvrez la page de téléchargement et placez les cinq fichiers du zip dans le dossier ci-dessous, ou définissez UNISIC_TRANSLATION_MODEL_BASE vers un miroir avant de lancer Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
@@ -8834,6 +8833,11 @@ S’applique à la prochaine capture.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="3830"/>
         <source>Hide the buttons you never press; the rest spread out over the freed room. A button still only appears when the capture can back it - an upload link, OCR support, a saved file.</source>
         <translation>Masquez les boutons que vous n’utilisez jamais ; les autres se répartissent sur l’espace libéré. Un bouton n’apparaît encore que quand la capture peut le justifier - un lien de téléversement, la prise en charge OCR, un fichier enregistré.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>Les téléchargements viennent de github.com/quantumblow/unisic-models, un zip par direction. S'ils ne fonctionnent pas ici, ouvrez la page de téléchargement et placez les cinq fichiers du zip dans le dossier ouvert par Ouvrir le dossier, ou définissez UNISIC_TRANSLATION_MODEL_BASE vers un miroir avant de lancer Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="3942"/>
@@ -12538,17 +12542,18 @@ S’applique à la prochaine capture.</translation>
     <message>
         <location filename="../src/translate/TranslationModels.cpp" line="612"/>
         <source>The model archive did not match its pinned size or checksum, so it was not kept</source>
-        <translation>L'archive du modèle ne correspond pas à sa taille ou à sa somme de contrôle épinglées, elle n'a donc pas été conservée</translation>
+        <translation>L&apos;archive du modèle ne correspond pas à sa taille ou à sa somme de contrôle épinglées, elle n&apos;a donc pas été conservée</translation>
     </message>
     <message>
         <location filename="../src/translate/TranslationModels.cpp" line="647"/>
         <source>The downloaded model archive could not be unpacked: %1</source>
-        <translation>Impossible d'extraire l'archive du modèle téléchargée : %1</translation>
+        <translation>Impossible d&apos;extraire l&apos;archive du modèle téléchargée : %1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
-        <translation>Impossible d'installer le modèle de traduction dans %1</translation>
+        <translation>Impossible d&apos;installer le modèle de traduction dans %1</translation>
     </message>
     <message>
         <source>The download of %1 did not match its pinned size or checksum, so it was not kept</source>

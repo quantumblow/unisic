@@ -7553,6 +7553,11 @@ Si applica alla prossima cattura.</translation>
         <translation>Il portale Screenshot di base non può includere il cursore su questo desktop.</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>I download provengono da github.com/quantumblow/unisic-models, uno zip per direzione. Se qui non funzionano, apri la pagina di download e metti i cinque file dello zip nella cartella aperta da Apri cartella, oppure imposta UNISIC_TRANSLATION_MODEL_BASE su un mirror prima di avviare Unisic.</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2247"/>
         <source>KWin ScreenShot2, grim and recording ScreenCast streams support cursor embedding. The plain portal Screenshot API does not expose a cursor mode.</source>
         <translation>KWin ScreenShot2, grim e i flussi di registrazione ScreenCast supportano il cursore incorporato. L&apos;API Screenshot del portale di base non espone una modalità cursore.</translation>
@@ -9299,12 +9304,11 @@ Si applica alla prossima cattura.</translation>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1677"/>
         <source>Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each direction is one zip, about 79 MB, holding the five model files plus the license. The app checks the zip&apos;s SHA-256, unpacks it, and verifies every file against its own pin before the pack is used. A download resumes where it stopped. The OCR text never leaves this machine on the built-in engine.</source>
-        <translation>Unisic include il motore di traduzione ma non i dati del modello. Scarica una volta la direzione in cui traduci e funzionerà senza endpoint né connessione di rete. Ogni direzione è uno zip di circa 79 MB con i cinque file del modello e la licenza. L'app controlla lo SHA-256 dello zip, lo estrae e verifica ogni file contro il suo pin prima dell'uso. Il download riprende da dove si era fermato. Con il motore integrato il testo OCR non lascia mai questo computer.</translation>
+        <translation>Unisic include il motore di traduzione ma non i dati del modello. Scarica una volta la direzione in cui traduci e funzionerà senza endpoint né connessione di rete. Ogni direzione è uno zip di circa 79 MB con i cinque file del modello e la licenza. L&apos;app controlla lo SHA-256 dello zip, lo estrae e verifica ogni file contro il suo pin prima dell&apos;uso. Il download riprende da dove si era fermato. Con il motore integrato il testo OCR non lascia mai questo computer.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>I download provengono da github.com/quantumblow/unisic-models, uno zip per direzione. Se qui non funzionano, apri la pagina di download e metti i cinque file dello zip nella cartella qui sotto, oppure imposta UNISIC_TRANSLATION_MODEL_BASE su un mirror prima di avviare Unisic.</translation>
+        <translation type="vanished">I download provengono da github.com/quantumblow/unisic-models, uno zip per direzione. Se qui non funzionano, apri la pagina di download e metti i cinque file dello zip nella cartella qui sotto, oppure imposta UNISIC_TRANSLATION_MODEL_BASE su un mirror prima di avviare Unisic.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2764"/>
@@ -12538,15 +12542,16 @@ Si applica alla prossima cattura.</translation>
     <message>
         <location filename="../src/translate/TranslationModels.cpp" line="612"/>
         <source>The model archive did not match its pinned size or checksum, so it was not kept</source>
-        <translation>L'archivio del modello non corrisponde alla dimensione o al checksum fissati, quindi non è stato conservato</translation>
+        <translation>L&apos;archivio del modello non corrisponde alla dimensione o al checksum fissati, quindi non è stato conservato</translation>
     </message>
     <message>
         <location filename="../src/translate/TranslationModels.cpp" line="647"/>
         <source>The downloaded model archive could not be unpacked: %1</source>
-        <translation>Impossibile estrarre l'archivio del modello scaricato: %1</translation>
+        <translation>Impossibile estrarre l&apos;archivio del modello scaricato: %1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
         <translation>Impossibile installare il modello di traduzione in %1</translation>
     </message>

@@ -1746,7 +1746,7 @@ Item {
                                             variant: "tonal"
                                             iconName: "folder-open"
                                             text: qsTr("Open folder")
-                                            onClicked: App.translationModels.openFolder()
+                                            onClicked: App.translationModels.openPackFolder(modelData.id)
                                         }
                                         UButton {
                                             compact: true
@@ -1769,7 +1769,7 @@ Item {
                             Text {
                                 width: parent.width
                                 wrapMode: Text.WordWrap
-                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.")
+                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.")
                                 color: Theme.textTertiary
                                 font.pixelSize: Theme.fontS
                             }

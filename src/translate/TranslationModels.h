@@ -101,6 +101,9 @@ public:
     Q_INVOKABLE bool installedForTarget(const QString &target) const;
 
     Q_INVOKABLE void openFolder();
+    // Opens <AppData>/translation/<id>, the directory a manual zip extraction
+    // has to fill.
+    Q_INVOKABLE void openPackFolder(const QString &id);
     // Downloads one pack's single zip, verifies it, unpacks the five files and
     // verifies them. Only one pack is fetched at a time; an installed pack is
     // a no-op that reports success.

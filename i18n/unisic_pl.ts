@@ -7187,6 +7187,11 @@ Oznaczone (ulubione) przechwycenia są zachowywane, zarówno wpis, jak i plik.</
         <translation>Nie musisz znać kodów języków Tesseracta. Po zainstalowaniu danych OSD (pakiet Tesseracta „osd”) Unisic wykrywa skrypt każdego zrzutu - łaciński, arabski, hebrajski, chiński/japoński/koreański, devanagari i tak dalej - i rozpoznaje tylko zainstalowanymi pakietami tego skryptu, co jest szybsze i dokładniejsze niż ładowanie wszystkich. Pobrany model skryptu PP-OCRv5 ma pierwszeństwo dla swojego skryptu. Bez pakietu OSD wraca do ładowania wszystkich zainstalowanych pakietów. Zainstaluj pakiety dla używanych skryptów.</translation>
     </message>
     <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze otwieranym przez Otwórz folder albo ustaw UNISIC_TRANSLATION_MODEL_BASE na mirror przed uruchomieniem Unisica.</translation>
+    </message>
+    <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
         <source>Statistics</source>
         <translation>Statystyki</translation>
@@ -9219,9 +9224,8 @@ Dotyczy następnego przechwycenia.</translation>
         <translation>Unisic zawiera silnik tłumaczenia, ale nie dane modelu. Pobierz raz kierunek, na który tłumaczysz, a będzie działał bez endpointu i bez połączenia z siecią. Każdy kierunek to jeden zip około 79 MB z pięcioma plikami modelu i licencją. Aplikacja sprawdza SHA-256 zipa, rozpakowuje go i weryfikuje każdy plik według jego pinu przed użyciem. Pobieranie wznawia się od miejsca przerwania. Tekst OCR nigdy nie opuszcza tego komputera, gdy działa silnik wbudowany.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze poniżej albo ustaw UNISIC_TRANSLATION_MODEL_BASE na mirror przed uruchomieniem Unisica.</translation>
+        <translation type="vanished">Pobieranie odbywa się z github.com/quantumblow/unisic-models, jeden zip na kierunek. Jeśli tutaj nie działa, otwórz stronę pobierania i umieść pięć plików z zipa w folderze poniżej albo ustaw UNISIC_TRANSLATION_MODEL_BASE na mirror przed uruchomieniem Unisica.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2068"/>
@@ -12548,7 +12552,8 @@ Dotyczy następnego przechwycenia.</translation>
         <translation>Nie można rozpakować pobranego archiwum modelu: %1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
         <translation>Nie można zainstalować modelu tłumaczenia w %1</translation>
     </message>

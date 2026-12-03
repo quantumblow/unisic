@@ -7420,9 +7420,8 @@ Starred (favorite) captures in the selection are kept - un-star them first.</sou
         <translation>Unisic 自带翻译引擎，但不含模型数据。下载一次你要翻译到的方向，该方向就能在没有端点和网络连接的情况下工作。每个方向是一个约 79 MB 的 zip，内含 5 个模型文件和许可证。应用会校验 zip 的 SHA-256，解包，并在使用前按各自的 pin 校验每个文件。下载会从断点续传。使用内置引擎时，OCR 文本不会离开这台电脑。</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
         <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
-        <translation>下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进下面的文件夹，或在启动 Unisic 前把 UNISIC_TRANSLATION_MODEL_BASE 设为镜像地址。</translation>
+        <translation type="vanished">下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进下面的文件夹，或在启动 Unisic 前把 UNISIC_TRANSLATION_MODEL_BASE 设为镜像地址。</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="1978"/>
@@ -8757,6 +8756,11 @@ Applies to the next capture.</source>
         <location filename="../qml/pages/SettingsPage.qml" line="2360"/>
         <source>Shorten the link</source>
         <translation>缩短链接</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1772"/>
+        <source>Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.</source>
+        <translation>下载来自 github.com/quantumblow/unisic-models，每个方向一个 zip。如果这里下载不了，请打开下载页，把 zip 里的五个文件放进“打开文件夹”所打开的文件夹，或在启动 Unisic 前把 UNISIC_TRANSLATION_MODEL_BASE 设为镜像地址。</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="2361"/>
@@ -12232,7 +12236,8 @@ Applies to the next capture.</source>
         <translation>无法解包下载的模型压缩包：%1</translation>
     </message>
     <message>
-        <location filename="../src/translate/TranslationModels.cpp" line="662"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="667"/>
+        <location filename="../src/translate/TranslationModels.cpp" line="675"/>
         <source>Cannot install the translation model in %1</source>
         <translation>无法在 %1 安装翻译模型</translation>
     </message>
