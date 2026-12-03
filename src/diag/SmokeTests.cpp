@@ -8019,35 +8019,41 @@ QImage burnFrameAt(const QString &clip, double seconds, const QString &framePath
     return QImage(framePath);
 }
 
-int countWhiteSubtitlePixels(const QImage &frame)
+// The burn style is configurable, so the checks read the two colours the same
+// way the burner does instead of pinning white and the default accent.
+QColor subtitleColor(const QString &value, const QColor &fallback)
 {
-    int count = 0;
-    for (int y = 0; y < frame.height(); ++y) {
-        for (int x = 0; x < frame.width(); ++x) {
-            const QRgb pixel = frame.pixel(x, y);
-            const int r = qRed(pixel);
-            const int g = qGreen(pixel);
-            const int b = qBlue(pixel);
-            if (qGray(pixel) > 200 && qMax(r, qMax(g, b)) - qMin(r, qMin(g, b)) < 36)
-                ++count;
-        }
-    }
-    return count;
+    const QColor colour(value.trimmed());
+    return colour.isValid() ? colour : fallback;
 }
 
-int countAccentSubtitlePixels(const QImage &frame)
+QColor subtitleSourceColor(const Settings *settings)
 {
+    return subtitleColor(settings ? settings->subtitleSourceColor() : QString(),
+                         QColor(QStringLiteral("#FFFFFF")));
+}
+
+QColor subtitleTranslationColor(const Settings *settings)
+{
+    return subtitleColor(settings ? settings->subtitleTranslationColor() : QString(),
+                         QColor(QStringLiteral("#C8ACD6")));
+}
+
+int countSubtitlePixels(const QImage &frame, const QColor &colour)
+{
+    if (frame.isNull() || !colour.isValid())
+        return 0;
+    // libass antialiases and ffmpeg writes yuv420p, so the exact value moves;
+    // 44 per channel still separates one style from the other and from most
+    // video content.
+    constexpr int tolerance = 44;
     int count = 0;
     for (int y = 0; y < frame.height(); ++y) {
         for (int x = 0; x < frame.width(); ++x) {
             const QRgb pixel = frame.pixel(x, y);
-            const int r = qRed(pixel);
-            const int g = qGreen(pixel);
-            const int b = qBlue(pixel);
-            // The translation style is #C8ACD6. After yuv420p and antialiasing
-            // the exact value moves, so require the colour's shape (red and
-            // blue above green) rather than a pinned RGB triple.
-            if (r > g + 12 && b > g + 12 && qGray(pixel) > 60)
+            if (qAbs(qRed(pixel) - colour.red()) <= tolerance
+                && qAbs(qGreen(pixel) - colour.green()) <= tolerance
+                && qAbs(qBlue(pixel) - colour.blue()) <= tolerance)
                 ++count;
         }
     }
@@ -10056,7 +10062,7 @@ void AppContext::runSmokeTest()
         connect(burner, &SubtitleBurner::finished, this,
                 [this, burner, dir](const QString &output, bool ok, const QString &message) {
             burner->deleteLater();
-            int white = 0;
+            int source = 0;
             const QString framePath = dir->filePath(QStringLiteral("frame.png"));
             if (ok && QFileInfo(output).size() > 0
                 && QProcess::execute(QStringLiteral("ffmpeg"),
@@ -10068,16 +10074,13 @@ void AppContext::runSmokeTest()
                                       framePath})
                        == 0) {
                 const QImage frame(framePath);
-                for (int y = 0; y < frame.height() && white < 500; ++y)
-                    for (int x = 0; x < frame.width(); ++x)
-                        if (qGray(frame.pixel(x, y)) > 200)
-                            ++white;
+                source = countSubtitlePixels(frame, subtitleSourceColor(nullptr));
             }
-            const bool pass = ok && white >= 50;
-            smokeLog(QStringLiteral("subtitle burn: %1 (%2, %3 white pixels in the burned frame)")
+            const bool pass = ok && source >= 50;
+            smokeLog(QStringLiteral("subtitle burn: %1 (%2, %3 source pixels in the burned frame)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
                               ok ? QFileInfo(output).fileName() : message)
-                         .arg(white));
+                         .arg(source));
             smokeNext();
         });
         burner->burn(clip);
@@ -10134,15 +10137,11 @@ void AppContext::runSmokeTest()
                 return;
             }
             const QImage frame(QUrl(burner->previewUrl()).toLocalFile());
-            int white = 0;
-            for (int y = frame.height() * 7 / 10; y < frame.height(); ++y)
-                for (int x = 0; x < frame.width(); ++x)
-                    if (qGray(frame.pixel(x, y)) > 200)
-                        ++white;
-            const bool pass = !frame.isNull() && white >= 30;
-            smokeLog(QStringLiteral("subtitle preview: %1 (%2x%3, %4 white pixels at the bottom)")
+            const int source = countSubtitlePixels(frame, subtitleSourceColor(m_settings));
+            const bool pass = !frame.isNull() && source >= 30;
+            smokeLog(QStringLiteral("subtitle preview: %1 (%2x%3, %4 source pixels at the bottom)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
-                         .arg(frame.width()).arg(frame.height()).arg(white));
+                         .arg(frame.width()).arg(frame.height()).arg(source));
             burner->deleteLater();
             smokeNext();
         });
@@ -10193,12 +10192,13 @@ void AppContext::runSmokeTest()
                 return;
             }
             const QImage frame(QUrl(burner->previewUrl()).toLocalFile());
-            const int white = countWhiteSubtitlePixels(frame);
-            const int accent = countAccentSubtitlePixels(frame);
-            const bool pass = !frame.isNull() && white >= 20 && accent >= 10;
-            smokeLog(QStringLiteral("bilingual preview: %1 (%2x%3, %4 white, %5 accent)")
+            const int source = countSubtitlePixels(frame, subtitleSourceColor(m_settings));
+            const int translation =
+                countSubtitlePixels(frame, subtitleTranslationColor(m_settings));
+            const bool pass = !frame.isNull() && source >= 20 && translation >= 10;
+            smokeLog(QStringLiteral("bilingual preview: %1 (%2x%3, %4 source, %5 translation)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"))
-                         .arg(frame.width()).arg(frame.height()).arg(white).arg(accent));
+                         .arg(frame.width()).arg(frame.height()).arg(source).arg(translation));
             burner->deleteLater();
             smokeNext();
         });
@@ -10226,19 +10226,19 @@ void AppContext::runSmokeTest()
         auto *burner = new SubtitleBurner(m_settings, this);
         connect(burner, &SubtitleBurner::finished, this,
                 [this, burner, dir](const QString &output, bool ok, const QString &message) {
-            int white = 0;
-            int accent = 0;
+            int source = 0;
+            int translation = 0;
             if (ok && QFileInfo(output).size() > 0) {
                 const QImage frame = burnFrameAt(
                     output, 1.0, dir->filePath(QStringLiteral("bilingual-frame.png")));
-                white = countWhiteSubtitlePixels(frame);
-                accent = countAccentSubtitlePixels(frame);
+                source = countSubtitlePixels(frame, subtitleSourceColor(m_settings));
+                translation = countSubtitlePixels(frame, subtitleTranslationColor(m_settings));
             }
-            const bool pass = ok && white >= 20 && accent >= 10;
-            smokeLog(QStringLiteral("bilingual burn: %1 (%2, %3 white, %4 accent pixels)")
+            const bool pass = ok && source >= 20 && translation >= 10;
+            smokeLog(QStringLiteral("bilingual burn: %1 (%2, %3 source, %4 translation pixels)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
                               ok ? QFileInfo(output).fileName() : message)
-                         .arg(white).arg(accent));
+                         .arg(source).arg(translation));
             burner->deleteLater();
             smokeNext();
         });
@@ -10265,19 +10265,19 @@ void AppContext::runSmokeTest()
         auto *burner = new SubtitleBurner(m_settings, this);
         connect(burner, &SubtitleBurner::finished, this,
                 [this, burner, dir](const QString &output, bool ok, const QString &message) {
-            int white = 0;
-            int accent = 0;
+            int source = 0;
+            int translation = 0;
             if (ok && QFileInfo(output).size() > 0) {
                 const QImage frame = burnFrameAt(
                     output, 1.0, dir->filePath(QStringLiteral("translation-frame.png")));
-                white = countWhiteSubtitlePixels(frame);
-                accent = countAccentSubtitlePixels(frame);
+                source = countSubtitlePixels(frame, subtitleSourceColor(m_settings));
+                translation = countSubtitlePixels(frame, subtitleTranslationColor(m_settings));
             }
-            const bool pass = ok && accent >= 10 && white < 20;
-            smokeLog(QStringLiteral("translation burn: %1 (%2, %3 white, %4 accent pixels)")
+            const bool pass = ok && translation >= 10 && source < 20;
+            smokeLog(QStringLiteral("translation burn: %1 (%2, %3 source, %4 translation pixels)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
                               ok ? QFileInfo(output).fileName() : message)
-                         .arg(white).arg(accent));
+                         .arg(source).arg(translation));
             burner->deleteLater();
             smokeNext();
         });
@@ -10302,19 +10302,19 @@ void AppContext::runSmokeTest()
         auto *burner = new SubtitleBurner(m_settings, this);
         connect(burner, &SubtitleBurner::finished, this,
                 [this, burner, dir](const QString &output, bool ok, const QString &message) {
-            int white = 0;
-            int accent = 0;
+            int source = 0;
+            int translation = 0;
             if (ok && QFileInfo(output).size() > 0) {
                 const QImage frame = burnFrameAt(
                     output, 1.0, dir->filePath(QStringLiteral("pair-frame.png")));
-                white = countWhiteSubtitlePixels(frame);
-                accent = countAccentSubtitlePixels(frame);
+                source = countSubtitlePixels(frame, subtitleSourceColor(m_settings));
+                translation = countSubtitlePixels(frame, subtitleTranslationColor(m_settings));
             }
-            const bool pass = ok && white >= 20 && accent >= 10;
-            smokeLog(QStringLiteral("two-track burn: %1 (%2, %3 white, %4 accent pixels)")
+            const bool pass = ok && source >= 20 && translation >= 10;
+            smokeLog(QStringLiteral("two-track burn: %1 (%2, %3 source, %4 translation pixels)")
                          .arg(pass ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
                               ok ? QFileInfo(output).fileName() : message)
-                         .arg(white).arg(accent));
+                         .arg(source).arg(translation));
             burner->deleteLater();
             smokeNext();
         });

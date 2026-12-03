@@ -14,14 +14,17 @@ individual change).
 ### 简体中文
 **新增**
 - **翻译目标语言两个窗口共用一份列表**: 转写窗口和 OCR 结果窗口现在从同一份列表生成目标语言，预设从 9 种扩展到 19 种，新增繁体中文、韩语、葡萄牙语、乌克兰语、土耳其语、越南语、泰语、印尼语、阿拉伯语和印地语。芯片仍然只是快捷方式，输入框可以继续手输其他语言名，设置里的 Target language 仍排在最前。每个预设都在 BilingualSubtitles.cpp 的标签表里有对应项，产物后缀不会跑偏。
+- **烧录样式可调**: 烧录对话框新增原文/译文颜色（取色器，另有一键琥珀色预设）、两行间距（下行字号的 100-250%，默认 135%）和行顺序切换。原文颜色也用于只烧原始字幕的 SRT 路径。预览和成品共用同一份 ASS，改完立刻生效；颜色写入设置并在下次沿用，重置按钮恢复整套默认。F8 的像素检查改为读取当前设置的颜色，不再写死白色和强调色。
 
 ### English
 **New**
 - **One shared translation target list:** the transcript window and the OCR result window now build their presets from one list, expanded from 9 to 19 languages with Traditional Chinese, Korean, Portuguese, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Arabic and Hindi. The chips are still shortcuts, the field still accepts any other language name by hand, and the Settings target still comes first. Every entry has a tag in BilingualSubtitles.cpp's alias table, so the subtitle files land on the expected code.
+- **Burn style controls:** the burn dialog now has original and translation colors (a picker plus a one-click amber preset), the gap between the two lines (100-250% of the lower line's size, 135% by default) and the line order. The original color also applies to the source-only SRT path. The preview and the finished file share one ASS, so a change shows up at once; the colors persist, and Reset restores the whole style. F8's pixel checks read the configured colors instead of pinning white and the accent.
 
 ### Polski
 **Nowe**
 - **Wspólna lista języków docelowych tłumaczenia:** okno transkrypcji i okno wyniku OCR korzystają teraz z jednej listy, rozszerzonej z 9 do 19 języków o chiński tradycyjny, koreański, portugalski, ukraiński, turecki, wietnamski, tajski, indonezyjski, arabski i hindi. Lista nadal jest tylko skrótem, pole tekstowe przyjmuje dowolną inną nazwę języka wpisaną ręcznie, a język docelowy z Ustawień nadal jest pierwszy. Każda pozycja ma wpis w tabeli tagów w BilingualSubtitles.cpp, więc pliki napisów trafiają na oczekiwany kod.
+- **Regulacja stylu wypalania:** okno wypalania ma teraz kolory oryginału i tłumaczenia (próbnik oraz jednym kliknięciem preset bursztynowy), odstęp między wierszami (100-250% rozmiaru dolnego wiersza, domyślnie 135%) i kolejność wierszy. Kolor oryginału działa też w ścieżce SRT, która wypala tylko napisy źródłowe. Podgląd i gotowy plik używają tego samego ASS, więc zmiana jest widoczna od razu; kolory są zapisywane, a Reset przywraca cały styl. Sprawdzenia pikseli w F8 czytają teraz kolory z ustawień zamiast zaszytej bieli i akcentu.
 
 ## 0.9.4
 

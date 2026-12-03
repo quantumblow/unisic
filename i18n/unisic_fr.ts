@@ -884,88 +884,88 @@
         <translation>Dev : transcription d&apos;un enregistrement sans piste audio</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8047"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8087"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8109"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8233"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8252"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8080"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8120"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8142"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8266"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8285"/>
         <source>Dev: opening %1</source>
         <translation>Dev: ouverture de %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8050"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8083"/>
         <source>Dev: no recording with an SRT in History</source>
         <translation>Dev: aucune capture avec un SRT dans l&apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8065"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8098"/>
         <source>Dev: bilingual subtitles: %1</source>
         <translation>Développeur : sous-titres bilingues : %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8112"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8135"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8189"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8218"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8145"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8168"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8222"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8251"/>
         <source>Dev: no recording with bilingual subtitles in History</source>
         <translation>Développeur : aucune vidéo avec des sous-titres bilingues dans l&apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8132"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8165"/>
         <source>Dev: bilingual viewer: %1</source>
         <translation>Dev: visionneuse bilingue : %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8143"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8167"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8197"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8265"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8176"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8200"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8230"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8298"/>
         <source>Dev: subtitle burn: %1</source>
         <translation>Dev : incrustation des sous-titres : %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8156"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8189"/>
         <source>Dev: burning subtitles into %1</source>
         <translation>Dev : incrustation des sous-titres dans %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8070"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="8159"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8103"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8192"/>
         <source>Dev: no recording with a transcript in History</source>
         <translation>Dev : aucun enregistrement avec transcription dans l&apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8185"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8218"/>
         <source>Dev: burning bilingual subtitles into %1</source>
         <translation>Dev : incrustation des sous-titres bilingues dans %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8214"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8247"/>
         <source>Dev: burning the translation only into %1</source>
         <translation>Dev : incrustation de la traduction seule dans %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8257"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8290"/>
         <source>Dev: no recording with a translated subtitle file in History</source>
         <translation>Dev : aucun enregistrement avec un fichier de sous-titres traduit dans l&amp;apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8286"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8319"/>
         <source>Dev: burning two-track subtitles into %1</source>
         <translation>Dev : incrustation des sous-titres de deux pistes dans %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="8290"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8323"/>
         <source>Dev: no recording with two tracks with subtitles in History</source>
         <translation>Dev : aucune capture avec deux pistes sous-titrées dans l&apos;historique</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="10535"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="10568"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev : transfert du défilement : %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="10542"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="10575"/>
         <source>Dev: scrolling stitch: %1</source>
         <translation>Dev : assemblage par défilement : %1</translation>
     </message>
@@ -2044,7 +2044,7 @@
         <translation>Raccourcis Unisic supprimés de %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="10384"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="10417"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev : raccourcis du bureau : %1</translation>
     </message>
@@ -4881,22 +4881,22 @@ Les captures en favori (étoilées) de la sélection sont conservées - retirez 
     <name>OcrResultWindow</name>
     <message>
         <location filename="../qml/OcrResultWindow.qml" line="28"/>
-        <location filename="../qml/OcrResultWindow.qml" line="1461"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1457"/>
         <source>Recognized text</source>
         <translation>Texte reconnu</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="426"/>
+        <location filename="../qml/OcrResultWindow.qml" line="422"/>
         <source>Minimize</source>
         <translation>Réduire</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="431"/>
+        <location filename="../qml/OcrResultWindow.qml" line="427"/>
         <source>Maximize</source>
         <translation>Agrandir</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="437"/>
+        <location filename="../qml/OcrResultWindow.qml" line="433"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -4905,7 +4905,7 @@ Les captures en favori (étoilées) de la sélection sont conservées - retirez 
         <translation type="vanished">Cliquez sur une ligne de l&apos;image pour la sélectionner, ou sélectionnez du texte dans le panneau pour ne traduire que ces lignes.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="464"/>
+        <location filename="../qml/OcrResultWindow.qml" line="460"/>
         <source>Translated text. Select it below or copy it all.</source>
         <translation>Texte traduit. Sélectionnez-le ci-dessous ou copiez-le en entier.</translation>
     </message>
@@ -4918,49 +4918,49 @@ Les captures en favori (étoilées) de la sélection sont conservées - retirez 
         <translation type="vanished">Cliquez sur une ligne traduite de l&apos;image pour la sélectionner, ou sélectionnez du texte dans le panneau.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="577"/>
-        <location filename="../qml/OcrResultWindow.qml" line="611"/>
+        <location filename="../qml/OcrResultWindow.qml" line="573"/>
+        <location filename="../qml/OcrResultWindow.qml" line="607"/>
         <source>Copied</source>
         <translation>Copié</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="517"/>
+        <location filename="../qml/OcrResultWindow.qml" line="513"/>
         <source>Target language</source>
         <translation>Langue cible</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="518"/>
+        <location filename="../qml/OcrResultWindow.qml" line="514"/>
         <source>Language name written in the prompt.</source>
         <translation>Nom de la langue écrit dans l&apos;invite.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="538"/>
+        <location filename="../qml/OcrResultWindow.qml" line="534"/>
         <source>Translating… %1/%2</source>
         <translation>Traduction… %1/%2</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="543"/>
+        <location filename="../qml/OcrResultWindow.qml" line="539"/>
         <source>Translate selection</source>
         <translation>Traduire la sélection</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="544"/>
+        <location filename="../qml/OcrResultWindow.qml" line="540"/>
         <source>Translate all</source>
         <translation>Tout traduire</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="549"/>
+        <location filename="../qml/OcrResultWindow.qml" line="545"/>
         <source>Translate only the selected lines</source>
         <translation>Traduire uniquement les lignes sélectionnées</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="571"/>
+        <location filename="../qml/OcrResultWindow.qml" line="567"/>
         <source>Copy selection</source>
         <translation>Copier la sélection</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="541"/>
-        <location filename="../qml/OcrResultWindow.qml" line="1264"/>
+        <location filename="../qml/OcrResultWindow.qml" line="537"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1260"/>
         <source>Translating…</source>
         <translation>Traduction…</translation>
     </message>
@@ -4977,158 +4977,158 @@ Les captures en favori (étoilées) de la sélection sont conservées - retirez 
         <translation type="vanished">Les traductions de mots et de parties de ligne ne sont visibles qu&apos;à l&apos;écran. Enregistrer l&apos;image conserve la page.</translation>
     </message>
     <message>
+        <location filename="../qml/OcrResultWindow.qml" line="1555"/>
         <location filename="../qml/OcrResultWindow.qml" line="1559"/>
-        <location filename="../qml/OcrResultWindow.qml" line="1563"/>
         <source>Send this text to %1?</source>
         <translation>Envoyer ce texte à %1 ?</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1560"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1556"/>
         <source>The text of this screenshot will be sent to a translation service on another computer.</source>
         <translation>Le texte de cette capture sera envoyé à un service de traduction sur un autre ordinateur.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1571"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1567"/>
         <source>Unisic will send the recognized text from this screenshot to %1, a translation service on another computer, so it leaves this machine. The screenshot itself is not sent.</source>
         <translation>Unisic enverra le texte reconnu de cette capture à %1, un service de traduction sur un autre ordinateur : il quittera donc cette machine. La capture elle-même n&apos;est pas envoyée.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1578"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1574"/>
         <source>This is asked once for this host. Another endpoint asks again.</source>
         <translation>Cette question n&apos;est posée qu&apos;une fois par hôte. Un autre point de terminaison la reposera.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1587"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1583"/>
         <source>Don&apos;t send</source>
         <translation>Ne pas envoyer</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1596"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1592"/>
         <source>Translate</source>
         <translation>Traduire</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="550"/>
+        <location filename="../qml/OcrResultWindow.qml" line="546"/>
         <source>Translate the recognized text</source>
         <translation>Traduire le texte reconnu</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="461"/>
+        <location filename="../qml/OcrResultWindow.qml" line="457"/>
         <source>Click a line on the picture to select it, Ctrl+click to add lines, Shift+click for a range, or select text in the pane to translate that text.</source>
         <translation>Cliquez sur une ligne de l&apos;image pour la sélectionner, Ctrl+clic pour ajouter des lignes, Maj+clic pour une plage, ou sélectionnez du texte dans le panneau pour le traduire.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="463"/>
+        <location filename="../qml/OcrResultWindow.qml" line="459"/>
         <source>Click a translated line on the picture to select it, Ctrl+click to add lines, or select text in the pane.</source>
         <translation>Cliquez sur une ligne traduite de l&apos;image pour la sélectionner, Ctrl+clic pour ajouter des lignes, ou sélectionnez du texte dans le panneau.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="496"/>
+        <location filename="../qml/OcrResultWindow.qml" line="492"/>
         <source>Translation is not set up. Add an endpoint and a model in Settings &gt; General &gt; Translation.</source>
         <translation>La traduction n&apos;est pas configurée. Ajoutez un point de terminaison et un modèle dans Paramètres &gt; Général &gt; Traduction.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="547"/>
+        <location filename="../qml/OcrResultWindow.qml" line="543"/>
         <source>Translate only the selected text</source>
         <translation>Traduire uniquement le texte sélectionné</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="551"/>
+        <location filename="../qml/OcrResultWindow.qml" line="547"/>
         <source>Configure translation in Settings &gt; General</source>
         <translation>Configurez la traduction dans Paramètres &gt; Général</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="559"/>
+        <location filename="../qml/OcrResultWindow.qml" line="555"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="586"/>
+        <location filename="../qml/OcrResultWindow.qml" line="582"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="596"/>
+        <location filename="../qml/OcrResultWindow.qml" line="592"/>
         <source>Translation</source>
         <translation>Traduction</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="607"/>
+        <location filename="../qml/OcrResultWindow.qml" line="603"/>
         <source>Copy all</source>
         <translation>Tout copier</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="626"/>
+        <location filename="../qml/OcrResultWindow.qml" line="622"/>
         <source>Save image…</source>
         <translation>Enregistrer l&apos;image…</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="628"/>
+        <location filename="../qml/OcrResultWindow.qml" line="624"/>
         <source>Saves the picture on show, at the capture&apos;s own size</source>
         <translation>Enregistre l&apos;image affichée, à la taille d&apos;origine de la capture</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="635"/>
+        <location filename="../qml/OcrResultWindow.qml" line="631"/>
         <source>Copy image</source>
         <translation>Copier l&apos;image</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="637"/>
+        <location filename="../qml/OcrResultWindow.qml" line="633"/>
         <source>Copies the picture on show to the clipboard</source>
         <translation>Copie l&apos;image affichée dans le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="644"/>
+        <location filename="../qml/OcrResultWindow.qml" line="640"/>
         <source>Edit in editor</source>
         <translation>Modifier dans l&apos;éditeur</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="646"/>
+        <location filename="../qml/OcrResultWindow.qml" line="642"/>
         <source>Opens the picture on show in the editor</source>
         <translation>Ouvre l&apos;image affichée dans l&apos;éditeur</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="662"/>
+        <location filename="../qml/OcrResultWindow.qml" line="658"/>
         <source>Zoom out</source>
         <translation>Zoom arrière</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="676"/>
+        <location filename="../qml/OcrResultWindow.qml" line="672"/>
         <source>Zoom level %1 percent</source>
         <translation>Zoom à %1 pour cent</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="678"/>
+        <location filename="../qml/OcrResultWindow.qml" line="674"/>
         <source>Press to show the picture at 100 percent</source>
         <translation>Appuyez pour afficher l&apos;image à 100 pour cent</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="684"/>
+        <location filename="../qml/OcrResultWindow.qml" line="680"/>
         <source>Zoom in</source>
         <translation>Zoom avant</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="691"/>
+        <location filename="../qml/OcrResultWindow.qml" line="687"/>
         <source>Fit the picture</source>
         <translation>Ajuster l&apos;image</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="715"/>
+        <location filename="../qml/OcrResultWindow.qml" line="711"/>
         <source>The service did not translate line by line, so the translation is shown in the pane instead of on the picture.</source>
         <translation>Le service n&apos;a pas traduit ligne par ligne, donc la traduction est affichée dans le panneau plutôt que sur l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="726"/>
+        <location filename="../qml/OcrResultWindow.qml" line="722"/>
         <source>Only the selected lines are translated. Press Translate all to send the rest.</source>
         <translation>Seules les lignes sélectionnées sont traduites. Appuyez sur Tout traduire pour envoyer le reste.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="741"/>
+        <location filename="../qml/OcrResultWindow.qml" line="737"/>
         <source>Too small to fit in place, so the answer is in a callout; Save image keeps the page.</source>
         <translation>Trop peu de place pour une traduction sur place, elle est donc dans une légende ; Enregistrer l&apos;image conserve la page.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="742"/>
+        <location filename="../qml/OcrResultWindow.qml" line="738"/>
         <source>Translated the selection in place on the picture; Save image keeps the page.</source>
         <translation>La sélection est traduite sur place sur l&apos;image ; Enregistrer l&apos;image conserve la page.</translation>
     </message>
@@ -5137,47 +5137,47 @@ Les captures en favori (étoilées) de la sélection sont conservées - retirez 
         <translation type="vanished">Le texte sélectionné a été traduit. Un mot ou une partie de ligne reste dans le panneau et n&apos;est pas superposé à l&apos;image.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="755"/>
+        <location filename="../qml/OcrResultWindow.qml" line="751"/>
         <source>Some lines were too long for one request, so they were split at sentence boundaries before translating.</source>
         <translation>Certaines lignes étaient trop longues pour une seule requête ; elles ont donc été découpées aux limites de phrase avant la traduction.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="767"/>
+        <location filename="../qml/OcrResultWindow.qml" line="763"/>
         <source>The service returned the text unchanged. Check the target language and the model.</source>
         <translation>Le service a renvoyé le texte inchangé. Vérifiez la langue cible et le modèle.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="779"/>
+        <location filename="../qml/OcrResultWindow.qml" line="775"/>
         <source>Some lines are too long for their box at the smallest size, so the picture shows them shortened. The full translation is in the text pane.</source>
         <translation>Certaines lignes ne tiennent pas dans leur cadre à la taille minimale ; l&apos;image les montre donc raccourcies. La traduction complète est dans le panneau de texte.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="992"/>
+        <location filename="../qml/OcrResultWindow.qml" line="988"/>
         <source>Recognized line on the picture</source>
         <translation>Ligne reconnue sur l&apos;image</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1039"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1035"/>
         <source>Translated line on the picture</source>
         <translation>Ligne traduite sur l&apos;image</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1364"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1360"/>
         <source>Divider between the picture and the text</source>
         <translation>Séparateur entre l&apos;image et le texte</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1365"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1361"/>
         <source>Drag it, or use the arrow keys; double-click to reset</source>
         <translation>Faites-le glisser ou utilisez les flèches ; double-cliquez pour réinitialiser</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1462"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1458"/>
         <source>Selectable text. Ctrl and the mouse wheel change its size.</source>
         <translation>Texte sélectionnable. Ctrl et la molette de la souris changent sa taille.</translation>
     </message>
     <message>
-        <location filename="../qml/OcrResultWindow.qml" line="1514"/>
+        <location filename="../qml/OcrResultWindow.qml" line="1510"/>
         <source>%1 of %2 chunks</source>
         <translation>%1 sur %2 blocs</translation>
     </message>
@@ -10682,7 +10682,7 @@ S’applique à la prochaine capture.</translation>
     </message>
     <message>
         <location filename="../src/asr/SubtitleBurner.cpp" line="188"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="749"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="774"/>
         <source>The recording is no longer on disk.</source>
         <translation>L&apos;enregistrement n&apos;est plus sur le disque.</translation>
     </message>
@@ -10698,18 +10698,18 @@ S’applique à la prochaine capture.</translation>
     </message>
     <message>
         <location filename="../src/asr/SubtitleBurner.cpp" line="213"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="474"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="479"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="607"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="653"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="663"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="791"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="475"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="480"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="608"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="666"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="676"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="816"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>Cet enregistrement n&apos;a pas encore de transcription.</translation>
     </message>
     <message>
         <location filename="../src/asr/SubtitleBurner.cpp" line="225"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="799"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="824"/>
         <source>Could not write the subtitle file.</source>
         <translation>Impossible d&apos;écrire le fichier de sous-titres.</translation>
     </message>
@@ -10725,7 +10725,7 @@ S’applique à la prochaine capture.</translation>
     </message>
     <message>
         <location filename="../src/asr/SubtitleBurner.cpp" line="370"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="880"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="905"/>
         <source>Burning cancelled.</source>
         <translation>Incrustation annulée.</translation>
     </message>
@@ -10761,63 +10761,63 @@ S’applique à la prochaine capture.</translation>
     </message>
     <message>
         <location filename="../src/asr/SubtitleBurner.cpp" line="411"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="850"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="875"/>
         <source>ffmpeg could not be started.</source>
         <translation>Impossible de démarrer ffmpeg.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="494"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="495"/>
         <source>Choose a translation language in the transcript first.</source>
         <translation>Choisissez d&apos;abord une langue de traduction dans la transcription.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="501"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="502"/>
         <source>The selected translation is no longer on disk. Pick another language.</source>
         <translation>La traduction sélectionnée n&apos;est plus sur le disque. Choisissez une autre langue.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="508"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="509"/>
         <source>The selected translation could not be read: %1</source>
         <translation>Impossible de lire la traduction sélectionnée : %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="509"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="510"/>
         <source>unknown error</source>
         <translation>erreur inconnue</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="547"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="664"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="548"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="677"/>
         <source>No subtitles were found on the selected audio track.</source>
         <translation>Aucun sous-titre trouvé sur la piste audio sélectionnée.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="560"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="561"/>
         <source>The selected translation does not match this recording&apos;s subtitles. Pick another language.</source>
         <translation>La traduction sélectionnée ne correspond pas aux sous-titres de cette capture. Choisissez une autre langue.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="570"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="571"/>
         <source>This recording does not have two tracks with subtitles to pair.</source>
         <translation>Cette capture n&apos;a pas deux pistes sous-titrées à apparier.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="575"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="576"/>
         <source>Choose two different tracks to pair.</source>
         <translation>Choisissez deux pistes différentes à apparier.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="588"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="589"/>
         <source>No subtitles were found on the selected audio track: %1</source>
         <translation>Aucun sous-titre trouvé sur la piste audio sélectionnée : %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="781"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="806"/>
         <source>Could not create a temporary folder for the preview.</source>
         <translation>Impossible de créer un dossier temporaire pour l&apos;aperçu.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="840"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="865"/>
         <source>The preview could not be rendered.</source>
         <translation>Impossible de générer l&apos;aperçu.</translation>
     </message>
@@ -11153,114 +11153,113 @@ S’applique à la prochaine capture.</translation>
 <context>
     <name>TranscriptTranslator</name>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="192"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="198"/>
         <source>Waiting for permission to send the transcript to %1</source>
         <translation>En attente de l&apos;autorisation d&apos;envoyer la transcription à %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="205"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="211"/>
         <source>A subtitle translation is already waiting for permission</source>
         <translation>Une traduction de sous-titres attend déjà une autorisation</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="211"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="217"/>
         <source>A subtitle translation is already running</source>
         <translation>Une traduction de sous-titres est déjà en cours</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="218"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="224"/>
         <source>Choose a target language</source>
         <translation>Choisissez une langue cible</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="223"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="229"/>
         <source>There is no recording to translate</source>
         <translation>Aucun enregistrement à traduire</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="229"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="235"/>
         <source>Set the translation endpoint and model in Settings &gt; General</source>
         <translation>Configurez le point de terminaison et le modèle de traduction dans Paramètres &gt; Général</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="241"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="247"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>Cet enregistrement n&apos;a pas encore de transcription.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="249"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="255"/>
         <source>The transcript could not be read: %1</source>
         <translation>Impossible de lire la transcription : %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="272"/>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="288"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="278"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="294"/>
         <source>There is no transcript text to translate.</source>
         <translation>Aucun texte de transcription à traduire.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="273"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="279"/>
         <source>No subtitles were found on the selected audio track.</source>
         <translation>Aucun sous-titre trouvé sur la piste audio sélectionnée.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="322"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="343"/>
         <source>Translating subtitles...</source>
         <translation>Traduction des sous-titres...</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="340"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="395"/>
         <source>Translating batch %1 of %2...</source>
         <translation>Traduction du lot %1 sur %2...</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="353"/>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="373"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="410"/>
         <source>Retrying batch %1 of %2...</source>
         <translation>Nouvelle tentative du lot %1 sur %2...</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="382"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="439"/>
         <source>The translation service did not keep the line numbering</source>
         <translation>Le service de traduction n&apos;a pas conservé la numérotation des lignes</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="457"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="537"/>
         <source>No line was translated. %1</source>
         <translation>Aucune ligne n&apos;a été traduite. %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="491"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="571"/>
         <source>Could not build the translation file names</source>
         <translation>Impossible de créer les noms des fichiers de traduction</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="523"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="603"/>
         <source>Could not save the translation: %1</source>
         <translation>Impossible d&apos;enregistrer la traduction : %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="535"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="615"/>
         <source>Lines %1 did not translate: %2</source>
         <translation>Les lignes %1 n&apos;ont pas été traduites : %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="540"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="620"/>
         <source>Saved %1 and %2</source>
         <translation>Enregistré %1 et %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="552"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="632"/>
         <source>the translation service returned the source text</source>
         <translation>le service de traduction a renvoyé le texte source</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="553"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="633"/>
         <source>the translation service did not answer</source>
         <translation>le service de traduction n&apos;a pas répondu</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptTranslator.cpp" line="612"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="694"/>
         <source>Translation cancelled.</source>
         <translation>Traduction annulée.</translation>
     </message>
@@ -11269,7 +11268,7 @@ S’applique à la prochaine capture.</translation>
     <name>TranscriptWindow</name>
     <message>
         <location filename="../qml/TranscriptWindow.qml" line="23"/>
-        <location filename="../qml/TranscriptWindow.qml" line="227"/>
+        <location filename="../qml/TranscriptWindow.qml" line="222"/>
         <source>Transcript</source>
         <translation>Transcription</translation>
     </message>
@@ -11278,78 +11277,78 @@ S’applique à la prochaine capture.</translation>
         <translation type="vanished">%1, %2, %3 segments</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="86"/>
+        <location filename="../qml/TranscriptWindow.qml" line="81"/>
         <source>%1 segments</source>
         <translation>%1 segments</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="90"/>
+        <location filename="../qml/TranscriptWindow.qml" line="85"/>
         <source>Waiting for upload permission</source>
         <translation>En attente de l’autorisation de téléversement</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="92"/>
+        <location filename="../qml/TranscriptWindow.qml" line="87"/>
         <source>Remote transcription is not configured</source>
         <translation>La transcription distante n’est pas configurée</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="96"/>
+        <location filename="../qml/TranscriptWindow.qml" line="91"/>
         <source>Reading the audio tracks</source>
         <translation>Lecture des pistes audio</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="98"/>
+        <location filename="../qml/TranscriptWindow.qml" line="93"/>
         <source>%1 audio tracks</source>
         <translation>%1 pistes audio</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="100"/>
+        <location filename="../qml/TranscriptWindow.qml" line="95"/>
         <source>Model download needed</source>
         <translation>Téléchargement du modèle requis</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="102"/>
+        <location filename="../qml/TranscriptWindow.qml" line="97"/>
         <source>No audio</source>
         <translation>Aucun audio</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="104"/>
+        <location filename="../qml/TranscriptWindow.qml" line="99"/>
         <source>No speech detected</source>
         <translation>Aucune parole détectée</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="106"/>
+        <location filename="../qml/TranscriptWindow.qml" line="101"/>
         <source>Cancelled</source>
         <translation>Annulé</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="108"/>
+        <location filename="../qml/TranscriptWindow.qml" line="103"/>
         <source>Failed</source>
         <translation>Échec</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="109"/>
+        <location filename="../qml/TranscriptWindow.qml" line="104"/>
         <source>Choose a recording in History and press Transcribe</source>
         <translation>Choisissez un enregistrement dans l’Historique et appuyez sur Transcrire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="186"/>
+        <location filename="../qml/TranscriptWindow.qml" line="181"/>
         <source>Minimize</source>
         <translation>Réduire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="194"/>
+        <location filename="../qml/TranscriptWindow.qml" line="189"/>
         <source>Maximize</source>
         <translation>Agrandir</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="202"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1711"/>
+        <location filename="../qml/TranscriptWindow.qml" line="197"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1834"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="245"/>
+        <location filename="../qml/TranscriptWindow.qml" line="240"/>
         <source>Copy</source>
         <translation>Copier</translation>
     </message>
@@ -11358,237 +11357,239 @@ S’applique à la prochaine capture.</translation>
         <translation type="vanished">Copier toute la transcription en texte</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="247"/>
+        <location filename="../qml/TranscriptWindow.qml" line="242"/>
         <source>Copy the transcript as shown, including the translation when one is visible</source>
         <translation>Copie la transcription telle qu&apos;elle est affichée, avec la traduction lorsqu&apos;elle est visible</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="254"/>
+        <location filename="../qml/TranscriptWindow.qml" line="249"/>
         <source>Burn in</source>
         <translation>Incruster</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="257"/>
+        <location filename="../qml/TranscriptWindow.qml" line="252"/>
         <source>Save a copy of the video with the subtitles drawn into the picture</source>
         <translation>Enregistrer une copie de la vidéo avec les sous-titres dessinés dans l&apos;image</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="264"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1701"/>
+        <location filename="../qml/TranscriptWindow.qml" line="259"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1824"/>
         <source>Translate</source>
         <translation>Traduire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="268"/>
+        <location filename="../qml/TranscriptWindow.qml" line="263"/>
         <source>Translate the transcript into another language and save bilingual subtitles</source>
         <translation>Traduisez la transcription dans une autre langue et enregistrez des sous-titres bilingues</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="273"/>
+        <location filename="../qml/TranscriptWindow.qml" line="268"/>
         <source>Export</source>
         <translation>Exporter</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="277"/>
+        <location filename="../qml/TranscriptWindow.qml" line="272"/>
         <source>SRT subtitles</source>
         <translation>Sous-titres SRT</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="284"/>
+        <location filename="../qml/TranscriptWindow.qml" line="279"/>
         <source>WebVTT subtitles</source>
         <translation>Sous-titres WebVTT</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="291"/>
+        <location filename="../qml/TranscriptWindow.qml" line="286"/>
         <source>Plain text</source>
         <translation>Texte brut</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="303"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1662"/>
+        <location filename="../qml/TranscriptWindow.qml" line="298"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1785"/>
         <source>Open the translated SRT</source>
         <translation>Ouvrir le SRT traduit</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="313"/>
+        <location filename="../qml/TranscriptWindow.qml" line="308"/>
         <source>Open the translated WebVTT</source>
         <translation>Ouvrir le WebVTT traduit</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="331"/>
+        <location filename="../qml/TranscriptWindow.qml" line="326"/>
         <source>Open the bilingual WebVTT</source>
         <translation>Ouvrir le WebVTT bilingue</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="339"/>
+        <location filename="../qml/TranscriptWindow.qml" line="334"/>
         <source>Open the SRT file</source>
         <translation>Ouvrir le fichier SRT</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="415"/>
-        <location filename="../qml/TranscriptWindow.qml" line="465"/>
-        <location filename="../qml/TranscriptWindow.qml" line="519"/>
-        <location filename="../qml/TranscriptWindow.qml" line="578"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1422"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1682"/>
+        <location filename="../qml/TranscriptWindow.qml" line="410"/>
+        <location filename="../qml/TranscriptWindow.qml" line="460"/>
+        <location filename="../qml/TranscriptWindow.qml" line="514"/>
+        <location filename="../qml/TranscriptWindow.qml" line="573"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1524"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1805"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="422"/>
+        <location filename="../qml/TranscriptWindow.qml" line="417"/>
         <source>The original recording is not modified; the copy is saved beside it.</source>
         <translation>L&apos;enregistrement d&apos;origine n&apos;est pas modifié ; la copie est enregistrée à côté.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="472"/>
+        <location filename="../qml/TranscriptWindow.qml" line="467"/>
         <source>You can close this window; the transcription keeps running in the background.</source>
         <translation>Vous pouvez fermer cette fenêtre ; la transcription continue en arrière-plan.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="495"/>
+        <location filename="../qml/TranscriptWindow.qml" line="490"/>
         <source>Send the audio of the selected tracks to %1?</source>
         <translation>Envoyer l’audio des pistes sélectionnées à %1 ?</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="504"/>
+        <location filename="../qml/TranscriptWindow.qml" line="499"/>
         <source>Only the extracted audio is uploaded, never the recording file or its name. The permission is remembered for this host; change the endpoint to be asked again.</source>
         <translation>Seul l’audio extrait est téléversé, jamais le fichier d’enregistrement ni son nom. L’autorisation est mémorisée pour cet hôte ; changez de point de terminaison pour qu’elle soit redemandée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="513"/>
+        <location filename="../qml/TranscriptWindow.qml" line="508"/>
         <source>Upload and transcribe</source>
         <translation>Téléverser et transcrire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="532"/>
+        <location filename="../qml/TranscriptWindow.qml" line="527"/>
         <source>This recording has several audio tracks. Choose which ones to transcribe: separate tracks are transcribed on their own and labelled, and the mix is never included because it repeats them.</source>
         <translation>Cet enregistrement contient plusieurs pistes audio. Choisissez celles à transcrire : les pistes séparées sont transcrites individuellement et étiquetées, et le mix n’est jamais inclus car il les répète.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="560"/>
+        <location filename="../qml/TranscriptWindow.qml" line="555"/>
         <source>Transcribe %1</source>
         <translation>Transcrire %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="569"/>
+        <location filename="../qml/TranscriptWindow.qml" line="564"/>
         <source>Transcribe</source>
         <translation>Transcrire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="599"/>
+        <location filename="../qml/TranscriptWindow.qml" line="594"/>
         <source>Transcription runs on this computer and nothing is uploaded. The model is a one-time download (%1) into your data folder; the recording itself is not touched.</source>
         <translation>La transcription s’exécute sur cet ordinateur et rien n’est téléversé. Le modèle est téléchargé une seule fois (%1) dans votre dossier de données ; l’enregistrement lui-même n’est pas modifié.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="612"/>
+        <location filename="../qml/TranscriptWindow.qml" line="607"/>
         <source>Downloading… %1%</source>
         <translation>Téléchargement… %1%</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="612"/>
+        <location filename="../qml/TranscriptWindow.qml" line="607"/>
         <source>Download the model (%1)</source>
         <translation>Télécharger le modèle (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="618"/>
+        <location filename="../qml/TranscriptWindow.qml" line="613"/>
         <source>Cancel download</source>
         <translation>Annuler le téléchargement</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="625"/>
+        <location filename="../qml/TranscriptWindow.qml" line="620"/>
         <source>Try again</source>
         <translation>Réessayer</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="635"/>
+        <location filename="../qml/TranscriptWindow.qml" line="630"/>
         <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
         <translation>Si le téléchargement ne fonctionne pas ici, enregistrez %1 vous-même et placez-le dans le dossier des modèles.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="648"/>
+        <location filename="../qml/TranscriptWindow.qml" line="643"/>
         <source>Open the download page</source>
         <translation>Ouvrir la page de téléchargement</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="655"/>
+        <location filename="../qml/TranscriptWindow.qml" line="650"/>
         <source>Open the mirror page</source>
         <translation>Ouvrir la page du miroir</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="662"/>
+        <location filename="../qml/TranscriptWindow.qml" line="657"/>
         <source>Open the model folder</source>
         <translation>Ouvrir le dossier des modèles</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="680"/>
+        <location filename="../qml/TranscriptWindow.qml" line="675"/>
         <source>Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.</source>
         <translation>Ouvrez l’Historique et, sur un enregistrement, appuyez sur Transcrire pour transformer sa parole en texte. Le résultat est enregistré à côté de l’enregistrement en SRT, WebVTT et texte brut.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="693"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1204"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1526"/>
+        <location filename="../qml/TranscriptWindow.qml" line="688"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1199"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1649"/>
         <source>All tracks</source>
         <translation>Toutes les pistes</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="701"/>
+        <location filename="../qml/TranscriptWindow.qml" line="696"/>
         <source>%1 (no speech)</source>
         <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
         <translation>%1 (sans parole)</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="727"/>
+        <location filename="../qml/TranscriptWindow.qml" line="722"/>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="737"/>
+        <location filename="../qml/TranscriptWindow.qml" line="732"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1424"/>
         <source>Original</source>
         <translation>Original</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="740"/>
+        <location filename="../qml/TranscriptWindow.qml" line="735"/>
         <source>Show only the original transcript</source>
         <translation>Afficher uniquement la transcription originale</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="749"/>
+        <location filename="../qml/TranscriptWindow.qml" line="744"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1441"/>
         <source>Translation</source>
         <translation>Traduction</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="753"/>
+        <location filename="../qml/TranscriptWindow.qml" line="748"/>
         <source>Show only the translation; a line without one stays in the original</source>
         <translation>Afficher uniquement la traduction ; une ligne sans traduction reste dans l&apos;original</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="762"/>
+        <location filename="../qml/TranscriptWindow.qml" line="757"/>
         <source>Both</source>
         <translation>Les deux</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="766"/>
+        <location filename="../qml/TranscriptWindow.qml" line="761"/>
         <source>Show the original and the translation together</source>
         <translation>Afficher l&apos;original et la traduction ensemble</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="775"/>
+        <location filename="../qml/TranscriptWindow.qml" line="770"/>
         <source>Translation language</source>
         <translation>Langue de la traduction</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="778"/>
+        <location filename="../qml/TranscriptWindow.qml" line="773"/>
         <source>Original only</source>
         <translation>Original uniquement</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="839"/>
+        <location filename="../qml/TranscriptWindow.qml" line="834"/>
         <source>Transcript segments</source>
         <translation>Segments de la transcription</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="840"/>
+        <location filename="../qml/TranscriptWindow.qml" line="835"/>
         <source>Arrow keys move, Ctrl+C copies the current view, Escape closes</source>
         <translation>Les flèches déplacent, Ctrl+C copie la vue actuelle, Échap ferme</translation>
     </message>
@@ -11597,160 +11598,160 @@ S’applique à la prochaine capture.</translation>
         <translation type="vanished">Les flèches déplacent, Ctrl+C copie toute la transcription, Échap ferme</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="909"/>
-        <location filename="../qml/TranscriptWindow.qml" line="910"/>
+        <location filename="../qml/TranscriptWindow.qml" line="904"/>
+        <location filename="../qml/TranscriptWindow.qml" line="905"/>
         <source>Copy this line</source>
         <translation>Copier cette ligne</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="921"/>
+        <location filename="../qml/TranscriptWindow.qml" line="916"/>
         <source>No speech was detected on this track.</source>
         <translation>Aucune parole n’a été détectée sur cette piste.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="921"/>
+        <location filename="../qml/TranscriptWindow.qml" line="916"/>
         <source>No speech was detected.</source>
         <translation>Aucune parole n’a été détectée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="937"/>
+        <location filename="../qml/TranscriptWindow.qml" line="932"/>
         <source>Saved next to the recording: %1, %2 and %3</source>
         <translation>Enregistrés à côté de l’enregistrement : %1, %2 et %3</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="944"/>
+        <location filename="../qml/TranscriptWindow.qml" line="939"/>
         <source>Uploaded %1 of audio</source>
         <translation>Envoyé %1 d’audio</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1011"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1006"/>
         <source>translation</source>
         <translation>traduction</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1099"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1094"/>
         <source>Translation only: %1. The original recording is not changed.</source>
         <translation>Traduction seule : %1. La capture d&amp;apos;origine n&amp;apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1102"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1097"/>
         <source>Translation only: %1 on %2. The original recording is not changed.</source>
         <translation>Traduction seule : %1 (piste %2). La capture d&amp;apos;origine n&amp;apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1107"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1102"/>
         <source>Original + %1. The original recording is not changed.</source>
         <translation>Original + %1. La capture d&apos;origine n&apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1110"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1105"/>
         <source>Original + %1 on %2. The original recording is not changed.</source>
         <translation>Original + %1 (piste %2). La capture d&apos;origine n&apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1114"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1109"/>
         <source>%1 + %2, paired by time. The original recording is not changed.</source>
         <translation>%1 + %2, appariés par le temps. La capture d&apos;origine n&apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1118"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1113"/>
         <source>All tracks. The original recording is not changed.</source>
         <translation>Toutes les pistes. La capture d&apos;origine n&apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1120"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1115"/>
         <source>Track: %1. The original recording is not changed.</source>
         <translation>Piste : %1. La capture d&apos;origine n&apos;est pas modifiée.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1128"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1123"/>
         <source>This recording has no translation yet. Translate the transcript first.</source>
         <translation>Cet enregistrement n&amp;apos;a pas encore de traduction. Traduisez d&amp;apos;abord la transcription.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1131"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1126"/>
         <source>This translation was made for the %1 track. Show that track, or all tracks, first.</source>
         <translation>Cette traduction a été créée pour la piste %1. Affichez d&amp;apos;abord cette piste ou toutes les pistes.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1164"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1159"/>
         <source>Burn subtitles</source>
         <translation>Incruster les sous-titres</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1188"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1183"/>
         <source>Subtitles</source>
         <translation>Sous-titres</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1193"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1188"/>
         <source>This track</source>
         <translation>Cette piste</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1197"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1192"/>
         <source>Burn only the track selected in the transcript.</source>
         <translation>Incruste uniquement la piste sélectionnée dans la transcription.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1206"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1201"/>
         <source>Burn every track, labelling each line with its track.</source>
         <translation>Incruste toutes les pistes en étiquetant chaque ligne avec sa piste.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1213"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1208"/>
         <source>Translation only</source>
         <translation>Traduction seule</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1218"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1213"/>
         <source>Burn only the translation, in one line.</source>
         <translation>Incruster uniquement la traduction, sur une seule ligne.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1226"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1221"/>
         <source>Original + translation</source>
         <translation>Original + traduction</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1231"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1226"/>
         <source>Burn the original and the selected translation on two lines.</source>
         <translation>Incruste l&apos;original et la traduction sélectionnée sur deux lignes.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1130"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1125"/>
         <source>Pick a translation language in the transcript first.</source>
         <translation>Choisissez d&apos;abord une langue de traduction dans la transcription.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1239"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1234"/>
         <source>Two tracks</source>
         <translation>Deux pistes</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1244"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1239"/>
         <source>Pair two tracks by time and burn the pairs on two lines.</source>
         <translation>Appariez deux pistes par le temps et incrustez les paires sur deux lignes.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1245"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1240"/>
         <source>This recording needs at least two tracks with subtitles.</source>
         <translation>Cette capture nécessite au moins deux pistes sous-titrées.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1262"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1272"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1257"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1267"/>
         <source>Track A</source>
         <translation>Piste A</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1283"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1293"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1278"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1288"/>
         <source>Track B</source>
         <translation>Piste B</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1524"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1647"/>
         <source>Track: %1</source>
         <translation>Piste : %1</translation>
     </message>
@@ -11763,87 +11764,133 @@ S’applique à la prochaine capture.</translation>
         <translation type="vanished">Les sous-titres sont dessinés dans une copie ; l&apos;enregistrement n&apos;est pas modifié.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1335"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1331"/>
         <source>Rendering the preview…</source>
         <translation>Génération de l&apos;aperçu…</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1336"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1332"/>
         <source>Open the dialog to render a preview.</source>
         <translation>Ouvrez la boîte de dialogue pour générer un aperçu.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1350"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1360"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1346"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1356"/>
         <source>Subtitle size</source>
         <translation>Taille des sous-titres</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1381"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1391"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1377"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1387"/>
         <source>Distance from the bottom</source>
         <translation>Distance au bas</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1411"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1409"/>
+        <source>Colors</source>
+        <translation>Couleurs</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1419"/>
+        <source>Original color</source>
+        <translation>Couleur de l'original</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1435"/>
+        <source>Translation color</source>
+        <translation>Couleur de la traduction</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1447"/>
+        <source>Amber</source>
+        <translation>Ambre</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1449"/>
+        <source>Use the high-readability amber for the translation line.</source>
+        <translation>Utiliser l'ambre très lisible pour la ligne de traduction.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1465"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1476"/>
+        <source>Line gap</source>
+        <translation>Espacement des lignes</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1493"/>
+        <source>Original first</source>
+        <translation>Original en premier</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1493"/>
+        <source>Translation first</source>
+        <translation>Traduction en premier</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1495"/>
+        <source>Line order</source>
+        <translation>Ordre des lignes</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1509"/>
         <source>Reset</source>
         <translation>Réinitialiser</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1428"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1530"/>
         <source>Burn</source>
         <translation>Incruster</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1507"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1511"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1630"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1634"/>
         <source>Translate subtitles</source>
         <translation>Traduire les sous-titres</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1522"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1645"/>
         <source>Source: %1</source>
         <translation>Langue source : %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1535"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1544"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1658"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1667"/>
         <source>Target language</source>
         <translation>Langue cible</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1543"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1666"/>
         <source>For example Simplified Chinese</source>
         <translation>Par exemple Simplified Chinese</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1567"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1690"/>
         <source>This choice is used for this translation only. Only the transcript text is sent, never the recording.</source>
         <translation>Ce choix ne s&apos;applique qu&apos;à cette traduction. Seul le texte de la transcription est envoyé, jamais l&apos;enregistrement.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1575"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1698"/>
         <source>Set the translation endpoint and model in Settings &gt; General, then try again.</source>
         <translation>Configurez le point de terminaison et le modèle de traduction dans Paramètres &gt; Général, puis réessayez.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1586"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1709"/>
         <source>Send the transcript to %1?</source>
         <translation>Envoyer la transcription à %1 ?</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1594"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1717"/>
         <source>Only the transcript text is sent, never the recording. This is asked once for this host.</source>
         <translation>Seul le texte de la transcription est envoyé, jamais l&apos;enregistrement. La question est posée une fois par hôte.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="321"/>
-        <location filename="../qml/TranscriptWindow.qml" line="1670"/>
+        <location filename="../qml/TranscriptWindow.qml" line="316"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1793"/>
         <source>Open the bilingual SRT</source>
         <translation>Ouvrir le SRT bilingue</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="1694"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1817"/>
         <source>Send</source>
         <translation>Envoyer</translation>
     </message>

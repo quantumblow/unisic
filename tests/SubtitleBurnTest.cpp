@@ -18,6 +18,7 @@ private slots:
     void quotesFilterValues();
     void buildsTheSubtitleFilter();
     void stylesTheSubtitleFilter();
+    void subtitleFilterCarriesTheSourceColor();
     void readsTheFirstCueMidpoint();
     void namesTheSrtBesideTheRecording();
     void numbersASecondBurn();
@@ -27,6 +28,9 @@ private slots:
     void escapesAssText();
     void buildsTheTwoAssStylesAndMargins();
     void translationFirstSwapsTheAssMargins();
+    void convertsStyleColorsToAss();
+    void customStyleColorsAndGap();
+    void invalidStyleColorsFallBack();
     void keepsForceStyleOutOfTheAssFilter();
     void assSourceModesRoundTrip();
     void assTranslationFontSizeFollowsTheSource();
@@ -76,6 +80,17 @@ void SubtitleBurnTest::stylesTheSubtitleFilter()
     const QString clamped = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"), 1000, -5);
     QVERIFY(clamped.contains(QStringLiteral("FontSize=96")));
     QVERIFY(clamped.contains(QStringLiteral("MarginV=0")));
+}
+
+void SubtitleBurnTest::subtitleFilterCarriesTheSourceColor()
+{
+    const QString filter = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"), 18, 30,
+                                                        QStringLiteral("#FFD54F"));
+    QVERIFY(filter.contains(QStringLiteral("PrimaryColour=&H004FD5FF")));
+    // A value that is not a hex colour falls back to white, not to garbage.
+    const QString bad = SubtitleBurn::subtitleFilter(QStringLiteral("subs.srt"), 18, 30,
+                                                     QStringLiteral("not-a-colour"));
+    QVERIFY(bad.contains(QStringLiteral("PrimaryColour=&H00FFFFFF")));
 }
 
 void SubtitleBurnTest::readsTheFirstCueMidpoint()
@@ -216,6 +231,60 @@ void SubtitleBurnTest::translationFirstSwapsTheAssMargins()
     // The event order follows the display order too.
     QVERIFY(script.indexOf(QStringLiteral("Translation,,0,0,0,,Czesc"))
             < script.indexOf(QStringLiteral("Source,,0,0,0,,Hello")));
+}
+
+void SubtitleBurnTest::convertsStyleColorsToAss()
+{
+    QCOMPARE(SubtitleBurn::assColor(QStringLiteral("#C8ACD6"), QStringLiteral("#FFFFFF")),
+             QStringLiteral("&H00D6ACC8"));
+    QCOMPARE(SubtitleBurn::assColor(QStringLiteral("#fff"), QStringLiteral("#000000")),
+             QStringLiteral("&H00FFFFFF"));
+    QCOMPARE(SubtitleBurn::assColor(QStringLiteral("102030"), QStringLiteral("#FFFFFF")),
+             QStringLiteral("&H00302010"));
+    QCOMPARE(SubtitleBurn::assColor(QStringLiteral("#GGGGGG"), QStringLiteral("#FFD54F")),
+             QStringLiteral("&H004FD5FF"));
+    QCOMPARE(SubtitleBurn::assColor(QString(), QStringLiteral("#C8ACD6")),
+             QStringLiteral("&H00D6ACC8"));
+}
+
+void SubtitleBurnTest::customStyleColorsAndGap()
+{
+    Bilingual::AssEvent event;
+    event.startMs = 1000;
+    event.endMs = 3000;
+    event.lines = {{QStringLiteral("Hello"), false}, {QStringLiteral("Czesc"), true}};
+    SubtitleBurn::Style style;
+    style.sourceColor = QStringLiteral("#FFD54F");
+    style.translationColor = QStringLiteral("#80DEEA");
+    style.lineGapPercent = 200;
+    const QString script = SubtitleBurn::toAss({event}, false, 18, 30, style);
+    QVERIFY(script.contains(QStringLiteral("Style: Source,Noto Sans,18,&H004FD5FF,")));
+    QVERIFY(script.contains(QStringLiteral("Style: Translation,Noto Sans,15,&H00EADE80,")));
+    // The lower line is the 15px translation: 30 + round(15 * 2.0) = 60.
+    QVERIFY(script.contains(QStringLiteral(",40,40,60,1")));
+    QVERIFY(script.contains(QStringLiteral(",40,40,30,1")));
+    // Clamped, not passed through: 10% reads as the 100% floor, 999% as the
+    // 250% ceiling (30 + 15, and 30 + round(15 * 2.5)).
+    style.lineGapPercent = 10;
+    QVERIFY(SubtitleBurn::toAss({event}, false, 18, 30, style)
+                .contains(QStringLiteral(",40,40,45,1")));
+    style.lineGapPercent = 999;
+    QVERIFY(SubtitleBurn::toAss({event}, false, 18, 30, style)
+                .contains(QStringLiteral(",40,40,68,1")));
+}
+
+void SubtitleBurnTest::invalidStyleColorsFallBack()
+{
+    Bilingual::AssEvent event;
+    event.startMs = 1000;
+    event.endMs = 3000;
+    event.lines = {{QStringLiteral("Hello"), false}, {QStringLiteral("Czesc"), true}};
+    SubtitleBurn::Style style;
+    style.sourceColor = QStringLiteral("red");
+    style.translationColor = QStringLiteral("#12");
+    const QString script = SubtitleBurn::toAss({event}, false, 18, 30, style);
+    QVERIFY(script.contains(QStringLiteral("Style: Source,Noto Sans,18,&H00FFFFFF,")));
+    QVERIFY(script.contains(QStringLiteral("Style: Translation,Noto Sans,15,&H00D6ACC8,")));
 }
 
 void SubtitleBurnTest::keepsForceStyleOutOfTheAssFilter()

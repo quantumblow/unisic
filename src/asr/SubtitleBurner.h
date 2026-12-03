@@ -138,8 +138,8 @@ private:
         int unpairedLines = 0;
     };
     bool prepareSubtitles(const QString &source, const SubtitleBurn::Selection &selection,
-                          int fontSize, int marginV, PreparedSubtitles *prepared,
-                          QString *error) const;
+                          int fontSize, int marginV, const SubtitleBurn::Style &style,
+                          PreparedSubtitles *prepared, QString *error) const;
     // The SRT text to burn or preview, and the first cue's midpoint (for the
     // preview frame). A non-empty track filters the transcript JSON; empty
     // prefers the SRT file so hand edits are burned as written.
@@ -148,6 +148,7 @@ private:
     QStringList videoEncoderArgs(bool *vaapi) const;
     int burnFontSize() const;
     int burnMarginV() const;
+    SubtitleBurn::Style burnStyle() const;
     SubtitleBurn::Selection selectionFrom(const QString &track, const QString &mode,
                                           const QString &sidecarPath,
                                           const QString &trackA,
