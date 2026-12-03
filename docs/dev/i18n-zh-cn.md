@@ -61,7 +61,8 @@ points, not an architecture change.
   `QLocale("zh_CN")` drives date and month formatting. A two-letter `zh` would
   compile, but would not line up with Qt's translation lookup.
 - The picker label is the native name `简体中文`, consistent with the existing
-  "every language in its own language" rule. It is placed after `Deutsch`.
+  "every language in its own language" rule. It sits directly after `English`
+  (`System`, `English`, `简体中文`, then the other languages).
 
 ### 3.2 System locale detection
 

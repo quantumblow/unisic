@@ -1194,6 +1194,14 @@ bool PaddleOcr::hasInstalledScripts() const
     return false;
 }
 
+void PaddleOcr::retranslate()
+{
+    // stateChanged is what scriptStates() carries; re-reading it rebuilds every
+    // name with the translator now installed. The runtime line and the size
+    // texts ride along with the same notify.
+    emit stateChanged();
+}
+
 QVariantList PaddleOcr::scriptStates() const
 {
     QVariantList out;

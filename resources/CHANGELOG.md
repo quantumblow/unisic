@@ -16,15 +16,27 @@ individual change).
 - **翻译目标语言两个窗口共用一份列表**: 转写窗口和 OCR 结果窗口现在从同一份列表生成目标语言，预设从 9 种扩展到 19 种，新增繁体中文、韩语、葡萄牙语、乌克兰语、土耳其语、越南语、泰语、印尼语、阿拉伯语和印地语。芯片仍然只是快捷方式，输入框可以继续手输其他语言名，设置里的 Target language 仍排在最前。每个预设都在 BilingualSubtitles.cpp 的标签表里有对应项，产物后缀不会跑偏。
 - **烧录样式可调**: 烧录对话框新增原文/译文颜色（取色器，另有一键琥珀色预设）、两行间距（下行字号的 100-250%，默认 135%）和行顺序切换。原文颜色也用于只烧原始字幕的 SRT 路径。预览和成品共用同一份 ASS，改完立刻生效；颜色写入设置并在下次沿用，重置按钮恢复整套默认。F8 的像素检查改为读取当前设置的颜色，不再写死白色和强调色。
 
+**改进**
+- **设置语言与 OCR 文案**: 通用 > 语言的列表现在依次是系统、English、简体中文，再是其余语言；PP-OCRv5 运行时依赖里的语言名称会跟随界面语言实时刷新，不再停留在切换前的语言。
+- **转写与历史记录菜单**: 转写引擎选项改为 Whisper（内置）、OpenAI 兼容（本地/远程）和自动（优先内置），服务商把 FunASR/SenseVoice（本地）排在 SiliconFlow 之前；历史记录卡片的“更多”菜单去掉了重复的“打开 ASR 转写”，卡片上的转写按钮保留。
+
 ### English
 **New**
 - **One shared translation target list:** the transcript window and the OCR result window now build their presets from one list, expanded from 9 to 19 languages with Traditional Chinese, Korean, Portuguese, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Arabic and Hindi. The chips are still shortcuts, the field still accepts any other language name by hand, and the Settings target still comes first. Every entry has a tag in BilingualSubtitles.cpp's alias table, so the subtitle files land on the expected code.
 - **Burn style controls:** the burn dialog now has original and translation colors (a picker plus a one-click amber preset), the gap between the two lines (100-250% of the lower line's size, 135% by default) and the line order. The original color also applies to the source-only SRT path. The preview and the finished file share one ASS, so a change shows up at once; the colors persist, and Reset restores the whole style. F8's pixel checks read the configured colors instead of pinning white and the accent.
 
+**Improved**
+- **Settings language and OCR wording:** the Language list now reads System, English, Simplified Chinese, then the other languages; the script names in the PP-OCRv5 runtime dependencies follow the interface language immediately instead of keeping the one they were first drawn in.
+- **Transcription labels and the History menu:** the engine choices are now Whisper (built in), OpenAI-compatible (local/remote) and Auto (built in first), and Provider lists FunASR/SenseVoice (local) before SiliconFlow. The History card's More menu no longer repeats Open transcript; the card's own transcription button keeps that action.
+
 ### Polski
 **Nowe**
 - **Wspólna lista języków docelowych tłumaczenia:** okno transkrypcji i okno wyniku OCR korzystają teraz z jednej listy, rozszerzonej z 9 do 19 języków o chiński tradycyjny, koreański, portugalski, ukraiński, turecki, wietnamski, tajski, indonezyjski, arabski i hindi. Lista nadal jest tylko skrótem, pole tekstowe przyjmuje dowolną inną nazwę języka wpisaną ręcznie, a język docelowy z Ustawień nadal jest pierwszy. Każda pozycja ma wpis w tabeli tagów w BilingualSubtitles.cpp, więc pliki napisów trafiają na oczekiwany kod.
 - **Regulacja stylu wypalania:** okno wypalania ma teraz kolory oryginału i tłumaczenia (próbnik oraz jednym kliknięciem preset bursztynowy), odstęp między wierszami (100-250% rozmiaru dolnego wiersza, domyślnie 135%) i kolejność wierszy. Kolor oryginału działa też w ścieżce SRT, która wypala tylko napisy źródłowe. Podgląd i gotowy plik używają tego samego ASS, więc zmiana jest widoczna od razu; kolory są zapisywane, a Reset przywraca cały styl. Sprawdzenia pikseli w F8 czytają teraz kolory z ustawień zamiast zaszytej bieli i akcentu.
+
+**Ulepszone**
+- **Język ustawień i nazwy OCR:** lista Język to teraz System, English, 简体中文, a potem pozostałe języki; nazwy skryptów w zależnościach środowiska PP-OCRv5 od razu podążają za językiem interfejsu, zamiast zostawać w języku, w którym lista została narysowana po raz pierwszy.
+- **Etykiety transkrypcji i menu historii:** silnik to teraz Whisper (wbudowany), Zgodny z OpenAI (lokalny/zdalny) i Automatyczny (najpierw wbudowany), a lista dostawców stawia FunASR/SenseVoice (lokalny) przed SiliconFlow. Menu Więcej na karcie historii nie powtarza już Otwórz transkrypcję; robi to przycisk transkrypcji na karcie.
 
 ## 0.9.4
 
