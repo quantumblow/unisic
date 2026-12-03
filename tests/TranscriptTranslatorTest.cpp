@@ -45,7 +45,7 @@ private slots:
     void trackFilterAndSourceLanguage();
     void missingTranscriptFails();
     void builtInEngineKeepsSubtitlesLocal();
-    void builtInFragmentsSplitAcrossCues();
+    void builtInTranscriptKeepsEveryCue();
 };
 
 namespace {
@@ -698,7 +698,7 @@ void TranscriptTranslatorTest::builtInEngineKeepsSubtitlesLocal()
     }
 }
 
-void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
+void TranscriptTranslatorTest::builtInTranscriptKeepsEveryCue()
 {
     const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
     if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
@@ -721,12 +721,15 @@ void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
     QVERIFY(dir.isValid());
     const QString recording =
         makeRecording(dir, QStringLiteral("fragments.mp4"),
-                      makeTextSegments({QStringLiteral("Welcome to the city, the future of"),
-                                        QStringLiteral("transport. Robotaxis are everywhere."),
-                                        QStringLiteral("The food is delivered by drone, which is"),
-                                        QStringLiteral("honestly hard to believe, and the coffee"),
-                                        QStringLiteral("is equally good."),
-                                        QStringLiteral("Would you live here?")}));
+                      makeTextSegments({QStringLiteral("I'm supposed to do next so your task is"),
+                                        QStringLiteral("Okay"),
+                                        QStringLiteral("Hey, um, hey, I got your package and I'm not sure what I'm doing here or looking at what I'm supposed to do next"),
+                                        QStringLiteral("So your task is to use"),
+                                        QStringLiteral("Some of these shapes not all of them to from memory assemble the Chinese flag"),
+                                        QStringLiteral("Okay"),
+                                        QStringLiteral("Okay, wait, why am I doing this this all began with some videos China is next level"),
+                                        QStringLiteral("This might be the biggest building I've ever seen they tried to build something like this in America"),
+                                        QStringLiteral("It would take at least two decades")}));
     TranscriptTranslator translator(&settings);
     QSignalSpy finished(&translator, &TranscriptTranslator::finished);
     QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
@@ -740,7 +743,7 @@ void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
     Bilingual::Document document;
     QString parseError;
     QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &parseError), qPrintable(parseError));
-    QCOMPARE(document.segments.size(), 6);
+    QCOMPARE(document.segments.size(), 9);
     for (int i = 0; i < document.segments.size(); ++i) {
         const Bilingual::Segment &segment = document.segments.at(i);
         // The cue keeps its own time and gets its own translation: the local
@@ -748,6 +751,7 @@ void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
         // at character ratios.
         QCOMPARE(segment.startMs, i * 1000);
         QCOMPARE(segment.endMs, (i + 1) * 1000);
+        qInfo() << i << segment.source << "->" << segment.translation << segment.translated;
         QVERIFY(segment.translated);
         QVERIFY(!segment.translation.isEmpty());
     }
@@ -755,7 +759,7 @@ void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
     QFile srt(translator.bilingualSrtPath());
     QVERIFY(srt.open(QIODevice::ReadOnly));
     const QString srtText = QString::fromUtf8(srt.readAll());
-    QCOMPARE(srtText.count(QStringLiteral(" --> ")), 6);
+    QCOMPARE(srtText.count(QStringLiteral(" --> ")), 9);
     for (const Bilingual::Segment &segment : document.segments) {
         QVERIFY(srtText.contains(segment.source));
         QVERIFY(srtText.contains(segment.translation));
@@ -763,7 +767,7 @@ void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
     QFile translated(translator.translatedSrtPath());
     QVERIFY(translated.open(QIODevice::ReadOnly));
     const QString translatedText = QString::fromUtf8(translated.readAll());
-    QCOMPARE(translatedText.count(QStringLiteral(" --> ")), 6);
+    QCOMPARE(translatedText.count(QStringLiteral(" --> ")), 9);
     for (const Bilingual::Segment &segment : document.segments)
         QVERIFY(translatedText.contains(segment.translation));
 }
