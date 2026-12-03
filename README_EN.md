@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.3** (2026-12-02).
+> Latest release: **v0.9.4** (2026-12-03).
 
 ## Origin and thanks
 
@@ -90,6 +90,7 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - **Background saving:** Stop returns immediately and the save moves to a queue, so the next recording can start at once. The recording pill shows encoding progress and an estimated time left.
 - **Experimental "encode while recording":** Settings > Recording > Video acceleration encodes the final MP4 with a realtime hardware encoder during the recording, so Stop only finishes the file. It is off by default because it depends on the graphics driver. A recording that was paused is re-encoded once at the end to cut the pause out.
 - **Audio:** System sound and microphone; Windows 10 version 2004 and later also support a single application's sound.
+- **Transcription and subtitles:** a recording can become text (local whisper.cpp or any OpenAI-compatible service, with a picker for multi-track recordings), written beside the video as SRT, WebVTT and plain text. Subtitles can be translated into another language and shown as the original, the translation, or both on two lines, with a translation-only file and a bilingual file written alongside; a burn can draw them into a copy from this track, all tracks, original + translation, translation only, or a paired two-track source, and the preview and the finished copy share one ASS.
 - **Stability:** A source that never produces a frame fails at once with a reason. Quitting while recording or saving is refused, so temp files and half-written movies are not lost.
 
 ### 5. Platform testing and stability
@@ -97,13 +98,13 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - **Linux:** Wayland (the native KDE Plasma/KWin path, with GNOME and wlroots through portals) and X11 both keep the full feature set. Ubuntu 24.04 was verified with the AppImage, including the Chinese interface, live language switching, 125% and 150% scaling, and the behaviour when CJK fonts are missing. Debian 13 uses the `.deb`; Fedora, Arch, Flatpak, and Nix each have their package.
 - **Windows 11:** Screenshots, region and window capture, the editor, the clipboard, OCR, translation, the tray, global hotkeys, full-screen, region and single-window recording, system sound, and the installer were all checked on real hardware. Window recording uses Windows Graphics Capture, includes the title bar, and leaves other windows in front out of the recording.
 - **X11 details:** A monitor below the primary screen keeps its full height under fractional scaling, and single-window recording includes the window manager's title bar.
-- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11.
+- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11; 0.9.4 adds bilingual subtitles, translation-only and bilingual files, translation-only burn-in and sentence-level translation.
 
 ## Download and install
 
 > Download only from **[this fork's Releases](https://github.com/quantumblow/unisic/releases)**. The official `install.sh` installs the upstream build, without this fork's OCR, translation, or recording enhancements.
 
-The latest release is **v0.9.3**. Replace `<version>` in the file names with the actual version.
+The latest release is **v0.9.4**. Replace `<version>` in the file names with the actual version.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -166,6 +167,21 @@ Windows keeps most `Win+Shift` chords for itself, so its defaults sit on Print S
 Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotkeys**. The command line matches upstream, for example `unisic --region`, `--fullscreen`, `--window`, `--scroll`, and `--gif`; see `unisic --help`.
 
 ## Version history
+
+### 0.9.4 (2026-12-03)
+
+The focus is subtitles that carry a translation.
+
+- **Bilingual subtitles:** the transcript window gains Translate. The target starts at Settings > General > Translation's Target language and can be changed in the dialog for that run only; the translation is written beside the recording as `talk.<language>.bilingual.srt` / `.vtt`, and the source `talk.transcript.json` and `talk.srt` are never rewritten.
+- **Original, translation, or both:** the transcript window switches between the three views. Both draws the original and its translation on two lines in the new Subtitle line order (original first by default), and viewing or changing the order never rewrites the sidecar or an existing bilingual file.
+- **Translation-only and bilingual files:** a translation writes three portable subtitle files: the original `talk.srt`, the translation alone as `talk.<language>.translated.srt` / `.vtt`, and both lines in one `talk.<language>.bilingual.srt` / `.vtt`. "Both" is two lines inside one file, not a second file per language; a cue that did not translate falls back to the original in the translation-only file.
+- **Burn the translation only, and pair two tracks:** the burn dialog gains a Translation only source, and a bilingual burn can pair two tracks with subtitles by overlap or a gap of at most 500 ms, leaving a cue without a counterpart on one line. The preview and the finished copy share one ASS, the burn can target only the track you picked, and it prefers NVENC, VAAPI or QSV with a libx264 fallback when the driver refuses.
+- **Sentence-level translation:** a request is sent per sentence instead of per cue, so a local Ollama that merges mid-sentence cues no longer fails the whole job; the translated sentence is split back over the cues by their share of the source text, cutting only at punctuation or word boundaries.
+- **Clearer burn failures:** a failed burn names the real ffmpeg cause (a missing decoder, for example) instead of only `Invalid argument`.
+- **Tesseract reads Chinese and follows the interface language:** the Simplified Chinese pack ships in the AppImage, the Flatpak and the Windows bundle, the OCR language follows the interface language by default, the Tesseract settings move under OCR, and the PP-OCRv5 download area is more compact.
+- Fixes along the way: the AppImage build installs a missing OCR data pack.
+
+Related commits: [`59ba84a`](https://github.com/quantumblow/unisic/commit/59ba84a) (bilingual subtitle translation), [`aa32714`](https://github.com/quantumblow/unisic/commit/aa32714) (original, translation or both), [`28554da`](https://github.com/quantumblow/unisic/commit/28554da) (bilingual ASS burn), [`5fd9a1a`](https://github.com/quantumblow/unisic/commit/5fd9a1a) (translation-only files and burn), [`d848f2b`](https://github.com/quantumblow/unisic/commit/d848f2b) (sentence-level translation), [`118224f`](https://github.com/quantumblow/unisic/commit/118224f) (burn preview, per-track, hardware), [`ad30430`](https://github.com/quantumblow/unisic/commit/ad30430) (Tesseract follows the UI language), [`ce71e7f`](https://github.com/quantumblow/unisic/commit/ce71e7f) (AppImage OCR data pack), [`6c07b3e`](https://github.com/quantumblow/unisic/commit/6c07b3e) (real burn cause). Compare: [`v0.9.3...v0.9.4`](https://github.com/quantumblow/unisic/compare/v0.9.3...v0.9.4). Tag: [`v0.9.4`](https://github.com/quantumblow/unisic/releases/tag/v0.9.4).
 
 ### 0.9.3 (2026-12-02)
 

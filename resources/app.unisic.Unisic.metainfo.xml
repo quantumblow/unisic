@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.4" date="2026-12-03">
+      <description>
+        <p>Subtitles can now carry a translation. A finished transcript can be translated into a chosen language and viewed as the source, the translation, or both on two lines, and the translation is written beside the recording as its own subtitle file or as one bilingual file, so a player keeps the timing of every line. A burn can draw the translation alone, both lines with the theme accent, or pair two audio tracks by time; the preview and the finished copy share one subtitle script, the burn can target just the track you picked, and it uses the fastest hardware encoder with a software fallback. Translation now sends whole sentences, so a model that merges mid-sentence cues no longer fails the job, and a failed burn names the real ffmpeg cause. The built-in Tesseract reads Chinese and follows the interface language, and the PP-OCRv5 download area takes less space.</p>
+      </description>
+    </release>
     <release version="0.9.3" date="2026-12-02">
       <description>
         <p>Recordings can now become text. whisper.cpp runs on this computer after a one-time model download, or an OpenAI-compatible service (SiliconFlow, a local FunASR server, OpenAI, Groq) can transcribe the audio; the result is written beside the video as SRT, WebVTT and plain text, a multi-track recording gets a track picker, the job runs in the background with real progress and Cancel, and a transcript can be reopened without running the model again. A transcript's SRT can be burned into a copy of the video, the recording card offers ASR transcription right where the file lands, and a transcript follows its recording when that recording is deleted. Model downloads fall back to a mirror automatically, remember the host that worked, and can be fetched by hand when a network blocks both. Fixes along the way: Chinese cues split at full-width punctuation, MP4 track names read back correctly, and Cancel leaves the track picker.</p>
