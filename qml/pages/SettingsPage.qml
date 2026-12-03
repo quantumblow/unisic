@@ -1773,13 +1773,6 @@ Item {
                                 color: Theme.textTertiary
                                 font.pixelSize: Theme.fontS
                             }
-                            Text {
-                                width: parent.width
-                                text: App.translationModels.folder
-                                color: Theme.textTertiary
-                                font.pixelSize: Theme.fontS
-                                elide: Text.ElideMiddle
-                            }
                         }
                     }
                     SettingRow {

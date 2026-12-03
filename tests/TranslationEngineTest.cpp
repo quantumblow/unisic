@@ -133,7 +133,7 @@ void TranslationEngineTest::missingPackNamesItself()
                          error = message;
                      });
     QVERIFY(called);
-    QVERIFY2(error.contains(QStringLiteral("English to Chinese")), qPrintable(error));
+    QVERIFY2(error.contains(QStringLiteral("en -> zh")), qPrintable(error));
     QVERIFY2(error.contains(QStringLiteral("not installed")), qPrintable(error));
 }
 

@@ -48,7 +48,7 @@ struct PackPin {
 // pins are repeated per pack because model.bin and the vocabularies differ even
 // where the byte count is identical.
 const PackPin kPacks[] = {
-    {"en-zh", QT_TRANSLATE_NOOP("TranslationModels", "English to Chinese"), "Apache-2.0",
+    {"en-zh", "en -> zh", "Apache-2.0",
      "opus-mt-en-zh-int8-v2.zip", 82496669,
      "17db846dbb0de4f6aa93e519be7ab35fbc0f4c47fe1f5536438de9bb6f89cf18",
      {{{"config.json", 223,
@@ -61,7 +61,7 @@ const PackPin kPacks[] = {
         "5775ddc9e3ff2fae91554da56468ad35ff56edaba870fea74447bc7234bfdaa8"},
        {"target.spm", 804600,
         "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052"}}}},
-    {"zh-en", QT_TRANSLATE_NOOP("TranslationModels", "Chinese to English"), "CC-BY-4.0",
+    {"zh-en", "zh -> en", "CC-BY-4.0",
      "opus-mt-zh-en-int8-v2.zip", 82496952,
      "30a34df52551a0b92ea38f0fde28662bf24ea1868770c2b740796f4435b3d354",
      {{{"config.json", 223,
@@ -147,7 +147,10 @@ QStringList TranslationModels::packIds()
 QString TranslationModels::packName(const QString &id)
 {
     const PackPin *pin = packPin(id);
-    return pin ? tr(pin->name) : id;
+    // Language ids, not translated prose: a user looking at a pack row or at
+    // the missing-model banner should see the pair it really is, whatever the
+    // interface language.
+    return pin ? QString::fromLatin1(pin->name) : id;
 }
 
 qint64 TranslationModels::packBytes(const QString &id)

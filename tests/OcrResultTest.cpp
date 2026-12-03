@@ -1548,7 +1548,7 @@ void OcrResultTest::missingModelBannerHoldsTheRequest()
     // The request is held, not failed: the window gets the pack, its name and
     // its size, and nothing started.
     QCOMPARE(controller.missingModelPack(), QStringLiteral("en-zh"));
-    QCOMPARE(controller.missingModelName(), QStringLiteral("English to Chinese"));
+    QCOMPARE(controller.missingModelName(), QStringLiteral("en -> zh"));
     QVERIFY(!controller.missingModelSizeText().isEmpty());
     QVERIFY(controller.missingModelError().isEmpty());
     QVERIFY(!controller.translating());

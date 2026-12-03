@@ -52,7 +52,7 @@ public:
 
     // "en-zh" (source English, target Chinese) and "zh-en".
     static QStringList packIds();
-    // "English to Chinese" / "Chinese to English", localized.
+    // "en -> zh" / "zh -> en", language ids rather than translated prose.
     static QString packName(const QString &id);
     // The pinned download size of the whole zip, or -1 for an unknown id.
     static qint64 packBytes(const QString &id);

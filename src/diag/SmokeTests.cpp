@@ -3699,7 +3699,7 @@ void AppContext::devTestTranslationPrivacy()
 static QString translationLocalCheck(Settings *settings)
 {
     if (!TranslationModels::installed(QStringLiteral("en-zh")))
-        return QStringLiteral("SKIP (English to Chinese pack not installed)");
+        return QStringLiteral("SKIP (en-zh pack not installed)");
     const QString previous = settings->translationEngine();
     settings->setTranslationEngine(QStringLiteral("local"));
     TranslationEngine engine(settings);
@@ -3729,7 +3729,7 @@ static QString translationLocalCheck(Settings *settings)
     if (lines.size() != 2)
         return QStringLiteral("FAIL (the model returned %1 lines, expected 2)").arg(lines.size());
     if (!lines.at(0).contains(QStringLiteral("语言")))
-        return QStringLiteral("FAIL (English to Chinese output was %1)").arg(lines.at(0));
+        return QStringLiteral("FAIL (en-zh output was %1)").arg(lines.at(0));
     return QStringLiteral("PASS (%1 / %2)").arg(lines.at(0), lines.at(1));
 }
 
