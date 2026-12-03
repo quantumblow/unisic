@@ -334,25 +334,12 @@ bool TranscriptTranslator::translate(const QString &recordingPath, const QString
         return false;
     }
 
-    // The remote models reflow mid-sentence cues into paragraphs, so their
-    // request unit is the sentence. The built-in model does not: it returns
-    // exactly one line per input line, and translating each cue on its own
-    // keeps the subtitle's text length and timing tied to its own cue instead
-    // of cutting one translated sentence at character ratios.
-    const bool perCue = m_engine
-                        && m_engine->backendFor(m_segments.first().text, m_target)
-                               == TranslationEngine::Backend::Local;
-    if (perCue) {
-        m_paragraphs.reserve(m_items.size());
-        for (int i = 0; i < m_items.size(); ++i) {
-            SubtitleParagraphs::Paragraph paragraph;
-            paragraph.items.append(i);
-            m_paragraphs.append(paragraph);
-        }
-    } else {
-        // One numbered line per SENTENCE, not per cue: see SubtitleParagraphs.h.
-        m_paragraphs = SubtitleParagraphs::group(m_items);
-    }
+    // One numbered line per SENTENCE, not per cue, for both engines: a model
+    // given isolated fragments loses the context that makes the translation
+    // readable (measured: "meac city" became a different Chinese phrase when
+    // every cue was sent alone). The answer is split back over the cues it
+    // came from below.
+    m_paragraphs = SubtitleParagraphs::group(m_items);
     QStringList paragraphTexts;
     paragraphTexts.reserve(m_paragraphs.size());
     for (const SubtitleParagraphs::Paragraph &paragraph : m_paragraphs) {
