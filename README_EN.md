@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.4** (2026-12-03).
+> Latest release: **v0.9.5** (2026-12-03).
 
 ## Origin and thanks
 
@@ -98,13 +98,13 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - **Linux:** Wayland (the native KDE Plasma/KWin path, with GNOME and wlroots through portals) and X11 both keep the full feature set. Ubuntu 24.04 was verified with the AppImage, including the Chinese interface, live language switching, 125% and 150% scaling, and the behaviour when CJK fonts are missing. Debian 13 uses the `.deb`; Fedora, Arch, Flatpak, and Nix each have their package.
 - **Windows 11:** Screenshots, region and window capture, the editor, the clipboard, OCR, translation, the tray, global hotkeys, full-screen, region and single-window recording, system sound, and the installer were all checked on real hardware. Window recording uses Windows Graphics Capture, includes the title bar, and leaves other windows in front out of the recording.
 - **X11 details:** A monitor below the primary screen keeps its full height under fractional scaling, and single-window recording includes the window manager's title bar.
-- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11; 0.9.4 adds bilingual subtitles, translation-only and bilingual files, translation-only burn-in and sentence-level translation.
+- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11; 0.9.4 adds bilingual subtitles, translation-only and bilingual files, translation-only burn-in and sentence-level translation; 0.9.5 aligns the language order, the OCR runtime dependencies and the transcription choices.
 
 ## Download and install
 
 > Download only from **[this fork's Releases](https://github.com/quantumblow/unisic/releases)**. The official `install.sh` installs the upstream build, without this fork's OCR, translation, or recording enhancements.
 
-The latest release is **v0.9.4**. Replace `<version>` in the file names with the actual version.
+The latest release is **v0.9.5**. Replace `<version>` in the file names with the actual version.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -167,6 +167,18 @@ Windows keeps most `Win+Shift` chords for itself, so its defaults sit on Print S
 Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotkeys**. The command line matches upstream, for example `unisic --region`, `--fullscreen`, `--window`, `--scroll`, and `--gif`; see `unisic --help`.
 
 ## Version history
+
+### 0.9.5 (2026-12-03)
+
+The release keeps the language, OCR and transcription wording in Settings consistent.
+
+- **Language order:** the Language picker now reads System, English, Simplified Chinese, then the other languages; the PP-OCRv5 runtime dependencies follow a live language switch instead of keeping the names from the language they were first drawn in.
+- **Transcription choices:** the engine reads Whisper (built in), OpenAI-compatible (local/remote) and Auto (built in first), and Provider lists FunASR/SenseVoice (local) above SiliconFlow with the full label visible.
+- **History menu:** the card's More menu no longer repeats Open transcript; the card's own transcription button keeps that action.
+- **One shared translation target list:** the transcript window and the OCR result window build their presets from one list, expanded from 9 to 19 languages with Traditional Chinese, Korean, Portuguese, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Arabic and Hindi; the field still accepts any other language name by hand.
+- **Burn style controls:** the burn dialog gains original and translation colours (a picker plus a one-click amber preset), the gap between the two lines (100-250% of the lower line's size, 135% by default) and the line order; the preview and the finished file share one ASS, so a change shows up at once, and Reset restores the defaults.
+
+Related commits: [`5322c84`](https://github.com/quantumblow/unisic/commit/5322c84) (language order, OCR following the language, transcription choices and the History menu), [`24abef1`](https://github.com/quantumblow/unisic/commit/24abef1) (one shared translation target list), [`241e4aa`](https://github.com/quantumblow/unisic/commit/241e4aa) (burn style). Compare: [`v0.9.4...v0.9.5`](https://github.com/quantumblow/unisic/compare/v0.9.4...v0.9.5). Tag: [`v0.9.5`](https://github.com/quantumblow/unisic/releases/tag/v0.9.5).
 
 ### 0.9.4 (2026-12-03)
 

@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.4**（2026-12-03）。
+> 当前最新发布：**v0.9.5**（2026-12-03）。
 
 ## 来源与致谢
 
@@ -98,13 +98,13 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - **Linux**：Wayland（KDE Plasma/KWin 原生路径，GNOME 和 wlroots 走 portal）与 X11 都保留完整功能。Ubuntu 24.04 使用 AppImage 验证了中文界面、语言切换、125% 与 150% 缩放，以及缺少 CJK 字体时的表现。Debian 13 使用 `.deb`，Fedora、Arch、Flatpak、Nix 各有对应包。
 - **Windows 11**：截图、区域截图、窗口截图、编辑器、剪贴板、OCR、翻译、托盘、全局快捷键、全屏/区域/单窗口录制、系统声音和安装器都已实际验证。窗口录制通过 Windows Graphics Capture，标题栏包含在画面里，其他窗口挡在前面时不会进入录制。
 - **X11 细节**：主屏下方的显示器在小数缩放下保留完整高度；单窗口录制包含窗口管理器绘制的标题栏。
-- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证；0.9.4 加入双语字幕、只含译文与双语文件、仅译文烧录和句子级翻译。
+- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证；0.9.4 加入双语字幕、只含译文与双语文件、仅译文烧录和句子级翻译；0.9.5 统一了语言顺序、OCR 运行时依赖和转写选项的用词。
 
 ## 下载与安装
 
 > 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
 
-最新发布是 **v0.9.4**。文件名中的 `<version>` 替换为实际版本号。
+最新发布是 **v0.9.5**。文件名中的 `<version>` 替换为实际版本号。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
@@ -167,6 +167,18 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 除固定的应急停止键外，所有快捷键都可以在 **设置 > 快捷键** 中重新绑定。命令行参数和上游一致，例如 `unisic --region`、`--fullscreen`、`--window`、`--scroll`、`--gif`，见 `unisic --help`。
 
 ## 版本历史
+
+### 0.9.5（2026-12-03）
+
+重点是让设置里的语言、OCR 和转写用词保持一致。
+
+- **语言顺序**：通用 > 语言现在依次是系统、English、简体中文，再是其余语言；PP-OCRv5 运行时依赖里的文字名称会跟随界面语言实时刷新，不再停留在切换前的语言。
+- **转写引擎与服务商**：引擎选项改为 Whisper（内置）、OpenAI 兼容（本地/远程）、自动（优先内置）；服务商把 FunASR/SenseVoice（本地）排在 SiliconFlow 之前，长选项完整显示。
+- **历史记录菜单**：卡片“更多”里去掉了重复的“打开 ASR 转写”，卡片上的转写按钮仍然保留。
+- **翻译目标语言共用一份列表**：转写窗口和 OCR 结果窗口现在从同一份列表生成目标语言，预设从 9 种扩展到 19 种，新增繁体中文、韩语、葡萄牙语、乌克兰语、土耳其语、越南语、泰语、印尼语、阿拉伯语和印地语；输入框仍可手输其他语言名。
+- **烧录样式可调**：烧录对话框新增原文/译文颜色（取色器，另有一键琥珀色预设）、两行间距（下行字号的 100-250%，默认 135%）和行顺序；预览和成品共用同一份 ASS，改完立刻生效，重置恢复默认。
+
+相关 commit：[`5322c84`](https://github.com/quantumblow/unisic/commit/5322c84)（语言顺序、OCR 跟随语言、转写选项与历史菜单）、[`24abef1`](https://github.com/quantumblow/unisic/commit/24abef1)（翻译目标语言共用列表）、[`241e4aa`](https://github.com/quantumblow/unisic/commit/241e4aa)（烧录样式）。对比：[`v0.9.4...v0.9.5`](https://github.com/quantumblow/unisic/compare/v0.9.4...v0.9.5)。版本标签：[`v0.9.5`](https://github.com/quantumblow/unisic/releases/tag/v0.9.5)。
 
 ### 0.9.4（2026-12-03）
 

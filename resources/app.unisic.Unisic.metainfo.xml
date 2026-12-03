@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.5" date="2026-12-03">
+      <description>
+        <p>Settings now speaks one language. The Language picker leads with System, English and Simplified Chinese, the PP-OCRv5 runtime dependencies follow a live language switch instead of keeping the labels they were first drawn with, and the transcription choices read Whisper (built in), OpenAI-compatible (local/remote) and Auto (built in first), with FunASR/SenseVoice (local) leading the provider list. History's More menu no longer repeats Open transcript. The transcript and OCR windows share one translation target list, now 19 languages, and the burn dialog gains original and translation colours, the line gap and the line order with a live preview.</p>
+      </description>
+    </release>
     <release version="0.9.4" date="2026-12-03">
       <description>
         <p>Subtitles can now carry a translation. A finished transcript can be translated into a chosen language and viewed as the source, the translation, or both on two lines, and the translation is written beside the recording as its own subtitle file or as one bilingual file, so a player keeps the timing of every line. A burn can draw the translation alone, both lines with the theme accent, or pair two audio tracks by time; the preview and the finished copy share one subtitle script, the burn can target just the track you picked, and it uses the fastest hardware encoder with a software fallback. Translation now sends whole sentences, so a model that merges mid-sentence cues no longer fails the job, and a failed burn names the real ffmpeg cause. The built-in Tesseract reads Chinese and follows the interface language, and the PP-OCRv5 download area takes less space.</p>
