@@ -85,7 +85,7 @@ if ! command -v patchelf >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1 \
         libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 \
         libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
         libwayland-client0 libwayland-cursor0 libwayland-egl1 \
-        libtesseract-dev libleptonica-dev libzxing-dev \
+        libtesseract-dev libleptonica-dev libzxing-dev libdnnl-dev \
         tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-chi-sim tesseract-ocr-osd \
         libinput-dev libudev-dev \
         libwayland-dev wayland-protocols

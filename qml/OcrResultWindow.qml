@@ -489,10 +489,75 @@ Window {
             Text {
                 Layout.fillWidth: true
                 visible: !App.ocrResult.translationConfigured
+                         && App.ocrResult.missingModelPack === ""
                 text: qsTr("Translation is not set up. Add an endpoint and a model in Settings > General > Translation.")
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontS
                 wrapMode: Text.WordWrap
+            }
+
+            // Missing built-in model. The translation is held back rather
+            // than failed: the window names the pack and its size, downloads
+            // it, and runs the held request again when the download finishes.
+            Rectangle {
+                Layout.fillWidth: true
+                visible: App.ocrResult.missingModelPack !== ""
+                color: Theme.surfaceHi
+                radius: Theme.radiusM
+                implicitHeight: missingModelColumn.implicitHeight + 2 * Theme.spacingM
+                ColumnLayout {
+                    id: missingModelColumn
+                    anchors.fill: parent
+                    anchors.margins: Theme.spacingM
+                    spacing: Theme.spacingS
+                    Text {
+                        Layout.fillWidth: true
+                        text: App.ocrResult.missingModelDownloading
+                              ? qsTr("Downloading %1… %2%")
+                                    .arg(App.ocrResult.missingModelName)
+                                    .arg(Math.round(App.translationModels.progress * 100))
+                              : qsTr("The built-in model %1 (%2) is not installed, so this translation cannot run offline.")
+                                    .arg(App.ocrResult.missingModelName)
+                                    .arg(App.ocrResult.missingModelSizeText)
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontS
+                        wrapMode: Text.WordWrap
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: App.ocrResult.missingModelError !== ""
+                        text: App.ocrResult.missingModelError
+                        color: Theme.danger
+                        font.pixelSize: Theme.fontS
+                        wrapMode: Text.WordWrap
+                    }
+                    RowLayout {
+                        spacing: Theme.spacingS
+                        UButton {
+                            compact: true
+                            variant: "filled"
+                            iconName: "folder-cloud"
+                            visible: !App.ocrResult.missingModelDownloading
+                            text: qsTr("Download (%1)").arg(App.ocrResult.missingModelSizeText)
+                            onClicked: App.ocrResult.downloadMissingModel()
+                        }
+                        UButton {
+                            compact: true
+                            variant: "tonal"
+                            visible: App.ocrResult.missingModelDownloading
+                            text: qsTr("Cancel")
+                            onClicked: App.ocrResult.cancelMissingModelDownload()
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            visible: !App.ocrResult.missingModelDownloading
+                            text: qsTr("The translation starts again by itself when the download finishes.")
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontS
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
             }
 
             RowLayout {

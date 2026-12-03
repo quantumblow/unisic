@@ -258,6 +258,16 @@ Item {
         onAccepted: App.whisperModels.remove(tierId)
     }
     UConfirmDialog {
+        id: translationDeleteConfirm
+        property string packId: ""
+        property string packName: ""
+        title: qsTr("Delete the %1 translation model?").arg(packName)
+        text: qsTr("The model and any partial download are removed. Translating offline needs it downloaded again.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.translationModels.remove(packId)
+    }
+    UConfirmDialog {
         id: helpDialog
         showCancel: false
         confirmText: qsTr("Close")
@@ -424,6 +434,16 @@ Item {
             App.settings.transcriptionModel = next.defaultModel
         App.settings.transcriptionProvider = next.id
     }
+    readonly property var translationPacks: App.translationModels.packStates
+    function translationStateLine(entry) {
+        var state = entry.state === "downloaded" ? qsTr("Downloaded")
+                  : entry.state === "downloading" ? qsTr("Downloading… %1%").arg(Math.round(App.translationModels.progress * 100))
+                  : entry.state === "installing" ? qsTr("Installing…")
+                  : entry.state === "partial" ? qsTr("Interrupted")
+                  : qsTr("Not downloaded")
+        return qsTr("%1: %2").arg(entry.name).arg(state)
+    }
+
     readonly property var whisperTiers: App.whisperModels.tierStates
     function whisperTierIndex() {
         for (var i = 0; i < whisperTiers.length; ++i)
@@ -1638,9 +1658,155 @@ Item {
                     }
                     SectionTitle { text: qsTr("Translation") }
                     SettingRow {
+                        label: qsTr("Engine")
+                        help: qsTr("Which backend Translate uses.")
+                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in is the Helsinki-NLP Opus-MT model running on CTranslate2, keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Automatic"), qsTr("Built-in (offline)"),
+                                    qsTr("OpenAI-compatible endpoint")]
+                            currentIndex: App.settings.translationEngine === "local" ? 1
+                                        : App.settings.translationEngine === "remote" ? 2 : 0
+                            onActivated: (i) => App.settings.translationEngine =
+                                i === 1 ? "local" : i === 2 ? "remote" : "auto"
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Built-in models")
+                        help: qsTr("The offline Chinese-English packs, one per direction.")
+                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each direction is one zip, about 79 MB, holding the five model files plus the license. The app checks the zip's SHA-256, unpacks it, and verifies every file against its own pin before the pack is used. A download resumes where it stopped. The OCR text never leaves this machine on the built-in engine.")
+                        // footer, not the control slot: the pack rows are wide
+                        // and must sit under the label, never squeezed to the
+                        // right of it.
+                        footer: Column {
+                            width: parent.width
+                            spacing: Theme.spacingM
+                            Repeater {
+                                model: page.translationPacks
+                                delegate: Column {
+                                    width: parent.width
+                                    spacing: Theme.spacingS
+                                    Column {
+                                        width: parent.width
+                                        spacing: 1
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.name + " (" + modelData.sizeText + ")"
+                                            color: Theme.textPrimary
+                                            font.pixelSize: Theme.fontS
+                                            font.weight: Font.DemiBold
+                                            wrapMode: Text.WordWrap
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: page.translationStateLine(modelData)
+                                            color: modelData.state === "downloaded"
+                                                   ? Theme.textSecondary : Theme.textTertiary
+                                            font.pixelSize: Theme.fontS
+                                            wrapMode: Text.WordWrap
+                                        }
+                                    }
+                                    Row {
+                                        spacing: Theme.spacingS
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "folder-cloud"
+                                            visible: modelData.state !== "downloaded"
+                                                     && modelData.state !== "downloading"
+                                                     && modelData.state !== "installing"
+                                            enabled: !App.translationModels.downloading
+                                            text: qsTr("Download (%1)").arg(modelData.sizeText)
+                                            onClicked: App.translationModels.download(modelData.id)
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            visible: modelData.state === "downloading"
+                                            text: qsTr("Cancel")
+                                            onClicked: App.translationModels.cancelDownload()
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "edit-delete"
+                                            visible: modelData.state !== "missing"
+                                                     && modelData.state !== "downloading"
+                                                     && modelData.state !== "installing"
+                                            enabled: !App.translationModels.downloading
+                                            text: qsTr("Delete")
+                                            onClicked: {
+                                                translationDeleteConfirm.packId = modelData.id
+                                                translationDeleteConfirm.packName = modelData.name
+                                                translationDeleteConfirm.open()
+                                            }
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "folder-open"
+                                            text: qsTr("Open folder")
+                                            onClicked: App.translationModels.openPackFolder(modelData.id)
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "globe"
+                                            text: qsTr("Open the download page")
+                                            onClicked: App.translationModels.openDownloadPage(modelData.id)
+                                        }
+                                    }
+                                }
+                            }
+                            Text {
+                                width: parent.width
+                                wrapMode: Text.WordWrap
+                                visible: App.translationModels.error !== ""
+                                text: App.translationModels.error
+                                color: Theme.danger
+                                font.pixelSize: Theme.fontS
+                            }
+                            Text {
+                                width: parent.width
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and put the five files from the zip in the folder that Open folder opens.")
+                                color: Theme.textTertiary
+                                font.pixelSize: Theme.fontS
+                            }
+                        }
+                    }
+                    SettingRow {
+                        visible: App.settings.translationEngine !== "local"
+                        label: qsTr("Preset")
+                        help: qsTr("Fill the endpoint for a local model server.")
+                        helpDetail: qsTr("llama.cpp and Ollama both expose an OpenAI-compatible API, so a translation model you run yourself uses the same endpoint fields. For Hy-MT3 (Apache-2.0, about 1.35 GB for the 1.8B Q4_K_M GGUF), start llama.cpp with: llama-server -m Hy-MT3-1.8B-Q4_K_M.gguf --port 8080 -c 8192 --jinja. Then pick llama.cpp here; llama.cpp accepts any model name, and the one filled in is a placeholder. For Ollama, create a model from the same GGUF and pick Ollama; the model name must match the name you created. With a localhost endpoint the OCR text never leaves this machine, and the first-send notice is not shown. Picking either preset also switches Engine to the OpenAI-compatible option.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Custom"), qsTr("Ollama (local)"),
+                                    qsTr("llama.cpp (local)")]
+                            currentIndex: App.settings.translationEndpoint === "http://localhost:11434/v1" ? 1
+                                        : App.settings.translationEndpoint === "http://127.0.0.1:8080/v1" ? 2
+                                        : 0
+                            onActivated: (i) => {
+                                if (i === 1) {
+                                    App.settings.translationEndpoint = "http://localhost:11434/v1"
+                                    App.settings.translationEngine = "remote"
+                                    if (App.settings.translationModel === "")
+                                        App.settings.translationModel = "hy-mt3"
+                                } else if (i === 2) {
+                                    App.settings.translationEndpoint = "http://127.0.0.1:8080/v1"
+                                    App.settings.translationEngine = "remote"
+                                    if (App.settings.translationModel === "")
+                                        App.settings.translationModel = "hy-mt3"
+                                }
+                            }
+                        }
+                    }
+                    SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Translation endpoint")
                         help: qsTr("OpenAI-compatible API base URL.")
-                        helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or http://localhost:11434/v1 for a local Ollama. You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
+                        helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or a local server such as http://localhost:11434/v1 (Ollama) or http://127.0.0.1:8080/v1 (llama.cpp). You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
                         UTextField {
                             width: 220
                             text: App.settings.translationEndpoint
@@ -1649,6 +1815,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("API key")
                         help: qsTr("Sent as a Bearer token. Leave empty for a local service.")
                         UTextField {
@@ -1660,6 +1827,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Model")
                         help: qsTr("Model name the endpoint expects.")
                         UTextField {
@@ -1681,17 +1849,7 @@ Item {
                         }
                     }
                     SettingRow {
-                        label: qsTr("Subtitle line order")
-                        help: qsTr("Which line comes first when the original and its translation are shown together.")
-                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
-                        UComboBox {
-                            width: 220
-                            model: [qsTr("Original first"), qsTr("Translation first")]
-                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
-                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
-                        }
-                    }
-                    SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Test the connection")
                         help: qsTr("Sends one small request with these settings.")
                         helpDetail: qsTr("The same request path as Translate: the configured endpoint, key, model and target, with a 10 second timeout. A working service answers with the round-trip time and the model's reply; otherwise the service's own error is shown unchanged.")
@@ -2629,6 +2787,17 @@ Item {
                         USwitch {
                             checked: App.settings.transcribeAfterRecording
                             onToggled: (c) => App.settings.transcribeAfterRecording = c
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Subtitle line order")
+                        help: qsTr("Which line comes first when the original and its translation are shown together.")
+                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Original first"), qsTr("Translation first")]
+                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
+                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
                         }
                     }
                     SettingRow {
@@ -5071,6 +5240,10 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation stream"); onClicked: App.devTestTranslationStream() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Test connection"); onClicked: App.devTestTranslationConnection() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation privacy"); onClicked: App.devTestTranslationPrivacy() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation local (built-in model)"); onClicked: App.devTestTranslationLocal() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation missing model"); onClicked: App.devTestTranslationMissingModel() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation download cancel"); onClicked: App.devTestTranslationDownloadCancel() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation engine switch"); onClicked: App.devTestTranslationEngineSwitch() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation selection"); onClicked: App.devTestTranslationSelection() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation partial overlay"); onClicked: App.devTestTranslationPartialOverlay() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR highlight + redact"); onClicked: App.devTestOcrHighlight() }

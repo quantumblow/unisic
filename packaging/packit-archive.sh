@@ -29,18 +29,27 @@ fi
 archive="${PACKIT_PROJECT_ARCHIVE:-unisic-${version}.tar.gz}"
 prefix="unisic-${version}"
 
-# Packit's clone has the gitlink but not the kit's objects.
-git submodule update --init --recursive >&2
+# Packit's clone has the gitlinks but not the submodules' objects. CTranslate2
+# needs its two CPU submodules (spdlog for logging, cpu_features for the ISA
+# dispatch); the CUDA ones are gigabytes and are not used by this build, so do
+# not recurse into them.
+git submodule update --init external/unisic-kit external/whisper.cpp \
+    external/CTranslate2 external/sentencepiece >&2
+git -C external/CTranslate2 submodule update --init \
+    third_party/spdlog third_party/cpu_features >&2
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 git -c safe.directory="$root" \
     archive --format=tar --prefix="${prefix}/" -o "${tmp}/src.tar" HEAD
-# Both submodules are add_subdirectory()'d and must be in the archive: the kit
-# (0.8+) and whisper.cpp (the ASR engine). A missing one makes configure stop
-# with "does not contain a CMakeLists.txt file".
-for sub in external/unisic-kit external/whisper.cpp; do
+# Every add_subdirectory()'d runtime must be in the archive: the kit (0.8+),
+# whisper.cpp (ASR), CTranslate2 and SentencePiece (translation), plus the two
+# nested CTranslate2 submodules it builds unconditionally. A missing one makes
+# configure stop with "does not contain a CMakeLists.txt file".
+for sub in external/unisic-kit external/whisper.cpp external/CTranslate2 \
+           external/sentencepiece external/CTranslate2/third_party/spdlog \
+           external/CTranslate2/third_party/cpu_features; do
     git -C "$sub" -c safe.directory="${root}/$sub" \
         archive --format=tar --prefix="${prefix}/$sub/" -o "${tmp}/sub.tar" HEAD
     tar --concatenate --file="${tmp}/src.tar" "${tmp}/sub.tar"

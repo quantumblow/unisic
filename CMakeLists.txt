@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(unisic VERSION 0.9.5 LANGUAGES CXX)
+project(unisic VERSION 0.9.6 LANGUAGES CXX)
 # Human-facing version. project(VERSION) only takes numeric tuples, so
 # pre-release suffixes live here (a letter suffix like "0.3b" -> the
 # workflow marks the GitHub release pre-release); this string
 # drives the binary footer, package versions and the GitHub release tag.
-set(UNISIC_VERSION_STRING "0.9.5")
+set(UNISIC_VERSION_STRING "0.9.6")
 
 include(GNUInstallDirs)
 
@@ -168,6 +168,37 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build whisper.cpp and ggml as static libra
 add_subdirectory(external/whisper.cpp EXCLUDE_FROM_ALL)
 set(BUILD_SHARED_LIBS "${_unisic_shared_libs}" CACHE BOOL "" FORCE)
 
+# Local translation. CTranslate2 runs the Opus-MT int8 packs and SentencePiece
+# turns text into the pieces those packs were trained on. Both are vendored:
+# Fedora, Debian and Arch have no ctranslate2 package, and MSYS2 has no
+# SentencePiece, so a system dependency would either make the engine optional
+# or break the Windows preview. oneDNN stays a SYSTEM dependency: CTranslate2
+# without a GEMM backend refuses to run int8 at all ("Requested int8 compute
+# type, but the target device or backend do not support efficient int8
+# computation"), so the build has to fail here rather than ship an engine that
+# cannot decode. OpenMP is the compiler's runtime, not a second package.
+# Static, for the same reason as whisper.cpp: another versioned .so (or a DLL
+# set on Windows) is one more file every package has to carry in step.
+# CMake 4 removed compatibility with a cmake_minimum_required below 3.5, and
+# the cpu_features revision CTranslate2 4.9.1 pins still declares 3.0. Raise
+# the floor for the bundled runtimes instead of patching a pinned submodule, so
+# a distro whose CMake is 4.x (Fedora 45, Arch, MSYS2) still configures them.
+# CMake 3.x ignores this variable, so older builders are unaffected.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+set(_unisic_shared_libs "${BUILD_SHARED_LIBS}")
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build the translation runtimes as static libraries" FORCE)
+set(BUILD_CLI OFF CACHE BOOL "Do not build the CTranslate2 command line tools" FORCE)
+set(BUILD_TESTS OFF CACHE BOOL "Do not build the CTranslate2 tests" FORCE)
+set(WITH_MKL OFF CACHE BOOL "" FORCE)
+set(WITH_DNNL ON CACHE BOOL "" FORCE)
+set(OPENMP_RUNTIME COMP CACHE STRING "" FORCE)
+add_subdirectory(external/CTranslate2 EXCLUDE_FROM_ALL)
+set(SPM_ENABLE_SHARED OFF CACHE BOOL "Build SentencePiece as a static library" FORCE)
+set(SPM_ENABLE_TCMALLOC OFF CACHE BOOL "" FORCE)
+set(SPM_BUILD_TEST OFF CACHE BOOL "" FORCE)
+add_subdirectory(external/sentencepiece EXCLUDE_FROM_ALL)
+set(BUILD_SHARED_LIBS "${_unisic_shared_libs}" CACHE BOOL "" FORCE)
+
 qt_add_executable(unisic
     src/main.cpp
     src/AppContext.h src/AppContext.cpp
@@ -311,7 +342,15 @@ target_sources(unisic PRIVATE src/ocr/Barcode.h src/ocr/Barcode.cpp
                              src/ocr/PaddleOcr.h src/ocr/PaddleOcr.cpp
                              src/ocr/OcrResultController.h src/ocr/OcrResultController.cpp
                              src/ocr/Translator.h src/ocr/Translator.cpp
-                             src/translate/TextGuards.h src/translate/TextGuards.cpp)
+                             src/translate/TextGuards.h src/translate/TextGuards.cpp
+                             src/translate/TranslationModels.h src/translate/TranslationModels.cpp
+                             src/translate/TranslationArchive.h src/translate/TranslationArchive.cpp
+                             src/translate/LocalTranslator.h src/translate/LocalTranslator.cpp
+                             src/translate/TranslationEngine.h src/translate/TranslationEngine.cpp)
+# The SentencePiece include dir is added by hand because 0.2.1's CMake does not
+# export one; CTranslate2's target carries its own.
+target_include_directories(unisic PRIVATE external/sentencepiece/src)
+target_link_libraries(unisic PRIVATE ctranslate2 sentencepiece-static)
 target_link_libraries(unisic PRIVATE PkgConfig::TESSERACT ZXing::ZXing)
 target_compile_definitions(unisic PRIVATE HAVE_TESSERACT HAVE_ZXING)
 
@@ -696,6 +735,7 @@ set(UNISIC_DEBIAN_RUNTIME_DEPENDS
     curl
     ffmpeg
     grim
+    libdnnl3.6
     libqt6svg6
     pipewire
     pipewire-bin
@@ -842,13 +882,18 @@ if(BUILD_TESTING)
         src/asr/TranscriptDocument.cpp src/asr/TranscriptDocument.h
         src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h
         src/ocr/Translator.cpp src/ocr/Translator.h
+        src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
+        src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
         src/Settings.cpp src/Settings.h)
     target_include_directories(unisic_transcript_translator_test PRIVATE
-        src external/unisic-kit/src)
+        src external/unisic-kit/src external/sentencepiece/src)
     target_compile_definitions(unisic_transcript_translator_test PRIVATE UNISIC_VERSION="test")
     target_link_libraries(unisic_transcript_translator_test PRIVATE
-        Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test
+        ctranslate2 sentencepiece-static)
     add_test(NAME unisic_transcript_translator_test COMMAND unisic_transcript_translator_test)
 
     # The whisper model download host list: official first, mirror second,
@@ -880,15 +925,66 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_text_guards_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME unisic_text_guards_test COMMAND unisic_text_guards_test)
 
+    # The local translation seam: the direction rule, the pack pins, the
+    # engine preference, and a real decode when the pinned packs are present
+    # (UNISIC_TRANSLATION_MODEL_DIR; the test SKIPs instead of failing in CI,
+    # which carries no models by policy).
+    qt_add_executable(unisic_translation_engine_test
+        tests/TranslationEngineTest.cpp
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
+        src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
+        src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
+        src/translate/TextGuards.cpp src/translate/TextGuards.h
+        src/ocr/Translator.cpp src/ocr/Translator.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_translation_engine_test PRIVATE
+        src external/unisic-kit/src external/sentencepiece/src)
+    target_compile_definitions(unisic_translation_engine_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_translation_engine_test PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test
+        ctranslate2 sentencepiece-static)
+    add_test(NAME unisic_translation_engine_test COMMAND unisic_translation_engine_test)
+
+    # The A2 downloader against a throttled local mirror: serial files, HTTP
+    # Range resume from a seeded .part, per-file and whole-pack verification,
+    # and Delete. The model bytes are never in git, so it SKIPs unless
+    # UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR points at the converted packs.
+    qt_add_executable(unisic_translation_download_test
+        tests/TranslationDownloadTest.cpp
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h)
+    target_include_directories(unisic_translation_download_test PRIVATE src)
+    target_compile_definitions(unisic_translation_download_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_translation_download_test PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test)
+    add_test(NAME unisic_translation_download_test COMMAND unisic_translation_download_test)
+
+    # The stored-ZIP reader: expected files, extras, traversal, compression and
+    # duplicate names. The release archives are ZIP_STORED by design.
+    qt_add_executable(unisic_translation_archive_test
+        tests/TranslationArchiveTest.cpp
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h)
+    target_include_directories(unisic_translation_archive_test PRIVATE src)
+    target_link_libraries(unisic_translation_archive_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_translation_archive_test COMMAND unisic_translation_archive_test)
+
     qt_add_executable(unisic_ocr_result_test
         tests/OcrResultTest.cpp
         src/ocr/OcrResultController.cpp src/ocr/OcrResultController.h
         src/ocr/Translator.cpp src/ocr/Translator.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
+        src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
+        src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
         src/Settings.cpp src/Settings.h)
-    target_include_directories(unisic_ocr_result_test PRIVATE src external/unisic-kit/src)
+    target_include_directories(unisic_ocr_result_test PRIVATE
+        src external/unisic-kit/src external/sentencepiece/src)
     target_compile_definitions(unisic_ocr_result_test PRIVATE UNISIC_VERSION="test")
-    target_link_libraries(unisic_ocr_result_test PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test)
+    target_link_libraries(unisic_ocr_result_test PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test
+        ctranslate2 sentencepiece-static)
     add_test(NAME unisic_ocr_result_test COMMAND unisic_ocr_result_test)
 
     # The bundled tiny tier and the tier-aware language routing. The qrc goes

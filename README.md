@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.5**（2026-12-03）。
+> 当前最新发布：**v0.9.6**（2026-12-03）。
 
 ## 来源与致谢
 
@@ -73,6 +73,7 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 
 ### 3. 翻译
 
+- **内置离线翻译**：中英互译完全在本机完成，不配置端点也能用；模型在设置里按方向下载一次（约 79 MB），支持续传和校验。需要更高翻译质量时，仍可接入 OpenAI 兼容端点或本地 Ollama / llama.cpp。
 - 兼容任何 OpenAI 风格的 `/chat/completions` 接口，包括 OpenAI、DeepSeek 和本地 Ollama。
 - 在设置中填写 Base URL、可选的 API Key、模型名称和目标语言；结果窗口里可以直接切换目标语言。
 - 译文可以逐行覆盖在图片上，颜色从对应行采样；文字过长会换行并缩小到行框内。服务没有逐行回答时，译文会留在文本面板，并明确说明。
@@ -98,13 +99,13 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - **Linux**：Wayland（KDE Plasma/KWin 原生路径，GNOME 和 wlroots 走 portal）与 X11 都保留完整功能。Ubuntu 24.04 使用 AppImage 验证了中文界面、语言切换、125% 与 150% 缩放，以及缺少 CJK 字体时的表现。Debian 13 使用 `.deb`，Fedora、Arch、Flatpak、Nix 各有对应包。
 - **Windows 11**：截图、区域截图、窗口截图、编辑器、剪贴板、OCR、翻译、托盘、全局快捷键、全屏/区域/单窗口录制、系统声音和安装器都已实际验证。窗口录制通过 Windows Graphics Capture，标题栏包含在画面里，其他窗口挡在前面时不会进入录制。
 - **X11 细节**：主屏下方的显示器在小数缩放下保留完整高度；单窗口录制包含窗口管理器绘制的标题栏。
-- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证；0.9.4 加入双语字幕、只含译文与双语文件、仅译文烧录和句子级翻译；0.9.5 统一了语言顺序、OCR 运行时依赖和转写选项的用词。
+- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证；0.9.4 加入双语字幕、只含译文与双语文件、仅译文烧录和句子级翻译；0.9.5 统一了语言顺序、OCR 运行时依赖和转写选项的用词；0.9.6 加入内置离线翻译、中英模型下载和本地服务预设。
 
 ## 下载与安装
 
 > 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
 
-最新发布是 **v0.9.5**。文件名中的 `<version>` 替换为实际版本号。
+最新发布是 **v0.9.6**。文件名中的 `<version>` 替换为实际版本号。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
@@ -167,6 +168,18 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 除固定的应急停止键外，所有快捷键都可以在 **设置 > 快捷键** 中重新绑定。命令行参数和上游一致，例如 `unisic --region`、`--fullscreen`、`--window`、`--scroll`、`--gif`，见 `unisic --help`。
 
 ## 版本历史
+
+### 0.9.6（2026-12-03）
+
+重点是不联网也能翻译。
+
+- **内置离线翻译**：设置 > 通用 > 文本翻译新增“引擎”，可选自动、内置（离线）和 OpenAI 兼容端点。内置引擎用 Opus-MT + CTranslate2 做中英互译，文本不离开本机；自动优先用已安装的内置模型，没有模型时回落到端点。
+- **模型按需下载**：每个方向一个约 79 MB 的 zip，可在设置里下载、取消、删除和续传；先校验 zip 的 SHA-256，再逐个文件校验，全部通过才替换旧模型。
+- **缺模型有出口**：OCR 结果窗口点名缺少的方向和大小，并给下载入口；下载完成后，之前挂起的翻译会自动重新开始。
+- **字幕翻译跟随引擎**：转写窗口的内置翻译按句子翻译后分配到覆盖的每条字幕，时间戳不动，侧车记为 `built-in`。
+- **本地服务预设**：翻译设置新增 Ollama 和 llama.cpp，本机端点不触发首次发送提示。
+
+相关 commit：[`0a663a9`](https://github.com/quantumblow/unisic/commit/0a663a9)（引擎缝与本地后端）、[`c3662fe`](https://github.com/quantumblow/unisic/commit/c3662fe)（模型下载）、[`9d1b8d7`](https://github.com/quantumblow/unisic/commit/9d1b8d7)（每个方向一个 zip）、[`7cd763b`](https://github.com/quantumblow/unisic/commit/7cd763b)（字幕逐条覆盖）、[`96c02ce`](https://github.com/quantumblow/unisic/commit/96c02ce)（模型语言 ID）。对比：[`v0.9.5...v0.9.6`](https://github.com/quantumblow/unisic/compare/v0.9.5...v0.9.6)。版本标签：[`v0.9.6`](https://github.com/quantumblow/unisic/releases/tag/v0.9.6)。
 
 ### 0.9.5（2026-12-03）
 
@@ -286,7 +299,7 @@ ctest --test-dir build
 - **Ubuntu 24.04 请使用 AppImage。** `.deb` 面向 Debian 13 / Qt 6.8 构建，和 Ubuntu 24.04 的 Qt 6.4 私有 ABI 不兼容。
 - **0.9.1 及更早版本的应用内更新仍指向上游。** 请手动下载一次 0.9.2；从 0.9.2 起，后续版本可以在应用内更新。
 - **原生包的“Install now”仍使用上游安装脚本。** 应用内更新检查已指向本仓库 Releases，AppImage 和 Windows 包会从本仓库更新；deb、rpm、Arch 的原生包更新仍会调用上游 `install.sh`，升级这类安装时请从 [本仓库 Releases](https://github.com/quantumblow/unisic/releases) 手动下载。
-- **OCR 模型和翻译服务需要一次性配置。** Tiny 模型已内置，Small、Medium 和 PP-OCRv5 模型需要联网下载一次；翻译需要一个可访问的 OpenAI 兼容端点。
+- **OCR 模型和翻译需要一次性配置。** Tiny 模型已内置，Small、Medium 和 PP-OCRv5 模型需要联网下载一次；内置离线翻译首次使用时需要下载一次中英模型（每个方向约 79 MB），其他语言对需要一个可访问的 OpenAI 兼容端点。
 
 ## 参与贡献
 

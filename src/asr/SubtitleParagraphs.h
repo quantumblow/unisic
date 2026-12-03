@@ -161,6 +161,9 @@ inline QStringList split(const QString &translated, const QVector<int> &weights)
         total = int(weights.size());
 
     const int length = int(text.size());
+    const bool hasHan = std::any_of(text.begin(), text.end(), [](QChar c) {
+        return c.script() == QChar::Script_Han;
+    });
     QVector<int> bounds;
     int cumulative = 0;
     for (int i = 0; i + 1 < weights.size() && bounds.size() + 1 < weights.size(); ++i) {
@@ -203,14 +206,39 @@ inline QStringList split(const QString &translated, const QVector<int> &weights)
                 found = true;
             }
         }
-        if (!found && text.contains(QLatin1Char(' '))) {
-            // A spaced script must not be cut inside a word. This sentence has
-            // fewer usable word boundaries than the paragraph has cues, so the
-            // rest of the text stays with the last piece and the remaining cues
-            // are reported untranslated instead of showing a half word.
-            break;
+        if (!found) {
+            // No boundary in the proportional window. Search the whole text
+            // for the nearest space before falling back to a hard cut: the
+            // old `break` here left the rest of the sentence on one cue and
+            // every later cue empty, which is what made bilingual rows look
+            // shifted (measured on a six-cue punctuation-free ASR paragraph).
+            const int lower = bounds.isEmpty() ? 1 : bounds.last() + 1;
+            int best = -1;
+            int bestDistance = length + 1;
+            for (int p = lower; p < length; ++p) {
+                if (!text.at(p - 1).isSpace())
+                    continue;
+                const int distance = qAbs(p - target);
+                if (distance < bestDistance) {
+                    best = p;
+                    bestDistance = distance;
+                }
+            }
+            if (best > 0) {
+                chosen = best;
+            } else if (text.contains(QLatin1Char(' ')) && !hasHan) {
+                // A spaced script with no boundary left: keep the word whole
+                // and leave the remaining cues to the source fallback.
+                break;
+            }
+            // CJK can break between characters, so a Chinese answer (even one
+            // with spaces between clauses) still fills every cue instead of
+            // leaving the tail empty.
         }
-        bounds.append(qBound(1, chosen, length - 1));
+        const int next = qBound(1, chosen, length - 1);
+        if (!bounds.isEmpty() && next <= bounds.last())
+            break;
+        bounds.append(next);
     }
 
     QStringList pieces;

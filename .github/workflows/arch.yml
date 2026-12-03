@@ -41,7 +41,7 @@ jobs:
             plasma-wayland-protocols \
             pipewire pipewire-audio ffmpeg grim wl-clipboard \
             xdg-desktop-portal xdg-desktop-portal-gtk \
-            tesseract leptonica layer-shell-qt wayland zxing-cpp \
+            tesseract leptonica layer-shell-qt wayland zxing-cpp onednn \
             kguiaddons libx11 libxext libxfixes libxcomposite libxcb libinput \
             curl zip tesseract-data-eng tesseract-data-pol tesseract-data-chi_sim tesseract-data-osd
 
@@ -66,11 +66,15 @@ jobs:
           version="${version%% *}"
           # git archive skips submodules - archive the superproject and every
           # submodule separately, concatenate the (uncompressed) tars, then
-          # gzip. unisic-kit and whisper.cpp are both required by configure
-          # (add_subdirectory), and this tarball is also the published source
-          # asset, so a missing submodule breaks makepkg, COPR and users.
+          # gzip. unisic-kit, whisper.cpp, CTranslate2, SentencePiece and the
+          # two nested CTranslate2 submodules it builds are all required by
+          # configure (add_subdirectory), and this tarball is also the
+          # published source asset, so a missing submodule breaks makepkg, COPR
+          # and users.
           git -c safe.directory="$GITHUB_WORKSPACE" archive --format=tar --prefix="unisic-${version}/" -o /tmp/unisic-src.tar HEAD
-          for sub in external/unisic-kit external/whisper.cpp; do
+          for sub in external/unisic-kit external/whisper.cpp external/CTranslate2 \
+                     external/sentencepiece external/CTranslate2/third_party/spdlog \
+                     external/CTranslate2/third_party/cpu_features; do
             git -C "$sub" -c safe.directory="$GITHUB_WORKSPACE/$sub" archive --format=tar --prefix="unisic-${version}/$sub/" -o /tmp/unisic-sub-src.tar HEAD
             tar --concatenate --file=/tmp/unisic-src.tar /tmp/unisic-sub-src.tar
           done

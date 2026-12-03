@@ -10,7 +10,7 @@
 #include "TranscriptWriter.h"
 
 class Settings;
-class Translator;
+class TranslationEngine;
 
 // BL1: translate one transcript into a chosen language and write the sidecar
 // and the two bilingual files beside the recording. It reads the source
@@ -59,12 +59,15 @@ class TranscriptTranslator : public QObject
     // Endpoint and model are set. The dialog disables Translate and explains
     // the setting when this is false.
     Q_PROPERTY(bool configured READ configured NOTIFY stateChanged)
+    // Why Translate is unavailable, naming the missing built-in pack or the
+    // endpoint that has to be set. Empty while the job can start.
+    Q_PROPERTY(QString configurationHint READ configurationHint NOTIFY stateChanged)
 
 public:
     explicit TranscriptTranslator(Settings *settings = nullptr, QObject *parent = nullptr);
     ~TranscriptTranslator() override;
 
-    // The transcript-specific numbered prompt. Reusing Translator's screenshot
+    // The transcript-specific numbered prompt. Reusing the OCR screenshot
     // wording for a video transcript would be wrong, and the detected source
     // language is the one useful hint the ASR already produced.
     static QString numberedPrompt(const QString &target, const QString &sourceLanguage);
@@ -91,6 +94,7 @@ public:
     QString translatedSrtPath() const { return m_translatedSrtPath; }
     QString translatedVttPath() const { return m_translatedVttPath; }
     bool configured() const;
+    QString configurationHint() const;
 
     // Starts a job. Returns false when it could not start at all (not
     // configured, no transcript, a job already running); the reason is in
@@ -146,7 +150,7 @@ private:
     QString lastFailureReason() const;
 
     Settings *m_settings = nullptr;
-    Translator *m_translator = nullptr;
+    TranslationEngine *m_engine = nullptr;
 
     QString m_state = QStringLiteral("idle");
     QString m_statusText;

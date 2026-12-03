@@ -25,17 +25,17 @@
     "unisic-kit": {
       "flake": false,
       "locked": {
-        "lastModified": 1794563596,
-        "narHash": "sha256-XhZI24PmqA6+LwH7BIbZQcr883H2lBy7cqm2Ro3kIis=",
+        "lastModified": 1796122495,
+        "narHash": "sha256-uagSMKikSpi9iOQuwdoiviNJgB9Tz7HasmB/0FRGb08=",
         "owner": "quantumblow",
         "repo": "unisic-kit",
-        "rev": "4b70707af154f19dc10027cc31a96097d909632f",
+        "rev": "e427b4d56830b5fb892d8f02c4bb49c6b146d912",
         "type": "github"
       },
       "original": {
         "owner": "quantumblow",
         "repo": "unisic-kit",
-        "rev": "4b70707af154f19dc10027cc31a96097d909632f",
+        "rev": "e427b4d56830b5fb892d8f02c4bb49c6b146d912",
         "type": "github"
       }
     }

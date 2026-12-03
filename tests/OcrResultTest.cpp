@@ -8,6 +8,10 @@
 #include <QPainter>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QScopeGuard>
+#include <QTemporaryDir>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTextLayout>
 #include <QTextOption>
 #include <QVariantList>
@@ -16,8 +20,39 @@
 #include "MockTranslationEndpoint.h"
 #include "Settings.h"
 #include "ocr/OcrResultController.h"
+#include "translate/TranslationModels.h"
 
 namespace {
+
+// Serve one pack file per request out of `root`, the same layout the Release
+// downloader expects (<root>/<id>/<file>). No Range: this test starts from an
+// empty pack.
+void serveReleaseZip(QTcpSocket *socket, const QString &zipPath)
+{
+    QByteArray request;
+    QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, request, zipPath]() mutable {
+        request += socket->readAll();
+        if (!request.contains("\r\n\r\n"))
+            return;
+        QObject::disconnect(socket, &QTcpSocket::readyRead, socket, nullptr);
+        QFile file(zipPath);
+        if (!file.open(QIODevice::ReadOnly)) {
+            socket->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            socket->disconnectFromHost();
+            return;
+        }
+        socket->write("HTTP/1.1 200 OK\r\nContent-Length: " + QByteArray::number(file.size())
+                      + "\r\nContent-Type: application/zip\r\nConnection: close\r\n\r\n");
+        while (!file.atEnd()) {
+            const QByteArray chunk = file.read(1 << 20);
+            if (chunk.isEmpty())
+                break;
+            socket->write(chunk);
+            socket->flush();
+        }
+        socket->disconnectFromHost();
+    });
+}
 
 // The fitting criterion checked independently of the controller: build the same
 // wrap QML's Text does and see whether the wrapped block fits the box height.
@@ -172,6 +207,9 @@ private slots:
     void clickFindsTheLineAtEveryScale();
     void coverStopsAtTheNeighbourColumn();
     void rtlTranslationAlignsRight();
+    void missingModelBannerHoldsTheRequest();
+    void missingModelDownloadsAndRetries();
+    void localTranslationMapsEveryLine();
 };
 
 void OcrResultTest::initTestCase()
@@ -1473,6 +1511,163 @@ void OcrResultTest::rtlTranslationAlignsRight()
     QCOMPARE(map.size(), 2);
     QCOMPARE(map.at(0).toMap().value(QStringLiteral("rtl")).toBool(), true);
     QCOMPARE(map.at(1).toMap().value(QStringLiteral("rtl")).toBool(), false);
+}
+
+void OcrResultTest::missingModelBannerHoldsTheRequest()
+{
+    QTemporaryDir empty;
+    QVERIFY(empty.isValid());
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", empty.path().toLocal8Bit());
+    const auto restore = qScopeGuard([previousRoot] {
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationTarget(QStringLiteral("Simplified Chinese"));
+    TranslationModels models;
+    OcrResultController controller(&settings);
+    controller.setTranslationModels(&models);
+
+    QVector<OcrWord> words;
+    OcrWord word;
+    word.line = 0;
+    word.text = QStringLiteral("Hello");
+    word.rect = QRect(4, 4, 100, 22);
+    words.append(word);
+    controller.setResult(QImage(140, 40, QImage::Format_RGB32), words, QString());
+    controller.translate();
+
+    // The request is held, not failed: the window gets the pack, its name and
+    // its size, and nothing started.
+    QCOMPARE(controller.missingModelPack(), QStringLiteral("en-zh"));
+    QCOMPARE(controller.missingModelName(), QStringLiteral("en -> zh"));
+    QVERIFY(!controller.missingModelSizeText().isEmpty());
+    QVERIFY(controller.missingModelError().isEmpty());
+    QVERIFY(!controller.translating());
+    QVERIFY(controller.translationError().isEmpty());
+}
+
+void OcrResultTest::missingModelDownloadsAndRetries()
+{
+    const QString zip = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP");
+    if (zip.isEmpty() || !QFileInfo::exists(zip))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP does not name the en-zh release zip");
+    QTemporaryDir root;
+    QVERIFY(root.isValid());
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&server, zip] {
+        while (QTcpSocket *socket = server.nextPendingConnection()) {
+            serveReleaseZip(socket, zip);
+            QObject::connect(socket, &QTcpSocket::disconnected, socket, &QTcpSocket::deleteLater);
+        }
+    });
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    const QByteArray previousBase = qgetenv("UNISIC_TRANSLATION_MODEL_BASE");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", root.path().toLocal8Bit());
+    qputenv("UNISIC_TRANSLATION_MODEL_BASE",
+            QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort()).toLocal8Bit());
+    const auto restore = qScopeGuard([previousRoot, previousBase] {
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+        if (previousBase.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_BASE");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_BASE", previousBase);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationTarget(QStringLiteral("Simplified Chinese"));
+    TranslationModels models;
+    OcrResultController controller(&settings);
+    controller.setTranslationModels(&models);
+    QVector<OcrWord> words;
+    OcrWord word;
+    word.line = 0;
+    word.text = QStringLiteral("Language");
+    word.rect = QRect(4, 4, 100, 22);
+    words.append(word);
+    controller.setResult(QImage(140, 40, QImage::Format_RGB32), words, QString());
+    controller.translate();
+    QCOMPARE(controller.missingModelPack(), QStringLiteral("en-zh"));
+
+    controller.downloadMissingModel();
+    // The download finishes, the controller restarts the held request, and the
+    // real pack decodes it. No second Translate press.
+    QTRY_VERIFY_WITH_TIMEOUT(controller.missingModelPack().isEmpty(), 60000);
+    QTRY_VERIFY_WITH_TIMEOUT(!controller.translating() && !controller.translation().isEmpty(),
+                             60000);
+    QVERIFY2(controller.translation().contains(QStringLiteral("语言")),
+             qPrintable(controller.translation()));
+    QVERIFY(TranslationModels::installed(QStringLiteral("en-zh")));
+}
+
+void OcrResultTest::localTranslationMapsEveryLine()
+{
+    const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
+    if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", packs.toLocal8Bit());
+    const auto restore = qScopeGuard([previous] {
+        if (previous.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previous);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationTarget(QStringLiteral("Simplified Chinese"));
+    TranslationModels models;
+    OcrResultController controller(&settings);
+    controller.setTranslationModels(&models);
+
+    const QStringList lines{QStringLiteral("Language."), QStringLiteral("Export as PNG."),
+                            QStringLiteral("Settings.")};
+    QVector<OcrWord> words;
+    for (int i = 0; i < lines.size(); ++i) {
+        OcrWord word;
+        word.line = i;
+        word.text = lines.at(i);
+        word.rect = QRect(4, 4 + i * 30, 160, 22);
+        words.append(word);
+    }
+    controller.setResult(QImage(200, 120, QImage::Format_RGB32), words, QString());
+    controller.translate();
+    QTRY_VERIFY_WITH_TIMEOUT(!controller.translating() && !controller.translation().isEmpty(),
+                             30000);
+    QVERIFY2(controller.translationError().isEmpty(), qPrintable(controller.translationError()));
+
+    const QVariantList covers = controller.translatedLines();
+    QCOMPARE(covers.size(), 3);
+    const QString joined = controller.translation();
+    for (int i = 0; i < covers.size(); ++i) {
+        const QVariantMap cover = covers.at(i).toMap();
+        const int start = cover.value(QStringLiteral("start")).toInt();
+        const int length = cover.value(QStringLiteral("length")).toInt();
+        QVERIFY(start >= 0);
+        QVERIFY(length > 0);
+        QCOMPARE(joined.mid(start, length), cover.value(QStringLiteral("text")).toString());
+        QVERIFY(!cover.value(QStringLiteral("text")).toString().isEmpty());
+    }
 }
 
 QTEST_MAIN(OcrResultTest)

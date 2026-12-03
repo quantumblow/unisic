@@ -4,3 +4,9 @@
 [submodule "external/whisper.cpp"]
 	path = external/whisper.cpp
 	url = https://github.com/ggml-org/whisper.cpp.git
+[submodule "external/CTranslate2"]
+	path = external/CTranslate2
+	url = https://github.com/OpenNMT/CTranslate2.git
+[submodule "external/sentencepiece"]
+	path = external/sentencepiece
+	url = https://github.com/google/sentencepiece.git

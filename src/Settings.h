@@ -218,6 +218,7 @@ class Settings : public QObject
     Q_PROPERTY(int ocrResultTextSize READ ocrResultTextSize WRITE setOcrResultTextSize NOTIFY ocrResultTextSizeChanged)
     // OpenAI-compatible translation endpoint (base URL or full /chat/completions
     // URL), an optional Bearer key, a model name, and the target language name.
+    Q_PROPERTY(QString translationEngine READ translationEngine WRITE setTranslationEngine NOTIFY translationEngineChanged)
     Q_PROPERTY(QString translationEndpoint READ translationEndpoint WRITE setTranslationEndpoint NOTIFY translationEndpointChanged)
     Q_PROPERTY(QString translationApiKey READ translationApiKey WRITE setTranslationApiKey NOTIFY translationApiKeyChanged)
     Q_PROPERTY(QString translationModel READ translationModel WRITE setTranslationModel NOTIFY translationModelChanged)
@@ -868,6 +869,11 @@ public:
     // leaves the machine only when they press Translate, and the key is stored
     // in the config file like the upload credentials (settings export is
     // owner-readable only).
+    // Which backend Translate uses: "auto" (the built-in model when its pair
+    // is installed, the endpoint otherwise), "local" (built-in only) or
+    // "remote" (endpoint only). Not a secret, so settings export keeps it.
+    U_SETTING(QString, translationEngine, setTranslationEngine, "translation/engine",
+              QStringLiteral("auto"))
     U_SETTING(QString, translationEndpoint, setTranslationEndpoint, "translation/endpoint", QString())
     U_SETTING(QString, translationApiKey, setTranslationApiKey, "translation/apiKey", QString())
     U_SETTING(QString, translationModel, setTranslationModel, "translation/model", QString())
@@ -1014,6 +1020,7 @@ public:
         emit subtitleSourceColorChanged(); emit subtitleTranslationColorChanged();
         emit subtitleLineGapChanged(); emit subtitleTranslationFirstChanged();
         emit ocrEngineChanged(); emit paddleTierChanged();
+        emit translationEngineChanged();
         emit translationEndpointChanged(); emit translationApiKeyChanged();
         emit translationModelChanged(); emit translationTargetChanged();
         emit translationPrivacyHostChanged();
@@ -1177,6 +1184,7 @@ signals:
     void transcribeAfterRecordingChanged();
     void ocrResultSplitChanged();
     void ocrResultTextSizeChanged();
+    void translationEngineChanged();
     void translationEndpointChanged();
     void translationApiKeyChanged();
     void translationModelChanged();

@@ -72,7 +72,7 @@ jobs:
             qt6-qtwayland-devel qt6-qtbase-private-devel plasma-wayland-protocols-devel \
             qt6-qttools-devel \
             pipewire-devel \
-            tesseract-devel leptonica-devel zxing-cpp-devel \
+            tesseract-devel leptonica-devel zxing-cpp-devel onednn-devel \
             layer-shell-qt-devel wayland-devel kf6-kguiaddons-devel \
             libX11-devel libXext-devel libXfixes-devel libXcomposite-devel libxcb-devel \
             libinput-devel systemd-devel

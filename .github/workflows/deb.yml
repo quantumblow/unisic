@@ -55,7 +55,7 @@ jobs:
             qt6-wayland-dev qt6-base-private-dev plasma-wayland-protocols \
             qt6-tools-dev qt6-l10n-tools \
             libpipewire-0.3-dev \
-            libtesseract-dev libleptonica-dev libzxing-dev \
+            libtesseract-dev libleptonica-dev libzxing-dev libdnnl-dev \
             liblayershellqtinterface-dev libwayland-dev libkf6guiaddons-dev \
             libx11-dev libxext-dev libxfixes-dev libxcomposite-dev libxcb1-dev \
             libinput-dev libudev-dev

@@ -9,6 +9,7 @@
   pipewire,
   tesseract,
   leptonica,
+  onednn,
   libarchive,
   curl,
   libinput,
@@ -71,7 +72,7 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "unisic";
-  version = "0.9.5";
+  version = "0.9.6";
 
   # cleanSource here resolves to the flake's store copy (git-tracked files only),
   # so build/ dist/ and .git never enter the derivation. That copy carries the
@@ -120,6 +121,7 @@ stdenv.mkDerivation (finalAttrs: {
     pipewire # HAVE_PIPEWIRE - GIF/video recording
     tesseractWithData # HAVE_TESSERACT (OCR) - see the let block above
     leptonica
+    onednn # CTranslate2 int8 GEMM backend (src/translate/)
     # nixpkgs' tesseract.pc puts `-larchive -lcurl` in the PUBLIC Libs:, so
     # pkg_check_modules(TESSERACT) drops both onto our link line and the binary
     # ends up NEEDING them. Without them here they get no RPATH entry: on a

@@ -143,7 +143,7 @@ deps)
         qt6-qtwayland-devel qt6-qtbase-private-devel qt6-qttools-devel \
         plasma-wayland-protocols-devel \
         pipewire-devel \
-        tesseract-devel leptonica-devel zxing-cpp-devel \
+        tesseract-devel leptonica-devel zxing-cpp-devel onednn-devel \
         layer-shell-qt-devel wayland-devel kf6-kguiaddons-devel \
         libinput-devel systemd-devel \
         libX11-devel libXext-devel libXfixes-devel libxcb-devel \

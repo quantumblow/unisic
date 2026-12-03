@@ -9,6 +9,41 @@ Polish (the app falls back to English when Chinese is chosen). Keep the newest
 version at the top; each version is translated as a whole per release (not per
 individual change).
 
+## 0.9.6
+
+### 简体中文
+**新增**
+- **内置离线翻译（中英互译）**: 设置 > 通用 > 文本翻译 新增“引擎”，可选自动、内置（离线）和 OpenAI 兼容端点，默认自动。内置引擎用 Helsinki-NLP 的 Opus-MT 模型跑在 CTranslate2 上，中文到英文、英文到中文都不需要端点或网络，文本不离开本机；自动优先使用已安装的内置模型，没有模型时回落到端点。
+- **按需下载的翻译模型**: 引擎随每个安装包发布，模型数据不随包发布。设置 > 通用 > 文本翻译 每个方向一行（名称、大小、已下载/未下载/下载中/中断），提供下载、取消、删除、打开文件夹和打开下载页。每个方向是一个约 79 MB 的 zip，写入 `.part` 并支持断点续传；完成后先校验 zip 的 SHA-256，再逐个文件校验，全部通过才替换旧模型，失败保留原来可用的模型。
+- **缺模型时不再只报错**: OCR 结果窗口需要内置模型但尚未安装时，横幅点名缺少的方向和大小，并直接提供下载；下载完成后，之前挂起的翻译会自动重新开始。取消或失败的原因留在同一横幅里。
+- **字幕翻译跟随引擎**: 转写窗口的翻译也走这个引擎设置。内置引擎和端点一样按句子发送，再把整句译文分配到这条句子覆盖的每条字幕，时间戳不动；侧车里把内置翻译记为 `built-in`，端点留空。
+
+**改进**
+- **本地服务预设**: 翻译设置新增 Ollama 和 llama.cpp 两个预设，自动填好 localhost 端点；本机端点不会触发首次发送的隐私提示。
+- **内置模式的设置更干净**: 选择“内置（离线）”后，预设、端点、API 密钥、模型和连接测试都会隐藏，不会再让人误以为这些设置仍会生效。
+
+### English
+**New**
+- **Built-in offline translation (Chinese and English):** Settings > General > Translation gains an Engine choice: Automatic, Built-in (offline), or OpenAI-compatible endpoint, Automatic by default. The built-in engine runs the Helsinki-NLP Opus-MT model on CTranslate2 and translates Chinese to English and English to Chinese without an endpoint or a network connection; the text never leaves the machine. Automatic prefers an installed built-in pack and falls back to the endpoint when there is none.
+- **Translation models, downloaded on demand:** the engine ships in every package, the model data does not. Settings > General > Translation shows one row per direction with its name, size and state (downloaded, not downloaded, downloading, interrupted), and offers Download, Cancel, Delete, Open folder and Open the download page. Each direction is one zip of about 79 MB, written to a `.part` and resumed where it stopped; the zip's SHA-256 is checked first, then every file, and only a fully verified pack replaces the old one, so a failure keeps the working model.
+- **A missing model no longer just fails:** when the OCR result window needs a built-in pack that is not installed, a banner names the missing direction and its size and offers the download. The translation that was held back starts again by itself when the download finishes; a cancel or failure reason stays in the same banner.
+- **Subtitle translation follows the engine:** Translate in the transcript window uses the same engine setting. The built-in engine translates sentence units like the endpoint, then spreads each translated sentence over the cues it covers without touching their timestamps; the sidecar records a built-in translation as `built-in` and leaves the endpoint empty.
+
+**Improved**
+- **Local server presets:** the translation settings gain Ollama and llama.cpp presets that fill in the localhost endpoint; a localhost endpoint does not trigger the first-send privacy notice.
+- **A cleaner built-in mode:** with Built-in (offline) selected, the preset, endpoint, API key, model and connection test are hidden, so they cannot look like they still apply.
+
+### Polski
+**Nowe**
+- **Wbudowane tłumaczenie offline (chiński i angielski):** Ustawienia > Ogólne > Tłumaczenie mają teraz wybór Engine: Automatyczny, Wbudowany (offline) lub endpoint zgodny z OpenAI, domyślnie Automatyczny. Wbudowany silnik uruchamia model Helsinki-NLP Opus-MT na CTranslate2 i tłumaczy chiński na angielski oraz angielski na chiński bez endpointu i bez sieci; tekst nie opuszcza komputera. Automatyczny preferuje zainstalowany pakiet wbudowany i wraca do endpointu, gdy go nie ma.
+- **Modele tłumaczenia pobierane na żądanie:** silnik jest w każdym pakiecie, dane modelu nie. Ustawienia > Ogólne > Tłumaczenie pokazują jeden wiersz na kierunek z nazwą, rozmiarem i stanem (pobrany, niepobrany, pobieranie, przerwany) oraz przyciskami Pobierz, Anuluj, Usuń, Otwórz folder i Otwórz stronę pobierania. Każdy kierunek to jeden zip około 79 MB, zapisywany w `.part` i wznawiany od miejsca przerwania; najpierw sprawdzany jest SHA-256 zipa, potem każdy plik, a dopiero w pełni zweryfikowany pakiet zastępuje stary, więc błąd zachowuje działający model.
+- **Brak modelu nie kończy się samym błędem:** gdy okno wyniku OCR potrzebuje niezainstalowanego pakietu wbudowanego, pasek podaje brakujący kierunek i jego rozmiar oraz przycisk pobierania. Odłożone tłumaczenie startuje samo po zakończeniu pobierania; powód anulowania lub błędu zostaje w tym samym pasku.
+- **Tłumaczenie napisów idzie za silnikiem:** Tłumaczenie w oknie transkrypcji korzysta z tego samego ustawienia silnika. Wbudowany silnik tłumaczy całe zdania tak jak endpoint, a potem rozkłada każde zdanie na napisy, które obejmuje, bez zmiany znaczników czasu; sidecar zapisuje tłumaczenie wbudowane jako `built-in`, a endpoint pozostaje pusty.
+
+**Ulepszone**
+- **Presety lokalnego serwera:** ustawienia tłumaczenia mają teraz presety Ollama i llama.cpp, które wpisują lokalny endpoint; endpoint localhost nie wywołuje ostrzeżenia o pierwszym wysłaniu.
+- **Czystszy tryb wbudowany:** po wybraniu Wbudowany (offline) preset, endpoint, klucz API, model i test połączenia są ukryte, żeby nie wyglądały na nadal używane.
+
 ## 0.9.5
 
 ### 简体中文

@@ -29,10 +29,13 @@
 #include "diag/CrashHandler.h"
 #include "diag/DiagLog.h"
 #include "notify/NativeSound.h"
+#include "translate/TranslationEngine.h"
+#include "translate/TranslationModels.h"
 
 #include <csignal>
 #include <QWheelEvent>
 #include <QTemporaryFile>
+#include <QScopeGuard>
 #include <QHostAddress>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -46,6 +49,7 @@
 #include "capture/X11WindowList.h"
 #include "capture/WindowsWindowList.h"
 #include <QThread>
+#include <QEventLoop>
 #include "record/AudioCapture.h"
 #include "record/GifRecorder.h"
 #include "record/VideoQuality.h"
@@ -3629,8 +3633,10 @@ static void translationConnectionCheck(AppContext *context,
                         slowUrl, QStringLiteral("mock"), QString(), QStringLiteral("Polish"),
                         300,
                         [finish](const QString &, const QString &timeout, qint64 elapsed) {
-                            if (!timeout.contains(QLatin1String("did not answer"))
-                                || elapsed < 250) {
+                            // The timeout text is localized, so assert the
+                            // shape (an error after the hard deadline), never
+                            // an English phrase.
+                            if (timeout.isEmpty() || elapsed < 250) {
                                 finish(QStringLiteral("FAIL (timeout: %1 after %2 ms)")
                                            .arg(timeout)
                                            .arg(elapsed));
@@ -3684,6 +3690,263 @@ void AppContext::devTestTranslationPrivacy()
         return;
     const QString result = translationPrivacyCheck();
     showToast(tr("Dev: translation privacy: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+// ------------------------------------------------- built-in translation pack
+
+// The real Opus-MT decode through the seam, with no endpoint in play. SKIP
+// when no pack is installed: an installer never carries one, so that is the
+// normal state, not a failure.
+static QString translationLocalCheck(Settings *settings)
+{
+    if (!TranslationModels::installed(QStringLiteral("en-zh")))
+        return QStringLiteral("SKIP (en-zh pack not installed)");
+    const QString previous = settings->translationEngine();
+    settings->setTranslationEngine(QStringLiteral("local"));
+    TranslationEngine engine(settings);
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::Numbered;
+    request.target = QStringLiteral("Simplified Chinese");
+    request.lines = {QStringLiteral("Language"), QStringLiteral("Settings")};
+    QStringList lines;
+    QString error;
+    bool done = false;
+    QEventLoop loop;
+    QTimer::singleShot(30000, &loop, &QEventLoop::quit);
+    engine.translate(request, {},
+                     [&](const QString &, const QStringList &out, const QString &message, bool) {
+                         lines = out;
+                         error = message;
+                         done = true;
+                         loop.quit();
+                     });
+    if (!done)
+        loop.exec();
+    settings->setTranslationEngine(previous);
+    if (!done)
+        return QStringLiteral("FAIL (no answer in 30 s)");
+    if (!error.isEmpty())
+        return QStringLiteral("FAIL (%1)").arg(error);
+    if (lines.size() != 2)
+        return QStringLiteral("FAIL (the model returned %1 lines, expected 2)").arg(lines.size());
+    if (!lines.at(0).contains(QStringLiteral("语言")))
+        return QStringLiteral("FAIL (en-zh output was %1)").arg(lines.at(0));
+    return QStringLiteral("PASS (%1 / %2)").arg(lines.at(0), lines.at(1));
+}
+
+// The missing-pack path: the error has to name the model, the pack has to
+// report its size, and nothing may be contacted. A temporary empty root makes
+// this independent of whether the user has the packs.
+static QString translationMissingModelCheck(Settings *settings)
+{
+    QTemporaryDir empty;
+    if (!empty.isValid())
+        return QStringLiteral("FAIL (no temporary folder)");
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    const QString previousEngine = settings->translationEngine();
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", empty.path().toLocal8Bit());
+    settings->setTranslationEngine(QStringLiteral("local"));
+    const auto restore = qScopeGuard([previousRoot, settings, previousEngine] {
+        settings->setTranslationEngine(previousEngine);
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+    });
+    Q_UNUSED(restore);
+
+    TranslationEngine engine(settings);
+    if (engine.backendFor(QStringLiteral("Hello"), QStringLiteral("Simplified Chinese"))
+        != TranslationEngine::Backend::None)
+        return QStringLiteral("FAIL (a missing pack still offered a backend)");
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::WholeText;
+    request.text = QStringLiteral("Hello");
+    request.target = QStringLiteral("Simplified Chinese");
+    QString error;
+    bool done = false;
+    engine.translate(request, {},
+                     [&](const QString &, const QStringList &, const QString &message, bool) {
+                         error = message;
+                         done = true;
+                     });
+    if (!done || error.isEmpty())
+        return QStringLiteral("FAIL (no error for a missing pack)");
+    // The name is localized, so compare against the same accessor the error
+    // used; matching an English phrase would fail under a Chinese UI.
+    if (!error.contains(TranslationModels::packName(QStringLiteral("en-zh"))))
+        return QStringLiteral("FAIL (the error does not name the model: %1)").arg(error);
+    // The exact zip sizes are pinned by TranslationEngineTest; this step is
+    // about the user-visible path, so only insist that a size is published.
+    if (TranslationModels::packBytes(QStringLiteral("en-zh")) <= 0
+        || TranslationModels::packBytes(QStringLiteral("zh-en")) <= 0)
+        return QStringLiteral("FAIL (the pack reports no size)");
+    return QStringLiteral("PASS (%1)").arg(error);
+}
+
+// Cancel a real transfer: a local server answers the first request with a
+// short body and a much larger declared length, then stalls. The downloader
+// must stop on cancel, keep the .part for a later resume and report failure.
+static QString translationDownloadCancelCheck()
+{
+    QTemporaryDir root;
+    if (!root.isValid())
+        return QStringLiteral("FAIL (no temporary folder)");
+    QTcpServer server;
+    if (!server.listen(QHostAddress::LocalHost, 0))
+        return QStringLiteral("FAIL (no local server)");
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&server] {
+        while (QTcpSocket *socket = server.nextPendingConnection()) {
+            QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket] {
+                socket->readAll();
+                // The declared length has to be the pinned zip size, or the
+                // downloader refuses the response before a .part exists.
+                QByteArray response =
+                    "HTTP/1.1 200 OK\r\nContent-Length: "
+                    + QByteArray::number(
+                          TranslationModels::packBytes(QStringLiteral("en-zh")))
+                    + "\r\nContent-Type: application/octet-stream\r\n\r\n";
+                response.append(QByteArray(64, '\0'));
+                socket->write(response);
+                socket->flush();
+            });
+            QObject::connect(socket, &QTcpSocket::disconnected, socket,
+                             &QTcpSocket::deleteLater);
+        }
+    });
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    const QByteArray previousBase = qgetenv("UNISIC_TRANSLATION_MODEL_BASE");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", root.path().toLocal8Bit());
+    qputenv("UNISIC_TRANSLATION_MODEL_BASE",
+            QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort()).toLocal8Bit());
+    const auto restore = qScopeGuard([previousRoot, previousBase] {
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+        if (previousBase.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_BASE");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_BASE", previousBase);
+    });
+    Q_UNUSED(restore);
+
+    TranslationModels models;
+    QEventLoop loop;
+    bool finished = false;
+    bool ok = true;
+    bool cancelled = false;
+    QString error;
+    QObject::connect(&models, &TranslationModels::downloadFinished, &loop,
+                     [&](const QString &, bool good, const QString &message) {
+                         finished = true;
+                         ok = good;
+                         error = message;
+                         loop.quit();
+                     });
+    QObject::connect(&models, &TranslationModels::progressChanged, &loop, [&] {
+        if (!cancelled && models.progress() > 0) {
+            cancelled = true;
+            models.cancelDownload();
+        }
+    });
+    QTimer::singleShot(30000, &loop, &QEventLoop::quit);
+    models.download(QStringLiteral("en-zh"));
+    loop.exec();
+    if (!finished)
+        return QStringLiteral("FAIL (the download did not stop)");
+    // The message is localized; the server stalls, so the only way this
+    // transfer stops before the 30 s watchdog is the cancel call above.
+    if (ok || error.isEmpty())
+        return QStringLiteral("FAIL (cancel reported success)");
+    // One zip per direction lives in the model root, not in a per-pack folder
+    // (the v1 five-file layout did that), so the resumable part is beside it.
+    const QDir modelRoot(root.path());
+    const QStringList parts = modelRoot.entryList({QStringLiteral("*.part")}, QDir::Files);
+    if (parts.isEmpty())
+        return QStringLiteral("FAIL (cancel did not keep a .part to resume)");
+    return QStringLiteral("PASS (%1, kept %2)").arg(error, parts.first());
+}
+
+// The three preferences and the backend each one really chooses, with a
+// temporary empty model root so no pack can mask the decision.
+static QString translationEngineSwitchCheck(Settings *settings)
+{
+    QTemporaryDir empty;
+    if (!empty.isValid())
+        return QStringLiteral("FAIL (no temporary folder)");
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    const QString previousEngine = settings->translationEngine();
+    const QString previousEndpoint = settings->translationEndpoint();
+    const QString previousModel = settings->translationModel();
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", empty.path().toLocal8Bit());
+    const auto restore = qScopeGuard([previousRoot, settings, previousEngine, previousEndpoint,
+                                      previousModel] {
+        settings->setTranslationEngine(previousEngine);
+        settings->setTranslationEndpoint(previousEndpoint);
+        settings->setTranslationModel(previousModel);
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+    });
+    Q_UNUSED(restore);
+
+    settings->setTranslationEndpoint(QStringLiteral("https://api.example.test/v1"));
+    settings->setTranslationModel(QStringLiteral("mock"));
+    TranslationEngine engine(settings);
+    const QString target = QStringLiteral("Simplified Chinese");
+    settings->setTranslationEngine(QStringLiteral("local"));
+    if (engine.backendFor(QStringLiteral("Hello"), target) != TranslationEngine::Backend::None)
+        return QStringLiteral("FAIL (Local used the endpoint)");
+    settings->setTranslationEngine(QStringLiteral("remote"));
+    if (engine.backendFor(QStringLiteral("Hello"), target) != TranslationEngine::Backend::Remote)
+        return QStringLiteral("FAIL (Remote did not use the endpoint)");
+    settings->setTranslationEngine(QStringLiteral("auto"));
+    if (engine.backendFor(QStringLiteral("Hello"), target) != TranslationEngine::Backend::Remote)
+        return QStringLiteral("FAIL (Auto ignored the endpoint without a pack)");
+    settings->setTranslationEndpoint(QString());
+    settings->setTranslationModel(QString());
+    if (engine.backendFor(QStringLiteral("Hello"), target) != TranslationEngine::Backend::None
+        || engine.configured())
+        return QStringLiteral("FAIL (Auto with no engine still reported ready)");
+    return QStringLiteral("PASS (Local off, Remote on, Auto follows the endpoint)");
+}
+
+void AppContext::devTestTranslationLocal()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationLocalCheck(m_settings);
+    showToast(tr("Dev: translation local: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+void AppContext::devTestTranslationMissingModel()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationMissingModelCheck(m_settings);
+    showToast(tr("Dev: translation missing model: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+void AppContext::devTestTranslationDownloadCancel()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationDownloadCancelCheck();
+    showToast(tr("Dev: translation download cancel: %1").arg(result),
+              !result.startsWith(QLatin1String("PASS")));
+}
+
+void AppContext::devTestTranslationEngineSwitch()
+{
+    if (!devBuild())
+        return;
+    const QString result = translationEngineSwitchCheck(m_settings);
+    showToast(tr("Dev: translation engine switch: %1").arg(result),
               !result.startsWith(QLatin1String("PASS")));
 }
 
@@ -9560,6 +9823,37 @@ void AppContext::runSmokeTest()
     m_smokeSteps.append([this] {
         smokeLog(QStringLiteral("translation action: ")
                  + translationActionCheck(m_ocrResult, m_settings));
+        smokeNext();
+    });
+
+    // 3f3e5) The built-in engine with a real pack: the seam, the direction,
+    // and one decode. SKIP when no pack is installed.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation local: ") + translationLocalCheck(m_settings));
+        smokeNext();
+    });
+
+    // 3f3e6) A missing pack names itself and its size, and no endpoint is
+    // contacted. Uses a temporary empty root, so it never depends on the
+    // user's installed models.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation missing model: ")
+                 + translationMissingModelCheck(m_settings));
+        smokeNext();
+    });
+
+    // 3f3e7) Cancel a real HTTP transfer against a local stalling server; the
+    // .part has to survive for the resume path.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation download cancel: ")
+                 + translationDownloadCancelCheck());
+        smokeNext();
+    });
+
+    // 3f3e8) The engine preference really chooses the backend it names.
+    m_smokeSteps.append([this] {
+        smokeLog(QStringLiteral("translation engine switch: ")
+                 + translationEngineSwitchCheck(m_settings));
         smokeNext();
     });
 

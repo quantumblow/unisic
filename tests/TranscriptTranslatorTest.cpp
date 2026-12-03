@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -43,6 +44,8 @@ private slots:
     void privacyHoldNeedsConsent();
     void trackFilterAndSourceLanguage();
     void missingTranscriptFails();
+    void builtInEngineKeepsSubtitlesLocal();
+    void builtInTranscriptKeepsEveryCue();
 };
 
 namespace {
@@ -153,6 +156,11 @@ void TranscriptTranslatorTest::initTestCase()
 {
     // Settings writes stay inside the QtTest sandbox.
     QStandardPaths::setTestModeEnabled(true);
+    // These tests assert the remote numbered contract against the mock. Keep
+    // Auto on the remote lane even on a machine that has the built-in packs
+    // installed; the local path has its own test below.
+    static QTemporaryDir isolatedModels;
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", isolatedModels.path().toLocal8Bit());
 }
 
 void TranscriptTranslatorTest::promptNamesTheTargetAndSource()
@@ -637,6 +645,131 @@ void TranscriptTranslatorTest::missingTranscriptFails()
     QVERIFY(!translator.translate(recording, QStringLiteral("Polish")));
     QCOMPARE(translator.state(), QStringLiteral("failed"));
     QVERIFY(translator.error().contains(QStringLiteral("no transcript")));
+}
+
+void TranscriptTranslatorTest::builtInEngineKeepsSubtitlesLocal()
+{
+    const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
+    if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", packs.toLocal8Bit());
+    const auto restore = qScopeGuard([previous] {
+        if (previous.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previous);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationApiKey(QString());
+
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording = makeRecording(dir, QStringLiteral("local.mp4"), makeSegments(3));
+    QVERIFY(!recording.isEmpty());
+
+    TranscriptTranslator translator(&settings);
+    QSignalSpy finished(&translator, &TranscriptTranslator::finished);
+    QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
+    QVERIFY2(finished.wait(60000), qPrintable(translator.error()));
+    QCOMPARE(translator.state(), QStringLiteral("done"));
+    QVERIFY2(translator.error().isEmpty(), qPrintable(translator.error()));
+
+    const QString sidecar = Bilingual::sidecarPath(recording, QStringLiteral("Simplified Chinese"));
+    QFile file(sidecar);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Bilingual::Document document;
+    QString parseError;
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &parseError), qPrintable(parseError));
+    QCOMPARE(document.model, QStringLiteral("built-in"));
+    QVERIFY(document.endpointHost.isEmpty());
+    QCOMPARE(document.segments.size(), 3);
+    for (const Bilingual::Segment &segment : document.segments) {
+        QVERIFY(segment.translated);
+        QVERIFY(!segment.translation.isEmpty());
+        const bool hasHan = std::any_of(segment.translation.begin(), segment.translation.end(),
+                                        [](QChar c) { return c.script() == QChar::Script_Han; });
+        QVERIFY2(hasHan, qPrintable(segment.translation));
+    }
+}
+
+void TranscriptTranslatorTest::builtInTranscriptKeepsEveryCue()
+{
+    const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
+    if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", packs.toLocal8Bit());
+    const auto restore = qScopeGuard([previous] {
+        if (previous.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previous);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording =
+        makeRecording(dir, QStringLiteral("fragments.mp4"),
+                      makeTextSegments({QStringLiteral("I'm supposed to do next so your task is"),
+                                        QStringLiteral("Okay"),
+                                        QStringLiteral("Hey, um, hey, I got your package and I'm not sure what I'm doing here or looking at what I'm supposed to do next"),
+                                        QStringLiteral("So your task is to use"),
+                                        QStringLiteral("Some of these shapes not all of them to from memory assemble the Chinese flag"),
+                                        QStringLiteral("Okay"),
+                                        QStringLiteral("Okay, wait, why am I doing this this all began with some videos China is next level"),
+                                        QStringLiteral("This might be the biggest building I've ever seen they tried to build something like this in America"),
+                                        QStringLiteral("It would take at least two decades")}));
+    TranscriptTranslator translator(&settings);
+    QSignalSpy finished(&translator, &TranscriptTranslator::finished);
+    QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
+    QVERIFY2(finished.wait(60000), qPrintable(translator.error()));
+    QCOMPARE(translator.state(), QStringLiteral("done"));
+    QVERIFY2(translator.error().isEmpty(), qPrintable(translator.error()));
+
+    const QString sidecar = Bilingual::sidecarPath(recording, QStringLiteral("Simplified Chinese"));
+    QFile file(sidecar);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Bilingual::Document document;
+    QString parseError;
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &parseError), qPrintable(parseError));
+    QCOMPARE(document.segments.size(), 9);
+    for (int i = 0; i < document.segments.size(); ++i) {
+        const Bilingual::Segment &segment = document.segments.at(i);
+        // The cue keeps its own time and gets its own translation: the local
+        // engine returns one line per input line, so nothing is redistributed
+        // at character ratios.
+        QCOMPARE(segment.startMs, i * 1000);
+        QCOMPARE(segment.endMs, (i + 1) * 1000);
+        qInfo() << i << segment.source << "->" << segment.translation << segment.translated;
+        QVERIFY(segment.translated);
+        QVERIFY(!segment.translation.isEmpty());
+    }
+
+    QFile srt(translator.bilingualSrtPath());
+    QVERIFY(srt.open(QIODevice::ReadOnly));
+    const QString srtText = QString::fromUtf8(srt.readAll());
+    QCOMPARE(srtText.count(QStringLiteral(" --> ")), 9);
+    for (const Bilingual::Segment &segment : document.segments) {
+        QVERIFY(srtText.contains(segment.source));
+        QVERIFY(srtText.contains(segment.translation));
+    }
+    QFile translated(translator.translatedSrtPath());
+    QVERIFY(translated.open(QIODevice::ReadOnly));
+    const QString translatedText = QString::fromUtf8(translated.readAll());
+    QCOMPARE(translatedText.count(QStringLiteral(" --> ")), 9);
+    for (const Bilingual::Segment &segment : document.segments)
+        QVERIFY(translatedText.contains(segment.translation));
 }
 
 QTEST_GUILESS_MAIN(TranscriptTranslatorTest)
