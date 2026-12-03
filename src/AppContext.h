@@ -20,6 +20,7 @@
 #include "update/UpdateChecker.h"
 #include "editor/BackgroundRemover.h"
 #include "ocr/PaddleOcr.h"
+#include "translate/TranslationModels.h"
 #include "ocr/OcrResultController.h"
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
@@ -90,6 +91,9 @@ class AppContext : public QObject
     Q_PROPERTY(TranscriptTranslator *transcriptTranslator READ transcriptTranslator CONSTANT)
     // The last OCR result shown in the result window (image + selectable text).
     Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
+    // The built-in Opus-MT model store (Settings > General > Translation). The
+    // engine is compiled in; these are the downloadable data files.
+    Q_PROPERTY(TranslationModels *translationModels READ translationModels CONSTANT)
     // Settings > General > Translation's Test connection probe: one small
     // request with the configured endpoint, key, model and target. `status` is
     // the answer with its round trip, or the service's error verbatim.
@@ -275,6 +279,7 @@ public:
     SubtitleBurner *subtitleBurner() const { return m_subtitleBurner; }
     TranscriptTranslator *transcriptTranslator() const { return m_transcriptTranslator; }
     OcrResultController *ocrResult() const { return m_ocrResult; }
+    TranslationModels *translationModels() const { return m_translationModels; }
     QString translationTestStatus() const { return m_translationTestStatus; }
     bool translationTestRunning() const { return m_translationTestRunning; }
     bool translationTestOk() const { return m_translationTestOk; }
@@ -1444,6 +1449,7 @@ private:
     ScrollCaptureController *m_scrollCapture = nullptr;
     OcrEngine *m_ocr = nullptr;
     OcrResultController *m_ocrResult = nullptr;
+    TranslationModels *m_translationModels = nullptr;
     WhisperModels *m_whisperModels = nullptr;
     TranscriptionController *m_transcription = nullptr;
     SubtitleBurner *m_subtitleBurner = nullptr;

@@ -18,7 +18,7 @@
 
 class QTemporaryFile;
 class Settings;
-class Translator;
+class TranslationEngine;
 
 // The data behind the OCR result window: the untouched screenshot, the full
 // recognized text, and one selectable line box per OCR text line. The window
@@ -315,7 +315,7 @@ private:
     std::unique_ptr<QTemporaryFile> m_file;
     quint64 m_revision = 0;
     Settings *m_settings = nullptr;
-    Translator *m_translator = nullptr;
+    TranslationEngine *m_engine = nullptr;
     QString m_translation;
     QVariantList m_translatedLines;
     bool m_translationUnchanged = false;
@@ -391,7 +391,7 @@ private:
     void clearPrivacyNotice();
     // True when the text would leave the machine and this host has not been
     // approved yet; the request is held and the window asked.
-    bool holdForPrivacy(PendingTranslation kind, int start, int length);
+    bool holdForPrivacy(PendingTranslation kind, int start, int length, const QString &text);
     void requestNextLineChunk(quint64 seq);
     void requestWholeText(quint64 seq);
     // The numbered path: `selected` are the source lines, empty means all.

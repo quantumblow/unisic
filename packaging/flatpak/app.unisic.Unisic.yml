@@ -451,6 +451,27 @@ modules:
         url: https://github.com/unisic/unisic-models/releases/download/onnxruntime-1.31.1/onnxruntime-linux-x64-1.31.1.tgz
         sha256: 8b5b171ec86280789101de7ad7c762b65054aa24790a057d7950b41c1d01a490
 
+  # CTranslate2's int8 path refuses to run without a GEMM backend. The KDE
+  # runtime has no oneDNN, so the sandbox builds a CPU-only copy; no OpenCL
+  # dependency (DNNL_GPU_RUNTIME=NONE), which keeps the bundle free of a GPU
+  # runtime it would never use. Pinned by tag and commit rather than an archive
+  # hash because github.com's archive endpoint was unreliable when this landed.
+  - name: onednn
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_PREFIX=/app
+      - -DDNNL_BUILD_TESTS=OFF
+      - -DDNNL_BUILD_EXAMPLES=OFF
+      - -DDNNL_CPU_RUNTIME=OMP
+      - -DDNNL_GPU_RUNTIME=NONE
+    sources:
+      - type: git
+        url: https://github.com/oneapi-src/oneDNN.git
+        tag: v3.9.2
+        commit: fef486592e40c9e907e615e747118620b4611e04
+
   - name: unisic
     buildsystem: cmake-ninja
     builddir: true
@@ -491,13 +512,17 @@ modules:
         LD_LIBRARY_PATH=/app/lib /app/bin/ffmpeg -hide_banner -filters 2>/dev/null |
         grep -qw subtitles ||
         { echo "the bundled ffmpeg has no libass subtitles filter" >&2; exit 1; }
+      # The translation engine links oneDNN for int8; a bundle without it dies
+      # on the first local translate, not at configure.
+      - test -f /app/lib/libdnnl.so.3 || { echo "the bundle has no oneDNN" >&2; exit 1; }
     sources:
       - type: git
         url: https://github.com/unisic/unisic.git
         tag: v0.9.5
         commit: 82f26e6c3e928c26c8177bdf0435d415cf2cfcdf
-        # Both add_subdirectory()'d submodules (unisic-kit, whisper.cpp) must be
-        # fetched; a plain git source leaves them empty and configure stops.
+        # Every add_subdirectory()'d submodule must be fetched (unisic-kit,
+        # whisper.cpp, CTranslate2's own spdlog/cpu_features, sentencepiece);
+        # a plain git source leaves them empty and configure stops.
         submodules: true
         x-checker-data:
           type: git

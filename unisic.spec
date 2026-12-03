@@ -71,6 +71,10 @@ BuildRequires:  pkgconfig(tesseract)
 BuildRequires:  pkgconfig(libcurl)
 BuildRequires:  pkgconfig(lept)
 BuildRequires:  cmake(ZXing)
+# CTranslate2's int8 path refuses to run without a GEMM backend (the local
+# translation engine, src/translate/). oneDNN is the only system dependency
+# the engine adds; its own libOpenCL runtime requirement comes with the package.
+BuildRequires:  cmake(dnnl)
 # HAVE_LAYERSHELL: the recording border frame and the on-screen notifications
 # anchor themselves as layer-shell surfaces. Fedora ships layer-shell-qt-devel,
 # Tumbleweed and Leap 16.0 layer-shell-qt6-devel; all three provide
@@ -133,6 +137,7 @@ Requires:       pipewire
 # builtin destination is a curl destination); zip builds the diagnostics bundle
 # that Settings offers. Neither is visible to the autodep scanner.
 Requires:       curl
+Requires:       onednn
 Requires:       zip
 # Per-distro names for the same two things: the pipewire CLI tools
 # (pw-record/pw-dump feed app-audio recording and node enumeration, pw-play

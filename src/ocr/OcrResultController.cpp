@@ -2,6 +2,7 @@
 
 #include "Settings.h"
 #include "Translator.h"
+#include "translate/TranslationEngine.h"
 
 #include "translate/TextGuards.h"
 
@@ -255,11 +256,14 @@ void capCoverAtGlyphs(const QVector<OcrResultController::Glyph> &glyphs, int sta
 } // namespace
 
 OcrResultController::OcrResultController(Settings *settings, QObject *parent)
-    : QObject(parent), m_settings(settings), m_translator(new Translator(settings, this))
+    : QObject(parent)
+    , m_settings(settings)
+    , m_engine(new TranslationEngine(settings, this))
 {
     if (m_settings) {
-        for (auto signal : {&Settings::translationEndpointChanged, &Settings::translationModelChanged,
-                            &Settings::translationApiKeyChanged, &Settings::translationTargetChanged})
+        for (auto signal : {&Settings::translationEngineChanged, &Settings::translationEndpointChanged,
+                            &Settings::translationModelChanged, &Settings::translationApiKeyChanged,
+                            &Settings::translationTargetChanged})
             connect(m_settings, signal, this, &OcrResultController::translationChanged);
     }
     // The window shows the line and fades it; the timing lives here so every
@@ -293,8 +297,8 @@ void OcrResultController::setStatusText(const QString &text, bool error)
 
 OcrResultController::~OcrResultController()
 {
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
 }
 
 bool OcrResultController::canTranslate() const
@@ -304,7 +308,7 @@ bool OcrResultController::canTranslate() const
 
 bool OcrResultController::translationConfigured() const
 {
-    return m_translator && m_translator->configured();
+    return m_engine && m_engine->configured();
 }
 
 void OcrResultController::setOpenInTranslation(bool on)
@@ -339,11 +343,6 @@ void OcrResultController::startTranslation(int start, int length)
         emit translationChanged();
         return;
     }
-    if (!canTranslate()) {
-        m_translationError = tr("Set the translation endpoint and model in Settings > General");
-        emit translationChanged();
-        return;
-    }
     if (m_translating)
         return;
 
@@ -357,12 +356,20 @@ void OcrResultController::startTranslation(int start, int length)
     if (start >= 0 && length > 0)
         selected = selectedLineIndexes(m_lines, start, length);
     if (!selected.isEmpty() && !rangeCoversWholeLines(m_lines, start, length)) {
-        if (holdForPrivacy(PendingTranslation::Range, start, length))
+        if (holdForPrivacy(PendingTranslation::Range, start, length,
+                           m_text.mid(start, length)))
             return;
         startPartialTranslation(start, length);
         return;
     }
-    if (holdForPrivacy(PendingTranslation::Range, start, length))
+    // The notice depends on the engine this text would reach: a built-in model
+    // keeps everything local, so it must not ask.
+    QVariantList pendingLines;
+    pendingLines.reserve(selected.size());
+    for (const int index : selected)
+        pendingLines.append(m_lines.at(index));
+    const QString pendingText = selected.isEmpty() ? m_text : textOfLines(pendingLines);
+    if (holdForPrivacy(PendingTranslation::Range, start, length, pendingText))
         return;
     startLineTranslation(selected, !selected.isEmpty());
 }
@@ -457,9 +464,15 @@ void OcrResultController::startLineTranslation(const QVector<int> &selected,
     requestWholeText(seq);
 }
 
-bool OcrResultController::holdForPrivacy(PendingTranslation kind, int start, int length)
+bool OcrResultController::holdForPrivacy(PendingTranslation kind, int start, int length,
+                                         const QString &text)
 {
-    if (!m_settings)
+    if (!m_settings || !m_engine)
+        return false;
+    // Only the remote backend sends text anywhere. The local one keeps the
+    // text in the process, so asking "allow this host" would be noise.
+    if (m_engine->backendFor(text, translationTarget())
+        != TranslationEngine::Backend::Remote)
         return false;
     const QUrl endpoint = Translator::endpointUrl(m_settings->translationEndpoint());
     if (endpoint.host().isEmpty() || Translator::isLocalEndpoint(endpoint)
@@ -613,14 +626,9 @@ void OcrResultController::translateSelectedLines()
         emit translationChanged();
         return;
     }
-    if (!canTranslate()) {
-        m_translationError = tr("Set the translation endpoint and model in Settings > General");
-        emit translationChanged();
-        return;
-    }
     if (m_translating)
         return;
-    if (holdForPrivacy(PendingTranslation::SelectedLines, -1, 0))
+    if (holdForPrivacy(PendingTranslation::SelectedLines, -1, 0, selectionText()))
         return;
     startLineTranslation(m_selectedLines, true);
 }
@@ -821,8 +829,8 @@ void OcrResultController::setPartialTranslationForPreview(int start, int length,
         return;
     clearPrivacyNotice();
     ++m_translationSeq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_translating = false;
     m_streamTimer.stop();
     m_streamText.clear();
@@ -858,9 +866,13 @@ void OcrResultController::requestPartialText(quint64 seq)
         return;
     m_streamText.clear();
     m_streamTimer.stop();
-    m_translator->translateStreaming(
-        Translator::partialPrompt(translationTarget()),
-        Translator::partialRequest(m_partialContext, m_sourceText),
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::Partial;
+    request.target = translationTarget();
+    request.text = m_sourceText;
+    request.context = m_partialContext;
+    m_engine->translate(
+        request,
         [this, seq](const QString &partial) {
             if (seq != m_translationSeq)
                 return;
@@ -868,7 +880,8 @@ void OcrResultController::requestPartialText(quint64 seq)
             if (!m_streamTimer.isActive())
                 m_streamTimer.start();
         },
-        [this, seq](const QString &text, const QString &error, bool retryable) {
+        [this, seq](const QString &text, const QStringList &, const QString &error,
+                    bool retryable) {
             if (seq != m_translationSeq)
                 return;
             m_streamText.clear();
@@ -912,8 +925,12 @@ void OcrResultController::requestNextLineChunk(quint64 seq)
         texts.append(m_items.at(index).text);
     m_streamText.clear();
     m_streamTimer.stop();
-    m_translator->translateStreaming(
-        Translator::numberedPrompt(translationTarget()), Translator::numberedRequest(texts),
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::Numbered;
+    request.target = translationTarget();
+    request.lines = texts;
+    m_engine->translate(
+        request,
         [this, seq](const QString &partial) {
             if (seq != m_translationSeq)
                 return;
@@ -921,7 +938,8 @@ void OcrResultController::requestNextLineChunk(quint64 seq)
             if (!m_streamTimer.isActive())
                 m_streamTimer.start();
         },
-        [this, seq, chunk, texts](const QString &body, const QString &error, bool retryable) {
+        [this, seq, chunk, texts](const QString &body, const QStringList &lines,
+                                  const QString &error, bool retryable) {
             if (seq != m_translationSeq)
                 return;
             m_streamText.clear();
@@ -954,8 +972,11 @@ void OcrResultController::requestNextLineChunk(quint64 seq)
                 return;
             }
             QString parseError;
+            // The local engine answers line by line, so its list is already the
+            // mapping and cannot be confused by a number the model dropped.
             const QStringList parsed =
-                Translator::parseNumberedLines(body, texts.size(), &parseError);
+                lines.isEmpty() ? Translator::parseNumberedLines(body, texts.size(), &parseError)
+                                : lines;
             if (parsed.size() != texts.size()) {
                 // The service answered, but not line by line: the translation is
                 // still worth showing, just in the pane instead of on the picture.
@@ -1050,8 +1071,12 @@ void OcrResultController::requestWholeText(quint64 seq)
         return;
     m_streamText.clear();
     m_streamTimer.stop();
-    m_translator->translateStreaming(
-        Translator::systemPrompt(translationTarget()), m_sourceText,
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::WholeText;
+    request.target = translationTarget();
+    request.text = m_sourceText;
+    m_engine->translate(
+        request,
         [this, seq](const QString &partial) {
             if (seq != m_translationSeq)
                 return;
@@ -1059,7 +1084,8 @@ void OcrResultController::requestWholeText(quint64 seq)
             if (!m_streamTimer.isActive())
                 m_streamTimer.start();
         },
-        [this, seq](const QString &text, const QString &error, bool retryable) {
+        [this, seq](const QString &text, const QStringList &lines, const QString &error,
+                    bool retryable) {
             if (seq != m_translationSeq)
                 return;
             m_streamText.clear();
@@ -1090,7 +1116,10 @@ void OcrResultController::requestWholeText(quint64 seq)
             // leaving the covers empty.
             if (m_translateLines.size() > 1) {
                 const QStringList rows =
-                    Translator::parseNumberedLines(text, int(m_translateLines.size()), nullptr);
+                    lines.isEmpty()
+                        ? Translator::parseNumberedLines(text, int(m_translateLines.size()),
+                                                         nullptr)
+                        : lines;
                 if (rows.size() == m_translateLines.size()) {
                     QString joined;
                     const QVariantList map =
@@ -1203,8 +1232,8 @@ void OcrResultController::cancelTranslation()
     // Bump the generation first: a reply that lands after this must not touch
     // the new state.
     ++m_translationSeq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_streamTimer.stop();
     if (m_translating) {
         m_translating = false;
@@ -1225,8 +1254,8 @@ void OcrResultController::setTranslationForPreview(const QStringList &translated
         return;
     clearPrivacyNotice();
     ++m_translationSeq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_translating = false;
     m_translationError.clear();
     m_translationPartialText = false;
@@ -1263,8 +1292,8 @@ void OcrResultController::setResult(const QImage &image, const QVector<OcrWord> 
                                     const QString &text)
 {
     ++m_translationSeq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_translation.clear();
     setTranslatedLines({});
     m_translationUnchanged = false;

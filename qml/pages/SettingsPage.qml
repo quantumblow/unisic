@@ -1638,6 +1638,51 @@ Item {
                     }
                     SectionTitle { text: qsTr("Translation") }
                     SettingRow {
+                        label: qsTr("Engine")
+                        help: qsTr("Which backend Translate uses.")
+                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. Remote always uses the endpoint.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Automatic"), qsTr("Built-in (offline)"),
+                                    qsTr("Remote service")]
+                            currentIndex: App.settings.translationEngine === "local" ? 1
+                                        : App.settings.translationEngine === "remote" ? 2 : 0
+                            onActivated: (i) => App.settings.translationEngine =
+                                i === 1 ? "local" : i === 2 ? "remote" : "auto"
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Built-in model")
+                        help: qsTr("The offline Chinese-English packs.")
+                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download both directions once and translation works without an endpoint or a network connection. The OCR text never leaves this machine then.")
+                        Column {
+                            id: builtinModelColumn
+                            // `ready` is read first so a model folder change
+                            // re-evaluates the method call below.
+                            readonly property bool installed:
+                                App.translationModels.ready
+                                && App.translationModels.installedForTarget(
+                                       App.settings.translationTarget)
+                            spacing: Theme.spacingS
+                            Text {
+                                width: 300
+                                wrapMode: Text.WordWrap
+                                text: builtinModelColumn.installed
+                                      ? qsTr("The built-in model for this target is installed.")
+                                      : qsTr("Not installed, so only the endpoint can translate.")
+                                color: builtinModelColumn.installed
+                                       ? Theme.textSecondary : Theme.textTertiary
+                                font.pixelSize: Theme.fontS
+                            }
+                            UButton {
+                                compact: true
+                                variant: "tonal"
+                                text: qsTr("Open model folder")
+                                onClicked: App.translationModels.openFolder()
+                            }
+                        }
+                    }
+                    SettingRow {
                         label: qsTr("Translation endpoint")
                         help: qsTr("OpenAI-compatible API base URL.")
                         helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or http://localhost:11434/v1 for a local Ollama. You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")

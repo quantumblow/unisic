@@ -384,6 +384,11 @@ AppContext::AppContext(QObject *parent)
 
     m_ocr = new OcrEngine(m_settings, this);
     m_ocrResult = new OcrResultController(m_settings, this);
+    // The model store the result window's engine reads is the same one Settings
+    // shows; deleting a pack has to re-enable or disable Translate at once.
+    m_translationModels = new TranslationModels(this);
+    connect(m_translationModels, &TranslationModels::stateChanged, m_ocrResult,
+            &OcrResultController::translationChanged);
     connect(m_settings, &Settings::ocrEngineChanged, this,
             [this] { m_ocr->setBackend(m_settings->ocrEngine()); });
 
