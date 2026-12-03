@@ -1278,6 +1278,12 @@ void AppContext::applyLanguage()
     // binding, and rebuild the C++-constructed tray menu.
     if (m_engine)
         m_engine->retranslate();
+    // Lists built in C++ carry translated names without any qsTr binding for
+    // retranslate() to re-evaluate, so they renew through their own notify.
+    if (PaddleOcr *paddle = paddleOcr())
+        paddle->retranslate();
+    if (m_transcription)
+        m_transcription->retranslate();
     if (m_tray)
         setupTray();
     emit trayMenuEntriesChanged();

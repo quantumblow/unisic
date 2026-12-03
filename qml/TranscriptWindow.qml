@@ -26,9 +26,10 @@ Window {
     readonly property int chromeTop: App.settings.useSystemDecoration ? 0 : 38
     readonly property var tx: App.transcription
     readonly property bool busy: tx.state === "working" || tx.state === "probing"
-    // BL1 target presets. The current Settings target comes first, then the
-    // common targets; the text field stays free-form for anything else. The
-    // values are the names the prompt sends, the same ones Settings stores.
+    // Target presets: the current Settings target first, then the shared list
+    // in qml/LanguagePresets.qml, deduplicated. The text field stays free-form
+    // for anything else. The values are the names the prompt sends, the same
+    // ones Settings stores.
     readonly property var translationPresetList: {
         var list = []
         function add(value) {
@@ -36,15 +37,9 @@ Window {
                 list.push(value)
         }
         add(App.settings.translationTarget)
-        add("English")
-        add("Simplified Chinese")
-        add("Spanish")
-        add("French")
-        add("German")
-        add("Italian")
-        add("Polish")
-        add("Russian")
-        add("Japanese")
+        var presets = LanguagePresets.translationTargets
+        for (var i = 0; i < presets.length; ++i)
+            add(presets[i])
         return list
     }
 
@@ -1301,12 +1296,13 @@ Window {
 
             Rectangle {
                 width: parent.width
-                // 272 is the rest of the dialog: title, summary, source row,
-                // track row, two slider rows, the button row and the gaps.
-                // Keeping the preview inside the window is what lets the plain
-                // Column stay interactive on a short transcript window.
+                // 366 is the rest of the dialog: title, summary, source row,
+                // track row, the colour row, the gap/order row, the two slider
+                // rows, the button row and the gaps. Keeping the preview inside
+                // the window is what lets the plain Column stay interactive on
+                // a short transcript window.
                 height: Math.max(120, Math.min(400, Math.round(width * 9 / 16),
-                                               transcriptWindow.height - 272
+                                               transcriptWindow.height - 366
                                                - 2 * Theme.spacingXL
                                                - 2 * Theme.spacingL))
                 color: Theme.surfaceHi
@@ -1402,6 +1398,109 @@ Window {
                 }
             }
 
+            Row {
+                width: parent.width
+                height: 30
+                spacing: Theme.spacingM
+                Text {
+                    width: 130
+                    height: 30
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Colors")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                Row {
+                    height: 30
+                    spacing: Theme.spacingS
+                    ColorDot {
+                        id: sourceColorDot
+                        anchors.verticalCenter: parent.verticalCenter
+                        dotColor: App.settings.subtitleSourceColor
+                        accessibleName: qsTr("Original color")
+                        onClicked: sourceColorDialog.openWith(sourceColorDot.dotColor)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Original")
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontS
+                    }
+                }
+                Row {
+                    height: 30
+                    spacing: Theme.spacingS
+                    ColorDot {
+                        id: translationColorDot
+                        anchors.verticalCenter: parent.verticalCenter
+                        dotColor: App.settings.subtitleTranslationColor
+                        accessibleName: qsTr("Translation color")
+                        onClicked: translationColorDialog.openWith(translationColorDot.dotColor)
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Translation")
+                        color: Theme.textPrimary
+                        font.pixelSize: Theme.fontS
+                    }
+                }
+                UFilterChip {
+                    text: qsTr("Amber")
+                    checked: Qt.colorEqual(App.settings.subtitleTranslationColor, "#FFD54F")
+                    accessibleDescription: qsTr("Use the high-readability amber for the translation line.")
+                    onClicked: {
+                        App.settings.subtitleTranslationColor = "#FFD54F"
+                        burnDialog.requestPreview()
+                    }
+                }
+            }
+
+            Row {
+                width: parent.width
+                height: 40
+                spacing: Theme.spacingM
+                Text {
+                    width: 130
+                    height: 40
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Line gap")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontS
+                }
+                USlider {
+                    width: 200
+                    anchors.verticalCenter: parent.verticalCenter
+                    from: 100
+                    to: 250
+                    stepSize: 5
+                    value: App.settings.subtitleLineGap
+                    accessibleName: qsTr("Line gap")
+                    onMoved: (v) => {
+                        App.settings.subtitleLineGap = v
+                        burnDialog.requestPreview()
+                    }
+                }
+                Text {
+                    width: 44
+                    height: 40
+                    verticalAlignment: Text.AlignVCenter
+                    text: App.settings.subtitleLineGap + "%"
+                    color: Theme.textPrimary
+                    font.pixelSize: Theme.fontS
+                }
+                UComboBox {
+                    width: 190
+                    anchors.verticalCenter: parent.verticalCenter
+                    model: [qsTr("Original first"), qsTr("Translation first")]
+                    currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
+                    accessibleName: qsTr("Line order")
+                    onActivated: (i) => {
+                        App.settings.subtitleTranslationFirst = (i === 1)
+                        burnDialog.requestPreview()
+                    }
+                }
+            }
+
             RowLayout {
                 width: parent.width
                 spacing: Theme.spacingS
@@ -1412,6 +1511,10 @@ Window {
                     onClicked: {
                         App.settings.burnFontSize = 18
                         App.settings.burnMarginV = 30
+                        App.settings.subtitleSourceColor = "#FFFFFF"
+                        App.settings.subtitleTranslationColor = "#C8ACD6"
+                        App.settings.subtitleLineGap = 135
+                        App.settings.subtitleTranslationFirst = false
                         burnDialog.requestPreview()
                     }
                 }
@@ -1447,6 +1550,27 @@ Window {
                                                 burnDialog.burnTrackB)
                     }
                 }
+            }
+        }
+
+        UColorPopup {
+            id: sourceColorDialog
+            parent: Overlay.overlay
+            showAlpha: false
+            swatches: ["#FFFFFF", "#C8ACD6", "#FFD54F", "#FFEB3B", "#80DEEA"]
+            onPicked: (c) => {
+                App.settings.subtitleSourceColor = String(c)
+                burnDialog.requestPreview()
+            }
+        }
+        UColorPopup {
+            id: translationColorDialog
+            parent: Overlay.overlay
+            showAlpha: false
+            swatches: ["#C8ACD6", "#FFD54F", "#FFEB3B", "#80DEEA", "#FFFFFF"]
+            onPicked: (c) => {
+                App.settings.subtitleTranslationColor = String(c)
+                burnDialog.requestPreview()
             }
         }
     }

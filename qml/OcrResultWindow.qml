@@ -56,16 +56,12 @@ Window {
         return count
     }
 
-    // Preset translation targets. The setting stays free text (a language name
-    // the model understands); this list exists so the window can switch target
+    // Preset translation targets, shared with the transcript window through
+    // qml/LanguagePresets.qml. The setting stays free text (a language name the
+    // model understands); this list exists so the window can switch target
     // without a trip to Settings, and a hand-typed value is kept as the first
     // entry instead of being replaced by a preset.
-    readonly property var translationTargets: [
-        "English", "Simplified Chinese", "Traditional Chinese", "Japanese",
-        "Korean", "Polish", "German", "French", "Spanish", "Italian",
-        "Russian", "Portuguese", "Ukrainian", "Turkish", "Vietnamese", "Thai",
-        "Indonesian", "Arabic", "Hindi"
-    ]
+    readonly property var translationTargets: LanguagePresets.translationTargets
     // 100%: one capture pixel per screen pixel. A HiDPI screen reports
     // devicePixelRatio > 1, so the picture's logical size is smaller by that
     // factor - that is what "original size" means for a screenshot. The pane

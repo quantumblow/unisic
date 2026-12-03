@@ -208,7 +208,7 @@ void SubtitleBurner::burn(const QString &recordingPath, const QString &track,
     // function.
     PreparedSubtitles prepared;
     QString selectionError;
-    if (!prepareSubtitles(m_source, m_selection, burnFontSize(), burnMarginV(),
+    if (!prepareSubtitles(m_source, m_selection, burnFontSize(), burnMarginV(), burnStyle(),
                           &prepared, &selectionError)) {
         fail(selectionError.isEmpty() ? tr("There is no transcript for this recording yet.")
                                       : selectionError);
@@ -436,6 +436,7 @@ SubtitleBurn::Selection SubtitleBurner::selectionFrom(const QString &track,
 bool SubtitleBurner::prepareSubtitles(const QString &source,
                                       const SubtitleBurn::Selection &selection,
                                       int fontSize, int marginV,
+                                      const SubtitleBurn::Style &style,
                                       PreparedSubtitles *prepared, QString *error) const
 {
     if (prepared)
@@ -457,7 +458,7 @@ bool SubtitleBurner::prepareSubtitles(const QString &source,
         prepared->bytes = srt.toUtf8();
         prepared->stagedName = QStringLiteral("subs.srt");
         prepared->filter = SubtitleBurn::stagedFilter(false, prepared->stagedName, size,
-                                                      margin);
+                                                      margin, style.sourceColor);
         prepared->firstCueMs = firstCueMs;
         return true;
     }
@@ -623,10 +624,11 @@ bool SubtitleBurner::prepareSubtitles(const QString &source,
     // the setting through would float a one-line translation in the upper slot.
     prepared->bytes =
         SubtitleBurn::toAss(events, translationOnly ? false : translationFirst, size,
-                            margin)
+                            margin, style)
             .toUtf8();
     prepared->stagedName = QStringLiteral("subs.ass");
-    prepared->filter = SubtitleBurn::stagedFilter(true, prepared->stagedName, size, margin);
+    prepared->filter =
+        SubtitleBurn::stagedFilter(true, prepared->stagedName, size, margin, style.sourceColor);
     prepared->firstCueMs =
         int(qMax<qint64>(0, (events.first().startMs + events.first().endMs) / 2));
     return true;
@@ -688,6 +690,18 @@ int SubtitleBurner::burnFontSize() const
 int SubtitleBurner::burnMarginV() const
 {
     return m_settings ? qBound(0, m_settings->burnMarginV(), 400) : 30;
+}
+
+SubtitleBurn::Style SubtitleBurner::burnStyle() const
+{
+    SubtitleBurn::Style style;
+    if (!m_settings)
+        return style;
+    style.sourceColor = m_settings->subtitleSourceColor();
+    style.translationColor = m_settings->subtitleTranslationColor();
+    style.lineGapPercent =
+        qBound(100, m_settings->subtitleLineGap(), 250);
+    return style;
 }
 
 QStringList SubtitleBurner::videoEncoderArgs(bool *vaapi) const
@@ -796,7 +810,7 @@ void SubtitleBurner::renderPreview()
     PreparedSubtitles prepared;
     QString selectionError;
     if (!prepareSubtitles(m_previewSource, m_previewSelection, burnFontSize(),
-                          burnMarginV(), &prepared, &selectionError)) {
+                          burnMarginV(), burnStyle(), &prepared, &selectionError)) {
         setPreviewState(QStringLiteral("failed"),
                         selectionError.isEmpty()
                             ? tr("There is no transcript for this recording yet.")

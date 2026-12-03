@@ -85,6 +85,12 @@ public:
     explicit PaddleOcr(Settings *settings = nullptr, QObject *parent = nullptr);
     ~PaddleOcr() override;
 
+    // Renew the C++-built, translated lists after a live UI language change:
+    // scriptStates() names each script with tr(), and a QML binding has no
+    // qsTr of its own to re-evaluate, so without this notify Settings keeps
+    // the names from the language the list was first read in.
+    void retranslate();
+
     // Offered everywhere: Linux loads a system, Flatpak or downloaded runtime,
     // and the Windows zip and installer ship onnxruntime.dll beside the exe.
     // runtimeFound() says whether the runtime actually loaded.

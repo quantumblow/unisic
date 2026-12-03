@@ -1,6 +1,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -15,6 +17,7 @@ class BilingualSubtitlesTest : public QObject
 
 private slots:
     void languageTags();
+    void translationPresetsHaveDistinctTags();
     void pathsBesideTheRecording();
     void sidecarBilingualPaths();
     void translatedOnlyPaths();
@@ -113,6 +116,51 @@ void BilingualSubtitlesTest::languageTags()
     QVERIFY(!hostile.contains(QLatin1Char('/')));
     QVERIFY(!hostile.contains(QLatin1Char('\\')));
     QVERIFY(!hostile.contains(QLatin1String("..")));
+}
+
+void BilingualSubtitlesTest::translationPresetsHaveDistinctTags()
+{
+    // The preset list lives in QML (LanguagePresets.qml) so both windows share
+    // it; the file tag comes from the C++ alias table. A preset added without a
+    // mapping would silently fall back to a slug of its own name, so check the
+    // two stay in step.
+    QFile presets(QStringLiteral(UNISIC_SOURCE_DIR "/qml/LanguagePresets.qml"));
+    QVERIFY2(presets.open(QIODevice::ReadOnly), "qml/LanguagePresets.qml is missing");
+    const QString text = QString::fromUtf8(presets.readAll());
+    const int start = text.indexOf(QStringLiteral("translationTargets"));
+    QVERIFY2(start >= 0, "LanguagePresets.qml has no translationTargets array");
+    const int end = text.indexOf(QLatin1Char(']'), start);
+    QVERIFY2(end > start, "the translationTargets array is not closed");
+
+    QStringList targets;
+    const QRegularExpression quoted(QStringLiteral("\"([^\"]+)\""));
+    auto matches = quoted.globalMatch(text.mid(start, end - start));
+    while (matches.hasNext())
+        targets.append(matches.next().captured(1));
+    QVERIFY2(targets.size() >= 15, "the preset scan found almost nothing");
+
+    QSet<QString> tags;
+    for (const QString &name : targets) {
+        const QString tag = Bilingual::languageTag(name);
+        QVERIFY2(!tag.isEmpty() && tag != QStringLiteral("translation"),
+                 qPrintable(name + QStringLiteral(" has no file tag")));
+        // The fallback for a name missing from the alias table is a slug of the
+        // name itself ("English" -> "english", not "en").
+        QString slug;
+        for (const QChar c : name.toLower()) {
+            if (c.isLetterOrNumber() && c.unicode() < 128)
+                slug.append(c);
+            else if (!slug.isEmpty() && !slug.endsWith(QLatin1Char('-')))
+                slug.append(QLatin1Char('-'));
+        }
+        while (slug.endsWith(QLatin1Char('-')))
+            slug.chop(1);
+        QVERIFY2(tag != slug,
+                 qPrintable(name + QStringLiteral(" has no alias in BilingualSubtitles.cpp")));
+        QVERIFY2(!tags.contains(tag),
+                 qPrintable(name + QStringLiteral(" shares the tag ") + tag));
+        tags.insert(tag);
+    }
 }
 
 void BilingualSubtitlesTest::pathsBesideTheRecording()

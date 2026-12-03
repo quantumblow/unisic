@@ -535,8 +535,9 @@ Item {
                     readonly property bool selected: page.isSelected(entryId)
                     readonly property bool current: grid.activeFocus && grid.currentIndex === index
                     // Reading the revision first makes this binding re-evaluate
-                    // when a background transcription finishes, so the tile and
-                    // its menu switch from "Transcribe" to "Open transcript"
+                    // when a background transcription finishes, so the tile's
+                    // button switches from "Transcribe" to "Open transcript"
+                    // (and the menu from "Transcribe" to "Transcribe again")
                     // without waiting for the delegate to be recreated.
                     readonly property bool hasTranscript: {
                         App.transcription.transcriptRevision
@@ -923,12 +924,11 @@ Item {
                                                     }
                                                     if (kind === "video" && filePath !== "") {
                                                         var transcriptExists = tile.hasTranscript
-                                                        if (transcriptExists)
-                                                            a.push({ label: qsTr("Open transcript"), iconName: "text-outline",
-                                                                     separatorBefore: a.length > 0,
-                                                                     trigger: function() { App.transcription.openTranscript(filePath) } })
+                                                        // Opening the transcript lives on the card's
+                                                        // own text-outline button; the menu keeps
+                                                        // only the action that starts a job.
                                                         a.push({ label: transcriptExists ? qsTr("Transcribe again") : qsTr("Transcribe"),
-                                                                 iconName: "text-outline", separatorBefore: a.length > 0 && !transcriptExists,
+                                                                 iconName: "text-outline", separatorBefore: a.length > 0,
                                                                  trigger: function() { App.transcription.start(filePath) } })
                                                         // B5: only offered where the ffmpeg really has
                                                         // libass; the transcript window happens to show the

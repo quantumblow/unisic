@@ -32,9 +32,12 @@ struct Provider {
     int maxSeconds = 3600;
 };
 
-// UI order: the two SenseVoice routes first, then the general providers.
+// UI order: the local SenseVoice route first, then the online providers.
 QVector<Provider> providers();
 Provider provider(const QString &id); // an unknown id reads as the first
+// The label shown in the picker: brand names as written, the local route
+// translated (it is the one name that carries a word).
+QString providerName(const QString &id);
 QStringList providerIds();
 
 // "https://api.siliconflow.cn/v1" or the full /audio/transcriptions URL;

@@ -246,7 +246,7 @@ QVariantList TranscriptionController::providers() const
     for (const TranscriptionRemote::Provider &p : TranscriptionRemote::providers()) {
         QVariantMap entry;
         entry.insert(QStringLiteral("id"), p.id);
-        entry.insert(QStringLiteral("name"), p.name);
+        entry.insert(QStringLiteral("name"), TranscriptionRemote::providerName(p.id));
         entry.insert(QStringLiteral("baseUrl"), p.baseUrl);
         entry.insert(QStringLiteral("defaultModel"), p.defaultModel);
         entry.insert(QStringLiteral("models"), p.models);
@@ -257,6 +257,13 @@ QVariantList TranscriptionController::providers() const
         out.append(entry);
     }
     return out;
+}
+
+void TranscriptionController::retranslate()
+{
+    // Settings' provider picker is built from this list, and the local route's
+    // label is translated in C++; stateChanged is its notify.
+    emit stateChanged();
 }
 
 bool TranscriptionController::remoteConfigured() const
@@ -285,7 +292,7 @@ QString TranscriptionController::remoteConfigurationHint() const
         return tr("Add the transcription model name in Settings > Recording > Transcription.");
     if (provider.needsKey && m_settings->transcriptionApiKey().trimmed().isEmpty())
         return tr("Add the %1 API key in Settings > Recording > Transcription.")
-                   .arg(provider.name);
+                   .arg(TranscriptionRemote::providerName(provider.id));
     return {};
 }
 

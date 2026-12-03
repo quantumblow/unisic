@@ -168,6 +168,11 @@ class Settings : public QObject
     // Burn-in look, edited live in the transcript window's burn dialog.
     Q_PROPERTY(int burnFontSize READ burnFontSize WRITE setBurnFontSize NOTIFY burnFontSizeChanged)
     Q_PROPERTY(int burnMarginV READ burnMarginV WRITE setBurnMarginV NOTIFY burnMarginVChanged)
+    // Burned-line colours, "#RRGGBB", and the gap between the two lines as a
+    // percentage of the lower line's font size (135 = the old 1.35x default).
+    Q_PROPERTY(QString subtitleSourceColor READ subtitleSourceColor WRITE setSubtitleSourceColor NOTIFY subtitleSourceColorChanged)
+    Q_PROPERTY(QString subtitleTranslationColor READ subtitleTranslationColor WRITE setSubtitleTranslationColor NOTIFY subtitleTranslationColorChanged)
+    Q_PROPERTY(int subtitleLineGap READ subtitleLineGap WRITE setSubtitleLineGap NOTIFY subtitleLineGapChanged)
     // Which line comes first when the viewer and the bilingual burn draw the source
     // and its translation together. False = the original above the translation.
     // It changes only what is drawn, never a sidecar or a bilingual file.
@@ -813,6 +818,17 @@ public:
     // libass script units for the subtitles filter (see SubtitleBurn.h).
     U_SETTING(int, burnFontSize, setBurnFontSize, "subtitle/burnFontSize", 18)
     U_SETTING(int, burnMarginV, setBurnMarginV, "subtitle/burnMarginV", 30)
+    // The two burned lines' colours. The reader keeps the palette's text
+    // colours; these are the video-side style, shared by the burn dialog's
+    // preview and the finished file.
+    U_SETTING(QString, subtitleSourceColor, setSubtitleSourceColor,
+              "subtitle/sourceColor", QStringLiteral("#FFFFFF"))
+    U_SETTING(QString, subtitleTranslationColor, setSubtitleTranslationColor,
+              "subtitle/translationColor", QStringLiteral("#C8ACD6"))
+    // Gap between the two lines as a percentage of the lower line's font size.
+    // 135 is exactly the old fixed 1.35x rule, so an untouched config burns
+    // the same picture as before.
+    U_SETTING(int, subtitleLineGap, setSubtitleLineGap, "subtitle/lineGap", 135)
     // The viewer's two-line order, and the bilingual burn order. A display
     // preference, not a file format: changing it never rewrites a sidecar or a
     // bilingual SRT/VTT, which stay in the source-first order they were
@@ -995,7 +1011,8 @@ public:
         emit capturePopupDurationSecChanged(); emit capturePopupStyleChanged(); emit capturePopupMarginChanged();
         emit hiddenNotifActionsChanged(); emit notificationActionOrderChanged();
         emit muteOnFullscreenChanged(); emit ocrLanguagesChanged();
-        emit subtitleTranslationFirstChanged();
+        emit subtitleSourceColorChanged(); emit subtitleTranslationColorChanged();
+        emit subtitleLineGapChanged(); emit subtitleTranslationFirstChanged();
         emit ocrEngineChanged(); emit paddleTierChanged();
         emit translationEndpointChanged(); emit translationApiKeyChanged();
         emit translationModelChanged(); emit translationTargetChanged();
@@ -1140,6 +1157,9 @@ signals:
     void ocrAutoLanguageChanged();
     void burnFontSizeChanged();
     void burnMarginVChanged();
+    void subtitleSourceColorChanged();
+    void subtitleTranslationColorChanged();
+    void subtitleLineGapChanged();
     void subtitleTranslationFirstChanged();
     void ocrLanguagesChanged();
     void ocrLanguagesCustomChanged();

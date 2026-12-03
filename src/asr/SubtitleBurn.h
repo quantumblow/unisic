@@ -45,6 +45,43 @@ inline QString quoteFilterValue(const QString &value)
     return QLatin1Char('\'') + value + QLatin1Char('\'');
 }
 
+// A "#RRGGBB" setting to ASS's &HAABBGGRR. The fallback is the value the
+// setting defaults to: a hand-edited config with a bad string must not fail a
+// burn, it just burns in the default colour. Parsed without QColor so this
+// header stays Qt Core only.
+inline QString assColor(const QString &hex, const QString &fallback)
+{
+    const auto parse = [](const QString &value, bool *ok) -> uint {
+        QString text = value.trimmed();
+        if (text.startsWith(QLatin1Char('#')))
+            text.remove(0, 1);
+        if (text.size() == 3) {
+            const QChar r = text.at(0);
+            const QChar g = text.at(1);
+            const QChar b = text.at(2);
+            text = QString() + r + r + g + g + b + b;
+        }
+        if (text.size() != 6) {
+            *ok = false;
+            return 0;
+        }
+        return text.toUInt(ok, 16);
+    };
+    bool ok = false;
+    uint rgb = parse(hex, &ok);
+    if (!ok)
+        rgb = parse(fallback, &ok);
+    if (!ok)
+        rgb = 0xFFFFFF;
+    const int r = int((rgb >> 16) & 0xFF);
+    const int g = int((rgb >> 8) & 0xFF);
+    const int b = int(rgb & 0xFF);
+    const auto hexByte = [](int value) {
+        return QString::number(value, 16).toUpper().rightJustified(2, QLatin1Char('0'));
+    };
+    return QStringLiteral("&H00%1%2%3").arg(hexByte(b), hexByte(g), hexByte(r));
+}
+
 // The `subtitles` filter with a readable look. FontSize is in libass script
 // units (ffmpeg converts the SRT at the frame height); 18 measured about 4
 // percent of the frame height on a 1080p render (22 was 5-6 percent, and the
@@ -57,15 +94,29 @@ inline QString quoteFilterValue(const QString &value)
 // directory ("subs.srt"), never a user path: ffmpeg parses a filter option
 // value twice and a drive letter or a folder name would have to be escaped
 // for both levels, which is a bug waiting to happen for no gain.
-inline QString subtitleFilter(const QString &fileName, int fontSize = 18, int marginV = 30)
+inline QString subtitleFilter(const QString &fileName, int fontSize = 18, int marginV = 30,
+                              const QString &sourceColor = QStringLiteral("#FFFFFF"))
 {
     const int size = qBound(8, fontSize, 96);
     const int margin = qBound(0, marginV, 400);
-    const QString style = QStringLiteral("FontSize=%1,Outline=2,Shadow=0,MarginV=%2,Alignment=2")
-                              .arg(size).arg(margin);
+    const QString style =
+        QStringLiteral("FontSize=%1,Outline=2,Shadow=0,MarginV=%2,Alignment=2,PrimaryColour=%3")
+            .arg(size)
+            .arg(margin)
+            .arg(assColor(sourceColor, QStringLiteral("#FFFFFF")));
     return QStringLiteral("subtitles=filename=%1:force_style=%2")
         .arg(quoteFilterValue(fileName), quoteFilterValue(style));
 }
+
+// The burn dialog's style settings, defaulting to the values every build used
+// before they became settings. toAss() and subtitleFilter() are the only
+// places these turn into output, so the preview and the finished file cannot
+// drift.
+struct Style {
+    QString sourceColor = QStringLiteral("#FFFFFF");
+    QString translationColor = QStringLiteral("#C8ACD6");
+    int lineGapPercent = 135;
+};
 
 // ---------- BL3: source selection and the bilingual ASS writer ----------
 
@@ -123,9 +174,10 @@ inline QString assFilter(const QString &fileName)
     return QStringLiteral("subtitles=filename=%1").arg(quoteFilterValue(fileName));
 }
 
-inline QString stagedFilter(bool ass, const QString &fileName, int fontSize, int marginV)
+inline QString stagedFilter(bool ass, const QString &fileName, int fontSize, int marginV,
+                           const QString &sourceColor = QStringLiteral("#FFFFFF"))
 {
-    return ass ? assFilter(fileName) : subtitleFilter(fileName, fontSize, marginV);
+    return ass ? assFilter(fileName) : subtitleFilter(fileName, fontSize, marginV, sourceColor);
 }
 
 // ASS PlayRes is 384x288, the same script resolution ffmpeg hands libass for
@@ -178,13 +230,16 @@ inline QString escapeAssText(QString text)
 // which is why `translationFirst` swaps the two margins rather than the events
 // (the event order still follows the display order for readers and tests).
 inline QString toAss(const QVector<Bilingual::AssEvent> &events, bool translationFirst,
-                     int fontSize, int marginV)
+                     int fontSize, int marginV, const Style &style = Style{})
 {
     const int sourceSize = qBound(8, fontSize, 96);
     const int translationSize = assTranslationFontSize(sourceSize);
     const int bottomMargin = qBound(0, marginV, 400);
     const int bottomSize = translationFirst ? sourceSize : translationSize;
-    const int upperMargin = qMin(400, bottomMargin + qRound(bottomSize * 1.35));
+    // The gap is a percentage of the LOWER line's size, so the two lines stay
+    // apart at every font size and both orders. 135 is the old fixed 1.35x.
+    const int gapPercent = qBound(100, style.lineGapPercent, 250);
+    const int upperMargin = qMin(400, bottomMargin + qRound(bottomSize * gapPercent / 100.0));
     const int sourceMargin = translationFirst ? bottomMargin : upperMargin;
     const int translationMargin = translationFirst ? upperMargin : bottomMargin;
 
@@ -211,11 +266,12 @@ inline QString toAss(const QVector<Bilingual::AssEvent> &events, bool translatio
                           "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
                           "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
                           "Alignment, MarginL, MarginR, MarginV, Encoding\n");
-    out += styleLine(QStringLiteral("Source"), sourceSize, QStringLiteral("&H00FFFFFF"),
-                     sourceMargin)
+    out += styleLine(QStringLiteral("Source"), sourceSize,
+                     assColor(style.sourceColor, QStringLiteral("#FFFFFF")), sourceMargin)
            + QLatin1Char('\n');
     out += styleLine(QStringLiteral("Translation"), translationSize,
-                     QStringLiteral("&H00D6ACC8"), translationMargin)
+                     assColor(style.translationColor, QStringLiteral("#C8ACD6")),
+                     translationMargin)
            + QLatin1Char('\n');
     out += QStringLiteral("\n[Events]\n");
     out += QStringLiteral("Format: Layer, Start, End, Style, Name, MarginL, MarginR, "

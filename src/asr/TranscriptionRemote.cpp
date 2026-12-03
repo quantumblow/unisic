@@ -1,5 +1,6 @@
 #include "TranscriptionRemote.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,17 +15,19 @@ namespace TranscriptionRemote {
 namespace {
 
 const Provider kProviders[] = {
+    // The local route leads the picker: it needs no account and no key, and it
+    // is the first thing a user without a cloud subscription should see.
+    {QStringLiteral("funasr"), QStringLiteral("FunASR/SenseVoice (local)"),
+     QStringLiteral("http://127.0.0.1:8000/v1"), QStringLiteral("sensevoice"),
+     {QStringLiteral("sensevoice"), QStringLiteral("paraformer"),
+      QStringLiteral("custom")},
+     false, true, 100LL * 1024 * 1024, 3600},
     {QStringLiteral("siliconflow"), QStringLiteral("SiliconFlow"),
      QStringLiteral("https://api.siliconflow.cn/v1"),
      QStringLiteral("FunAudioLLM/SenseVoiceSmall"),
      {QStringLiteral("FunAudioLLM/SenseVoiceSmall"),
       QStringLiteral("TeleAI/TeleSpeechASR")},
      true, false, 50LL * 1024 * 1024, 3600},
-    {QStringLiteral("funasr"), QStringLiteral("Local FunASR / SenseVoice"),
-     QStringLiteral("http://127.0.0.1:8000/v1"), QStringLiteral("sensevoice"),
-     {QStringLiteral("sensevoice"), QStringLiteral("paraformer"),
-      QStringLiteral("custom")},
-     false, true, 100LL * 1024 * 1024, 3600},
     {QStringLiteral("openai"), QStringLiteral("OpenAI"),
      QStringLiteral("https://api.openai.com/v1"), QStringLiteral("whisper-1"),
      {QStringLiteral("whisper-1"), QStringLiteral("gpt-4o-transcribe"),
@@ -78,6 +81,17 @@ Provider provider(const QString &id)
         if (p.id == id)
             return p;
     return kProviders[0];
+}
+
+QString providerName(const QString &id)
+{
+    const Provider p = provider(id);
+    // Only the local route carries a word ("local") beside the product names;
+    // brand names stay as written in every language.
+    if (p.id == QLatin1String("funasr"))
+        return QCoreApplication::translate("TranscriptionRemote",
+                                           "FunASR/SenseVoice (local)");
+    return p.name;
 }
 
 QStringList providerIds()

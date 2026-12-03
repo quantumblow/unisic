@@ -1355,10 +1355,12 @@ Item {
                         helpDetail: qsTr("“System” follows your desktop locale. Changing the language applies immediately to the interface; a few system dialogs may only switch after a restart.")
                         UComboBox {
                             width: 180
-                            property var ids: ["system", "en", "pl", "es", "it", "fr", "ru", "de", "zh_CN"]
-                            // Native names on purpose — every user recognises
+                            property var ids: ["system", "en", "zh_CN", "pl", "es", "it", "fr", "ru", "de"]
+                            // Native names on purpose - every user recognises
                             // their own language regardless of the current UI.
-                            model: [qsTr("System"), "English", "Polski", "Español", "Italiano", "Français", "Русский", "Deutsch", "简体中文"]
+                            // System, English and Simplified Chinese lead; the
+                            // rest follow in their own names.
+                            model: [qsTr("System"), "English", "简体中文", "Polski", "Español", "Italiano", "Français", "Русский", "Deutsch"]
                             currentIndex: Math.max(0, ids.indexOf(App.settings.uiLanguage))
                             onActivated: (i) => App.settings.uiLanguage = ids[i]
                         }
@@ -2587,19 +2589,22 @@ Item {
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
-                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.")
+                        text: qsTr("Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Whisper (built in) runs whisper.cpp on this computer after one model download; OpenAI-compatible (local/remote) sends the audio of the selected tracks to a service that can run on this machine or in the cloud. Nothing is sent until you press Transcribe.")
                         color: Theme.textSecondary
                         font.pixelSize: Theme.fontS
                     }
                     SettingRow {
                         label: qsTr("Transcription engine")
                         help: qsTr("Where the speech is recognized.")
-                        helpDetail: qsTr("Local runs whisper.cpp offline. Remote uploads the selected audio tracks to the configured OpenAI-compatible endpoint, one timed chunk at a time. Auto uses Local when its model is downloaded, otherwise Remote when it is configured, otherwise it offers the local model download. Localhost endpoints are treated as this machine and never ask for upload permission.")
+                        helpDetail: qsTr("Whisper (built in) runs whisper.cpp offline. OpenAI-compatible (local/remote) uploads the selected audio tracks to the configured endpoint, one timed chunk at a time; a localhost endpoint keeps the audio on this machine. Auto uses Whisper when its model is downloaded, otherwise the endpoint when it is configured, otherwise it offers the Whisper model download.")
                         UComboBox {
-                            width: 250
+                            // Wide enough for "OpenAI-compatible (local/remote)"
+                            // without an ellipsis; the row stacks above it, so
+                            // the width costs no label space.
+                            width: 360
                             property var ids: ["local", "remote", "auto"]
-                            model: [qsTr("Local (Whisper)"), qsTr("Remote (OpenAI-compatible)"),
-                                    qsTr("Auto (local first)")]
+                            model: [qsTr("Whisper (built in)"), qsTr("OpenAI-compatible (local/remote)"),
+                                    qsTr("Auto (built in first)")]
                             currentIndex: Math.max(0, ids.indexOf(App.settings.transcriptionEngine))
                             onActivated: (i) => App.settings.transcriptionEngine = ids[i]
                         }
@@ -2628,7 +2633,7 @@ Item {
                     }
                     SettingRow {
                         label: qsTr("Whisper model")
-                        help: qsTr("Model size and accuracy trade-off; used when the engine is Local or Auto.")
+                        help: qsTr("Model size and accuracy trade-off; used when the engine is Whisper (built in) or Auto.")
                         helpDetail: qsTr("Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.")
                         UComboBox {
                             width: 230
@@ -2770,9 +2775,9 @@ Item {
                         SettingRow {
                             label: qsTr("Provider")
                             help: qsTr("A preset for the endpoint, model and key rules.")
-                            helpDetail: qsTr("SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. Local FunASR is the same OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider's defaults; both fields stay editable.")
+                            helpDetail: qsTr("FunASR/SenseVoice (local) is an OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider's defaults; both fields stay editable.")
                             UComboBox {
-                                width: 260
+                                width: 320
                                 model: App.transcription.providers.map(function(p) { return p.name })
                                 currentIndex: {
                                     var list = App.transcription.providers

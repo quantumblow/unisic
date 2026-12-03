@@ -119,8 +119,10 @@ class TranscriptionController : public QObject
     // tile's "Transcribe"/"Open transcript" choice stays live after a job
     // finishes instead of keeping the binding it was created with.
     Q_PROPERTY(int transcriptRevision READ transcriptRevision NOTIFY transcriptRevisionChanged)
-    // The OpenAI-compatible providers, for Settings' picker.
-    Q_PROPERTY(QVariantList providers READ providers CONSTANT)
+    // The OpenAI-compatible providers, for Settings' picker. Not CONSTANT:
+    // the local route's label is translated, so a live language switch has to
+    // re-read the list (retranslate() emits it).
+    Q_PROPERTY(QVariantList providers READ providers NOTIFY stateChanged)
     // "" or the non-local host a remote upload is waiting for permission for.
     Q_PROPERTY(QString consentHost READ consentHost NOTIFY consentChanged)
     // The remote lane has an endpoint, a model and (when the provider needs
@@ -143,6 +145,8 @@ public:
     QString state() const { return m_state; }
     QString engineMode() const;
     QVariantList providers() const;
+    // Re-read translated, C++-built labels after a live UI language change.
+    void retranslate();
     QString consentHost() const { return m_consentHost; }
     bool remoteConfigured() const;
     Q_INVOKABLE QString remoteConfigurationHint() const;
