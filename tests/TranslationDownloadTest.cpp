@@ -7,13 +7,12 @@
 
 #include "translate/TranslationModels.h"
 
-// The A2 downloader against a real local HTTP server. The model bytes are the
-// converted packs, which are never in git, so the test SKIPs unless
-// UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR names a directory that contains
-// en-zh/ and zh-en/ (the same layout the engine test uses). What it proves is
-// the code the release download runs: five files in order, an HTTP Range
-// resume from a seeded .part, a size and SHA-256 check per file, the final
-// whole-pack verify, and Delete.
+// The A2 downloader against a real release zip served over local HTTP. Set
+// UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP to opus-mt-en-zh-int8-v2.zip (the
+// pinned asset); the test SKIPs otherwise because the bytes are never in git.
+// What it proves is the code the release download runs: one zip, an HTTP Range
+// resume from a seeded .part, the archive pin, extraction, the per-file pins,
+// the final verify and Delete.
 class TranslationDownloadTest : public QObject
 {
     Q_OBJECT
@@ -25,19 +24,11 @@ private slots:
 
 namespace {
 
-QString g_source;
+QString g_zip;
 bool g_stall = false;
-
-QByteArray readFilePart(QFile &file, qint64 offset, qint64 bytes)
-{
-    if (!file.seek(offset))
-        return {};
-    return file.read(bytes);
-}
 
 void serve(QTcpSocket *socket)
 {
-    // One request per connection; the downloader never pipelines.
     QByteArray request;
     QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, request]() mutable {
         request += socket->readAll();
@@ -47,12 +38,7 @@ void serve(QTcpSocket *socket)
         const QList<QByteArray> lines = request.split('\n');
         if (lines.isEmpty())
             return;
-        const QList<QByteArray> first = lines.first().trimmed().split(' ');
-        if (first.size() < 2)
-            return;
-        const QString path = QString::fromUtf8(first.at(1));
-        const QString file = g_source + path;
-        QFile handle(file);
+        QFile handle(g_zip);
         if (!handle.open(QIODevice::ReadOnly)) {
             socket->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             socket->disconnectFromHost();
@@ -83,11 +69,9 @@ void serve(QTcpSocket *socket)
                       + QByteArray::number(handle.size() - 1) + "/"
                       + QByteArray::number(handle.size()) + "\r\n";
         }
-        header += "Content-Type: application/octet-stream\r\nConnection: close\r\n\r\n";
+        header += "Content-Type: application/zip\r\nConnection: close\r\n\r\n";
         socket->write(header);
         if (g_stall) {
-            // A body shorter than Content-Length, then silence: the client
-            // reads a little and waits, which is where Cancel lands.
             socket->write(handle.read(64));
             socket->flush();
             return;
@@ -104,17 +88,21 @@ void serve(QTcpSocket *socket)
     });
 }
 
+bool zipReady()
+{
+    const QString zip = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP");
+    if (zip.isEmpty() || !QFileInfo::exists(zip))
+        return false;
+    g_zip = zip;
+    return true;
+}
+
 } // namespace
 
 void TranslationDownloadTest::downloadsAndRemoves()
 {
-    const QString source = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
-    if (source.isEmpty())
-        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR is not set");
-    if (!QFileInfo::exists(source + QStringLiteral("/en-zh/model.bin"))
-        || !QFileInfo::exists(source + QStringLiteral("/zh-en/model.bin")))
-        QSKIP("the pinned translation packs are not present in the test directory");
-    g_source = source;
+    if (!zipReady())
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP does not name the en-zh release zip");
 
     QTemporaryDir root;
     QVERIFY(root.isValid());
@@ -126,21 +114,20 @@ void TranslationDownloadTest::downloadsAndRemoves()
             QObject::connect(socket, &QTcpSocket::disconnected, socket, &QTcpSocket::deleteLater);
         }
     });
-
     qputenv("UNISIC_TRANSLATION_MODEL_DIR", root.path().toLocal8Bit());
     qputenv("UNISIC_TRANSLATION_MODEL_BASE",
             QStringLiteral("http://127.0.0.1:%1/").arg(server.serverPort()).toLocal8Bit());
 
-    // Seed a model.bin.part so the transfer has to honour Range on the largest
-    // file; the smaller files still start at zero.
-    const QString packRoot = root.path() + QStringLiteral("/en-zh");
-    QVERIFY(QDir().mkpath(packRoot));
+    // Seed the .part with a megabyte of the real zip, so the first request has
+    // to honour Range and the archive hash still has to match.
+    const QByteArray partPath = root.path().toLocal8Bit()
+                                + "/opus-mt-en-zh-int8-v2.zip.part";
     {
-        QFile sourceModel(source + QStringLiteral("/en-zh/model.bin"));
-        QVERIFY(sourceModel.open(QIODevice::ReadOnly));
-        QFile part(packRoot + QStringLiteral("/model.bin.part"));
+        QFile source(g_zip);
+        QFile part(QString::fromLocal8Bit(partPath));
+        QVERIFY(source.open(QIODevice::ReadOnly));
         QVERIFY(part.open(QIODevice::WriteOnly));
-        const QByteArray prefix = readFilePart(sourceModel, 0, 1 << 20);
+        const QByteArray prefix = source.read(1 << 20);
         QCOMPARE(prefix.size(), 1 << 20);
         QCOMPARE(part.write(prefix), qint64(prefix.size()));
     }
@@ -166,10 +153,12 @@ void TranslationDownloadTest::downloadsAndRemoves()
     QVERIFY(models.progress() >= 0.999);
     QVERIFY2(TranslationModels::verify(QStringLiteral("en-zh"), &error), qPrintable(error));
     QVERIFY(!TranslationModels::installed(QStringLiteral("zh-en")));
+    QVERIFY(!QFileInfo::exists(root.path() + QStringLiteral("/opus-mt-en-zh-int8-v2.zip.part")));
+    QVERIFY(!QFileInfo::exists(root.path() + QStringLiteral("/opus-mt-en-zh-int8-v2.zip")));
 
     models.remove(QStringLiteral("en-zh"));
     QVERIFY(!TranslationModels::installed(QStringLiteral("en-zh")));
-    QVERIFY(!QFileInfo::exists(packRoot));
+    QVERIFY(!QFileInfo::exists(root.path() + QStringLiteral("/en-zh")));
 
     qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
     qunsetenv("UNISIC_TRANSLATION_MODEL_BASE");
@@ -177,12 +166,8 @@ void TranslationDownloadTest::downloadsAndRemoves()
 
 void TranslationDownloadTest::cancelThenResume()
 {
-    const QString source = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
-    if (source.isEmpty())
-        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR is not set");
-    if (!QFileInfo::exists(source + QStringLiteral("/en-zh/model.bin")))
-        QSKIP("the pinned translation pack is not present in the test directory");
-    g_source = source;
+    if (!zipReady())
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP does not name the en-zh release zip");
     g_stall = true;
 
     QTemporaryDir root;
@@ -224,11 +209,8 @@ void TranslationDownloadTest::cancelThenResume()
     QVERIFY2(finished, "the stalled download did not stop in 30 s");
     QVERIFY(!ok);
     QVERIFY2(error.contains(QStringLiteral("cancelled"), Qt::CaseInsensitive), qPrintable(error));
-    const QDir pack(root.path() + QStringLiteral("/en-zh"));
-    QVERIFY(!pack.entryList({QStringLiteral("*.part")}, QDir::Files).isEmpty());
+    QVERIFY(QFileInfo::exists(root.path() + QStringLiteral("/opus-mt-en-zh-int8-v2.zip.part")));
 
-    // The same pack, now served normally: the kept .part turns the second
-    // attempt into a Range resume and the result still passes verify().
     g_stall = false;
     QEventLoop second;
     bool finishedAgain = false;

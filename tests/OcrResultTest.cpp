@@ -27,25 +27,22 @@ namespace {
 // Serve one pack file per request out of `root`, the same layout the Release
 // downloader expects (<root>/<id>/<file>). No Range: this test starts from an
 // empty pack.
-void servePackFile(QTcpSocket *socket, const QString &root)
+void serveReleaseZip(QTcpSocket *socket, const QString &zipPath)
 {
     QByteArray request;
-    QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, request, root]() mutable {
+    QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket, request, zipPath]() mutable {
         request += socket->readAll();
         if (!request.contains("\r\n\r\n"))
             return;
         QObject::disconnect(socket, &QTcpSocket::readyRead, socket, nullptr);
-        const QList<QByteArray> parts = request.split('\n').first().trimmed().split(' ');
-        if (parts.size() < 2)
-            return;
-        QFile file(root + QString::fromUtf8(parts.at(1)));
+        QFile file(zipPath);
         if (!file.open(QIODevice::ReadOnly)) {
             socket->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             socket->disconnectFromHost();
             return;
         }
         socket->write("HTTP/1.1 200 OK\r\nContent-Length: " + QByteArray::number(file.size())
-                      + "\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n");
+                      + "\r\nContent-Type: application/zip\r\nConnection: close\r\n\r\n");
         while (!file.atEnd()) {
             const QByteArray chunk = file.read(1 << 20);
             if (chunk.isEmpty())
@@ -1560,16 +1557,16 @@ void OcrResultTest::missingModelBannerHoldsTheRequest()
 
 void OcrResultTest::missingModelDownloadsAndRetries()
 {
-    const QString source = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
-    if (source.isEmpty() || !QFileInfo::exists(source + QStringLiteral("/en-zh/model.bin")))
-        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QString zip = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP");
+    if (zip.isEmpty() || !QFileInfo::exists(zip))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_ZIP does not name the en-zh release zip");
     QTemporaryDir root;
     QVERIFY(root.isValid());
     QTcpServer server;
     QVERIFY(server.listen(QHostAddress::LocalHost, 0));
-    QObject::connect(&server, &QTcpServer::newConnection, &server, [&server, source] {
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&server, zip] {
         while (QTcpSocket *socket = server.nextPendingConnection()) {
-            servePackFile(socket, source);
+            serveReleaseZip(socket, zip);
             QObject::connect(socket, &QTcpSocket::disconnected, socket, &QTcpSocket::deleteLater);
         }
     });

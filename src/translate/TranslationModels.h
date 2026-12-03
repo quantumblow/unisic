@@ -19,15 +19,13 @@ class QCryptographicHash;
 // <AppDataLocation>/translation/<id>/, never carried by an installer.
 //
 // Exactly two packs exist for now (zh->en and en->zh), converted from
-// Helsinki-NLP/opus-mt-* with `--quantization int8`. Every file is pinned by
-// byte count and SHA-256 from dev/docs/models-manifest.json, because a
-// half-downloaded or edited model.bin must name itself instead of failing
-// inside CTranslate2 with a decode error.
-//
-// A pack is a DIRECTORY of five files that CTranslate2 and SentencePiece read
-// in place. download() fills one directory at a time, file by file, from the
-// quantumblow/unisic-models releases; this class owns the on-disk truth, the
-// path layout, the transfer and the verification.
+// Helsinki-NLP/opus-mt-* with `--quantization int8`. A pack is a DIRECTORY of
+// five files that CTranslate2 and SentencePiece read in place. The download is
+// ONE zip per direction (the five files plus LICENSE and NOTICE), because five
+// assets per language clutter the release page and a manual download. Every
+// inner file is still pinned by byte count and SHA-256, and the zip itself is
+// pinned too, so a half-downloaded or edited archive names itself instead of
+// failing inside CTranslate2 with a decode error.
 class TranslationModels : public QObject
 {
     Q_OBJECT
@@ -42,7 +40,7 @@ class TranslationModels : public QObject
     // <AppDataLocation>/translation, created on demand by openFolder().
     Q_PROPERTY(QString folder READ folder NOTIFY stateChanged)
     Q_PROPERTY(bool downloading READ downloading NOTIFY stateChanged)
-    // 0..1 across the whole pack, not the file being fetched.
+    // 0..1 through the zip transfer and the unpack step.
     Q_PROPERTY(qreal progress READ progress NOTIFY progressChanged)
     // The pack being fetched, "" while idle.
     Q_PROPERTY(QString downloadingPack READ downloadingPack NOTIFY stateChanged)
@@ -56,7 +54,7 @@ public:
     static QStringList packIds();
     // "English to Chinese" / "Chinese to English", localized.
     static QString packName(const QString &id);
-    // The pinned byte total for a whole pack, or -1 for an unknown id.
+    // The pinned download size of the whole zip, or -1 for an unknown id.
     static qint64 packBytes(const QString &id);
     // <AppData>/translation/<id>. UNISIC_TRANSLATION_MODEL_DIR replaces the
     // root, which is how a developer or a harness points the engine at a
@@ -65,15 +63,18 @@ public:
     static QString rootDir();
     static bool known(const QString &id);
 
-    // The fixed release tag for a pack ("opus-mt-en-zh-int8-v1").
+    // The fixed release tag for a pack ("opus-mt-en-zh-int8-v2").
     static QString releaseTag(const QString &id);
-    // Where the five files come from, in order. The default is the pack's own
-    // release (one tag per direction, never the app release: the beta updater
-    // reads the newest app release). UNISIC_TRANSLATION_MODEL_BASE replaces it
-    // with an operator mirror that serves <base><id>/<file>. Either way the
-    // size and SHA-256 pins stay in this file.
+    // The release asset name ("opus-mt-en-zh-int8-v2.zip").
+    static QString archiveName(const QString &id);
+    // Where the zip comes from, in order. The default is the pack's own release
+    // (one tag per direction, never the app release: the beta updater reads the
+    // newest app release). UNISIC_TRANSLATION_MODEL_BASE replaces it with an
+    // operator mirror that serves <base><id>/<zip>. Either way the pins stay.
     static QStringList downloadBases(const QString &id);
-    static QString downloadUrl(const QString &id, const QString &file);
+    static QString downloadUrl(const QString &id);
+    // The human-facing release page, for the manual download button.
+    static QString releasePage(const QString &id);
 
     // The pack that can translate `text` into `target`, or an empty string when
     // the pair is outside the v1 Chinese<->English scope. This is the single
@@ -100,12 +101,15 @@ public:
     Q_INVOKABLE bool installedForTarget(const QString &target) const;
 
     Q_INVOKABLE void openFolder();
-    // Downloads one pack's five files in order. Only one pack is fetched at a
-    // time; an installed pack is a no-op that reports success.
+    // Downloads one pack's single zip, verifies it, unpacks the five files and
+    // verifies them. Only one pack is fetched at a time; an installed pack is
+    // a no-op that reports success.
     Q_INVOKABLE void download(const QString &id);
     Q_INVOKABLE void cancelDownload();
-    // Removes a pack directory (the engine drops it on its next load).
+    // Removes a pack directory and any kept zip or unpack directory.
     Q_INVOKABLE void remove(const QString &id);
+    // Opens the release page in the browser, for a manual zip download.
+    Q_INVOKABLE void openDownloadPage(const QString &id) const;
 
     bool downloading() const;
     qreal progress() const { return m_progress; }
@@ -120,27 +124,26 @@ signals:
     void downloadFinished(const QString &id, bool ok, const QString &error);
 
 private:
-    // The five file names, in transfer order.
+    // The five file names inside the zip and in the installed directory.
     static QStringList fileNames();
+    static bool verifyInDir(const QString &id, const QString &dir, QString *error);
     QNetworkAccessManager *nam();
-    void startNextFile();
     void readAvailable();
-    void fileFinished();
-    void finishPack();
+    void archiveFinished();
+    void installArchive();
     void fail(const QString &message);
+    QString archivePath(const QString &id) const;
+    QString archivePartPath(const QString &id) const;
+    QString unpackDir(const QString &id) const;
 
     QNetworkAccessManager *m_nam = nullptr;
     QPointer<QNetworkReply> m_reply;
     std::unique_ptr<QFile> m_file;
     std::unique_ptr<QCryptographicHash> m_hash;
     QString m_pack;
-    QStringList m_files;
-    int m_fileIndex = 0;
-    qint64 m_packBytes = 0;
-    qint64 m_doneBytes = 0;
-    qint64 m_fileBytes = 0;
-    qint64 m_fileReceived = 0;
-    QByteArray m_fileSha;
+    qint64 m_archiveBytes = 0;
+    qint64 m_received = 0;
+    QByteArray m_archiveSha;
     QString m_error;
     // A write or size problem noticed while data is still arriving; aborting
     // the reply makes finished() see OperationCanceledError, so the real cause
@@ -148,5 +151,6 @@ private:
     QString m_problem;
     bool m_resume = false;
     bool m_cancelled = false;
+    bool m_installing = false;
     qreal m_progress = 0;
 };

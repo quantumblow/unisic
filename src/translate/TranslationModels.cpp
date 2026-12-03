@@ -1,5 +1,7 @@
 #include "TranslationModels.h"
 
+#include "TranslationArchive.h"
+
 #include <QCryptographicHash>
 #include <QCoreApplication>
 #include <QDesktopServices>
@@ -10,7 +12,6 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
-#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QVariantMap>
@@ -23,9 +24,10 @@ namespace {
 
 // Helsinki-NLP Opus-MT, converted with `ct2-transformers-converter
 // --quantization int8`. The upstream revisions, conversion command and the
-// measured output are in dev/docs/models-manifest.json. Every file is pinned
-// here as well: the model is data, and a byte that differs from the pin is not
-// the model the smoke test measured.
+// measured output are in dev/docs/models-manifest.json and in the
+// quantumblow/unisic-models catalog. Every inner file is pinned here as well,
+// and so is the one zip that carries them: the model is data, and a byte that
+// differs from the pin is not the model the smoke test measured.
 struct FilePin {
     const char *name;
     qint64 bytes;
@@ -36,6 +38,9 @@ struct PackPin {
     const char *id;
     const char *name;
     const char *license;
+    const char *archive;
+    qint64 archiveBytes;
+    const char *archiveSha256;
     std::array<FilePin, 5> files;
 };
 
@@ -44,6 +49,8 @@ struct PackPin {
 // where the byte count is identical.
 const PackPin kPacks[] = {
     {"en-zh", QT_TRANSLATE_NOOP("TranslationModels", "English to Chinese"), "Apache-2.0",
+     "opus-mt-en-zh-int8-v2.zip", 82496669,
+     "17db846dbb0de4f6aa93e519be7ab35fbc0f4c47fe1f5536438de9bb6f89cf18",
      {{{"config.json", 223,
         "8f6496adfc930cbfecbe8281112197705c488fab47d34b4829b06d7f478909af"},
        {"model.bin", 79567635,
@@ -55,6 +62,8 @@ const PackPin kPacks[] = {
        {"target.spm", 804600,
         "81dc94efa84e4025ef38d25d5d07429fe41e3eb29d44003f1db6fe98487b0052"}}}},
     {"zh-en", QT_TRANSLATE_NOOP("TranslationModels", "Chinese to English"), "CC-BY-4.0",
+     "opus-mt-zh-en-int8-v2.zip", 82496952,
+     "30a34df52551a0b92ea38f0fde28662bf24ea1868770c2b740796f4435b3d354",
      {{{"config.json", 223,
         "8f6496adfc930cbfecbe8281112197705c488fab47d34b4829b06d7f478909af"},
        {"model.bin", 79567635,
@@ -144,12 +153,7 @@ QString TranslationModels::packName(const QString &id)
 qint64 TranslationModels::packBytes(const QString &id)
 {
     const PackPin *pin = packPin(id);
-    if (!pin)
-        return -1;
-    qint64 total = 0;
-    for (const FilePin &file : pin->files)
-        total += file.bytes;
-    return total;
+    return pin ? pin->archiveBytes : -1;
 }
 
 bool TranslationModels::known(const QString &id)
@@ -187,7 +191,13 @@ QString TranslationModels::releaseTag(const QString &id)
         return {};
     // One tag per direction. The app release stream is deliberately not used:
     // the beta updater reads the newest release of the application repository.
-    return QStringLiteral("opus-mt-") + id + QStringLiteral("-int8-v1");
+    return QStringLiteral("opus-mt-") + id + QStringLiteral("-int8-v2");
+}
+
+QString TranslationModels::archiveName(const QString &id)
+{
+    const PackPin *pin = packPin(id);
+    return pin ? QLatin1String(pin->archive) : QString();
 }
 
 QStringList TranslationModels::downloadBases(const QString &id)
@@ -197,7 +207,7 @@ QStringList TranslationModels::downloadBases(const QString &id)
         return {};
     const QString override = qEnvironmentVariable("UNISIC_TRANSLATION_MODEL_BASE").trimmed();
     if (!override.isEmpty()) {
-        // The mirror serves <base><id>/<file>; the pins do not move.
+        // The mirror serves <base><id>/<zip>; the pins do not move.
         const QString base = override.endsWith(QLatin1Char('/')) ? override
                                                                 : override + QLatin1Char('/');
         return {base + id + QLatin1Char('/')};
@@ -206,10 +216,19 @@ QStringList TranslationModels::downloadBases(const QString &id)
             + tag + QLatin1Char('/')};
 }
 
-QString TranslationModels::downloadUrl(const QString &id, const QString &file)
+QString TranslationModels::downloadUrl(const QString &id)
 {
     const QStringList bases = downloadBases(id);
-    return bases.isEmpty() ? QString() : bases.first() + file;
+    return bases.isEmpty() ? QString() : bases.first() + archiveName(id);
+}
+
+QString TranslationModels::releasePage(const QString &id)
+{
+    const QString tag = releaseTag(id);
+    return tag.isEmpty()
+               ? QString()
+               : QStringLiteral("https://github.com/quantumblow/unisic-models/releases/tag/")
+                     + tag;
 }
 
 bool TranslationModels::installed(const QString &id)
@@ -251,15 +270,11 @@ QVariantList TranslationModels::packStates() const
     for (const PackPin &p : kPacks) {
         const QString id = QString::fromLatin1(p.id);
         const bool present = installed(id);
-        const bool active = m_pack == id && m_reply;
-        bool partial = false;
-        for (const FilePin &file : p.files) {
-            if (QFileInfo::exists(packDir(id) + QLatin1Char('/')
-                                  + QLatin1String(file.name) + QStringLiteral(".part"))) {
-                partial = true;
-                break;
-            }
-        }
+        const bool active = m_pack == id;
+        const bool fetching = active && m_reply;
+        const bool installing = active && m_installing;
+        const bool partial = !present
+                             && QFileInfo::exists(archivePartPath(id));
         QVariantMap entry;
         entry.insert(QStringLiteral("id"), id);
         entry.insert(QStringLiteral("name"), tr(p.name));
@@ -267,13 +282,14 @@ QVariantList TranslationModels::packStates() const
         entry.insert(QStringLiteral("sizeText"),
                      loc.formattedDataSize(packBytes(id), 0, QLocale::DataSizeTraditionalFormat));
         entry.insert(QStringLiteral("installed"), present);
-        entry.insert(QStringLiteral("downloading"), active);
+        entry.insert(QStringLiteral("downloading"), fetching);
         // Stable untranslated tokens; the wording lives in QML.
         entry.insert(QStringLiteral("state"),
-                     active    ? QStringLiteral("downloading")
-                     : present ? QStringLiteral("downloaded")
-                     : partial ? QStringLiteral("partial")
-                               : QStringLiteral("missing"));
+                     fetching   ? QStringLiteral("downloading")
+                     : installing ? QStringLiteral("installing")
+                     : present  ? QStringLiteral("downloaded")
+                     : partial  ? QStringLiteral("partial")
+                                : QStringLiteral("missing"));
         out.append(entry);
     }
     return out;
@@ -313,7 +329,7 @@ bool TranslationModels::installedForTarget(const QString &target) const
     return false;
 }
 
-bool TranslationModels::verify(const QString &id, QString *error)
+bool TranslationModels::verifyInDir(const QString &id, const QString &dir, QString *error)
 {
     const PackPin *pin = packPin(id);
     if (!pin) {
@@ -321,7 +337,6 @@ bool TranslationModels::verify(const QString &id, QString *error)
             *error = QStringLiteral("unknown translation model %1").arg(id);
         return false;
     }
-    const QString dir = packDir(id);
     for (const FilePin &file : pin->files) {
         const QString path = dir + QLatin1Char('/') + QLatin1String(file.name);
         QFile handle(path);
@@ -354,6 +369,11 @@ bool TranslationModels::verify(const QString &id, QString *error)
     return true;
 }
 
+bool TranslationModels::verify(const QString &id, QString *error)
+{
+    return verifyInDir(id, packDir(id), error);
+}
+
 QNetworkAccessManager *TranslationModels::nam()
 {
     if (!m_nam)
@@ -363,7 +383,22 @@ QNetworkAccessManager *TranslationModels::nam()
 
 bool TranslationModels::downloading() const
 {
-    return m_reply != nullptr;
+    return m_reply != nullptr || m_installing;
+}
+
+QString TranslationModels::archivePath(const QString &id) const
+{
+    return rootDir() + QLatin1Char('/') + archiveName(id);
+}
+
+QString TranslationModels::archivePartPath(const QString &id) const
+{
+    return archivePath(id) + QStringLiteral(".part");
+}
+
+QString TranslationModels::unpackDir(const QString &id) const
+{
+    return rootDir() + QStringLiteral("/.") + id + QStringLiteral(".unpack");
 }
 
 void TranslationModels::download(const QString &id)
@@ -373,75 +408,59 @@ void TranslationModels::download(const QString &id)
         fail(tr("Unknown translation model \"%1\"").arg(id));
         return;
     }
-    if (m_reply)
+    if (downloading())
         return;
     if (installed(id)) {
         emit downloadFinished(id, true, QString());
         return;
     }
+    const PackPin *pin = packPin(id);
     m_error.clear();
     m_problem.clear();
     m_cancelled = false;
+    m_installing = false;
     m_pack = id;
-    m_files = fileNames();
-    m_fileIndex = 0;
-    m_packBytes = packBytes(id);
-    m_doneBytes = 0;
+    m_archiveBytes = pin->archiveBytes;
+    m_archiveSha = QByteArray(pin->archiveSha256);
+    m_received = 0;
     m_progress = 0;
-    if (!QDir().mkpath(packDir(id))) {
-        fail(tr("Cannot create the model folder %1").arg(packDir(id)));
+    if (!QDir().mkpath(rootDir())) {
+        fail(tr("Cannot create the model folder %1").arg(rootDir()));
         return;
     }
     emit stateChanged();
     emit progressChanged();
-    startNextFile();
-}
 
-void TranslationModels::startNextFile()
-{
-    if (m_fileIndex >= m_files.size()) {
-        finishPack();
-        return;
+    // A kept zip from an earlier attempt is a head start, but only if it still
+    // matches the archive pin; otherwise it is discarded.
+    const QString archive = archivePath(id);
+    if (QFileInfo::exists(archive)) {
+        QFile existing(archive);
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        if (existing.open(QIODevice::ReadOnly) && existing.size() == m_archiveBytes
+            && hash.addData(&existing) && hash.result().toHex() == m_archiveSha) {
+            m_progress = 0.96;
+            m_installing = true;
+            emit stateChanged();
+            emit progressChanged();
+            installArchive();
+            return;
+        }
+        QFile::remove(archive);
     }
-    const PackPin *pin = packPin(m_pack);
-    if (!pin) {
-        fail(tr("Unknown translation model \"%1\"").arg(m_pack));
-        return;
-    }
-    // A resumed pack already has some files at their pinned size; count them
-    // and skip them instead of fetching them again, so the overall progress
-    // starts where the previous attempt stopped.
-    while (m_fileIndex < m_files.size()) {
-        const FilePin &done = pin->files[m_fileIndex];
-        const QFileInfo info(packDir(m_pack) + QLatin1Char('/')
-                             + QLatin1String(done.name));
-        if (!info.isFile() || info.size() != done.bytes)
-            break;
-        m_doneBytes += done.bytes;
-        ++m_fileIndex;
-    }
-    if (m_fileIndex >= m_files.size()) {
-        finishPack();
-        return;
-    }
-    const FilePin &file = pin->files[m_fileIndex];
-    const QString name = QString::fromLatin1(file.name);
-    const QString dest = packDir(m_pack) + QLatin1Char('/') + name;
-    const QString partPath = dest + QStringLiteral(".part");
 
-    // "<dest>.part" plus a Range header: an interrupted transfer is a head
-    // start. A part at or past the pinned size is stale and starts over.
+    const QString part = archivePartPath(id);
     qint64 offset = 0;
-    if (QFileInfo::exists(partPath)) {
-        const qint64 have = QFileInfo(partPath).size();
-        if (have > 0 && have < file.bytes)
+    if (QFileInfo::exists(part)) {
+        const qint64 have = QFileInfo(part).size();
+        if (have > 0 && have < m_archiveBytes)
             offset = have;
         else
-            QFile::remove(partPath);
+            QFile::remove(part);
     }
-    m_file = std::make_unique<QFile>(partPath);
+    m_file = std::make_unique<QFile>(part);
     if (!m_file->open(QIODevice::ReadWrite) || !m_file->seek(offset)) {
-        fail(tr("Cannot write %1: %2").arg(partPath, m_file->errorString()));
+        fail(tr("Cannot write %1: %2").arg(part, m_file->errorString()));
         return;
     }
     m_hash = std::make_unique<QCryptographicHash>(QCryptographicHash::Sha256);
@@ -460,25 +479,23 @@ void TranslationModels::startNextFile()
         if (!ok || !m_file->seek(offset)) {
             m_hash->reset();
             if (!m_file->resize(0) || !m_file->seek(0)) {
-                fail(tr("Cannot write %1: %2").arg(partPath, m_file->errorString()));
+                fail(tr("Cannot write %1: %2").arg(part, m_file->errorString()));
                 return;
             }
             offset = 0;
         }
     }
-    m_fileBytes = file.bytes;
-    m_fileSha = QByteArray(file.sha256);
-    m_fileReceived = offset;
+    m_received = offset;
     m_resume = offset > 0;
-    m_progress = m_packBytes > 0
-                     ? qMin<qreal>(1.0, qreal(m_doneBytes + offset) / qreal(m_packBytes))
+    m_progress = m_archiveBytes > 0
+                     ? qMin<qreal>(0.95, 0.95 * qreal(offset) / qreal(m_archiveBytes))
                      : 0;
     emit progressChanged();
 
-    const QString link = downloadUrl(m_pack, name);
+    const QString link = downloadUrl(id);
     QNetworkRequest request{QUrl(link)};
     if (!request.url().isValid()) {
-        fail(tr("Unknown translation model \"%1\"").arg(m_pack));
+        fail(tr("Unknown translation model \"%1\"").arg(id));
         return;
     }
     request.setHeader(QNetworkRequest::UserAgentHeader,
@@ -499,7 +516,7 @@ void TranslationModels::startNextFile()
     });
     connect(m_reply, &QNetworkReply::finished, this, [this] {
         if (m_reply)
-            fileFinished();
+            archiveFinished();
     });
 }
 
@@ -519,13 +536,13 @@ void TranslationModels::readAvailable()
                 return;
             }
             m_hash->reset();
-            m_fileReceived = 0;
+            m_received = 0;
         }
     }
     const QByteArray chunk = m_reply->readAll();
     if (chunk.isEmpty())
         return;
-    if (m_fileReceived + chunk.size() > m_fileBytes) {
+    if (m_received + chunk.size() > m_archiveBytes) {
         m_problem = tr("The download is larger than expected, so it was not kept");
         m_reply->abort();
         return;
@@ -536,25 +553,22 @@ void TranslationModels::readAvailable()
         return;
     }
     m_hash->addData(chunk);
-    m_fileReceived += chunk.size();
-    m_progress = m_packBytes > 0
-                     ? qMin<qreal>(1.0, qreal(m_doneBytes + m_fileReceived) / qreal(m_packBytes))
+    m_received += chunk.size();
+    m_progress = m_archiveBytes > 0
+                     ? qMin<qreal>(0.95, 0.95 * qreal(m_received) / qreal(m_archiveBytes))
                      : 0;
     emit progressChanged();
 }
 
-void TranslationModels::fileFinished()
+void TranslationModels::archiveFinished()
 {
     QNetworkReply *reply = m_reply;
-    // Drain the last bytes before dropping the reply: a small file can arrive
-    // entirely before readyRead fires, and readAvailable() needs m_reply.
+    // Drain the last bytes before dropping the reply: a small archive can
+    // arrive entirely before readyRead fires, and readAvailable needs m_reply.
     if (reply->error() == QNetworkReply::NoError)
         readAvailable();
     m_reply = nullptr;
     reply->deleteLater();
-    const QString name = m_files.value(m_fileIndex);
-    const QString partPath = packDir(m_pack) + QLatin1Char('/') + name + QStringLiteral(".part");
-    const QString dest = packDir(m_pack) + QLatin1Char('/') + name;
 
     if (m_cancelled) {
         if (m_file)
@@ -574,7 +588,7 @@ void TranslationModels::fileFinished()
             m_file->close();
         m_file.reset();
         m_hash.reset();
-        QFile::remove(partPath);
+        QFile::remove(archivePartPath(m_pack));
         const QString problem = m_problem;
         m_problem.clear();
         fail(problem);
@@ -589,46 +603,69 @@ void TranslationModels::fileFinished()
         fail(tr("Download failed: %1").arg(reply->errorString()));
         return;
     }
-    if (m_fileReceived != m_fileBytes || m_hash->result().toHex() != m_fileSha) {
+    if (m_received != m_archiveBytes || m_hash->result().toHex() != m_archiveSha) {
         if (m_file)
             m_file->close();
         m_file.reset();
         m_hash.reset();
-        QFile::remove(partPath);
-        fail(tr("The download of %1 did not match its pinned size or checksum, so it was not kept")
-                 .arg(name));
+        QFile::remove(archivePartPath(m_pack));
+        fail(tr("The model archive did not match its pinned size or checksum, so it was not kept"));
         return;
     }
     if (m_file)
         m_file->close();
     m_file.reset();
     m_hash.reset();
-    if (QFileInfo::exists(dest))
-        QFile::remove(dest);
-    QFile part(partPath);
-    if (!part.rename(dest)) {
-        fail(tr("Cannot write %1: %2").arg(dest, part.errorString()));
+
+    const QString part = archivePartPath(m_pack);
+    const QString archive = archivePath(m_pack);
+    if (QFileInfo::exists(archive))
+        QFile::remove(archive);
+    QFile partFile(part);
+    if (!partFile.rename(archive)) {
+        fail(tr("Cannot write %1: %2").arg(archive, partFile.errorString()));
         return;
     }
-    m_doneBytes += m_fileBytes;
-    m_progress = m_packBytes > 0 ? qMin<qreal>(1.0, qreal(m_doneBytes) / qreal(m_packBytes)) : 0;
-    ++m_fileIndex;
+    m_progress = 0.96;
+    m_installing = true;
+    emit stateChanged();
     emit progressChanged();
-    startNextFile();
+    installArchive();
 }
 
-void TranslationModels::finishPack()
+void TranslationModels::installArchive()
 {
     const QString pack = m_pack;
-    QString error;
-    // Every file was checked as it arrived; this re-hashes the whole pack so a
-    // disk that changed between the two checks is still caught before the
-    // engine ever loads it.
-    if (!verify(pack, &error)) {
-        QDir(packDir(pack)).removeRecursively();
-        fail(tr("The downloaded translation model did not pass its final check: %1").arg(error));
+    const QString archive = archivePath(pack);
+    const QString temp = unpackDir(pack);
+    QDir(temp).removeRecursively();
+
+    QString detail;
+    if (!Translate::extractStoredZip(archive, temp, fileNames(), &detail)) {
+        QDir(temp).removeRecursively();
+        QFile::remove(archive);
+        fail(tr("The downloaded model archive could not be unpacked: %1").arg(detail));
         return;
     }
+    if (!verifyInDir(pack, temp, &detail)) {
+        QDir(temp).removeRecursively();
+        QFile::remove(archive);
+        fail(tr("The downloaded translation model did not pass its final check: %1").arg(detail));
+        return;
+    }
+
+    // Replace the old directory only after the new one has passed every pin.
+    QDir(packDir(pack)).removeRecursively();
+    if (!QDir().rename(temp, packDir(pack))) {
+        QDir(temp).removeRecursively();
+        QFile::remove(archive);
+        fail(tr("Cannot install the translation model in %1").arg(packDir(pack)));
+        return;
+    }
+    QFile::remove(archive);
+    QFile::remove(archivePartPath(pack));
+
+    m_installing = false;
     m_pack.clear();
     m_progress = 1;
     emit progressChanged();
@@ -645,6 +682,7 @@ void TranslationModels::fail(const QString &message)
     m_hash.reset();
     m_error = message;
     m_pack.clear();
+    m_installing = false;
     m_progress = 0;
     emit stateChanged();
     emit progressChanged();
@@ -666,6 +704,13 @@ void TranslationModels::openFolder()
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
 }
 
+void TranslationModels::openDownloadPage(const QString &id) const
+{
+    const QString page = releasePage(id);
+    if (!page.isEmpty())
+        QDesktopServices::openUrl(QUrl(page));
+}
+
 void TranslationModels::remove(const QString &id)
 {
     if (!known(id))
@@ -675,6 +720,9 @@ void TranslationModels::remove(const QString &id)
         m_reply->abort();
     }
     QDir(packDir(id)).removeRecursively();
+    QDir(unpackDir(id)).removeRecursively();
+    QFile::remove(archivePath(id));
+    QFile::remove(archivePartPath(id));
     m_error.clear();
     emit stateChanged();
 }

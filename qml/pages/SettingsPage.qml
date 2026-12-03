@@ -438,6 +438,7 @@ Item {
     function translationStateLine(entry) {
         var state = entry.state === "downloaded" ? qsTr("Downloaded")
                   : entry.state === "downloading" ? qsTr("Downloading… %1%").arg(Math.round(App.translationModels.progress * 100))
+                  : entry.state === "installing" ? qsTr("Installing…")
                   : entry.state === "partial" ? qsTr("Interrupted")
                   : qsTr("Not downloaded")
         return qsTr("%1: %2").arg(entry.name).arg(state)
@@ -1673,7 +1674,7 @@ Item {
                     SettingRow {
                         label: qsTr("Built-in models")
                         help: qsTr("The offline Chinese-English packs, one per direction.")
-                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each pack is five files, about 79 MB in total. A download resumes where it stopped, and every file is checked against its pinned size and SHA-256 before it is used. The OCR text never leaves this machine on the built-in engine.")
+                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each direction is one zip, about 79 MB, holding the five model files plus the license. The app checks the zip's SHA-256, unpacks it, and verifies every file against its own pin before the pack is used. A download resumes where it stopped. The OCR text never leaves this machine on the built-in engine.")
                         // footer, not the control slot: the pack rows are wide
                         // and must sit under the label, never squeezed to the
                         // right of it.
@@ -1713,6 +1714,7 @@ Item {
                                             iconName: "folder-cloud"
                                             visible: modelData.state !== "downloaded"
                                                      && modelData.state !== "downloading"
+                                                     && modelData.state !== "installing"
                                             enabled: !App.translationModels.downloading
                                             text: qsTr("Download (%1)").arg(modelData.sizeText)
                                             onClicked: App.translationModels.download(modelData.id)
@@ -1730,6 +1732,7 @@ Item {
                                             iconName: "edit-delete"
                                             visible: modelData.state !== "missing"
                                                      && modelData.state !== "downloading"
+                                                     && modelData.state !== "installing"
                                             enabled: !App.translationModels.downloading
                                             text: qsTr("Delete")
                                             onClicked: {
@@ -1745,6 +1748,13 @@ Item {
                                             text: qsTr("Open folder")
                                             onClicked: App.translationModels.openFolder()
                                         }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "globe"
+                                            text: qsTr("Open the download page")
+                                            onClicked: App.translationModels.openDownloadPage(modelData.id)
+                                        }
                                     }
                                 }
                             }
@@ -1759,7 +1769,7 @@ Item {
                             Text {
                                 width: parent.width
                                 wrapMode: Text.WordWrap
-                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models. If the download does not work here, set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic, or put the five files in the folder below.")
+                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models, one zip per direction. If the download does not work here, open the download page and place the five files from the zip in the folder below, or set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic.")
                                 color: Theme.textTertiary
                                 font.pixelSize: Theme.fontS
                             }

@@ -62,8 +62,8 @@ void TranslationEngineTest::pinsAreComplete()
 {
     QCOMPARE(TranslationModels::packIds(),
              (QStringList{QStringLiteral("en-zh"), QStringLiteral("zh-en")}));
-    QCOMPARE(TranslationModels::packBytes(QStringLiteral("en-zh")), qint64(82482780));
-    QCOMPARE(TranslationModels::packBytes(QStringLiteral("zh-en")), qint64(82483063));
+    QCOMPARE(TranslationModels::packBytes(QStringLiteral("en-zh")), qint64(82496669));
+    QCOMPARE(TranslationModels::packBytes(QStringLiteral("zh-en")), qint64(82496952));
     QVERIFY(TranslationModels::known(QStringLiteral("en-zh")));
     QVERIFY(!TranslationModels::known(QStringLiteral("en-ja")));
     QVERIFY(!TranslationModels::packName(QStringLiteral("en-zh")).isEmpty());
@@ -72,20 +72,23 @@ void TranslationEngineTest::pinsAreComplete()
 void TranslationEngineTest::downloadUrls()
 {
     QCOMPARE(TranslationModels::releaseTag(QStringLiteral("en-zh")),
-             QStringLiteral("opus-mt-en-zh-int8-v1"));
+             QStringLiteral("opus-mt-en-zh-int8-v2"));
     QCOMPARE(TranslationModels::releaseTag(QStringLiteral("zh-en")),
-             QStringLiteral("opus-mt-zh-en-int8-v1"));
+             QStringLiteral("opus-mt-zh-en-int8-v2"));
     QVERIFY(TranslationModels::releaseTag(QStringLiteral("en-ja")).isEmpty());
-    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("en-zh"), QStringLiteral("model.bin")),
+    QCOMPARE(TranslationModels::archiveName(QStringLiteral("en-zh")),
+             QStringLiteral("opus-mt-en-zh-int8-v2.zip"));
+    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("en-zh")),
              QStringLiteral("https://github.com/quantumblow/unisic-models/releases/download/"
-                            "opus-mt-en-zh-int8-v1/model.bin"));
+                            "opus-mt-en-zh-int8-v2/opus-mt-en-zh-int8-v2.zip"));
 
     const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_BASE");
     qputenv("UNISIC_TRANSLATION_MODEL_BASE", "https://mirror.example.test/packs");
     // A mirror root is id-neutral: the pack id is the first path segment and
     // the pins do not move.
-    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("zh-en"), QStringLiteral("config.json")),
-             QStringLiteral("https://mirror.example.test/packs/zh-en/config.json"));
+    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("zh-en")),
+             QStringLiteral("https://mirror.example.test/packs/zh-en/"
+                            "opus-mt-zh-en-int8-v2.zip"));
     if (previous.isEmpty())
         qunsetenv("UNISIC_TRANSLATION_MODEL_BASE");
     else

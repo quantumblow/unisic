@@ -338,6 +338,7 @@ target_sources(unisic PRIVATE src/ocr/Barcode.h src/ocr/Barcode.cpp
                              src/ocr/Translator.h src/ocr/Translator.cpp
                              src/translate/TextGuards.h src/translate/TextGuards.cpp
                              src/translate/TranslationModels.h src/translate/TranslationModels.cpp
+                             src/translate/TranslationArchive.h src/translate/TranslationArchive.cpp
                              src/translate/LocalTranslator.h src/translate/LocalTranslator.cpp
                              src/translate/TranslationEngine.h src/translate/TranslationEngine.cpp)
 # The SentencePiece include dir is added by hand because 0.2.1's CMake does not
@@ -878,6 +879,7 @@ if(BUILD_TESTING)
         src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
         src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
         src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
         src/Settings.cpp src/Settings.h)
     target_include_directories(unisic_transcript_translator_test PRIVATE
@@ -924,6 +926,7 @@ if(BUILD_TESTING)
     qt_add_executable(unisic_translation_engine_test
         tests/TranslationEngineTest.cpp
         src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
         src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
         src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
@@ -943,12 +946,22 @@ if(BUILD_TESTING)
     # UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR points at the converted packs.
     qt_add_executable(unisic_translation_download_test
         tests/TranslationDownloadTest.cpp
-        src/translate/TranslationModels.cpp src/translate/TranslationModels.h)
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h)
     target_include_directories(unisic_translation_download_test PRIVATE src)
     target_compile_definitions(unisic_translation_download_test PRIVATE UNISIC_VERSION="test")
     target_link_libraries(unisic_translation_download_test PRIVATE
         Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test)
     add_test(NAME unisic_translation_download_test COMMAND unisic_translation_download_test)
+
+    # The stored-ZIP reader: expected files, extras, traversal, compression and
+    # duplicate names. The release archives are ZIP_STORED by design.
+    qt_add_executable(unisic_translation_archive_test
+        tests/TranslationArchiveTest.cpp
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h)
+    target_include_directories(unisic_translation_archive_test PRIVATE src)
+    target_link_libraries(unisic_translation_archive_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_translation_archive_test COMMAND unisic_translation_archive_test)
 
     qt_add_executable(unisic_ocr_result_test
         tests/OcrResultTest.cpp
@@ -956,6 +969,7 @@ if(BUILD_TESTING)
         src/ocr/Translator.cpp src/ocr/Translator.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
         src/translate/TranslationModels.cpp src/translate/TranslationModels.h
+        src/translate/TranslationArchive.cpp src/translate/TranslationArchive.h
         src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
         src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
         src/Settings.cpp src/Settings.h)
