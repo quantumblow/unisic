@@ -518,8 +518,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/unisic/unisic.git
-        tag: v0.9.5
-        commit: 82f26e6c3e928c26c8177bdf0435d415cf2cfcdf
+        tag: v0.9.6
+        commit: 6c8bba5bf6a7cb6055b2819c5707a9ba9163a794
         # Every add_subdirectory()'d submodule must be fetched (unisic-kit,
         # whisper.cpp, CTranslate2's own spdlog/cpu_features, sentencepiece);
         # a plain git source leaves them empty and configure stops.
