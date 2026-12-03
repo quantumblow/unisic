@@ -367,6 +367,7 @@ if(WIN32)
 endif()
 
 set_source_files_properties(qml/ToolCatalog.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+set_source_files_properties(qml/LanguagePresets.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(unisic
     URI Unisic
@@ -379,6 +380,7 @@ qt_add_qml_module(unisic
     # here. Files referencing kit types carry an explicit `import Unisic.Kit`.
     QML_FILES
         qml/ToolCatalog.qml
+        qml/LanguagePresets.qml
         qml/Main.qml
         qml/OverlayWindow.qml
         qml/EditorWindow.qml
@@ -826,6 +828,9 @@ if(BUILD_TESTING)
         src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h)
     target_include_directories(unisic_bilingual_subtitles_test PRIVATE src)
     target_link_libraries(unisic_bilingual_subtitles_test PRIVATE Qt6::Core Qt6::Test)
+    # translationPresetsHaveDistinctTags reads qml/LanguagePresets.qml.
+    target_compile_definitions(unisic_bilingual_subtitles_test
+        PRIVATE UNISIC_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME unisic_bilingual_subtitles_test COMMAND unisic_bilingual_subtitles_test)
 
     # The BL1 job: numbered batches, retry, partial failure, cancel and the

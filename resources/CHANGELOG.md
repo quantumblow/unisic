@@ -9,6 +9,20 @@ Polish (the app falls back to English when Chinese is chosen). Keep the newest
 version at the top; each version is translated as a whole per release (not per
 individual change).
 
+## 0.9.5
+
+### 简体中文
+**新增**
+- **翻译目标语言两个窗口共用一份列表**: 转写窗口和 OCR 结果窗口现在从同一份列表生成目标语言，预设从 9 种扩展到 19 种，新增繁体中文、韩语、葡萄牙语、乌克兰语、土耳其语、越南语、泰语、印尼语、阿拉伯语和印地语。芯片仍然只是快捷方式，输入框可以继续手输其他语言名，设置里的 Target language 仍排在最前。每个预设都在 BilingualSubtitles.cpp 的标签表里有对应项，产物后缀不会跑偏。
+
+### English
+**New**
+- **One shared translation target list:** the transcript window and the OCR result window now build their presets from one list, expanded from 9 to 19 languages with Traditional Chinese, Korean, Portuguese, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Arabic and Hindi. The chips are still shortcuts, the field still accepts any other language name by hand, and the Settings target still comes first. Every entry has a tag in BilingualSubtitles.cpp's alias table, so the subtitle files land on the expected code.
+
+### Polski
+**Nowe**
+- **Wspólna lista języków docelowych tłumaczenia:** okno transkrypcji i okno wyniku OCR korzystają teraz z jednej listy, rozszerzonej z 9 do 19 języków o chiński tradycyjny, koreański, portugalski, ukraiński, turecki, wietnamski, tajski, indonezyjski, arabski i hindi. Lista nadal jest tylko skrótem, pole tekstowe przyjmuje dowolną inną nazwę języka wpisaną ręcznie, a język docelowy z Ustawień nadal jest pierwszy. Każda pozycja ma wpis w tabeli tagów w BilingualSubtitles.cpp, więc pliki napisów trafiają na oczekiwany kod.
+
 ## 0.9.4
 
 ### 简体中文

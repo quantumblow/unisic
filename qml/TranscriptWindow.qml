@@ -26,9 +26,10 @@ Window {
     readonly property int chromeTop: App.settings.useSystemDecoration ? 0 : 38
     readonly property var tx: App.transcription
     readonly property bool busy: tx.state === "working" || tx.state === "probing"
-    // BL1 target presets. The current Settings target comes first, then the
-    // common targets; the text field stays free-form for anything else. The
-    // values are the names the prompt sends, the same ones Settings stores.
+    // Target presets: the current Settings target first, then the shared list
+    // in qml/LanguagePresets.qml, deduplicated. The text field stays free-form
+    // for anything else. The values are the names the prompt sends, the same
+    // ones Settings stores.
     readonly property var translationPresetList: {
         var list = []
         function add(value) {
@@ -36,15 +37,9 @@ Window {
                 list.push(value)
         }
         add(App.settings.translationTarget)
-        add("English")
-        add("Simplified Chinese")
-        add("Spanish")
-        add("French")
-        add("German")
-        add("Italian")
-        add("Polish")
-        add("Russian")
-        add("Japanese")
+        var presets = LanguagePresets.translationTargets
+        for (var i = 0; i < presets.length; ++i)
+            add(presets[i])
         return list
     }
 
