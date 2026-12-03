@@ -62,6 +62,15 @@ bool TranslationEngine::localReadyFor(const QString &text, const QString &target
     return !pack.isEmpty() && TranslationModels::installed(pack);
 }
 
+QString TranslationEngine::setupError(const QString &text, const QString &target) const
+{
+    Request request;
+    request.kind = Request::WholeText;
+    request.text = text;
+    request.target = target;
+    return unavailableError(request);
+}
+
 TranslationEngine::Backend TranslationEngine::backendFor(const QString &text,
                                                         const QString &target) const
 {
@@ -178,6 +187,8 @@ void TranslationEngine::startRemote(const Job &job)
         body = job.request.text;
         break;
     }
+    if (!job.request.systemPrompt.isEmpty())
+        system = job.request.systemPrompt;
     m_remote->translateStreaming(
         system, body, job.delta,
         [this, job](const QString &answer, const QString &error, bool retryable) {

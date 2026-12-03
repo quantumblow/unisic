@@ -3,6 +3,7 @@
 #include "Settings.h"
 #include "TranscriptDocument.h"
 #include "ocr/Translator.h"
+#include "translate/TranslationEngine.h"
 #include "translate/TextGuards.h"
 
 #include <QDateTime>
@@ -17,6 +18,17 @@
 namespace {
 
 constexpr int kRetryDelayMs = 700;
+
+// A sample in the direction the target implies, so setupError() names the
+// pack that is really missing instead of "unsupported pair".
+QString sampleForTarget(const QString &target)
+{
+    const bool english = target.contains(QStringLiteral("english"), Qt::CaseInsensitive)
+                         || target.contains(QStringLiteral("英文"))
+                         || target.contains(QStringLiteral("英语"))
+                         || target.contains(QStringLiteral("英語"));
+    return english ? QStringLiteral("你好") : QStringLiteral("Hello");
+}
 
 // QSaveFile commits atomically: a reader never sees a half-written sidecar,
 // and a failed write leaves the previous file (if any) in place.
@@ -39,19 +51,27 @@ QString writeTextFile(const QString &path, const QString &text)
 } // namespace
 
 TranscriptTranslator::TranscriptTranslator(Settings *settings, QObject *parent)
-    : QObject(parent), m_settings(settings), m_translator(new Translator(settings, this))
+    : QObject(parent), m_settings(settings), m_engine(new TranslationEngine(settings, this))
 {
 }
 
 TranscriptTranslator::~TranscriptTranslator()
 {
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
 }
 
 bool TranscriptTranslator::configured() const
 {
-    return m_translator && m_translator->configured();
+    return m_engine && m_engine->configured();
+}
+
+QString TranscriptTranslator::configurationHint() const
+{
+    if (!m_engine || !m_settings)
+        return {};
+    const QString target = m_settings->translationTarget();
+    return m_engine->setupError(sampleForTarget(target), target);
 }
 
 QString TranscriptTranslator::sourceLanguageName() const
@@ -139,8 +159,8 @@ void TranscriptTranslator::setProgress()
 void TranscriptTranslator::resetJob()
 {
     ++m_seq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_statusText.clear();
     m_error.clear();
     m_warning.clear();
@@ -186,7 +206,12 @@ void TranscriptTranslator::fail(const QString &message)
 
 bool TranscriptTranslator::holdForPrivacy()
 {
-    if (!m_settings)
+    if (!m_settings || !m_engine)
+        return false;
+    // Only a request that really leaves the machine asks. The built-in engine
+    // (and Auto with an installed pack) keeps the transcript local.
+    const QString sample = m_segments.isEmpty() ? QString() : m_segments.first().text;
+    if (m_engine->backendFor(sample, m_target) != TranslationEngine::Backend::Remote)
         return false;
     const QUrl endpoint = Translator::endpointUrl(m_settings->translationEndpoint());
     const QString host = endpoint.host();
@@ -232,8 +257,13 @@ bool TranscriptTranslator::translate(const QString &recordingPath, const QString
 
     resetJob();
     if (!configured()) {
-        fail(TranscriptTranslator::tr(
-            "Set the translation endpoint and model in Settings > General"));
+        const QString hint = m_engine
+                                 ? m_engine->setupError(sampleForTarget(chosen), chosen)
+                                 : QString();
+        fail(hint.isEmpty()
+                 ? TranscriptTranslator::tr(
+                       "Set the translation endpoint and model in Settings > General")
+                 : hint);
         return false;
     }
 
@@ -278,6 +308,15 @@ bool TranscriptTranslator::translate(const QString &recordingPath, const QString
                  ? TranscriptTranslator::tr("There is no transcript text to translate.")
                  : TranscriptTranslator::tr(
                        "No subtitles were found on the selected audio track."));
+        return false;
+    }
+    // A configured store is not the same as a pack that covers this target:
+    // Built-in only speaks Chinese to English and back, and Auto may have no
+    // endpoint behind it. Name the real gap before any request is built.
+    if (m_engine
+        && m_engine->backendFor(m_segments.first().text, m_target)
+               == TranslationEngine::Backend::None) {
+        fail(m_engine->setupError(m_segments.first().text, m_target));
         return false;
     }
 
@@ -395,11 +434,16 @@ void TranscriptTranslator::requestNextChunk()
     setStatus(tr("Translating batch %1 of %2...").arg(batch).arg(total));
 
     const quint64 seq = m_seq;
-    m_translator->translateStreaming(
-        numberedPrompt(m_target, sourceLanguageName()), Translator::numberedRequest(texts),
-        Translator::Delta(),
+    TranslationEngine::Request request;
+    request.kind = TranslationEngine::Request::Numbered;
+    request.target = m_target;
+    request.lines = texts;
+    request.systemPrompt = numberedPrompt(m_target, sourceLanguageName());
+    m_engine->translate(
+        request, TranslationEngine::Delta(),
         [this, seq, chunk, texts, chunkItems, batch,
-         total](const QString &body, const QString &error, bool retryable) {
+         total](const QString &body, const QStringList &lines, const QString &error,
+                bool retryable) {
             if (seq != m_seq)
                 return;
             if (!error.isEmpty()) {
@@ -422,8 +466,11 @@ void TranscriptTranslator::requestNextChunk()
                 return;
             }
             QString parseError;
+            // The built-in engine already answers one line per input; the
+            // remote path still has to parse its numbered text.
             const QStringList parsed =
-                Translator::parseNumberedLines(body, texts.size(), &parseError);
+                lines.isEmpty() ? Translator::parseNumberedLines(body, texts.size(), &parseError)
+                                : lines;
             if (parsed.size() != texts.size()) {
                 // A merged or dropped sentence cannot be mapped back, so re-ask
                 // for a shorter list instead of guessing; transport errors keep
@@ -548,9 +595,16 @@ void TranscriptTranslator::finishWithFiles(const QVector<Bilingual::Segment> &se
     document.sourceLanguage = m_sourceLanguage;
     document.target = m_target;
     document.targetTag = Bilingual::languageTag(m_target);
-    document.model = m_settings ? m_settings->translationModel().trimmed() : QString();
+    const bool builtIn =
+        m_engine && !m_segments.isEmpty()
+        && m_engine->backendFor(m_segments.first().text, m_target)
+               == TranslationEngine::Backend::Local;
+    document.model = builtIn ? QStringLiteral("built-in")
+                             : (m_settings ? m_settings->translationModel().trimmed() : QString());
     document.endpointHost =
-        m_settings ? Translator::endpointUrl(m_settings->translationEndpoint()).host() : QString();
+        builtIn ? QString()
+                : (m_settings ? Translator::endpointUrl(m_settings->translationEndpoint()).host()
+                              : QString());
     document.created = QDateTime::currentDateTimeUtc();
     document.track = m_track;
     document.segments = segments;
@@ -668,8 +722,8 @@ void TranscriptTranslator::cancel()
     if (!working() && m_privacyHost.isEmpty())
         return;
     ++m_seq;
-    if (m_translator)
-        m_translator->cancel();
+    if (m_engine)
+        m_engine->cancel();
     m_privacyHost.clear();
     m_error.clear();
     m_warning.clear();

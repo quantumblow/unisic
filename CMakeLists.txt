@@ -875,13 +875,17 @@ if(BUILD_TESTING)
         src/asr/TranscriptDocument.cpp src/asr/TranscriptDocument.h
         src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h
         src/ocr/Translator.cpp src/ocr/Translator.h
+        src/translate/TranslationEngine.cpp src/translate/TranslationEngine.h
+        src/translate/LocalTranslator.cpp src/translate/LocalTranslator.h
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h
         src/translate/TextGuards.cpp src/translate/TextGuards.h
         src/Settings.cpp src/Settings.h)
     target_include_directories(unisic_transcript_translator_test PRIVATE
-        src external/unisic-kit/src)
+        src external/unisic-kit/src external/sentencepiece/src)
     target_compile_definitions(unisic_transcript_translator_test PRIVATE UNISIC_VERSION="test")
     target_link_libraries(unisic_transcript_translator_test PRIVATE
-        Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+        Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::Test
+        ctranslate2 sentencepiece-static)
     add_test(NAME unisic_transcript_translator_test COMMAND unisic_transcript_translator_test)
 
     # The whisper model download host list: official first, mirror second,

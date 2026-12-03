@@ -1773,6 +1773,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Preset")
                         help: qsTr("Fill the endpoint for a local model server.")
                         helpDetail: qsTr("llama.cpp and Ollama both expose an OpenAI-compatible API, so a translation model you run yourself uses the same endpoint fields. For Hy-MT3 (Apache-2.0, about 1.35 GB for the 1.8B Q4_K_M GGUF), start llama.cpp with: llama-server -m Hy-MT3-1.8B-Q4_K_M.gguf --port 8080 -c 8192 --jinja. Then pick llama.cpp here; llama.cpp accepts any model name, and the one filled in is a placeholder. For Ollama, create a model from the same GGUF and pick Ollama; the model name must match the name you created. With a localhost endpoint the OCR text never leaves this machine, and the first-send notice is not shown. Picking either preset also switches Engine to the OpenAI-compatible option.")
@@ -1799,6 +1800,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Translation endpoint")
                         help: qsTr("OpenAI-compatible API base URL.")
                         helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or a local server such as http://localhost:11434/v1 (Ollama) or http://127.0.0.1:8080/v1 (llama.cpp). You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
@@ -1810,6 +1812,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("API key")
                         help: qsTr("Sent as a Bearer token. Leave empty for a local service.")
                         UTextField {
@@ -1821,6 +1824,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Model")
                         help: qsTr("Model name the endpoint expects.")
                         UTextField {
@@ -1842,6 +1846,7 @@ Item {
                         }
                     }
                     SettingRow {
+                        visible: App.settings.translationEngine !== "local"
                         label: qsTr("Test the connection")
                         help: qsTr("Sends one small request with these settings.")
                         helpDetail: qsTr("The same request path as Translate: the configured endpoint, key, model and target, with a 10 second timeout. A working service answers with the round-trip time and the model's reply; otherwise the service's own error is shown unchanged.")

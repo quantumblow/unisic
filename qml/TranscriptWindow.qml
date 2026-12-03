@@ -1696,7 +1696,9 @@ Window {
             Text {
                 width: parent.width
                 visible: !translateDialog.translator.configured
-                text: qsTr("Set the translation endpoint and model in Settings > General, then try again.")
+                text: translateDialog.translator.configurationHint !== ""
+                      ? translateDialog.translator.configurationHint
+                      : qsTr("Set the translation endpoint and model in Settings > General, then try again.")
                 color: Theme.danger
                 font.pixelSize: Theme.fontS
                 wrapMode: Text.WordWrap

@@ -44,6 +44,10 @@ public:
         QStringList lines; // Numbered
         QString text;      // WholeText source or Partial selection
         QString context;   // Partial line context, remote only
+        // Replaces the default remote system prompt. The transcript window
+        // carries its own numbered wording (the detected source language);
+        // the local backend ignores it.
+        QString systemPrompt;
     };
 
     // One piece of the answer as it streams in. The local engine answers in one
@@ -66,6 +70,9 @@ public:
     Backend backendFor(const QString &text, const QString &target) const;
     // True when this text has a local pack installed for the target.
     bool localReadyFor(const QString &text, const QString &target) const;
+    // The reason a request for this text and target cannot run, ready to show
+    // to the user. Empty while the request can run.
+    QString setupError(const QString &text, const QString &target) const;
     bool remoteReady() const;
     // The Translate button is enabled only when some engine could answer. The
     // exact text is not known yet, so Auto means "a local pack OR a remote
