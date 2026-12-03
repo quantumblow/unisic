@@ -527,6 +527,13 @@ public:
     Q_INVOKABLE void testTranslationConnection();
     Q_INVOKABLE void devTestTranslationConnection();
     Q_INVOKABLE void devTestTranslationPrivacy();
+    // A2: the built-in pack (real decode when one is installed), the missing
+    // pack banner path, a cancelled transfer with a kept .part, and the
+    // preference -> backend switch.
+    Q_INVOKABLE void devTestTranslationLocal();
+    Q_INVOKABLE void devTestTranslationMissingModel();
+    Q_INVOKABLE void devTestTranslationDownloadCancel();
+    Q_INVOKABLE void devTestTranslationEngineSwitch();
     Q_INVOKABLE void devTestSettingsSecrets();
     // M4.5: the line-box multi-selection and the exact-text (word/partial line)
     // translation path.

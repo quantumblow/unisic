@@ -3,6 +3,7 @@
 #include "Settings.h"
 #include "Translator.h"
 #include "translate/TranslationEngine.h"
+#include "translate/TranslationModels.h"
 
 #include "translate/TextGuards.h"
 
@@ -12,6 +13,7 @@
 #include <QFontMetrics>
 #include <QGuiApplication>
 #include <QHash>
+#include <QLocale>
 #include <QPainter>
 #include <QTemporaryFile>
 #include <QTextLayout>
@@ -356,6 +358,9 @@ void OcrResultController::startTranslation(int start, int length)
     if (start >= 0 && length > 0)
         selected = selectedLineIndexes(m_lines, start, length);
     if (!selected.isEmpty() && !rangeCoversWholeLines(m_lines, start, length)) {
+        if (holdForMissingModel(m_text.mid(start, length), PendingTranslation::Range, start,
+                                length))
+            return;
         if (holdForPrivacy(PendingTranslation::Range, start, length,
                            m_text.mid(start, length)))
             return;
@@ -369,13 +374,20 @@ void OcrResultController::startTranslation(int start, int length)
     for (const int index : selected)
         pendingLines.append(m_lines.at(index));
     const QString pendingText = selected.isEmpty() ? m_text : textOfLines(pendingLines);
+    // A click on line boxes (no range) is replayed by translateSelectedLines();
+    // a range or the whole page by startTranslation() with its own arguments.
+    const PendingTranslation kind = (!selected.isEmpty() && start < 0 && length == 0)
+                                        ? PendingTranslation::SelectedLines
+                                        : PendingTranslation::Range;
+    if (holdForMissingModel(pendingText, kind, start, length))
+        return;
     if (holdForPrivacy(PendingTranslation::Range, start, length, pendingText))
         return;
-    startLineTranslation(selected, !selected.isEmpty());
+    startLineTranslation(selected, !selected.isEmpty(), start, length);
 }
 
 void OcrResultController::startLineTranslation(const QVector<int> &selected,
-                                               bool selectionOnly)
+                                               bool selectionOnly, int start, int length)
 {
     // The numbered path: every selected line becomes one request item (split at
     // sentence boundaries when too long), and every answer lands on its box.
@@ -402,6 +414,12 @@ void OcrResultController::startLineTranslation(const QVector<int> &selected,
     // so the whole text is still the only sensible request.
     if (m_translateLines.isEmpty())
         m_sourceText = m_text;
+
+    if (holdForMissingModel(m_sourceText, selectionOnly && start < 0 && length == 0
+                                              ? PendingTranslation::SelectedLines
+                                              : PendingTranslation::Range,
+                            start, length))
+        return;
 
     m_translationSplitLines = 0;
     m_translating = true;
@@ -661,6 +679,8 @@ void OcrResultController::startPartialTranslation(int start, int length)
     m_partialStart = start;
     m_partialLength = length;
     m_sourceText = m_text.mid(start, length);
+    if (holdForMissingModel(m_sourceText, PendingTranslation::Range, start, length))
+        return;
     // The touched lines are the request's context, exactly as before.
     const QVector<int> touched = selectedLineIndexes(m_lines, start, length);
     QStringList context;
@@ -1227,8 +1247,10 @@ void OcrResultController::failTranslation(quint64 seq, const QString &error)
 void OcrResultController::cancelTranslation()
 {
     // A held first-send notice belongs to a request that never started: Cancel
-    // and closing the window both drop it.
+    // and closing the window both drop it. The same goes for a translation
+    // held back for a missing model.
     clearPrivacyNotice();
+    clearMissingModel();
     // Bump the generation first: a reply that lands after this must not touch
     // the new state.
     ++m_translationSeq;
@@ -1315,6 +1337,7 @@ void OcrResultController::setResult(const QImage &image, const QVector<OcrWord> 
     m_streamTimer.stop();
     m_translationError.clear();
     m_translating = false;
+    clearMissingModel();
     if (m_openInTranslation) {
         m_openInTranslation = false;
         emit openInTranslationChanged();
@@ -1801,4 +1824,123 @@ void OcrResultController::setTranslatedLines(const QVariantList &lines)
                                   entry.value(QStringLiteral("width")).toInt(),
                                   entry.value(QStringLiteral("height")).toInt()));
     }
+}
+
+
+void OcrResultController::setTranslationModels(TranslationModels *models)
+{
+    m_models = models;
+    if (!m_models)
+        return;
+    connect(m_models, &TranslationModels::stateChanged, this,
+            &OcrResultController::translationChanged);
+    connect(m_models, &TranslationModels::downloadFinished, this,
+            [this](const QString &id, bool ok, const QString &error) {
+                if (id != m_missingPack || m_missingPack.isEmpty())
+                    return;
+                if (!ok) {
+                    m_missingError = error;
+                    emit translationChanged();
+                    return;
+                }
+                m_missingError.clear();
+                retryMissingModel();
+            });
+}
+
+QString OcrResultController::missingModelName() const
+{
+    return m_missingPack.isEmpty() ? QString() : TranslationModels::packName(m_missingPack);
+}
+
+QString OcrResultController::missingModelSizeText() const
+{
+    if (m_missingPack.isEmpty())
+        return {};
+    return QLocale().formattedDataSize(TranslationModels::packBytes(m_missingPack), 0,
+                                       QLocale::DataSizeTraditionalFormat);
+}
+
+bool OcrResultController::missingModelDownloading() const
+{
+    return m_models && !m_missingPack.isEmpty() && m_models->downloading()
+           && m_models->downloadingPack() == m_missingPack;
+}
+
+void OcrResultController::downloadMissingModel()
+{
+    if (m_models && !m_missingPack.isEmpty() && !m_models->downloading()) {
+        m_missingError.clear();
+        m_models->download(m_missingPack);
+        emit translationChanged();
+    }
+}
+
+void OcrResultController::cancelMissingModelDownload()
+{
+    if (m_models)
+        m_models->cancelDownload();
+}
+
+bool OcrResultController::holdForMissingModel(const QString &text, PendingTranslation kind,
+                                              int start, int length)
+{
+    if (!m_models || !m_settings) {
+        return false;
+    }
+    if (m_settings->translationEngine() == QLatin1String("remote")) {
+        clearMissingModel();
+        return false;
+    }
+    const QString target = translationTarget();
+    const QString pack = TranslationModels::packForText(text, target);
+    if (pack.isEmpty() || TranslationModels::installed(pack)) {
+        clearMissingModel();
+        return false;
+    }
+    // Auto with a configured endpoint really uses the endpoint: no banner.
+    if (m_engine
+        && m_engine->backendFor(text, target) != TranslationEngine::Backend::None) {
+        clearMissingModel();
+        return false;
+    }
+    m_missingPack = pack;
+    m_missingPending = kind;
+    m_missingStart = start;
+    m_missingLength = length;
+    m_missingError.clear();
+    m_translating = false;
+    m_streamText.clear();
+    m_streamTimer.stop();
+    m_translationError.clear();
+    emit translationChanged();
+    return true;
+}
+
+void OcrResultController::clearMissingModel()
+{
+    const bool had = !m_missingPack.isEmpty() || m_missingPending != PendingTranslation::None;
+    m_missingPack.clear();
+    m_missingError.clear();
+    m_missingPending = PendingTranslation::None;
+    m_missingStart = -1;
+    m_missingLength = 0;
+    if (had)
+        emit translationChanged();
+}
+
+void OcrResultController::retryMissingModel()
+{
+    const PendingTranslation kind = m_missingPending;
+    const int start = m_missingStart;
+    const int length = m_missingLength;
+    m_missingPack.clear();
+    m_missingError.clear();
+    m_missingPending = PendingTranslation::None;
+    m_missingStart = -1;
+    m_missingLength = 0;
+    if (kind == PendingTranslation::SelectedLines)
+        translateSelectedLines();
+    else
+        startTranslation(start, length);
 }

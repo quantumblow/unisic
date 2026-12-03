@@ -933,6 +933,19 @@ if(BUILD_TESTING)
         ctranslate2 sentencepiece-static)
     add_test(NAME unisic_translation_engine_test COMMAND unisic_translation_engine_test)
 
+    # The A2 downloader against a throttled local mirror: serial files, HTTP
+    # Range resume from a seeded .part, per-file and whole-pack verification,
+    # and Delete. The model bytes are never in git, so it SKIPs unless
+    # UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR points at the converted packs.
+    qt_add_executable(unisic_translation_download_test
+        tests/TranslationDownloadTest.cpp
+        src/translate/TranslationModels.cpp src/translate/TranslationModels.h)
+    target_include_directories(unisic_translation_download_test PRIVATE src)
+    target_compile_definitions(unisic_translation_download_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_translation_download_test PRIVATE
+        Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test)
+    add_test(NAME unisic_translation_download_test COMMAND unisic_translation_download_test)
+
     qt_add_executable(unisic_ocr_result_test
         tests/OcrResultTest.cpp
         src/ocr/OcrResultController.cpp src/ocr/OcrResultController.h

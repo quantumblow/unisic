@@ -389,6 +389,7 @@ AppContext::AppContext(QObject *parent)
     m_translationModels = new TranslationModels(this);
     connect(m_translationModels, &TranslationModels::stateChanged, m_ocrResult,
             &OcrResultController::translationChanged);
+    m_ocrResult->setTranslationModels(m_translationModels);
     connect(m_settings, &Settings::ocrEngineChanged, this,
             [this] { m_ocr->setBackend(m_settings->ocrEngine()); });
 

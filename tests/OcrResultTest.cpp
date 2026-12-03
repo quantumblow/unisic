@@ -8,6 +8,8 @@
 #include <QPainter>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QScopeGuard>
+#include <QTemporaryDir>
 #include <QTextLayout>
 #include <QTextOption>
 #include <QVariantList>
@@ -16,6 +18,7 @@
 #include "MockTranslationEndpoint.h"
 #include "Settings.h"
 #include "ocr/OcrResultController.h"
+#include "translate/TranslationModels.h"
 
 namespace {
 
@@ -172,6 +175,7 @@ private slots:
     void clickFindsTheLineAtEveryScale();
     void coverStopsAtTheNeighbourColumn();
     void rtlTranslationAlignsRight();
+    void missingModelBannerHoldsTheRequest();
 };
 
 void OcrResultTest::initTestCase()
@@ -1473,6 +1477,48 @@ void OcrResultTest::rtlTranslationAlignsRight()
     QCOMPARE(map.size(), 2);
     QCOMPARE(map.at(0).toMap().value(QStringLiteral("rtl")).toBool(), true);
     QCOMPARE(map.at(1).toMap().value(QStringLiteral("rtl")).toBool(), false);
+}
+
+void OcrResultTest::missingModelBannerHoldsTheRequest()
+{
+    QTemporaryDir empty;
+    QVERIFY(empty.isValid());
+    const QByteArray previousRoot = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", empty.path().toLocal8Bit());
+    const auto restore = qScopeGuard([previousRoot] {
+        if (previousRoot.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previousRoot);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationTarget(QStringLiteral("Simplified Chinese"));
+    TranslationModels models;
+    OcrResultController controller(&settings);
+    controller.setTranslationModels(&models);
+
+    QVector<OcrWord> words;
+    OcrWord word;
+    word.line = 0;
+    word.text = QStringLiteral("Hello");
+    word.rect = QRect(4, 4, 100, 22);
+    words.append(word);
+    controller.setResult(QImage(140, 40, QImage::Format_RGB32), words, QString());
+    controller.translate();
+
+    // The request is held, not failed: the window gets the pack, its name and
+    // its size, and nothing started.
+    QCOMPARE(controller.missingModelPack(), QStringLiteral("en-zh"));
+    QCOMPARE(controller.missingModelName(), QStringLiteral("English to Chinese"));
+    QVERIFY(!controller.missingModelSizeText().isEmpty());
+    QVERIFY(controller.missingModelError().isEmpty());
+    QVERIFY(!controller.translating());
+    QVERIFY(controller.translationError().isEmpty());
 }
 
 QTEST_MAIN(OcrResultTest)

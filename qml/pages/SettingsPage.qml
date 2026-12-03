@@ -258,6 +258,16 @@ Item {
         onAccepted: App.whisperModels.remove(tierId)
     }
     UConfirmDialog {
+        id: translationDeleteConfirm
+        property string packId: ""
+        property string packName: ""
+        title: qsTr("Delete the %1 translation model?").arg(packName)
+        text: qsTr("The model and any partial download are removed. Translating offline needs it downloaded again.")
+        confirmText: qsTr("Delete")
+        destructive: true
+        onAccepted: App.translationModels.remove(packId)
+    }
+    UConfirmDialog {
         id: helpDialog
         showCancel: false
         confirmText: qsTr("Close")
@@ -424,6 +434,15 @@ Item {
             App.settings.transcriptionModel = next.defaultModel
         App.settings.transcriptionProvider = next.id
     }
+    readonly property var translationPacks: App.translationModels.packStates
+    function translationStateLine(entry) {
+        var state = entry.state === "downloaded" ? qsTr("Downloaded")
+                  : entry.state === "downloading" ? qsTr("Downloading… %1%").arg(Math.round(App.translationModels.progress * 100))
+                  : entry.state === "partial" ? qsTr("Interrupted")
+                  : qsTr("Not downloaded")
+        return qsTr("%1: %2").arg(entry.name).arg(state)
+    }
+
     readonly property var whisperTiers: App.whisperModels.tierStates
     function whisperTierIndex() {
         for (var i = 0; i < whisperTiers.length; ++i)
@@ -1652,33 +1671,101 @@ Item {
                         }
                     }
                     SettingRow {
-                        label: qsTr("Built-in model")
-                        help: qsTr("The offline Chinese-English packs.")
-                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download both directions once and translation works without an endpoint or a network connection. The OCR text never leaves this machine then.")
+                        label: qsTr("Built-in models")
+                        help: qsTr("The offline Chinese-English packs, one per direction.")
+                        helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each pack is five files, about 79 MB in total. A download resumes where it stopped, and every file is checked against its pinned size and SHA-256 before it is used. The OCR text never leaves this machine on the built-in engine.")
                         Column {
-                            id: builtinModelColumn
-                            // `ready` is read first so a model folder change
-                            // re-evaluates the method call below.
-                            readonly property bool installed:
-                                App.translationModels.ready
-                                && App.translationModels.installedForTarget(
-                                       App.settings.translationTarget)
-                            spacing: Theme.spacingS
+                            width: parent.width
+                            spacing: Theme.spacingM
+                            Repeater {
+                                model: page.translationPacks
+                                delegate: Column {
+                                    width: parent.width
+                                    spacing: Theme.spacingS
+                                    Column {
+                                        width: parent.width
+                                        spacing: 1
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.name + " (" + modelData.sizeText + ")"
+                                            color: Theme.textPrimary
+                                            font.pixelSize: Theme.fontS
+                                            font.weight: Font.DemiBold
+                                            wrapMode: Text.WordWrap
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: page.translationStateLine(modelData)
+                                            color: modelData.state === "downloaded"
+                                                   ? Theme.textSecondary : Theme.textTertiary
+                                            font.pixelSize: Theme.fontS
+                                            wrapMode: Text.WordWrap
+                                        }
+                                    }
+                                    Row {
+                                        spacing: Theme.spacingS
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "folder-cloud"
+                                            visible: modelData.state !== "downloaded"
+                                                     && modelData.state !== "downloading"
+                                            enabled: !App.translationModels.downloading
+                                            text: qsTr("Download (%1)").arg(modelData.sizeText)
+                                            onClicked: App.translationModels.download(modelData.id)
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            visible: modelData.state === "downloading"
+                                            text: qsTr("Cancel")
+                                            onClicked: App.translationModels.cancelDownload()
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "edit-delete"
+                                            visible: modelData.state !== "missing"
+                                                     && modelData.state !== "downloading"
+                                            enabled: !App.translationModels.downloading
+                                            text: qsTr("Delete")
+                                            onClicked: {
+                                                translationDeleteConfirm.packId = modelData.id
+                                                translationDeleteConfirm.packName = modelData.name
+                                                translationDeleteConfirm.open()
+                                            }
+                                        }
+                                        UButton {
+                                            compact: true
+                                            variant: "tonal"
+                                            iconName: "folder-open"
+                                            text: qsTr("Open folder")
+                                            onClicked: App.translationModels.openFolder()
+                                        }
+                                    }
+                                }
+                            }
                             Text {
-                                width: 300
+                                width: parent.width
                                 wrapMode: Text.WordWrap
-                                text: builtinModelColumn.installed
-                                      ? qsTr("The built-in model for this target is installed.")
-                                      : qsTr("Not installed, so only the endpoint can translate.")
-                                color: builtinModelColumn.installed
-                                       ? Theme.textSecondary : Theme.textTertiary
+                                visible: App.translationModels.error !== ""
+                                text: App.translationModels.error
+                                color: Theme.danger
                                 font.pixelSize: Theme.fontS
                             }
-                            UButton {
-                                compact: true
-                                variant: "tonal"
-                                text: qsTr("Open model folder")
-                                onClicked: App.translationModels.openFolder()
+                            Text {
+                                width: parent.width
+                                wrapMode: Text.WordWrap
+                                text: qsTr("Downloads come from github.com/quantumblow/unisic-models. If the download does not work here, set UNISIC_TRANSLATION_MODEL_BASE to a mirror before starting Unisic, or put the five files in the folder below.")
+                                color: Theme.textTertiary
+                                font.pixelSize: Theme.fontS
+                            }
+                            Text {
+                                width: parent.width
+                                text: App.translationModels.folder
+                                color: Theme.textTertiary
+                                font.pixelSize: Theme.fontS
+                                elide: Text.ElideMiddle
                             }
                         }
                     }
@@ -5142,6 +5229,10 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation stream"); onClicked: App.devTestTranslationStream() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Test connection"); onClicked: App.devTestTranslationConnection() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation privacy"); onClicked: App.devTestTranslationPrivacy() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation local (built-in model)"); onClicked: App.devTestTranslationLocal() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation missing model"); onClicked: App.devTestTranslationMissingModel() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation download cancel"); onClicked: App.devTestTranslationDownloadCancel() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translation engine switch"); onClicked: App.devTestTranslationEngineSwitch() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation selection"); onClicked: App.devTestTranslationSelection() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation partial overlay"); onClicked: App.devTestTranslationPartialOverlay() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("OCR highlight + redact"); onClicked: App.devTestOcrHighlight() }

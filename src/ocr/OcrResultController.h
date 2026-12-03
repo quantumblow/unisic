@@ -19,6 +19,7 @@
 class QTemporaryFile;
 class Settings;
 class TranslationEngine;
+class TranslationModels;
 
 // The data behind the OCR result window: the untouched screenshot, the full
 // recognized text, and one selectable line box per OCR text line. The window
@@ -92,6 +93,15 @@ class OcrResultController : public QObject
     // that echoed the input, often for a language pair it handles badly). The
     // window says so instead of presenting the source as a translation.
     Q_PROPERTY(bool translationUnchanged READ translationUnchanged NOTIFY translationChanged)
+    // A translation held back because its built-in pack is not installed. The
+    // window names the model and its size, offers the download, and the
+    // translation runs again by itself when the download finishes. Empty when
+    // no pack is missing.
+    Q_PROPERTY(QString missingModelPack READ missingModelPack NOTIFY translationChanged)
+    Q_PROPERTY(QString missingModelName READ missingModelName NOTIFY translationChanged)
+    Q_PROPERTY(QString missingModelSizeText READ missingModelSizeText NOTIFY translationChanged)
+    Q_PROPERTY(bool missingModelDownloading READ missingModelDownloading NOTIFY translationChanged)
+    Q_PROPERTY(QString missingModelError READ missingModelError NOTIFY translationChanged)
     // The lines the user picked on the picture (Ctrl+click toggles, Shift+click
     // ranges, plain click replaces, Ctrl+A all, Esc clears). Indices into
     // `lines`, in document order. This is a controller model on purpose: the
@@ -135,6 +145,10 @@ public:
     explicit OcrResultController(Settings *settings = nullptr, QObject *parent = nullptr);
     ~OcrResultController() override;
 
+    // AppContext owns both objects; the controller needs the store to hold a
+    // translation back for a missing pack and to restart it after a download.
+    void setTranslationModels(TranslationModels *models);
+
     QUrl imageSource() const { return m_source; }
     QSize imageSize() const { return m_image.size(); }
     QString text() const { return m_text; }
@@ -153,6 +167,14 @@ public:
     bool openInTranslation() const { return m_openInTranslation; }
     void setOpenInTranslation(bool on);
     QString translationTarget() const;
+
+    QString missingModelPack() const { return m_missingPack; }
+    QString missingModelName() const;
+    QString missingModelSizeText() const;
+    bool missingModelDownloading() const;
+    QString missingModelError() const { return m_missingError; }
+    Q_INVOKABLE void downloadMissingModel();
+    Q_INVOKABLE void cancelMissingModelDownload();
     bool translationSelectionOnly() const { return m_translationSelectionOnly; }
     int translationLineCount() const { return m_translationLineCount; }
     int translationSplitLines() const { return m_translationSplitLines; }
@@ -354,6 +376,13 @@ private:
     QVariantMap m_partialCallout;
     // What the held first-send notice should run once the user answers.
     enum class PendingTranslation { None, Range, SelectedLines };
+    TranslationModels *m_models = nullptr;
+    QString m_missingPack;
+    QString m_missingError;
+    PendingTranslation m_missingPending = PendingTranslation::None;
+    int m_missingStart = -1;
+    int m_missingLength = 0;
+
     PendingTranslation m_privacyPending = PendingTranslation::None;
     // One line can be split into several request items (T3.3), so a chunk is a
     // list of item indices rather than a list of lines. `m_itemTranslations`
@@ -392,10 +421,17 @@ private:
     // True when the text would leave the machine and this host has not been
     // approved yet; the request is held and the window asked.
     bool holdForPrivacy(PendingTranslation kind, int start, int length, const QString &text);
+    // True when the request was held back because its built-in pack is not
+    // installed; the window shows the download banner instead of an error.
+    bool holdForMissingModel(const QString &text, PendingTranslation kind, int start,
+                             int length);
+    void clearMissingModel();
+    void retryMissingModel();
     void requestNextLineChunk(quint64 seq);
     void requestWholeText(quint64 seq);
     // The numbered path: `selected` are the source lines, empty means all.
-    void startLineTranslation(const QVector<int> &selected, bool selectionOnly);
+    void startLineTranslation(const QVector<int> &selected, bool selectionOnly,
+                              int start = -1, int length = 0);
     // M4.6: the exact [start, length) selection, its per-line fragments and the
     // cover/callout decision. Streaming goes to the callout; at Done the answer
     // moves to a cover when the fitted size clears kMinPartialCoverPixelSize.

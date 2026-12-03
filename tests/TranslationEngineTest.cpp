@@ -21,6 +21,7 @@ private slots:
     void initTestCase();
     void pairScope();
     void pinsAreComplete();
+    void downloadUrls();
     void missingPackNamesItself();
     void backendFollowsPreference();
     void translatesWithThePinnedModel();
@@ -66,6 +67,29 @@ void TranslationEngineTest::pinsAreComplete()
     QVERIFY(TranslationModels::known(QStringLiteral("en-zh")));
     QVERIFY(!TranslationModels::known(QStringLiteral("en-ja")));
     QVERIFY(!TranslationModels::packName(QStringLiteral("en-zh")).isEmpty());
+}
+
+void TranslationEngineTest::downloadUrls()
+{
+    QCOMPARE(TranslationModels::releaseTag(QStringLiteral("en-zh")),
+             QStringLiteral("opus-mt-en-zh-int8-v1"));
+    QCOMPARE(TranslationModels::releaseTag(QStringLiteral("zh-en")),
+             QStringLiteral("opus-mt-zh-en-int8-v1"));
+    QVERIFY(TranslationModels::releaseTag(QStringLiteral("en-ja")).isEmpty());
+    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("en-zh"), QStringLiteral("model.bin")),
+             QStringLiteral("https://github.com/quantumblow/unisic-models/releases/download/"
+                            "opus-mt-en-zh-int8-v1/model.bin"));
+
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_BASE");
+    qputenv("UNISIC_TRANSLATION_MODEL_BASE", "https://mirror.example.test/packs");
+    // A mirror root is id-neutral: the pack id is the first path segment and
+    // the pins do not move.
+    QCOMPARE(TranslationModels::downloadUrl(QStringLiteral("zh-en"), QStringLiteral("config.json")),
+             QStringLiteral("https://mirror.example.test/packs/zh-en/config.json"));
+    if (previous.isEmpty())
+        qunsetenv("UNISIC_TRANSLATION_MODEL_BASE");
+    else
+        qputenv("UNISIC_TRANSLATION_MODEL_BASE", previous);
 }
 
 void TranslationEngineTest::missingPackNamesItself()
