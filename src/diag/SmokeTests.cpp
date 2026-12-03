@@ -3633,8 +3633,10 @@ static void translationConnectionCheck(AppContext *context,
                         slowUrl, QStringLiteral("mock"), QString(), QStringLiteral("Polish"),
                         300,
                         [finish](const QString &, const QString &timeout, qint64 elapsed) {
-                            if (!timeout.contains(QLatin1String("did not answer"))
-                                || elapsed < 250) {
+                            // The timeout text is localized, so assert the
+                            // shape (an error after the hard deadline), never
+                            // an English phrase.
+                            if (timeout.isEmpty() || elapsed < 250) {
                                 finish(QStringLiteral("FAIL (timeout: %1 after %2 ms)")
                                            .arg(timeout)
                                            .arg(elapsed));
@@ -3775,9 +3777,11 @@ static QString translationMissingModelCheck(Settings *settings)
     // used; matching an English phrase would fail under a Chinese UI.
     if (!error.contains(TranslationModels::packName(QStringLiteral("en-zh"))))
         return QStringLiteral("FAIL (the error does not name the model: %1)").arg(error);
-    if (TranslationModels::packBytes(QStringLiteral("en-zh")) != 82482780
-        || TranslationModels::packBytes(QStringLiteral("zh-en")) != 82483063)
-        return QStringLiteral("FAIL (the pack sizes moved)");
+    // The exact zip sizes are pinned by TranslationEngineTest; this step is
+    // about the user-visible path, so only insist that a size is published.
+    if (TranslationModels::packBytes(QStringLiteral("en-zh")) <= 0
+        || TranslationModels::packBytes(QStringLiteral("zh-en")) <= 0)
+        return QStringLiteral("FAIL (the pack reports no size)");
     return QStringLiteral("PASS (%1)").arg(error);
 }
 
@@ -3796,9 +3800,13 @@ static QString translationDownloadCancelCheck()
         while (QTcpSocket *socket = server.nextPendingConnection()) {
             QObject::connect(socket, &QTcpSocket::readyRead, socket, [socket] {
                 socket->readAll();
+                // The declared length has to be the pinned zip size, or the
+                // downloader refuses the response before a .part exists.
                 QByteArray response =
-                    "HTTP/1.1 200 OK\r\nContent-Length: 79567635\r\n"
-                    "Content-Type: application/octet-stream\r\n\r\n";
+                    "HTTP/1.1 200 OK\r\nContent-Length: "
+                    + QByteArray::number(
+                          TranslationModels::packBytes(QStringLiteral("en-zh")))
+                    + "\r\nContent-Type: application/octet-stream\r\n\r\n";
                 response.append(QByteArray(64, '\0'));
                 socket->write(response);
                 socket->flush();
@@ -3852,8 +3860,10 @@ static QString translationDownloadCancelCheck()
     // transfer stops before the 30 s watchdog is the cancel call above.
     if (ok || error.isEmpty())
         return QStringLiteral("FAIL (cancel reported success)");
-    const QDir pack(root.path() + QStringLiteral("/en-zh"));
-    const QStringList parts = pack.entryList({QStringLiteral("*.part")}, QDir::Files);
+    // One zip per direction lives in the model root, not in a per-pack folder
+    // (the v1 five-file layout did that), so the resumable part is beside it.
+    const QDir modelRoot(root.path());
+    const QStringList parts = modelRoot.entryList({QStringLiteral("*.part")}, QDir::Files);
     if (parts.isEmpty())
         return QStringLiteral("FAIL (cancel did not keep a .part to resume)");
     return QStringLiteral("PASS (%1, kept %2)").arg(error, parts.first());
