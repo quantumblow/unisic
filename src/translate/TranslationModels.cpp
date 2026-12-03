@@ -655,13 +655,27 @@ void TranslationModels::installArchive()
     }
 
     // Replace the old directory only after the new one has passed every pin.
-    QDir(packDir(pack)).removeRecursively();
-    if (!QDir().rename(temp, packDir(pack))) {
+    // Rename the old one aside first, so a failed final rename can put it back
+    // instead of leaving the user with no model at all.
+    const QString target = packDir(pack);
+    const QString backup = target + QStringLiteral(".old");
+    QDir(backup).removeRecursively();
+    const bool hadOld = QFileInfo::exists(target);
+    if (hadOld && !QDir().rename(target, backup)) {
         QDir(temp).removeRecursively();
         QFile::remove(archive);
-        fail(tr("Cannot install the translation model in %1").arg(packDir(pack)));
+        fail(tr("Cannot install the translation model in %1").arg(target));
         return;
     }
+    if (!QDir().rename(temp, target)) {
+        if (hadOld)
+            QDir().rename(backup, target);
+        QDir(temp).removeRecursively();
+        QFile::remove(archive);
+        fail(tr("Cannot install the translation model in %1").arg(target));
+        return;
+    }
+    QDir(backup).removeRecursively();
     QFile::remove(archive);
     QFile::remove(archivePartPath(pack));
 
@@ -720,6 +734,7 @@ void TranslationModels::remove(const QString &id)
         m_reply->abort();
     }
     QDir(packDir(id)).removeRecursively();
+    QDir(packDir(id) + QStringLiteral(".old")).removeRecursively();
     QDir(unpackDir(id)).removeRecursively();
     QFile::remove(archivePath(id));
     QFile::remove(archivePartPath(id));
