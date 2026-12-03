@@ -1640,11 +1640,11 @@ Item {
                     SettingRow {
                         label: qsTr("Engine")
                         help: qsTr("Which backend Translate uses.")
-                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. Remote always uses the endpoint.")
+                        helpDetail: qsTr("Automatic uses the built-in offline model when the Chinese-English pack that matches the text is installed, and the configured endpoint otherwise. Built-in keeps the text on this machine and never contacts the endpoint. The OpenAI-compatible option always uses the endpoint, which may be a server on this machine (Ollama, llama.cpp) or a hosted service.")
                         UComboBox {
                             width: 220
                             model: [qsTr("Automatic"), qsTr("Built-in (offline)"),
-                                    qsTr("Remote service")]
+                                    qsTr("OpenAI-compatible endpoint")]
                             currentIndex: App.settings.translationEngine === "local" ? 1
                                         : App.settings.translationEngine === "remote" ? 2 : 0
                             onActivated: (i) => App.settings.translationEngine =
@@ -1683,9 +1683,35 @@ Item {
                         }
                     }
                     SettingRow {
+                        label: qsTr("Preset")
+                        help: qsTr("Fill the endpoint for a local model server.")
+                        helpDetail: qsTr("llama.cpp and Ollama both expose an OpenAI-compatible API, so a translation model you run yourself uses the same endpoint fields. For Hy-MT3 (Apache-2.0, about 1.35 GB for the 1.8B Q4_K_M GGUF), start llama.cpp with: llama-server -m Hy-MT3-1.8B-Q4_K_M.gguf --port 8080 -c 8192 --jinja. Then pick llama.cpp here; llama.cpp accepts any model name, and the one filled in is a placeholder. For Ollama, create a model from the same GGUF and pick Ollama; the model name must match the name you created. With a localhost endpoint the OCR text never leaves this machine, and the first-send notice is not shown. Picking either preset also switches Engine to the OpenAI-compatible option.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Custom"), qsTr("Ollama (local)"),
+                                    qsTr("llama.cpp (local)")]
+                            currentIndex: App.settings.translationEndpoint === "http://localhost:11434/v1" ? 1
+                                        : App.settings.translationEndpoint === "http://127.0.0.1:8080/v1" ? 2
+                                        : 0
+                            onActivated: (i) => {
+                                if (i === 1) {
+                                    App.settings.translationEndpoint = "http://localhost:11434/v1"
+                                    App.settings.translationEngine = "remote"
+                                    if (App.settings.translationModel === "")
+                                        App.settings.translationModel = "hy-mt3"
+                                } else if (i === 2) {
+                                    App.settings.translationEndpoint = "http://127.0.0.1:8080/v1"
+                                    App.settings.translationEngine = "remote"
+                                    if (App.settings.translationModel === "")
+                                        App.settings.translationModel = "hy-mt3"
+                                }
+                            }
+                        }
+                    }
+                    SettingRow {
                         label: qsTr("Translation endpoint")
                         help: qsTr("OpenAI-compatible API base URL.")
-                        helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or http://localhost:11434/v1 for a local Ollama. You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
+                        helpDetail: qsTr("For example https://api.openai.com/v1, https://api.deepseek.com, or a local server such as http://localhost:11434/v1 (Ollama) or http://127.0.0.1:8080/v1 (llama.cpp). You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.")
                         UTextField {
                             width: 220
                             text: App.settings.translationEndpoint
