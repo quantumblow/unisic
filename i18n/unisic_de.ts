@@ -4,168 +4,168 @@
 <context>
     <name>AppContext</name>
     <message>
-        <location filename="../src/AppContext.cpp" line="297"/>
+        <location filename="../src/AppContext.cpp" line="299"/>
         <source>Encoding…</source>
         <translation>Wird kodiert…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="329"/>
+        <location filename="../src/AppContext.cpp" line="331"/>
         <source>Recording failed: %1</source>
         <translation>Aufnahme fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="359"/>
+        <location filename="../src/AppContext.cpp" line="361"/>
         <source>Could not move %1 to trash; the file is still on disk</source>
         <translation>%1 konnte nicht in den Papierkorb verschoben werden; die Datei liegt weiterhin auf der Festplatte</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4053"/>
-        <location filename="../src/AppContext.cpp" line="6005"/>
-        <location filename="../src/AppContext.cpp" line="6025"/>
+        <location filename="../src/AppContext.cpp" line="4086"/>
+        <location filename="../src/AppContext.cpp" line="6038"/>
+        <location filename="../src/AppContext.cpp" line="6058"/>
         <source>Copied to clipboard</source>
         <translation>In die Zwischenablage kopiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1143"/>
-        <location filename="../src/AppContext.cpp" line="1202"/>
+        <location filename="../src/AppContext.cpp" line="1174"/>
+        <location filename="../src/AppContext.cpp" line="1233"/>
         <source>Nothing to recognize</source>
         <translation>Nichts zu erkennen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="239"/>
+        <location filename="../src/AppContext.cpp" line="241"/>
         <source>Unisic %1 installed - it will start on the next launch</source>
         <translation>Unisic %1 wurde installiert - es startet beim nächsten Start</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1146"/>
+        <location filename="../src/AppContext.cpp" line="1177"/>
         <source>Recognizing text…</source>
         <translation>Text wird erkannt…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1184"/>
+        <location filename="../src/AppContext.cpp" line="1215"/>
         <source>No text found</source>
         <translation>Kein Text gefunden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1163"/>
+        <location filename="../src/AppContext.cpp" line="1194"/>
         <source>Text copied</source>
         <translation>Text kopiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1385"/>
+        <location filename="../src/AppContext.cpp" line="1417"/>
         <source>Capture failed: %1</source>
         <translation>Aufnahme fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1392"/>
+        <location filename="../src/AppContext.cpp" line="1424"/>
         <source>. Install Unisic (sudo cmake --install build) and launch it from the application menu so KDE authorizes it, and check that xdg-desktop-portal-kde is running.</source>
         <translation>. Installieren Sie Unisic (sudo cmake --install build) und starten Sie es aus dem Anwendungsmenü, damit KDE ihm die Rechte erteilt, und prüfen Sie, ob xdg-desktop-portal-kde läuft.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1405"/>
+        <location filename="../src/AppContext.cpp" line="1437"/>
         <source>. Install &apos;grim&apos; (works on sway/niri/Hyprland-style compositors) or an xdg-desktop-portal backend for your desktop.</source>
         <translation>. Installieren Sie „grim“ (für Compositors wie sway/niri/Hyprland) oder das xdg-desktop-portal-Backend Ihrer Arbeitsumgebung.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="739"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="741"/>
         <source>Dev: text render: %1</source>
         <translation>Dev: Textwiedergabe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="751"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="753"/>
         <source>Dev: keystroke badge: %1; input access: %2</source>
         <translation>Dev: Tastenanzeige: %1; Eingabezugriff: %2</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2267"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2269"/>
         <source>Dev: shape edit: %1</source>
         <translation>Dev: Form bearbeiten: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6966"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="3077"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6528"/>
+        <location filename="../src/AppContext.cpp" line="6999"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3079"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6530"/>
         <source>Quit</source>
         <translation>Beenden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3089"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3091"/>
         <source>Dev: language: %1</source>
         <translation>Dev: Sprache: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3165"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3167"/>
         <source>Dev: OCR boxes: FAIL (%1)</source>
         <translation>Dev: OCR-Rahmen: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3167"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3169"/>
         <source>Dev: OCR boxes: %1 (%2 glyphs)</source>
         <translation>Dev: OCR-Rahmen: %1 (%2 Zeichen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4399"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4401"/>
         <source>Dev: played capture sound &apos;%1&apos;</source>
         <translation>Dev: Aufnahmeklang „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2310"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2312"/>
         <source>Dev: capture on release: %1</source>
         <translation>Dev: Aufnahme beim Loslassen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="228"/>
+        <location filename="../src/AppContext.cpp" line="230"/>
         <source>Opened a terminal to install the update.</source>
         <translation>Ein Terminal zur Installation der Aktualisierung wurde geöffnet.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="229"/>
+        <location filename="../src/AppContext.cpp" line="231"/>
         <source>Couldn&apos;t start the update: %1</source>
         <translation>Die Aktualisierung konnte nicht gestartet werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1469"/>
+        <location filename="../src/AppContext.cpp" line="1501"/>
         <source>Reading key presses needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>Zum Mitlesen von Tastendrücken wird Zugriff auf die Eingabegeräte benötigt. Führen Sie „%1“ aus und melden Sie sich danach ab und wieder an.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1832"/>
-        <location filename="../src/AppContext.cpp" line="1834"/>
-        <location filename="../src/AppContext.cpp" line="1921"/>
-        <location filename="../src/AppContext.cpp" line="1923"/>
-        <location filename="../src/AppContext.cpp" line="1933"/>
+        <location filename="../src/AppContext.cpp" line="1864"/>
+        <location filename="../src/AppContext.cpp" line="1866"/>
+        <location filename="../src/AppContext.cpp" line="1953"/>
+        <location filename="../src/AppContext.cpp" line="1955"/>
+        <location filename="../src/AppContext.cpp" line="1965"/>
         <source>Empty capture</source>
         <translation>Leere Aufnahme</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1891"/>
+        <location filename="../src/AppContext.cpp" line="1923"/>
         <source>No region to re-capture</source>
         <translation>Kein Bereich zum erneuten Aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1892"/>
+        <location filename="../src/AppContext.cpp" line="1924"/>
         <source>No region to re-capture yet - take a region screenshot first</source>
         <translation>Es gibt noch keinen Bereich zum erneuten Aufnehmen - nehmen Sie zuerst einen Bereich auf</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1901"/>
+        <location filename="../src/AppContext.cpp" line="1933"/>
         <source>Region&apos;s screen is no longer connected</source>
         <translation>Der Bildschirm dieses Bereichs ist nicht mehr angeschlossen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1902"/>
+        <location filename="../src/AppContext.cpp" line="1934"/>
         <source>The screen that region was on is no longer connected</source>
         <translation>Der Bildschirm, auf dem dieser Bereich lag, ist nicht mehr angeschlossen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1934"/>
+        <location filename="../src/AppContext.cpp" line="1966"/>
         <source>The stored region no longer fits that screen</source>
         <translation>Der gespeicherte Bereich passt nicht mehr auf diesen Bildschirm</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="814"/>
-        <location filename="../src/AppContext.cpp" line="2078"/>
-        <location filename="../src/AppContext.cpp" line="2133"/>
+        <location filename="../src/AppContext.cpp" line="834"/>
+        <location filename="../src/AppContext.cpp" line="2110"/>
+        <location filename="../src/AppContext.cpp" line="2165"/>
         <source>Recording a single window needs a window picker this desktop does not provide - record the screen or a region instead.</source>
         <translation>Das Aufzeichnen eines einzelnen Fensters setzt eine Fensterauswahl voraus, die diese Arbeitsumgebung nicht anbietet - nehmen Sie stattdessen den Bildschirm oder einen Bereich auf.</translation>
     </message>
@@ -182,7 +182,7 @@
         <translation type="vanished">kein Fenster ist fokussiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4548"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4550"/>
         <source>no screen</source>
         <translation>kein Bildschirm</translation>
     </message>
@@ -191,7 +191,7 @@
         <translation type="vanished">Das aktive Fenster liegt außerhalb des Bildschirms - nichts aufzunehmen.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2637"/>
+        <location filename="../src/AppContext.cpp" line="2669"/>
         <source>No log file was opened for this run</source>
         <translation>Für diesen Start wurde keine Protokolldatei geöffnet</translation>
     </message>
@@ -220,27 +220,27 @@
         <translation type="vanished">Optional. Installieren Sie „wl-clipboard“ für das zuverlässigste Kopieren in die Zwischenablage unter Wayland.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2688"/>
+        <location filename="../src/AppContext.cpp" line="2720"/>
         <source>OCR language pack</source>
         <translation>OCR-Sprachpaket</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2689"/>
+        <location filename="../src/AppContext.cpp" line="2721"/>
         <source>Found - text recognition (OCR) is ready.</source>
         <translation>Gefunden - die Texterkennung (OCR) ist einsatzbereit.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2690"/>
+        <location filename="../src/AppContext.cpp" line="2722"/>
         <source>Missing. OCR is built in but no Tesseract language pack is installed. Install one, e.g. &quot;tesseract-langpack-eng&quot;.</source>
         <translation>Fehlt. OCR ist eingebaut, aber es ist kein Tesseract-Sprachpaket installiert. Installieren Sie eines, zum Beispiel „tesseract-langpack-eng“.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2693"/>
+        <location filename="../src/AppContext.cpp" line="2725"/>
         <source>OCR auto-language (osd)</source>
         <translation>OCR-Sprachautomatik (osd)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2694"/>
+        <location filename="../src/AppContext.cpp" line="2726"/>
         <source>Found - OCR detects the script of each capture automatically.</source>
         <translation>Gefunden - OCR erkennt die Schrift jeder Aufnahme selbst.</translation>
     </message>
@@ -253,12 +253,12 @@
         <translation type="vanished">Dev: Tastenanzeige: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="762"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="764"/>
         <source>Dev: custom theme: %1</source>
         <translation>Dev: Eigenes Farbschema: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1229"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1231"/>
         <source>Dev: diagnostics copied (%1 chars)</source>
         <translation>Dev: Diagnose kopiert (%1 Zeichen)</translation>
     </message>
@@ -267,32 +267,32 @@
         <translation type="vanished">Dev: Systemprüfung: %1 Prüfungen, %2 fehlen (davon %3 wesentlich)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4359"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4361"/>
         <source>Dev: OCR auto language: %1 (installed: %2; %3; map: %4)</source>
         <translation>Dev: OCR-Sprachautomatik: %1 (installiert: %2; %3; Zuordnung: %4)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4407"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4409"/>
         <source>Dev: played recording sound &apos;%1&apos;</source>
         <translation>Dev: Aufnahmeklang „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4479"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4481"/>
         <source>Dev: full-screen countdown finished - recording would start now</source>
         <translation>Dev: Vollbild-Countdown beendet - die Aufnahme würde jetzt starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4480"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4482"/>
         <source>Dev: full-screen countdown fell back to a toast (no record-border support)</source>
         <translation>Dev: Vollbild-Countdown durch eine Kurzmeldung ersetzt (kein Aufnahmerahmen verfügbar)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4526"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4528"/>
         <source>Dev: active-window geometry needs KWin on the session bus</source>
         <translation>Dev: Geometrie des aktiven Fensters benötigt KWin auf dem Sitzungsbus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4536"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4538"/>
         <source>Dev: active-window geometry FAILED - %1</source>
         <translation>Dev: Geometrie des aktiven Fensters FEHLGESCHLAGEN - %1</translation>
     </message>
@@ -301,175 +301,175 @@
         <translation type="vanished">Dev: aktives Fenster %1x%2 bei %3,%4 (logisch) auf %5, DPR %6</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4581"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4583"/>
         <source>Dev: ALL notifications are disabled in Settings (Preferences → Show notifications)</source>
         <translation>Dev: ALLE Benachrichtigungen sind in den Einstellungen abgeschaltet (Einstellungen → Benachrichtigungen anzeigen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4586"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4588"/>
         <source>Dev: stylized cards are off - falling back to a native desktop notification</source>
         <translation>Dev: gestaltete Karten sind aus - es wird die Benachrichtigung der Arbeitsumgebung verwendet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4590"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4592"/>
         <source>Dev: cards are currently muted (fullscreen / Do Not Disturb inhibition is active)</source>
         <translation>Dev: Karten sind gerade stummgeschaltet (Vollbild- oder Nicht-stören-Sperre aktiv)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4925"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4927"/>
         <source>Dev: added a test history entry</source>
         <translation>Dev: Testeintrag zum Verlauf hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4934"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4936"/>
         <source>Dev: added a STARRED history entry; try Clear all / delete on it</source>
         <translation>Dev: FAVORISIERTEN Eintrag zum Verlauf hinzugefügt; probieren Sie daran „Alles löschen“ und das Löschen aus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4945"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="5178"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4947"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5180"/>
         <source>Dev: couldn&apos;t save the test image</source>
         <translation>Dev: das Testbild konnte nicht gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5914"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5916"/>
         <source>Dev: template variables: %1</source>
         <translation>Dev: Vorlagenvariablen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6076"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6078"/>
         <source>Dev: vgy.me support: %1</source>
         <translation>Dev: vgy.me-Unterstützung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6099"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6101"/>
         <source>Dev: settings round-trip: %1</source>
         <translation>Dev: Einstellungen exportieren und importieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6140"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6142"/>
         <source>Dev: uploading a test image to &apos;%1&apos;…</source>
         <translation>Dev: Testbild wird zu „%1“ hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6143"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6145"/>
         <source>Dev: upload OK: %1</source>
         <translation>Dev: Hochladen erfolgreich: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6145"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6147"/>
         <source>Dev: upload failed: %1</source>
         <translation>Dev: Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6565"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6567"/>
         <source>Alternate hotkey test</source>
         <translation>Test der Ersatz-Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6591"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6593"/>
         <source>Dev: alternate hotkeys - %1</source>
         <translation>Dev: Ersatz-Tastenkürzel - %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6599"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6601"/>
         <source>Dev: KGlobalAccel not available (backend: %1)</source>
         <translation>Dev: KGlobalAccel nicht verfügbar (Backend: %1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6600"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6602"/>
         <source>none</source>
         <translation>keines</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6727"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6608"/>
+        <location filename="../src/AppContext.cpp" line="6760"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6610"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys, or free it in System Settings → Shortcuts.</source>
         <translation>Das Tastenkürzel ist von einer anderen Anwendung belegt: %1. Wählen Sie in „Einstellungen → Tastenkürzel“ eine andere Taste oder geben Sie sie in den „Systemeinstellungen → Kurzbefehle“ frei.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6612"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6614"/>
         <source>Hotkeys: all %1 bound in the daemon</source>
         <translation>Tastenkürzel: alle %1 beim Dienst registriert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6614"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6616"/>
         <source>Hotkeys: %1 of %2 were unbound and have been re-asserted (details in the log)</source>
         <translation>Tastenkürzel: %1 von %2 waren verloren und wurden neu registriert (Einzelheiten im Protokoll)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3790"/>
-        <location filename="../src/AppContext.cpp" line="4011"/>
-        <location filename="../src/AppContext.cpp" line="5056"/>
-        <location filename="../src/AppContext.cpp" line="5059"/>
-        <location filename="../src/AppContext.cpp" line="5597"/>
+        <location filename="../src/AppContext.cpp" line="3823"/>
+        <location filename="../src/AppContext.cpp" line="4044"/>
+        <location filename="../src/AppContext.cpp" line="5089"/>
+        <location filename="../src/AppContext.cpp" line="5092"/>
+        <location filename="../src/AppContext.cpp" line="5630"/>
         <source>Saved %1</source>
         <translation>Gespeichert: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3811"/>
-        <location filename="../src/AppContext.cpp" line="3997"/>
-        <location filename="../src/AppContext.cpp" line="5191"/>
-        <location filename="../src/AppContext.cpp" line="5208"/>
-        <location filename="../src/AppContext.cpp" line="5396"/>
+        <location filename="../src/AppContext.cpp" line="3844"/>
+        <location filename="../src/AppContext.cpp" line="4030"/>
+        <location filename="../src/AppContext.cpp" line="5224"/>
+        <location filename="../src/AppContext.cpp" line="5241"/>
+        <location filename="../src/AppContext.cpp" line="5429"/>
         <location filename="../src/upload/UploadSources.cpp" line="130"/>
         <source>Upload failed: %1</source>
         <translation>Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3941"/>
+        <location filename="../src/AppContext.cpp" line="3974"/>
         <source>Could not save to %1. Check the save folder in Settings</source>
         <translation>Speichern unter %1 nicht möglich. Prüfen Sie den Speicherordner in den Einstellungen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4244"/>
+        <location filename="../src/AppContext.cpp" line="4277"/>
         <source>Images (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</source>
         <translation>Bilder (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4245"/>
+        <location filename="../src/AppContext.cpp" line="4278"/>
         <source>Recordings (*.mp4 *.webm *.gif *.mkv *.mov)</source>
         <translation>Aufnahmen (*.mp4 *.webm *.gif *.mkv *.mov)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4246"/>
+        <location filename="../src/AppContext.cpp" line="4279"/>
         <source>Images and recordings (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif *.mp4 *.webm *.gif *.mkv *.mov)</source>
         <translation>Bilder und Aufnahmen (*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff *.avif *.mp4 *.webm *.gif *.mkv *.mov)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4248"/>
+        <location filename="../src/AppContext.cpp" line="4281"/>
         <location filename="../src/upload/UploadSources.cpp" line="51"/>
         <source>All files (*)</source>
         <translation>Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4253"/>
+        <location filename="../src/AppContext.cpp" line="4286"/>
         <source>Open an image to edit</source>
         <translation>Bild zum Bearbeiten öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4256"/>
+        <location filename="../src/AppContext.cpp" line="4289"/>
         <source>Open a recording to trim</source>
         <translation>Aufnahme zum Zuschneiden öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6154"/>
-        <location filename="../src/AppContext.cpp" line="6188"/>
+        <location filename="../src/AppContext.cpp" line="6187"/>
+        <location filename="../src/AppContext.cpp" line="6221"/>
         <source>None of the selected captures are saved on disk.</source>
         <translation>Keine der ausgewählten Aufnahmen liegt auf der Festplatte.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6158"/>
+        <location filename="../src/AppContext.cpp" line="6191"/>
         <source>Export captures to ZIP</source>
         <translation>Aufnahmen als ZIP exportieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6160"/>
+        <location filename="../src/AppContext.cpp" line="6193"/>
         <source>ZIP archive (*.zip)</source>
         <translation>ZIP-Archiv (*.zip)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6163"/>
+        <location filename="../src/AppContext.cpp" line="6196"/>
         <source>Exporting %1 captures…</source>
         <translation>%1 Aufnahmen werden exportiert…</translation>
     </message>
@@ -484,7 +484,7 @@
         <translation>Temporärer Ordner konnte nicht angelegt werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6217"/>
+        <location filename="../src/AppContext.cpp" line="6250"/>
         <source>Exported %1 captures to %2</source>
         <translation>%1 Aufnahmen nach %2 exportiert</translation>
     </message>
@@ -505,262 +505,262 @@
         <translation>Das Programm „zip“ konnte nicht gestartet werden.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6408"/>
-        <location filename="../src/AppContext.cpp" line="6677"/>
-        <location filename="../src/AppContext.cpp" line="6961"/>
+        <location filename="../src/AppContext.cpp" line="6441"/>
+        <location filename="../src/AppContext.cpp" line="6710"/>
+        <location filename="../src/AppContext.cpp" line="6994"/>
         <source>Copy last capture</source>
         <translation>Letzte Aufnahme kopieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4100"/>
+        <location filename="../src/AppContext.cpp" line="4133"/>
         <source>Uploaded, link copied</source>
         <translation>Hochgeladen, Link kopiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="222"/>
+        <location filename="../src/AppContext.cpp" line="224"/>
         <source>Unisic %1 is available - updating automatically</source>
         <translation>Unisic %1 ist verfügbar - die Aktualisierung läuft automatisch</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="223"/>
+        <location filename="../src/AppContext.cpp" line="225"/>
         <source>Unisic %1 is available</source>
         <translation>Unisic %1 ist verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="318"/>
+        <location filename="../src/AppContext.cpp" line="320"/>
         <source>Instant replay failed: %1</source>
         <translation>Die Sofortwiedergabe konnte nicht gespeichert werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1363"/>
-        <location filename="../src/AppContext.cpp" line="1368"/>
+        <location filename="../src/AppContext.cpp" line="1395"/>
+        <location filename="../src/AppContext.cpp" line="1400"/>
         <source>Capture in %1…</source>
         <translation>Aufnahme in %1…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1399"/>
+        <location filename="../src/AppContext.cpp" line="1431"/>
         <source>. GNOME is blocking silent screenshots for Unisic - run &quot;flatpak permission-reset screenshot&quot; and retry, and check that xdg-desktop-portal-gnome is running.</source>
         <translation>. GNOME blockiert stille Bildschirmfotos für Unisic - führen Sie „flatpak permission-reset screenshot“ aus, versuchen Sie es erneut und prüfen Sie, ob xdg-desktop-portal-gnome läuft.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1457"/>
+        <location filename="../src/AppContext.cpp" line="1489"/>
         <source>Reading mouse clicks needs access to input devices. Run “%1”, then log out and back in.</source>
         <translation>Zum Mitlesen von Mausklicks wird Zugriff auf die Eingabegeräte benötigt. Führen Sie „%1“ aus und melden Sie sich danach ab und wieder an.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1606"/>
-        <location filename="../src/AppContext.cpp" line="1619"/>
+        <location filename="../src/AppContext.cpp" line="1638"/>
         <location filename="../src/AppContext.cpp" line="1651"/>
-        <location filename="../src/AppContext.cpp" line="1661"/>
-        <location filename="../src/AppContext.cpp" line="1746"/>
-        <location filename="../src/AppContext.cpp" line="1757"/>
-        <location filename="../src/AppContext.cpp" line="1813"/>
-        <location filename="../src/AppContext.cpp" line="1824"/>
-        <location filename="../src/AppContext.cpp" line="1869"/>
-        <location filename="../src/AppContext.cpp" line="1913"/>
-        <location filename="../src/AppContext.cpp" line="1972"/>
-        <location filename="../src/AppContext.cpp" line="1983"/>
+        <location filename="../src/AppContext.cpp" line="1683"/>
+        <location filename="../src/AppContext.cpp" line="1693"/>
+        <location filename="../src/AppContext.cpp" line="1778"/>
+        <location filename="../src/AppContext.cpp" line="1789"/>
+        <location filename="../src/AppContext.cpp" line="1845"/>
+        <location filename="../src/AppContext.cpp" line="1856"/>
+        <location filename="../src/AppContext.cpp" line="1901"/>
+        <location filename="../src/AppContext.cpp" line="1945"/>
+        <location filename="../src/AppContext.cpp" line="2004"/>
+        <location filename="../src/AppContext.cpp" line="2015"/>
         <location filename="../src/main.cpp" line="362"/>
         <source>Another capture is already active</source>
         <translation>Es läuft bereits eine andere Aufnahme</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1682"/>
-        <location filename="../src/AppContext.cpp" line="1713"/>
-        <location filename="../src/AppContext.cpp" line="1774"/>
-        <location filename="../src/AppContext.cpp" line="1791"/>
+        <location filename="../src/AppContext.cpp" line="1714"/>
+        <location filename="../src/AppContext.cpp" line="1745"/>
+        <location filename="../src/AppContext.cpp" line="1806"/>
+        <location filename="../src/AppContext.cpp" line="1823"/>
         <source>Capture cancelled</source>
         <translation>Aufnahme abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2304"/>
+        <location filename="../src/AppContext.cpp" line="2336"/>
         <source>Start instant replay first</source>
         <translation>Starten Sie zuerst die Sofortwiedergabe</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2308"/>
+        <location filename="../src/AppContext.cpp" line="2340"/>
         <source>Saving instant replay…</source>
         <translation>Sofortwiedergabe wird gespeichert…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2386"/>
-        <location filename="../src/AppContext.cpp" line="2396"/>
+        <location filename="../src/AppContext.cpp" line="2418"/>
+        <location filename="../src/AppContext.cpp" line="2428"/>
         <source>Recording in %1…</source>
         <translation>Aufnahme in %1…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="769"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="771"/>
         <source>Dev: clipboard paste: %1</source>
         <translation>Dev: Einfügen aus Zwischenablage: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="780"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="782"/>
         <source>Dev: capture delay: %1</source>
         <translation>Dev: Aufnahmeverzögerung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="799"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="801"/>
         <source>Dev: copy as: %1</source>
         <translation>Dev: Kopieren als: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="808"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="810"/>
         <source>Dev: watermark: %1</source>
         <translation>Dev: Wasserzeichen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="852"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="854"/>
         <source>Dev: watermark preview: %1</source>
         <translation>Dev: Wasserzeichen-Vorschau: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="859"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="861"/>
         <source>Dev: callout: %1</source>
         <translation>Dev: Sprechblase: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="866"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="868"/>
         <source>Dev: Shift snap: %1</source>
         <translation>Dev: Shift-Einrasten: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="874"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="876"/>
         <source>Dev: pen line click: %1</source>
         <translation>Dev: Stiftlinie per Klick: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1242"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1244"/>
         <source>Dev: system check: %1 checks, %2 missing</source>
         <translation>Dev: Systemprüfung: %1 Prüfungen, %2 fehlen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1258"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1260"/>
         <source>Dev: do not disturb: unsupported on this desktop</source>
         <translation>Dev: Nicht stören: von dieser Arbeitsumgebung nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1265"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1267"/>
         <source>Dev: do not disturb: %1</source>
         <translation>Dev: Nicht stören: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1282"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1284"/>
         <source>Dev: external action: %1</source>
         <translation>Dev: Externe Aktion: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1290"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1292"/>
         <source>Dev: external action timeout: %1</source>
         <translation>Dev: Zeitlimit der externen Aktion: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1301"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1303"/>
         <source>Dev: task preset: %1</source>
         <translation>Dev: Aufgabenvorlage: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1318"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1320"/>
         <source>Dev: CLI output: %1</source>
         <translation>Dev: Ausgabe der Befehlszeile: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1326"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1328"/>
         <source>Dev: measure tools: %1</source>
         <translation>Dev: Messwerkzeuge: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1636"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1638"/>
         <source>Dev: per-app audio: %1</source>
         <translation>Dev: Ton je Anwendung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1645"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1647"/>
         <source>Dev: instant replay: recording unavailable</source>
         <translation>Dev: Sofortwiedergabe: Aufnahme nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1678"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1680"/>
         <source>Dev: trim recording: ffmpeg unavailable</source>
         <translation>Dev: Aufnahme zuschneiden: ffmpeg nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1689"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1697"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1691"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1699"/>
         <source>Dev: trim recording: FAIL</source>
         <translation>Dev: Aufnahme zuschneiden: FAIL</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1714"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1716"/>
         <source>Dev: trim cut: %1</source>
         <translation>Dev: Schnitt beim Zuschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1796"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1798"/>
         <source>Dev: pause excise: %1</source>
         <translation>Dev: Pausen herausschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1997"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1999"/>
         <source>Dev: audio capture: %1</source>
         <translation>Dev: Tonaufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2198"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2200"/>
         <source>Dev: screenshot cursor: %1</source>
         <translation>Dev: Mauszeiger im Bildschirmfoto: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2352"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2354"/>
         <source>Dev: overlay mode badge: %1</source>
         <translation>Dev: Modus-Badge im Overlay: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2523"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2525"/>
         <source>Dev: overlay preview: %1</source>
         <translation>Dev: Vorschau der Ebene: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2572"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2574"/>
         <source>Dev: magnifier: %1</source>
         <translation>Dev: Lupe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2804"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2806"/>
         <source>Dev: eyedropper: %1</source>
         <translation>Dev: Pipette: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2872"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2874"/>
         <source>Dev: pixel loupe: %1</source>
         <translation>Dev: Pixellupe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3098"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3100"/>
         <source>Dev: update check: %1</source>
         <translation>Dev: Aktualisierungsprüfung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3125"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3127"/>
         <source>Dev: auto-restart gate: idle - an installed update would restart now</source>
         <translation>Dev: Sperre für Neustart: untätig - eine installierte Aktualisierung würde jetzt neu starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3126"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3128"/>
         <source>Dev: auto-restart gate: deferred (%1)</source>
         <translation>Dev: Sperre für Neustart: aufgeschoben (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3153"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3155"/>
         <source>Dev: staged update: PASS (%1)</source>
         <translation>Dev: vorbereitete Aktualisierung: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3154"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3156"/>
         <source>Dev: staged update: FAIL (%1)</source>
         <translation>Dev: vorbereitete Aktualisierung: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3322"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3324"/>
         <source>Dev: translation overlay: %1</source>
         <translation>Entwickler: Übersetzungsebene: %1</translation>
     </message>
@@ -769,479 +769,540 @@
         <translation type="vanished">Entwickler: PaddleOCR: ÜBERSPRUNGEN (Modelle nicht heruntergeladen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4219"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4221"/>
         <source>Dev: PaddleOCR: FAIL (%1)</source>
         <translation>Entwickler: PaddleOCR: FEHLGESCHLAGEN (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4221"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4223"/>
         <source>Dev: PaddleOCR: %1 (%2 glyphs)</source>
         <translation>Entwickler: PaddleOCR: %1 (%2 Glyphen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4299"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4301"/>
         <source>Dev: OCR result: FAIL (%1)</source>
         <translation>Entwickler: OCR-Ergebnis: FEHLGESCHLAGEN (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4300"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4302"/>
         <source>no text found</source>
         <translation>kein Text gefunden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4306"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4308"/>
         <source>Dev: OCR result: PASS (%1 lines)</source>
         <translation>Entwickler: OCR-Ergebnis: OK (%1 Zeilen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4316"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4318"/>
         <source>Dev: translation: %1</source>
         <translation>Entwickler: Übersetzung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5031"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5033"/>
         <source>Dev: copy recording file: %1</source>
         <translation>Dev: Aufnahmedatei kopieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5217"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5219"/>
         <source>Dev: preview screen hop: %1</source>
         <translation>Dev: Vorschau auf anderen Bildschirm verschieben: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6062"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6064"/>
         <source>Dev: screenshot statistics: %1</source>
         <translation>Dev: Screenshot-Statistik: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6084"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6086"/>
         <source>Dev: GitHub Pages support: %1</source>
         <translation>Dev: GitHub-Pages-Unterstützung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6092"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6094"/>
         <source>Dev: Failure Chain: %1</source>
         <translation>Dev: Fehlerkette: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6544"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6546"/>
         <source>Dev: tray menu: %1</source>
         <translation>Dev: Menü im Systembereich: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6901"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6903"/>
         <source>Dev: record targets: %1</source>
         <translation>Dev: Aufnahmeziele: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6910"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6912"/>
         <source>Dev: Windows window grab: %1</source>
         <translation>Dev: Windows-Fensteraufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6914"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6916"/>
         <source>Dev: X11 window grab: %1</source>
         <translation>Dev: X11-Fensteraufnahme: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6922"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6924"/>
         <source>Dev: native hotkeys: %1</source>
         <translation>Dev: native Tastenkürzel: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7384"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7388"/>
         <source>Dev: transcribing %1 in the background</source>
         <translation>Dev: %1 wird im Hintergrund transkribiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7387"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7391"/>
         <source>Dev: no saved recording in History</source>
         <translation>Dev: keine gespeicherte Aufnahme im Verlauf</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7395"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7399"/>
         <source>Dev: remote transcription: %1</source>
         <translation>Dev: Remote-Transkription: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7408"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7412"/>
         <source>Dev: transcription: %1 (no sample fixture in this build)</source>
         <translation>Dev: Transkription: %1 (keine Beispielaufnahme in diesem Build)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7422"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7426"/>
         <source>Dev: transcription: %1</source>
         <translation>Dev: Transkription: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7435"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7439"/>
         <source>Dev: could not build the no-audio fixture</source>
         <translation>Dev: Die Datei ohne Tonspur konnte nicht erzeugt werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7439"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="7443"/>
         <source>Dev: transcribing a recording with no audio track</source>
         <translation>Dev: Aufnahme ohne Tonspur wird transkribiert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7447"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8047"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8087"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8109"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8233"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8252"/>
+        <source>Dev: opening %1</source>
+        <translation>Dev: öffne %1</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8050"/>
+        <source>Dev: no recording with an SRT in History</source>
+        <translation>Dev: keine Aufnahme mit SRT im Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8065"/>
+        <source>Dev: bilingual subtitles: %1</source>
+        <translation>Entwickler: zweisprachige Untertitel: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8112"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8135"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8189"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8218"/>
+        <source>Dev: no recording with bilingual subtitles in History</source>
+        <translation>Entwickler: keine Aufnahme mit zweisprachigen Untertiteln im Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8132"/>
+        <source>Dev: bilingual viewer: %1</source>
+        <translation>Dev: zweisprachige Ansicht: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8143"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8167"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8197"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8265"/>
         <source>Dev: subtitle burn: %1</source>
         <translation>Dev: Untertitel einbrennen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7460"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8156"/>
         <source>Dev: burning subtitles into %1</source>
         <translation>Dev: Untertitel werden in %1 eingebrannt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="7463"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8070"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8159"/>
         <source>Dev: no recording with a transcript in History</source>
         <translation>Dev: Keine Aufnahme mit Transkript im Verlauf</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9452"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="8185"/>
+        <source>Dev: burning bilingual subtitles into %1</source>
+        <translation>Dev: zweisprachige Untertitel werden in %1 eingebrannt</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8214"/>
+        <source>Dev: burning the translation only into %1</source>
+        <translation>Dev: nur die Übersetzung wird in %1 eingebrannt</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8257"/>
+        <source>Dev: no recording with a translated subtitle file in History</source>
+        <translation>Dev: keine Aufnahme mit einer übersetzten Untertiteldatei im Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8286"/>
+        <source>Dev: burning two-track subtitles into %1</source>
+        <translation>Dev: Untertitel zweier Spuren werden in %1 eingebrannt</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="8290"/>
+        <source>Dev: no recording with two tracks with subtitles in History</source>
+        <translation>Dev: keine Aufnahme mit zwei untertitelten Spuren im Verlauf</translation>
+    </message>
+    <message>
+        <location filename="../src/diag/SmokeTests.cpp" line="10535"/>
         <source>Dev: scrolling hand-off: %1</source>
         <translation>Dev: Bildlauf-Übergabe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9459"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="10542"/>
         <source>Dev: scrolling stitch: %1</source>
         <translation>Dev: Scroll-Zusammenfügung: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2798"/>
+        <location filename="../src/AppContext.cpp" line="2830"/>
         <source>recording</source>
         <translation>Aufnahme läuft</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2800"/>
+        <location filename="../src/AppContext.cpp" line="2832"/>
         <source>capture in progress</source>
         <translation>Aufnahme wird erstellt</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2802"/>
+        <location filename="../src/AppContext.cpp" line="2834"/>
         <source>selection overlay open</source>
         <translation>Auswahlebene offen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2804"/>
+        <location filename="../src/AppContext.cpp" line="2836"/>
         <source>editor windows open</source>
         <translation>Editorfenster offen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2806"/>
+        <location filename="../src/AppContext.cpp" line="2838"/>
         <source>main window visible</source>
         <translation>Hauptfenster sichtbar</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3178"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3180"/>
         <source>Dev: OCR highlight + redact: FAIL (%1)</source>
         <translation>Dev: OCR-Hervorhebung und -Schwärzung: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3179"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3181"/>
         <source>Dev: OCR highlight + redact: %1</source>
         <translation>Dev: OCR-Hervorhebung und -Schwärzung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3188"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3190"/>
         <source>Dev: cursor overlay: %1</source>
         <translation>Dev: Mauszeigerebene: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3195"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3197"/>
         <source>Dev: style presets: %1</source>
         <translation>Dev: Stilvorlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4324"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4326"/>
         <source>Dev: auto-redact pattern: FAIL (%1)</source>
         <translation>Dev: Muster für automatisches Schwärzen: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4325"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4327"/>
         <source>Dev: auto-redact pattern: %1</source>
         <translation>Dev: Muster für automatisches Schwärzen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4371"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4373"/>
         <source>Dev: ZIP export: SKIP (zip not installed)</source>
         <translation>Dev: ZIP-Export: SKIP (zip nicht installiert)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4385"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4387"/>
         <source>Dev: ZIP export: %1</source>
         <translation>Dev: ZIP-Export: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4386"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4388"/>
         <source>PASS (%1)</source>
         <translation>PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4386"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4388"/>
         <source>FAIL (%1)</source>
         <translation>FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4415"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4417"/>
         <source>Dev: played record-start sound &apos;%1&apos;</source>
         <translation>Dev: Startton der Aufnahme „%1“ abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4423"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4425"/>
         <source>Dev: played the fixed trash sound</source>
         <translation>Dev: fester Papierkorbklang abgespielt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4431"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4463"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4433"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4465"/>
         <source>Dev: countdown is 0s (off) - set it in Recording settings</source>
         <translation>Dev: Countdown steht auf 0 s (aus) - stellen Sie ihn in den Aufnahmeeinstellungen ein</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4454"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4456"/>
         <source>Dev: countdown finished - recording would start now</source>
         <translation>Dev: Countdown beendet - die Aufnahme würde jetzt starten</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4492"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4494"/>
         <source>Save capture (dev test)</source>
         <translation>Aufnahme speichern (Entwicklertest)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3929"/>
-        <location filename="../src/AppContext.cpp" line="5044"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4494"/>
+        <location filename="../src/AppContext.cpp" line="3962"/>
+        <location filename="../src/AppContext.cpp" line="5077"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4496"/>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation>Bilder (*.png *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4496"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4498"/>
         <source>Dev: save dialog cancelled</source>
         <translation>Dev: Speicherdialog abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4501"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4503"/>
         <source>Dev: save FAILED</source>
         <translation>Dev: Speichern FEHLGESCHLAGEN</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4502"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4504"/>
         <source>Dev: saved to %1</source>
         <translation>Dev: gespeichert unter %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4514"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4516"/>
         <source>Dev: next file = %1/%2 (counter=%3, subfolders=%4, stripMeta=%5)</source>
         <translation>Dev: nächste Datei = %1/%2 (Zähler=%3, Unterordner=%4, stripMeta=%5)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4517"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4518"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4519"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4520"/>
         <source>on</source>
         <translation>an</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4517"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="4518"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4519"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4520"/>
         <source>off</source>
         <translation>aus</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4546"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4548"/>
         <source>Dev: active window %1x%2 at %3,%4 (logical) on %5, DPR %6; overlay selects %7x%8 at %9,%10</source>
         <translation>Dev: aktives Fenster %1x%2 bei %3,%4 (logisch) auf %5, DPR %6; die Überlagerung wählt %7x%8 bei %9,%10</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4560"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4562"/>
         <source>Dev: card preview needs the stylized card enabled (Preferences → Show notifications / capture card)</source>
         <translation>Dev: die Kartenvorschau benötigt die eingeschaltete gestaltete Karte (Einstellungen → Benachrichtigungen / Aufnahmekarte anzeigen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4566"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4568"/>
         <source>Dev: card preview FAILED (no card was created)</source>
         <translation>Dev: Kartenvorschau FEHLGESCHLAGEN (es wurde keine Karte erstellt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4569"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4571"/>
         <source>Dev: card preview - withdrawing in 3 s</source>
         <translation>Dev: Kartenvorschau - wird in 3 s ausgeblendet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4763"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4765"/>
         <source>Dev: editor zoom %1</source>
         <translation>Dev: Editor-Zoom: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4910"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4912"/>
         <source>Dev: leave filename field %1</source>
         <translation>Dev: Dateinamenfeld verlassen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4962"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4964"/>
         <source>Dev: history drag payload: %1</source>
         <translation>Dev: Ziehdaten aus dem Verlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4987"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4989"/>
         <source>Dev: notification drag payload: %1</source>
         <translation>Dev: Ziehdaten aus der Benachrichtigung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5005"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5007"/>
         <source>Dev: copy last capture: %1</source>
         <translation>Dev: letzte Aufnahme kopieren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5043"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5045"/>
         <source>Dev: Klipper clipboard history: %1</source>
         <translation>Dev: Klipper-Zwischenablageverlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5150"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5152"/>
         <source>Dev: record border: unsupported on this compositor</source>
         <translation>Dev: Aufnahmerahmen: von diesem Compositor nicht unterstützt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5163"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5165"/>
         <source>Dev: record border shown for 4 s</source>
         <translation>Dev: Aufnahmerahmen für 4 s angezeigt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5164"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5166"/>
         <source>Dev: record border FAILED to show</source>
         <translation>Dev: Aufnahmerahmen konnte NICHT angezeigt werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6055"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6057"/>
         <source>Dev: history search + filters: %1</source>
         <translation>Dev: Suche und Filter im Verlauf: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6069"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6071"/>
         <source>Dev: Imgur Client-ID guard: %1</source>
         <translation>Dev: Schutz vor eingebauter Imgur-Client-ID: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3927"/>
+        <location filename="../src/AppContext.cpp" line="3960"/>
         <source>Save capture</source>
         <translation>Aufnahme speichern</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3914"/>
-        <location filename="../src/AppContext.cpp" line="3933"/>
-        <location filename="../src/AppContext.cpp" line="5049"/>
-        <location filename="../src/AppContext.cpp" line="5050"/>
+        <location filename="../src/AppContext.cpp" line="3947"/>
+        <location filename="../src/AppContext.cpp" line="3966"/>
+        <location filename="../src/AppContext.cpp" line="5082"/>
+        <location filename="../src/AppContext.cpp" line="5083"/>
         <source>Could not save to %1</source>
         <translation>Speichern unter %1 nicht möglich</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1275"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1277"/>
         <source>Dev: hide while capturing: %1</source>
         <translation>Dev: während der Aufnahme ausblenden: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4049"/>
+        <location filename="../src/AppContext.cpp" line="4082"/>
         <source>No capture to copy yet</source>
         <translation>Noch keine Aufnahme zum Kopieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4091"/>
+        <location filename="../src/AppContext.cpp" line="4124"/>
         <source>%1 failed, uploaded to %2. %3</source>
         <translation>%1 fehlgeschlagen, zu %2 hochgeladen. %3</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4102"/>
+        <location filename="../src/AppContext.cpp" line="4135"/>
         <source>%1 failed, uploaded to %2, link copied. %3</source>
         <translation>%1 fehlgeschlagen, zu %2 hochgeladen, Link kopiert. %3</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4104"/>
+        <location filename="../src/AppContext.cpp" line="4137"/>
         <source>Uploaded: %1</source>
         <translation>Hochgeladen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4106"/>
+        <location filename="../src/AppContext.cpp" line="4139"/>
         <source>%1 failed, uploaded to %2: %3. %4</source>
         <translation>%1 fehlgeschlagen, zu %2 hochgeladen: %3. %4</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4806"/>
+        <location filename="../src/AppContext.cpp" line="4839"/>
         <source>Can&apos;t open %1 for editing</source>
         <translation>%1 kann nicht zum Bearbeiten geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4816"/>
+        <location filename="../src/AppContext.cpp" line="4849"/>
         <source>Can&apos;t open %1 for preview</source>
         <translation>%1 kann nicht für die Vorschau geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4986"/>
+        <location filename="../src/AppContext.cpp" line="5019"/>
         <source>Sounds (*.wav *.ogg *.oga)</source>
         <translation>Klänge (*.wav *.ogg *.oga)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4987"/>
+        <location filename="../src/AppContext.cpp" line="5020"/>
         <source>Sounds (*.wav)</source>
         <translation>Klänge (*.wav)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4989"/>
+        <location filename="../src/AppContext.cpp" line="5022"/>
         <source>Add capture sound</source>
         <translation>Aufnahmeklang hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4996"/>
+        <location filename="../src/AppContext.cpp" line="5029"/>
         <source>Unsupported sound format (use WAV or OGG)</source>
         <translation>Nicht unterstütztes Klangformat (WAV oder OGG verwenden)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5005"/>
+        <location filename="../src/AppContext.cpp" line="5038"/>
         <source>Could not copy the sound file</source>
         <translation>Die Klangdatei konnte nicht kopiert werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5009"/>
+        <location filename="../src/AppContext.cpp" line="5042"/>
         <source>Added capture sound &quot;%1&quot;</source>
         <translation>Aufnahmeklang „%1“ hinzugefügt</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5017"/>
+        <location filename="../src/AppContext.cpp" line="5050"/>
         <source>Can&apos;t open %1 to copy</source>
         <translation>%1 kann nicht zum Kopieren geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5021"/>
-        <location filename="../src/AppContext.cpp" line="5072"/>
-        <location filename="../src/AppContext.cpp" line="5073"/>
+        <location filename="../src/AppContext.cpp" line="5054"/>
+        <location filename="../src/AppContext.cpp" line="5105"/>
+        <location filename="../src/AppContext.cpp" line="5106"/>
         <source>Image copied</source>
         <translation>Bild kopiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5095"/>
-        <location filename="../src/AppContext.cpp" line="6017"/>
+        <location filename="../src/AppContext.cpp" line="5128"/>
+        <location filename="../src/AppContext.cpp" line="6050"/>
         <source>Save the capture first to copy its file path</source>
         <translation>Speichern Sie die Aufnahme zuerst, um ihren Dateipfad zu kopieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5166"/>
+        <location filename="../src/AppContext.cpp" line="5199"/>
         <source>Uploading %1…</source>
         <translation>%1 wird hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4089"/>
+        <location filename="../src/AppContext.cpp" line="4122"/>
         <source>Uploaded</source>
         <translation>Hochgeladen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5334"/>
+        <location filename="../src/AppContext.cpp" line="5367"/>
         <source>Couldn&apos;t open preview</source>
         <translation>Die Vorschau konnte nicht geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5752"/>
-        <location filename="../src/AppContext.cpp" line="5838"/>
+        <location filename="../src/AppContext.cpp" line="5785"/>
+        <location filename="../src/AppContext.cpp" line="5871"/>
         <source>Saved as PNG to keep transparency</source>
         <translation>Als PNG gespeichert, um die Transparenz zu erhalten</translation>
     </message>
@@ -1250,373 +1311,373 @@
         <translation type="vanished">Kein gültiger Link für einen QR-Code</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5993"/>
+        <location filename="../src/AppContext.cpp" line="6026"/>
         <source>Could not create QR code</source>
         <translation>Der QR-Code konnte nicht erstellt werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5997"/>
+        <location filename="../src/AppContext.cpp" line="6030"/>
         <source>QR code preview</source>
         <translation>QR-Code-Vorschau</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6037"/>
+        <location filename="../src/AppContext.cpp" line="6070"/>
         <source>Save or upload the capture first to copy it as a link</source>
         <translation>Speichern Sie die Aufnahme zuerst oder laden Sie sie hoch, um sie als Link zu kopieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4021"/>
+        <location filename="../src/AppContext.cpp" line="4054"/>
         <source>Could not encode the capture</source>
         <translation>Die Aufnahme konnte nicht kodiert werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="409"/>
+        <location filename="../src/AppContext.cpp" line="411"/>
         <source>Transcription failed</source>
         <translation>Transkription fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="412"/>
+        <location filename="../src/AppContext.cpp" line="414"/>
         <source>Transcript ready</source>
         <translation>Transkript bereit</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="810"/>
-        <location filename="../src/AppContext.cpp" line="2255"/>
+        <location filename="../src/AppContext.cpp" line="830"/>
+        <location filename="../src/AppContext.cpp" line="2287"/>
         <source>Pick a window from the Window menu.</source>
         <translation>Wähle ein Fenster im Menü Fenster.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1263"/>
+        <location filename="../src/AppContext.cpp" line="1295"/>
         <source>Recording in progress. Stop it before closing</source>
         <translation>Eine Aufnahme läuft. Vor dem Schließen stoppen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1267"/>
+        <location filename="../src/AppContext.cpp" line="1299"/>
         <source>Close the editor first (unsaved annotations)</source>
         <translation>Zuerst den Editor schließen (ungespeicherte Beschriftungen)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1693"/>
-        <location filename="../src/AppContext.cpp" line="1694"/>
+        <location filename="../src/AppContext.cpp" line="1725"/>
+        <location filename="../src/AppContext.cpp" line="1726"/>
         <source>Selection is too small for scrolling capture</source>
         <translation>Die Auswahl ist zu klein für die Aufnahme mit Scrollen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2104"/>
-        <location filename="../src/AppContext.cpp" line="2119"/>
+        <location filename="../src/AppContext.cpp" line="2136"/>
+        <location filename="../src/AppContext.cpp" line="2151"/>
         <source>That screen is no longer connected - pick another one.</source>
         <translation>Dieser Bildschirm ist nicht mehr angeschlossen - wähle einen anderen.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2142"/>
+        <location filename="../src/AppContext.cpp" line="2174"/>
         <source>%1 is no longer open - pick another window.</source>
         <translation>%1 ist nicht mehr geöffnet - wähle ein anderes Fenster.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2238"/>
+        <location filename="../src/AppContext.cpp" line="2270"/>
         <source>The screen you recorded before is no longer connected - recording the primary screen.</source>
         <translation>Der zuvor aufgenommene Bildschirm ist nicht mehr angeschlossen - der Hauptbildschirm wird aufgenommen.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2672"/>
-        <location filename="../src/AppContext.cpp" line="2683"/>
+        <location filename="../src/AppContext.cpp" line="2704"/>
+        <location filename="../src/AppContext.cpp" line="2715"/>
         <source>Found.</source>
         <translation>Gefunden.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2673"/>
-        <location filename="../src/AppContext.cpp" line="2684"/>
+        <location filename="../src/AppContext.cpp" line="2705"/>
+        <location filename="../src/AppContext.cpp" line="2716"/>
         <source>Missing from this install: %1.</source>
         <translation>In dieser Installation fehlt: %1.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4168"/>
+        <location filename="../src/AppContext.cpp" line="4201"/>
         <source>Choose watermark image</source>
         <translation>Bild für das Wasserzeichen wählen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4169"/>
+        <location filename="../src/AppContext.cpp" line="4202"/>
         <source>Images (*.png *.svg *.svgz *.jpg *.jpeg *.webp)</source>
         <translation>Bilder (*.png *.svg *.svgz *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4177"/>
+        <location filename="../src/AppContext.cpp" line="4210"/>
         <source>The watermark image is invalid or too large</source>
         <translation>Das Wasserzeichenbild ist ungültig oder zu groß</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4182"/>
+        <location filename="../src/AppContext.cpp" line="4215"/>
         <source>Could not load the watermark image</source>
         <translation>Das Wasserzeichenbild konnte nicht geladen werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4260"/>
+        <location filename="../src/AppContext.cpp" line="4293"/>
         <source>Open image or recording</source>
         <translation>Bild oder Aufnahme öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4294"/>
-        <location filename="../src/AppContext.cpp" line="4337"/>
+        <location filename="../src/AppContext.cpp" line="4327"/>
+        <location filename="../src/AppContext.cpp" line="4370"/>
         <source>Unisic cannot edit this file type</source>
         <translation>Unisic kann diesen Dateityp nicht bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4430"/>
+        <location filename="../src/AppContext.cpp" line="4463"/>
         <source>Recording file not found</source>
         <translation>Aufnahmedatei nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4435"/>
-        <location filename="../src/AppContext.cpp" line="4486"/>
+        <location filename="../src/AppContext.cpp" line="4468"/>
+        <location filename="../src/AppContext.cpp" line="4519"/>
         <source>Trimming requires ffprobe from the ffmpeg package</source>
         <translation>Zum Zuschneiden wird ffprobe aus dem Paket ffmpeg benötigt</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4475"/>
+        <location filename="../src/AppContext.cpp" line="4508"/>
         <source>Could not read the recording duration</source>
         <translation>Die Länge der Aufnahme konnte nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4623"/>
+        <location filename="../src/AppContext.cpp" line="4656"/>
         <source>Invalid trim range</source>
         <translation>Ungültiger Zuschneidebereich</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4532"/>
-        <location filename="../src/AppContext.cpp" line="4553"/>
-        <location filename="../src/AppContext.cpp" line="4627"/>
+        <location filename="../src/AppContext.cpp" line="4565"/>
+        <location filename="../src/AppContext.cpp" line="4586"/>
+        <location filename="../src/AppContext.cpp" line="4660"/>
         <source>Trimming requires ffmpeg</source>
         <translation>Zum Zuschneiden wird ffmpeg benötigt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1428"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1430"/>
         <source>Dev: hardware encoder: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</source>
         <translation>Dev: Hardware-Encoder: %1 (auto→%2, nvenc=%3, vaapi=%4, av1-nvenc=%5)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1628"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1630"/>
         <source>Dev: recording encoder frozen (SIGSTOP) - press Stop to exercise the watchdog</source>
         <translation>Dev: Aufnahme-Encoder eingefroren (SIGSTOP) - drücken Sie Stopp, um die Überwachung zu testen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1629"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1631"/>
         <source>Dev: no live recording encoder to freeze - start a recording first</source>
         <translation>Dev: kein laufender Aufnahme-Encoder zum Einfrieren - starten Sie zuerst eine Aufnahme</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1875"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1877"/>
         <source>Dev: video quality scale: %1</source>
         <translation>Dev: Videoqualitätsskala: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1882"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1884"/>
         <source>Dev: separate audio tracks: %1</source>
         <translation>Dev: getrennte Audiospuren: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1895"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1897"/>
         <source>System audio</source>
         <translation>Systemton</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1895"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1897"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4659"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1895"/>
+        <location filename="../src/AppContext.cpp" line="4692"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1897"/>
         <source>Mix</source>
         <translation>Mix</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1980"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="1987"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1982"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1989"/>
         <source>Dev: audio inputs: %1</source>
         <translation>Dev: Audioeingänge: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2099"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2101"/>
         <source>Dev: trim audio edit: %1</source>
         <translation>Dev: Audiobearbeitung beim Zuschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3137"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3139"/>
         <source>Dev: installer update: checking…</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: wird geprüft…</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3139"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3141"/>
         <source>Dev: installer update: PASS (%1)</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3140"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3142"/>
         <source>Dev: installer update: FAIL (%1)</source>
         <translation>Dev: Aktualisierung über Installationsprogramm: FAIL (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3528"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3530"/>
         <source>Dev: translation stream: %1</source>
         <translation>Entwickler: Übersetzungsstream: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3652"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3654"/>
         <source>Dev: translation connection: %1</source>
         <translation>Entwickler: Übersetzungsverbindung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3684"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3686"/>
         <source>Dev: translation privacy: %1</source>
         <translation>Entwickler: Übersetzungs-Privatsphäre: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3731"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3733"/>
         <source>Dev: settings secrets: %1</source>
         <translation>Entwickler: Einstellungsgeheimnisse: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="3855"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="3857"/>
         <source>Dev: translation selection: %1</source>
         <translation>Entwickler: Übersetzungsauswahl: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4032"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4034"/>
         <source>Dev: translation partial overlay: FAIL (fixture word)</source>
         <translation>Entwickler: partielle Übersetzungsebene: FAIL (Testwort)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4039"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4041"/>
         <source>A translation far too long to fit on one short word, so it is anchored to it instead</source>
         <translation>Eine Übersetzung, viel zu lang für ein kurzes Wort, deshalb daran verankert.</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4040"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4042"/>
         <source>Captured</source>
         <translation>Aufgenommen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4042"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4044"/>
         <source>Dev: translation partial overlay: PASS (%1)</source>
         <translation>Entwickler: partielle Übersetzungsebene: PASS (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4148"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4150"/>
         <source>Dev: OCR result image: %1</source>
         <translation>Dev: OCR-Ergebnisbild: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4178"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4180"/>
         <source>Dev: OCR result window: PASS (%1 lines, translated)</source>
         <translation>Dev: OCR-Ergebnisfenster: PASS (%1 Zeilen, übersetzt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4189"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4191"/>
         <source>Dev: OCR action: running (the result window follows)</source>
         <translation>Dev: OCR-Aktion: läuft (das Ergebnisfenster folgt)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4201"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4203"/>
         <source>Dev: Translate action: running (the result window follows on Translation)</source>
         <translation>Dev: Übersetzungsaktion: läuft (das Ergebnisfenster öffnet auf der Übersetzung)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4210"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4212"/>
         <source>Dev: PaddleOCR: SKIP (no model)</source>
         <translation>Entwickler: PaddleOCR: ÜBERSPRUNGEN (kein Modell)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4214"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4216"/>
         <source>Dev: PaddleOCR: SKIP (no ONNX Runtime)</source>
         <translation>Entwickler: PaddleOCR: ÜBERSPRUNGEN (kein ONNX Runtime)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4234"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4236"/>
         <source>Dev: OCR scripts: SKIP (not built)</source>
         <translation>Dev: OCR scripts: ÜBERSPRUNGEN (nicht gebaut)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4257"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4259"/>
         <source>Dev: OCR scripts: FAIL (routing or state table)</source>
         <translation>Dev: OCR scripts: FEHLER (Routing oder Statustabelle)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4269"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4271"/>
         <source>Dev: OCR scripts: PASS (routing; no script model installed)</source>
         <translation>Dev: OCR scripts: OK (Routing; kein Schriftmodell installiert)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4273"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4275"/>
         <source>Dev: OCR scripts: PASS (routing), SKIP (no ONNX Runtime)</source>
         <translation>Dev: OCR scripts: OK (Routing), ÜBERSPRUNGEN (kein ONNX Runtime)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4280"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4282"/>
         <source>Dev: OCR scripts: FAIL (%1)</source>
         <translation>Dev: OCR scripts: FEHLER (%1)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="4284"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="4286"/>
         <source>Dev: OCR scripts: %1 (%2 read %3 glyphs)</source>
         <translation>Dev: OCR scripts: %1 (%2 las %3 Glyphen)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5060"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5062"/>
         <source>memory only</source>
         <translation>nur im Arbeitsspeicher</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5062"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5064"/>
         <source>Dev: log FAILED to redact a secret</source>
         <translation>Dev: das Protokoll hat ein Geheimnis NICHT geschwärzt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5063"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5065"/>
         <source>Dev: log OK (%1 lines) - %2</source>
         <translation>Dev: Protokoll in Ordnung (%1 Zeilen) - %2</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5079"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5081"/>
         <source>Dev: crash report: could not open a temp file</source>
         <translation>Dev: Absturzbericht: es konnte keine temporäre Datei geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5091"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5093"/>
         <source>Dev: crash report renders - opened it in the file manager</source>
         <translation>Dev: Absturzbericht wird erzeugt - im Dateiverwalter geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5092"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5094"/>
         <source>Dev: crash report is malformed</source>
         <translation>Dev: Absturzbericht ist fehlerhaft</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5115"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5117"/>
         <source>Dev: show in folder: check the file is selected in the file manager</source>
         <translation>Dev: Im Ordner anzeigen: prüfen Sie, ob die Datei im Dateiverwalter ausgewählt ist</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5123"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5125"/>
         <source>Dev: KWin record: interface not granted (desktop file / not KWin)</source>
         <translation>Dev: KWin-Aufnahme: Schnittstelle nicht gewährt (Desktop-Datei oder kein KWin)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5132"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5134"/>
         <source>Dev: KWin record: stream request failed</source>
         <translation>Dev: KWin-Aufnahme: Stream-Anfrage fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5136"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5138"/>
         <source>Dev: KWin record OK - PipeWire node %1, no portal dialog</source>
         <translation>Dev: KWin-Aufnahme in Ordnung - PipeWire-Knoten %1, kein Portal-Dialog</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5140"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5142"/>
         <source>Dev: KWin record failed: %1</source>
         <translation>Dev: KWin-Aufnahme fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5799"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5801"/>
         <source>Dev: curl destination: %1</source>
         <translation>Dev: curl-Ziel: %1</translation>
     </message>
@@ -1625,42 +1686,42 @@
         <translation type="vanished">Dev: Upload-Variablen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="5965"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="5967"/>
         <source>Dev: still GIF: %1</source>
         <translation>Dev: statisches GIF: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6048"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6050"/>
         <source>Dev: image conversion: %1</source>
         <translation>Dev: Bildkonvertierung: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6133"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6135"/>
         <source>Dev: install channel: %1</source>
         <translation>Dev: Installationskanal: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6197"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6199"/>
         <source>Dev: server test upload: %1</source>
         <translation>Dev: Test-Upload zum Server: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6373"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6375"/>
         <source>Dev: drop import: %1</source>
         <translation>Dev: Import per Ablegen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6456"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6458"/>
         <source>Dev: paste import: %1</source>
         <translation>Dev: Import per Einfügen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6552"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6554"/>
         <source>Dev: record page mode: %1</source>
         <translation>Dev: Modus der Aufnahmeseite: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6893"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6895"/>
         <source>Dev: X11 record grab: %1</source>
         <translation>Dev: X11-Aufnahmezugriff: %1</translation>
     </message>
@@ -1669,274 +1730,274 @@
         <translation type="vanished">Dev: X11-Tastenkürzel: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4276"/>
-        <location filename="../src/AppContext.cpp" line="5560"/>
+        <location filename="../src/AppContext.cpp" line="4309"/>
+        <location filename="../src/AppContext.cpp" line="5593"/>
         <location filename="../src/upload/UploadSources.cpp" line="61"/>
         <source>Can&apos;t find %1</source>
         <translation>%1 wurde nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4283"/>
-        <location filename="../src/AppContext.cpp" line="4336"/>
+        <location filename="../src/AppContext.cpp" line="4316"/>
+        <location filename="../src/AppContext.cpp" line="4369"/>
         <source>Unisic opens files, not folders</source>
         <translation>Unisic öffnet Dateien, keine Ordner</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4313"/>
+        <location filename="../src/AppContext.cpp" line="4346"/>
         <source>Unisic can only open files from this computer</source>
         <translation>Unisic kann nur Dateien von diesem Rechner öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4314"/>
+        <location filename="../src/AppContext.cpp" line="4347"/>
         <source>Nothing to open in that drop</source>
         <translation>In dem Abgelegten gibt es nichts zu öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4357"/>
+        <location filename="../src/AppContext.cpp" line="4390"/>
         <source>Opened %1. Drop one file at a time to open the others.</source>
         <translation>%1 geöffnet. Legen Sie die Dateien einzeln ab, um die übrigen zu öffnen.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4359"/>
+        <location filename="../src/AppContext.cpp" line="4392"/>
         <source>Opened %1. Nothing else in that drop is a file Unisic can open.</source>
         <translation>%1 geöffnet. Sonst ist in dem Abgelegten keine Datei, die Unisic öffnen kann.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4389"/>
+        <location filename="../src/AppContext.cpp" line="4422"/>
         <location filename="../src/upload/UploadSources.cpp" line="137"/>
         <source>The clipboard is empty</source>
         <translation>Die Zwischenablage ist leer</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4424"/>
+        <location filename="../src/AppContext.cpp" line="4457"/>
         <source>The clipboard holds no image to paste</source>
         <translation>In der Zwischenablage ist kein Bild zum Einfügen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4596"/>
-        <location filename="../src/AppContext.cpp" line="4611"/>
-        <location filename="../src/AppContext.cpp" line="4745"/>
+        <location filename="../src/AppContext.cpp" line="4629"/>
+        <location filename="../src/AppContext.cpp" line="4644"/>
+        <location filename="../src/AppContext.cpp" line="4778"/>
         <source>Trim failed: %1</source>
         <translation>Zuschneiden fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4637"/>
+        <location filename="../src/AppContext.cpp" line="4670"/>
         <source>Trimming recording…</source>
         <translation>Aufnahme wird zugeschnitten…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4766"/>
+        <location filename="../src/AppContext.cpp" line="4799"/>
         <source>External action failed: %1</source>
         <translation>Externe Aktion fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4772"/>
+        <location filename="../src/AppContext.cpp" line="4805"/>
         <source>External action created %1</source>
         <translation>Externe Aktion hat %1 erstellt</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4774"/>
+        <location filename="../src/AppContext.cpp" line="4807"/>
         <source>External action finished</source>
         <translation>Externe Aktion beendet</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4792"/>
+        <location filename="../src/AppContext.cpp" line="4825"/>
         <source>Could not prepare the external action input</source>
         <translation>Die Eingabe für die externe Aktion konnte nicht vorbereitet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5028"/>
-        <location filename="../src/AppContext.cpp" line="5030"/>
+        <location filename="../src/AppContext.cpp" line="5061"/>
+        <location filename="../src/AppContext.cpp" line="5063"/>
         <source>There is no picture to save</source>
         <translation>Es gibt kein Bild zum Speichern</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5042"/>
+        <location filename="../src/AppContext.cpp" line="5075"/>
         <source>Save OCR image</source>
         <translation>OCR-Bild speichern</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5066"/>
-        <location filename="../src/AppContext.cpp" line="5068"/>
+        <location filename="../src/AppContext.cpp" line="5099"/>
+        <location filename="../src/AppContext.cpp" line="5101"/>
         <source>There is no picture to copy</source>
         <translation>Es gibt kein Bild zum Kopieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5080"/>
-        <location filename="../src/AppContext.cpp" line="5082"/>
+        <location filename="../src/AppContext.cpp" line="5113"/>
+        <location filename="../src/AppContext.cpp" line="5115"/>
         <source>There is no picture to edit</source>
         <translation>Es gibt kein Bild zum Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5088"/>
+        <location filename="../src/AppContext.cpp" line="5121"/>
         <source>Opened in the editor</source>
         <translation>Im Editor geöffnet</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5182"/>
+        <location filename="../src/AppContext.cpp" line="5215"/>
         <source>Could not encode %1 for upload</source>
         <translation>%1 konnte für den Upload nicht kodiert werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5397"/>
+        <location filename="../src/AppContext.cpp" line="5430"/>
         <source>Upload to %1 failed: %2</source>
         <translation>Hochladen zu %1 fehlgeschlagen: %2</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5564"/>
+        <location filename="../src/AppContext.cpp" line="5597"/>
         <source>Already a %1 file</source>
         <translation>Ist bereits eine %1-Datei</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5573"/>
+        <location filename="../src/AppContext.cpp" line="5606"/>
         <source>%1 is animated. Trim it instead</source>
         <translation>%1 ist animiert. Schneide es stattdessen zu</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5578"/>
+        <location filename="../src/AppContext.cpp" line="5611"/>
         <source>Can&apos;t read %1</source>
         <translation>%1 kann nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5591"/>
+        <location filename="../src/AppContext.cpp" line="5624"/>
         <source>Couldn&apos;t convert %1</source>
         <translation>%1 konnte nicht konvertiert werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5686"/>
+        <location filename="../src/AppContext.cpp" line="5719"/>
         <source>Over %1 MB, so it was converted to %2 (%3 instead of %4)</source>
         <translation>Über %1 MB, deshalb nach %2 konvertiert (%3 statt %4)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5705"/>
+        <location filename="../src/AppContext.cpp" line="5738"/>
         <source>GIF needs ffmpeg. Use Save as to write another format</source>
         <translation>GIF braucht ffmpeg. Nutze Speichern unter für ein anderes Format</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5706"/>
+        <location filename="../src/AppContext.cpp" line="5739"/>
         <source>Can&apos;t write %1 back as %2. Use Save as</source>
         <translation>%1 lässt sich nicht wieder als %2 schreiben. Nutze Speichern unter</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5716"/>
-        <location filename="../src/AppContext.cpp" line="5721"/>
-        <location filename="../src/AppContext.cpp" line="5781"/>
-        <location filename="../src/AppContext.cpp" line="5786"/>
+        <location filename="../src/AppContext.cpp" line="5749"/>
+        <location filename="../src/AppContext.cpp" line="5754"/>
+        <location filename="../src/AppContext.cpp" line="5814"/>
+        <location filename="../src/AppContext.cpp" line="5819"/>
         <source>Can&apos;t write %1</source>
         <translation>%1 lässt sich nicht schreiben</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5754"/>
-        <location filename="../src/AppContext.cpp" line="5840"/>
+        <location filename="../src/AppContext.cpp" line="5787"/>
+        <location filename="../src/AppContext.cpp" line="5873"/>
         <source>GIF needs ffmpeg. Saved as PNG</source>
         <translation>GIF braucht ffmpeg. Als PNG gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5756"/>
-        <location filename="../src/AppContext.cpp" line="5842"/>
+        <location filename="../src/AppContext.cpp" line="5789"/>
+        <location filename="../src/AppContext.cpp" line="5875"/>
         <source>%1 could not hold this image. Saved as PNG</source>
         <translation>%1 konnte dieses Bild nicht aufnehmen. Als PNG gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6047"/>
+        <location filename="../src/AppContext.cpp" line="6080"/>
         <source>Unknown copy format</source>
         <translation>Unbekanntes Kopierformat</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6122"/>
+        <location filename="../src/AppContext.cpp" line="6155"/>
         <source>Export Unisic settings</source>
         <translation>Unisic-Einstellungen exportieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6124"/>
-        <location filename="../src/AppContext.cpp" line="6135"/>
+        <location filename="../src/AppContext.cpp" line="6157"/>
+        <location filename="../src/AppContext.cpp" line="6168"/>
         <source>Unisic settings (*.json)</source>
         <translation>Unisic-Einstellungen (*.json)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6128"/>
+        <location filename="../src/AppContext.cpp" line="6161"/>
         <source>Settings exported</source>
         <translation>Einstellungen exportiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6134"/>
+        <location filename="../src/AppContext.cpp" line="6167"/>
         <source>Import Unisic settings</source>
         <translation>Unisic-Einstellungen importieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6139"/>
-        <location filename="../src/AppContext.cpp" line="6356"/>
+        <location filename="../src/AppContext.cpp" line="6172"/>
+        <location filename="../src/AppContext.cpp" line="6389"/>
         <source>Settings imported</source>
         <translation>Einstellungen importiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6229"/>
+        <location filename="../src/AppContext.cpp" line="6262"/>
         <source>No file selected</source>
         <translation>Keine Datei ausgewählt</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6273"/>
-        <location filename="../src/AppContext.cpp" line="6285"/>
+        <location filename="../src/AppContext.cpp" line="6306"/>
+        <location filename="../src/AppContext.cpp" line="6318"/>
         <source>Cannot write %1</source>
         <translation>%1 kann nicht geschrieben werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6288"/>
+        <location filename="../src/AppContext.cpp" line="6321"/>
         <source>Settings exported to %1</source>
         <translation>Einstellungen nach %1 exportiert</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6297"/>
+        <location filename="../src/AppContext.cpp" line="6330"/>
         <source>Cannot read %1</source>
         <translation>%1 kann nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6300"/>
+        <location filename="../src/AppContext.cpp" line="6333"/>
         <source>Not a Unisic settings file</source>
         <translation>Keine Unisic-Einstellungsdatei</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6355"/>
+        <location filename="../src/AppContext.cpp" line="6388"/>
         <source>Settings imported. The external action is off: check its command, then switch it on</source>
         <translation>Einstellungen importiert. Die externe Aktion ist aus: Befehl prüfen und dann einschalten</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6369"/>
+        <location filename="../src/AppContext.cpp" line="6402"/>
         <source>Set the translation endpoint and model in Settings &gt; General</source>
         <translation>Legen Sie Übersetzungs-Endpunkt und Modell unter Einstellungen &gt; Allgemein fest</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6376"/>
+        <location filename="../src/AppContext.cpp" line="6409"/>
         <source>Testing the connection…</source>
         <translation>Verbindung wird getestet…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6388"/>
+        <location filename="../src/AppContext.cpp" line="6421"/>
         <source>Connected in %1 ms. The model answered: %2</source>
         <translation>Verbunden in %1 ms. Das Modell antwortete: %2</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6401"/>
-        <location filename="../src/AppContext.cpp" line="6944"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6527"/>
+        <location filename="../src/AppContext.cpp" line="6434"/>
+        <location filename="../src/AppContext.cpp" line="6977"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6529"/>
         <source>Capture full screen</source>
         <translation>Ganzen Bildschirm aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6402"/>
-        <location filename="../src/AppContext.cpp" line="6943"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6526"/>
+        <location filename="../src/AppContext.cpp" line="6435"/>
+        <location filename="../src/AppContext.cpp" line="6976"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6528"/>
         <source>Capture region</source>
         <translation>Bereich aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6403"/>
-        <location filename="../src/AppContext.cpp" line="6949"/>
+        <location filename="../src/AppContext.cpp" line="6436"/>
+        <location filename="../src/AppContext.cpp" line="6982"/>
         <source>Capture scrolling region</source>
         <translation>Scrollenden Bereich aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6404"/>
+        <location filename="../src/AppContext.cpp" line="6437"/>
         <source>Capture active window</source>
         <translation>Aktives Fenster aufnehmen</translation>
     </message>
@@ -1945,17 +2006,17 @@
         <translation type="vanished">Aktives Fenster aufnehmen (Start/Stopp)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6452"/>
+        <location filename="../src/AppContext.cpp" line="6485"/>
         <source>This desktop can&apos;t be set up automatically - use the commands below.</source>
         <translation>Diese Arbeitsumgebung lässt sich nicht automatisch einrichten - verwenden Sie die Befehle unten.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6457"/>
+        <location filename="../src/AppContext.cpp" line="6490"/>
         <source>Could not add shortcuts: %1</source>
         <translation>Tastenkürzel konnten nicht hinzugefügt werden: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/AppContext.cpp" line="6461"/>
+        <location filename="../src/AppContext.cpp" line="6494"/>
         <source>Added %n shortcut(s) to %1</source>
         <translation>
             <numerusform>%n Tastenkürzel zu %1 hinzugefügt</numerusform>
@@ -1963,64 +2024,64 @@
         </translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6465"/>
+        <location filename="../src/AppContext.cpp" line="6498"/>
         <source>(skipped, no mappable key: %1)</source>
         <translation>(übersprungen, keine passende Taste: %1)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6472"/>
+        <location filename="../src/AppContext.cpp" line="6505"/>
         <source>%1 already uses these keys - change them in Hotkeys: %2</source>
         <translation>%1 belegt diese Tasten bereits - ändern Sie sie unter Tastenkürzel: %2</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6483"/>
+        <location filename="../src/AppContext.cpp" line="6516"/>
         <source>Could not remove shortcuts: %1</source>
         <translation>Tastenkürzel konnten nicht entfernt werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6486"/>
+        <location filename="../src/AppContext.cpp" line="6519"/>
         <source>Removed Unisic shortcuts from %1</source>
         <translation>Unisic-Tastenkürzel aus %1 entfernt</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="9301"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="10384"/>
         <source>Dev: desktop shortcuts: %1</source>
         <translation>Dev: Tastenkürzel der Arbeitsumgebung: %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6690"/>
-        <location filename="../src/AppContext.cpp" line="6945"/>
+        <location filename="../src/AppContext.cpp" line="6723"/>
+        <location filename="../src/AppContext.cpp" line="6978"/>
         <source>Capture screen under cursor</source>
         <translation>Bildschirm unter dem Mauszeiger aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6692"/>
-        <location filename="../src/AppContext.cpp" line="6950"/>
+        <location filename="../src/AppContext.cpp" line="6725"/>
+        <location filename="../src/AppContext.cpp" line="6983"/>
         <source>Re-capture last region</source>
         <translation>Letzten Bereich erneut aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6405"/>
+        <location filename="../src/AppContext.cpp" line="6438"/>
         <source>Record GIF (start/stop)</source>
         <translation>GIF aufnehmen (Start/Stopp)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6406"/>
+        <location filename="../src/AppContext.cpp" line="6439"/>
         <source>Record video (start/stop)</source>
         <translation>Video aufnehmen (Start/Stopp)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6407"/>
+        <location filename="../src/AppContext.cpp" line="6440"/>
         <source>OCR region (copy text)</source>
         <translation>Bereich per OCR lesen (Text kopieren)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6683"/>
+        <location filename="../src/AppContext.cpp" line="6716"/>
         <source>Open quick task chooser</source>
         <translation>Schnellauswahl für Aufgaben öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6409"/>
+        <location filename="../src/AppContext.cpp" line="6442"/>
         <source>Start/save instant replay</source>
         <translation>Sofortwiedergabe starten/speichern</translation>
     </message>
@@ -2029,12 +2090,12 @@
         <translation type="vanished">Fehlt in dieser Installation. Das Paket „wl-clipboard“ ist für zuverlässiges Kopieren in die Zwischenablage unter Wayland erforderlich.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="2695"/>
+        <location filename="../src/AppContext.cpp" line="2727"/>
         <source>Missing from this install. The Tesseract &quot;osd&quot; pack is required for OCR script detection.</source>
         <translation>Fehlt in dieser Installation. Das Tesseract-Paket „osd“ ist für die OCR-Schrifterkennung erforderlich.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="3845"/>
+        <location filename="../src/AppContext.cpp" line="3878"/>
         <source>Better Blur blurs the screen under Unisic&apos;s capture frame, so this capture came out blurred. Exclude Unisic in Better Blur&apos;s window list (System Settings › Desktop Effects) or turn the effect off.</source>
         <translation>Better Blur verwischt den Bildschirm unter dem Aufnahmerahmen von Unisic, deshalb ist diese Aufnahme unscharf. Schließe Unisic in der Fensterliste von Better Blur aus (Systemeinstellungen › Arbeitsflächen-Effekte) oder schalte den Effekt ab.</translation>
     </message>
@@ -2047,43 +2108,43 @@
         <translation type="vanished">%1 fehlgeschlagen, zu %2 hochgeladen: %3</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6659"/>
-        <location filename="../src/AppContext.cpp" line="6779"/>
+        <location filename="../src/AppContext.cpp" line="6692"/>
+        <location filename="../src/AppContext.cpp" line="6812"/>
         <source>Stop recording (emergency)</source>
         <translation>Aufnahme stoppen (Notfall)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6665"/>
+        <location filename="../src/AppContext.cpp" line="6698"/>
         <source>Ctrl+Esc emergency stop unavailable: the key is taken by the system (System Settings → Shortcuts to free it)</source>
         <translation>Der Notfall-Stopp mit Ctrl+Esc ist nicht verfügbar: die Taste ist vom System belegt (Systemeinstellungen → Kurzbefehle, um sie freizugeben)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6671"/>
+        <location filename="../src/AppContext.cpp" line="6704"/>
         <source>Developer smoke test</source>
         <translation>Entwickler-Testlauf</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6815"/>
+        <location filename="../src/AppContext.cpp" line="6848"/>
         <source>Hotkey taken by another app: %1. Pick a different key in Settings → Hotkeys.</source>
         <translation>Tastenkürzel von einer anderen Anwendung belegt: %1. Wählen Sie unter Einstellungen → Tastenkürzel eine andere Taste.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6851"/>
+        <location filename="../src/AppContext.cpp" line="6884"/>
         <source>Could not bind %1; the key is taken by another shortcut</source>
         <translation>%1 konnte nicht belegt werden; die Taste gehört zu einem anderen Kurzbefehl</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6896"/>
+        <location filename="../src/AppContext.cpp" line="6929"/>
         <source>Some hotkeys could not be bound (keys taken); showing the actual state</source>
         <translation>Einige Tastenkürzel konnten nicht belegt werden (Tasten belegt); angezeigt wird der tatsächliche Stand</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6948"/>
+        <location filename="../src/AppContext.cpp" line="6981"/>
         <source>Capture window</source>
         <translation>Fenster aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6951"/>
+        <location filename="../src/AppContext.cpp" line="6984"/>
         <source>Measure</source>
         <translation>Messen</translation>
     </message>
@@ -2092,89 +2153,89 @@
         <translation type="vanished">Text auswählen…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6953"/>
+        <location filename="../src/AppContext.cpp" line="6986"/>
         <source>Record video (region)</source>
         <translation>Video aufnehmen (Bereich)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6954"/>
+        <location filename="../src/AppContext.cpp" line="6987"/>
         <source>Record video (full screen)</source>
         <translation>Video aufnehmen (Vollbild)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6955"/>
+        <location filename="../src/AppContext.cpp" line="6988"/>
         <source>Record video (window)</source>
         <translation>Video aufnehmen (Fenster)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6956"/>
+        <location filename="../src/AppContext.cpp" line="6989"/>
         <source>Record GIF (region)</source>
         <translation>GIF aufnehmen (Bereich)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6957"/>
+        <location filename="../src/AppContext.cpp" line="6990"/>
         <source>Record GIF (full screen)</source>
         <translation>GIF aufnehmen (Vollbild)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6958"/>
+        <location filename="../src/AppContext.cpp" line="6991"/>
         <source>Start instant replay</source>
         <translation>Sofortwiedergabe starten</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6959"/>
+        <location filename="../src/AppContext.cpp" line="6992"/>
         <source>Save instant replay</source>
         <translation>Sofortwiedergabe speichern</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6960"/>
+        <location filename="../src/AppContext.cpp" line="6993"/>
         <source>Stop recording</source>
         <translation>Aufnahme stoppen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7036"/>
+        <location filename="../src/AppContext.cpp" line="7069"/>
         <source>Restart to update to Unisic %1</source>
         <translation>Neu starten, um auf Unisic %1 zu aktualisieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7042"/>
+        <location filename="../src/AppContext.cpp" line="7075"/>
         <source>Install update to Unisic %1</source>
         <translation>Aktualisierung auf Unisic %1 installieren</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7046"/>
+        <location filename="../src/AppContext.cpp" line="7079"/>
         <source>Update available - Unisic %1</source>
         <translation>Aktualisierung verfügbar - Unisic %1</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6965"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6528"/>
+        <location filename="../src/AppContext.cpp" line="6998"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6530"/>
         <source>Open Unisic</source>
         <translation>Unisic öffnen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7289"/>
+        <location filename="../src/AppContext.cpp" line="7322"/>
         <source>Images (*.png *.svg *.svgz *.xpm *.ico *.jpg *.jpeg *.webp)</source>
         <translation>Bilder (*.png *.svg *.svgz *.xpm *.ico *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7288"/>
+        <location filename="../src/AppContext.cpp" line="7321"/>
         <source>Add a tray icon</source>
         <translation>Symbol für den Systembereich hinzufügen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7294"/>
-        <location filename="../src/AppContext.cpp" line="7333"/>
+        <location filename="../src/AppContext.cpp" line="7327"/>
+        <location filename="../src/AppContext.cpp" line="7366"/>
         <source>Could not load that image as an icon</source>
         <translation>Dieses Bild konnte nicht als Symbol geladen werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7314"/>
+        <location filename="../src/AppContext.cpp" line="7347"/>
         <source>Could not copy the icon into %1</source>
         <translation>Das Symbol konnte nicht nach %1 kopiert werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="7320"/>
+        <location filename="../src/AppContext.cpp" line="7353"/>
         <source>Icon added to your tray icons</source>
         <translation>Symbol zu Ihren Symbolen im Systembereich hinzugefügt</translation>
     </message>
@@ -2211,52 +2272,52 @@
         <translation>%1 wurde während der Archivierung geändert</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="940"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="942"/>
         <source>Dev: share sources: %1</source>
         <translation>Dev: Freigabequellen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="979"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="981"/>
         <source>Dev: link shortener: %1</source>
         <translation>Dev: Linkkürzer: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1033"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1035"/>
         <source>Dev: print: %1</source>
         <translation>Dev: Drucken: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1098"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1100"/>
         <source>Dev: trash after upload: %1</source>
         <translation>Dev: Papierkorb nach dem Hochladen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1220"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1222"/>
         <source>Dev: watched folder: %1</source>
         <translation>Dev: überwachter Ordner: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2614"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2616"/>
         <source>Dev: spotlight: %1</source>
         <translation>Dev: Spotlight: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2653"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2655"/>
         <source>Dev: rotate and resize: %1</source>
         <translation>Dev: Drehen und Größe: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2699"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2701"/>
         <source>Dev: cut out: %1</source>
         <translation>Dev: Streifen ausschneiden: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="2769"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="2771"/>
         <source>Dev: stickers: %1</source>
         <translation>Dev: Sticker: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="6276"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6278"/>
         <source>Dev: S3 signing: %1</source>
         <translation>Dev: S3-Signatur: %1</translation>
     </message>
@@ -2265,59 +2326,59 @@
         <translation type="vanished">Hochgeladen, aber is.gd konnte den Link nicht kürzen (%1). Der vollständige Link wird verwendet.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="1858"/>
+        <location filename="../src/AppContext.cpp" line="1890"/>
         <source>No monitor named %1. Connected: %2</source>
         <translation>Kein Monitor mit dem Namen %1. Angeschlossen: %2</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4066"/>
+        <location filename="../src/AppContext.cpp" line="4099"/>
         <source>Uploaded, but %1 could not be moved to the trash</source>
         <translation>Hochgeladen, aber %1 konnte nicht in den Papierkorb verschoben werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="4132"/>
+        <location filename="../src/AppContext.cpp" line="4165"/>
         <source>Uploaded, but %1 could not shorten the link (%2). The full link is used.</source>
         <translation>Hochgeladen, aber %1 konnte den Link nicht kürzen (%2). Der vollständige Link wird verwendet.</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5105"/>
+        <location filename="../src/AppContext.cpp" line="5138"/>
         <source>Can&apos;t open %1 to print</source>
         <translation>%1 kann zum Drucken nicht geöffnet werden</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5982"/>
+        <location filename="../src/AppContext.cpp" line="6015"/>
         <source>Nothing to turn into a QR code</source>
         <translation>Nichts, woraus ein QR-Code werden kann</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="5986"/>
+        <location filename="../src/AppContext.cpp" line="6019"/>
         <source>Too long for a QR code: %1 bytes, at most %2</source>
         <translation>Zu lang für einen QR-Code: %1 Bytes, höchstens %2</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6947"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6497"/>
+        <location filename="../src/AppContext.cpp" line="6980"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6499"/>
         <source>Capture monitor</source>
         <translation>Monitor aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6952"/>
-        <location filename="../src/diag/SmokeTests.cpp" line="6526"/>
+        <location filename="../src/AppContext.cpp" line="6985"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="6528"/>
         <source>OCR region…</source>
         <translation>OCR-Bereich…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6962"/>
+        <location filename="../src/AppContext.cpp" line="6995"/>
         <source>Upload a file…</source>
         <translation>Datei hochladen…</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6963"/>
+        <location filename="../src/AppContext.cpp" line="6996"/>
         <source>Upload clipboard</source>
         <translation>Zwischenablage hochladen</translation>
     </message>
     <message>
-        <location filename="../src/AppContext.cpp" line="6964"/>
+        <location filename="../src/AppContext.cpp" line="6997"/>
         <source>QR code of copied text</source>
         <translation>QR-Code des kopierten Texts</translation>
     </message>
@@ -2364,17 +2425,17 @@
         <translation>Erst Text kopieren, dann daraus einen QR-Code machen</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1171"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1173"/>
         <source>Dev: background removal: %1</source>
         <translation>Dev: Hintergrund entfernen: %1</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1413"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1415"/>
         <source>Dev: HEVC encode: %1 (%2)</source>
         <translation>Dev: HEVC-Kodierung: %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/diag/SmokeTests.cpp" line="1401"/>
+        <location filename="../src/diag/SmokeTests.cpp" line="1403"/>
         <source>Dev: fast save: %1 (%2)</source>
         <translation>Dev: schnelles Speichern: %1 (%2)</translation>
     </message>
@@ -4640,123 +4701,123 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
 <context>
     <name>NotificationPopup</name>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="168"/>
+        <location filename="../qml/NotificationPopup.qml" line="172"/>
         <source>Screenshot ready</source>
         <translation>Screenshot fertig</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="168"/>
+        <location filename="../qml/NotificationPopup.qml" line="172"/>
         <source>Recording ready</source>
         <translation>Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="171"/>
+        <location filename="../qml/NotificationPopup.qml" line="175"/>
         <source>Screenshot ready: %1</source>
         <translation>Screenshot fertig: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="172"/>
+        <location filename="../qml/NotificationPopup.qml" line="176"/>
         <source>Recording ready: %1</source>
         <translation>Aufnahme fertig: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="188"/>
+        <location filename="../qml/NotificationPopup.qml" line="192"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="189"/>
+        <location filename="../qml/NotificationPopup.qml" line="193"/>
         <source>Copy image</source>
         <translation>Bild kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="189"/>
+        <location filename="../qml/NotificationPopup.qml" line="193"/>
         <source>Copy file</source>
         <translation>Datei kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="190"/>
+        <location filename="../qml/NotificationPopup.qml" line="194"/>
         <source>Copy link</source>
         <translation>Link kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="191"/>
+        <location filename="../qml/NotificationPopup.qml" line="195"/>
         <source>Show QR code</source>
         <translation>QR-Code anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="192"/>
+        <location filename="../qml/NotificationPopup.qml" line="196"/>
         <source>Show in folder</source>
         <translation>Im Ordner anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="194"/>
+        <location filename="../qml/NotificationPopup.qml" line="198"/>
         <source>Upload (right-click to choose the server)</source>
         <translation>Hochladen (Rechtsklick, um den Server zu wählen)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="195"/>
+        <location filename="../qml/NotificationPopup.qml" line="199"/>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="196"/>
+        <location filename="../qml/NotificationPopup.qml" line="200"/>
         <source>Copy text (OCR)</source>
         <translation>Text kopieren (OCR)</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="197"/>
+        <location filename="../qml/NotificationPopup.qml" line="201"/>
         <source>Trim recording</source>
         <translation>Aufnahme zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="198"/>
+        <location filename="../qml/NotificationPopup.qml" line="202"/>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="199"/>
+        <location filename="../qml/NotificationPopup.qml" line="203"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="287"/>
+        <location filename="../qml/NotificationPopup.qml" line="291"/>
         <source>Capture thumbnail</source>
         <translation>Vorschaubild der Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="289"/>
+        <location filename="../qml/NotificationPopup.qml" line="293"/>
         <source>Opens the floating preview. Drag it to another app to hand over the file.</source>
         <translation>Öffnet die schwebende Vorschau. Ziehen Sie sie in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="290"/>
+        <location filename="../qml/NotificationPopup.qml" line="294"/>
         <source>Drag it to another app to hand over the file.</source>
         <translation>Ziehen Sie es in eine andere Anwendung, um die Datei zu übergeben.</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="330"/>
+        <location filename="../qml/NotificationPopup.qml" line="334"/>
         <source>Uploading…</source>
         <translation>Wird hochgeladen…</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="332"/>
-        <location filename="../qml/NotificationPopup.qml" line="354"/>
+        <location filename="../qml/NotificationPopup.qml" line="336"/>
+        <location filename="../qml/NotificationPopup.qml" line="358"/>
         <source>Upload failed: %1</source>
         <translation>Hochladen fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="334"/>
+        <location filename="../qml/NotificationPopup.qml" line="338"/>
         <source>Not saved</source>
         <translation>Nicht gespeichert</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="352"/>
+        <location filename="../qml/NotificationPopup.qml" line="356"/>
         <source>Uploading a capture</source>
         <translation>Eine Aufnahme wird hochgeladen</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="353"/>
+        <location filename="../qml/NotificationPopup.qml" line="357"/>
         <source>Capture uploaded: %1</source>
         <translation>Aufnahme hochgeladen: %1</translation>
     </message>
@@ -4769,14 +4830,14 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <translation type="vanished">Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="519"/>
-        <location filename="../qml/NotificationPopup.qml" line="559"/>
-        <location filename="../qml/NotificationPopup.qml" line="640"/>
+        <location filename="../qml/NotificationPopup.qml" line="523"/>
+        <location filename="../qml/NotificationPopup.qml" line="563"/>
+        <location filename="../qml/NotificationPopup.qml" line="644"/>
         <source>Dismiss</source>
         <translation>Ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/NotificationPopup.qml" line="579"/>
+        <location filename="../qml/NotificationPopup.qml" line="583"/>
         <source>Open the floating preview</source>
         <translation>Die schwebende Vorschau öffnen</translation>
     </message>
@@ -4784,34 +4845,34 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
 <context>
     <name>OcrResultController</name>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="336"/>
-        <location filename="../src/ocr/OcrResultController.cpp" line="610"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="338"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="612"/>
         <source>No text to translate</source>
         <translation>Kein Text zum Übersetzen</translation>
     </message>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="341"/>
-        <location filename="../src/ocr/OcrResultController.cpp" line="615"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="343"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="617"/>
         <source>Set the translation endpoint and model in Settings &gt; General</source>
         <translation>Legen Sie Übersetzungs-Endpunkt und Modell unter Einstellungen &gt; Allgemein fest</translation>
     </message>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="997"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="999"/>
         <source>The translation service returned an empty result</source>
         <translation>Der Übersetzungsdienst hat ein leeres Ergebnis zurückgegeben</translation>
     </message>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="1038"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="1040"/>
         <source>the translation service did not answer</source>
         <translation>der Übersetzungsdienst hat nicht geantwortet</translation>
     </message>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="1041"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="1043"/>
         <source>Selected lines %1 did not translate: %2</source>
         <translation>Ausgewählte Zeilen %1 wurden nicht übersetzt: %2</translation>
     </message>
     <message>
-        <location filename="../src/ocr/OcrResultController.cpp" line="1042"/>
+        <location filename="../src/ocr/OcrResultController.cpp" line="1044"/>
         <source>Lines %1 did not translate: %2</source>
         <translation>Zeilen %1 wurden nicht übersetzt: %2</translation>
     </message>
@@ -6110,375 +6171,374 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="483"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1359"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="475"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1351"/>
         <source>General</source>
         <translation>Allgemein</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3906"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3939"/>
         <source>Appearance</source>
         <translation>Erscheinungsbild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="483"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="475"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="483"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2314"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="475"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2347"/>
         <source>Recording</source>
         <translation>Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
         <source>Hotkeys</source>
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="486"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4740"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="478"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4773"/>
         <source>Developer</source>
         <translation>Entwickler</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="502"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>System Theme</source>
         <translation>Systemfarbschema</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="502"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>Dark</source>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="502"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="494"/>
         <source>Light</source>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="510"/>
         <source>Follow selection</source>
         <translation>Der Auswahl folgen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="529"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="510"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="515"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="521"/>
         <source>Top left</source>
         <translation>Oben links</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="529"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="510"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="515"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="521"/>
         <source>Top center</source>
         <translation>Oben mittig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="518"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="529"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="510"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="515"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="521"/>
         <source>Top right</source>
         <translation>Oben rechts</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="519"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="511"/>
         <source>Middle left</source>
         <translation>Mittig links</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="519"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="511"/>
         <source>Middle center</source>
         <translation>Mittig zentriert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="519"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="511"/>
         <source>Middle right</source>
         <translation>Mittig rechts</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="524"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="530"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="522"/>
         <source>Bottom left</source>
         <translation>Unten links</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="524"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="530"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="522"/>
         <source>Bottom center</source>
         <translation>Unten mittig</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="524"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="530"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="522"/>
         <source>Bottom right</source>
         <translation>Unten rechts</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1054"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1046"/>
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1063"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1055"/>
         <source>Import</source>
         <translation>Importieren</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="344"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1067"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1059"/>
         <source>Export</source>
         <translation>Exportieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1115"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1107"/>
         <source>Search settings…</source>
         <translation>Einstellungen durchsuchen…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1098"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1090"/>
         <source>⚠ Settings can&apos;t be saved. Your config file is not writable, so changes reset every launch. Fix its permissions:
     sudo chown -R $USER %1</source>
         <translation>⚠ Die Einstellungen lassen sich nicht speichern. Ihre Konfigurationsdatei ist nicht beschreibbar, deshalb werden Änderungen bei jedem Start zurückgesetzt. Korrigieren Sie ihre Rechte:
     sudo chown -R $USER %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1202"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1194"/>
         <source>No settings match “%1”</source>
         <translation>Keine Einstellung passt zu „%1“</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1361"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="5035"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1353"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5076"/>
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1362"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1354"/>
         <source>Language of the Unisic interface.</source>
         <translation>Sprache der Unisic-Oberfläche.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1363"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1355"/>
         <source>“System” follows your desktop locale. Changing the language applies immediately to the interface; a few system dialogs may only switch after a restart.</source>
         <translation>„System“ folgt der Spracheinstellung Ihrer Arbeitsumgebung. Ein Sprachwechsel gilt sofort für die Oberfläche; einzelne Systemdialoge wechseln eventuell erst nach einem Neustart.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1369"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1361"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3597"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3630"/>
         <source>Notifications</source>
         <translation>Benachrichtigungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3622"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3655"/>
         <source>Show notifications</source>
         <translation>Benachrichtigungen anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3628"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3661"/>
         <source>Master switch for all app notifications.</source>
         <translation>Hauptschalter für alle Benachrichtigungen der Anwendung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3672"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3705"/>
         <source>Notification position</source>
         <translation>Position der Benachrichtigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3673"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3706"/>
         <source>Screen corner where the capture card appears.</source>
         <translation>Bildschirmecke, in der die Aufnahmekarte erscheint.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3702"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3735"/>
         <source>After this many seconds the card disappears on its own. Set 0 to keep it open until you dismiss it manually.</source>
         <translation>Nach so vielen Sekunden verschwindet die Karte von selbst. Mit 0 bleibt sie offen, bis Sie sie selbst schließen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3715"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3748"/>
         <source>Hide it during fullscreen / Do Not Disturb</source>
         <translation>Bei Vollbild / Nicht stören ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3716"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3749"/>
         <source>Mutes capture cards while a fullscreen app or DND is active.</source>
         <translation>Schaltet Aufnahmekarten stumm, solange eine Vollbildanwendung oder Nicht stören aktiv ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3717"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3750"/>
         <source>Uses the notification server&apos;s inhibition state (fullscreen application, Do Not Disturb, screen sharing). Inhibitors that were already stuck when Unisic started are ignored, so a misbehaving third-party app can&apos;t silence your capture feedback forever.</source>
         <translation>Verwendet den Sperrzustand des Benachrichtigungsservers (Vollbildanwendung, Nicht stören, Bildschirmfreigabe). Sperren, die beim Start von Unisic bereits festhingen, werden ignoriert, damit eine fehlerhafte Fremdanwendung Ihre Aufnahmerückmeldung nicht dauerhaft stummschalten kann.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1594"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1611"/>
         <source>OCR languages</source>
         <translation>OCR-Sprachen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1595"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1612"/>
         <source>Tesseract language spec used when recognizing text.</source>
         <translation>Tesseract-Sprachangabe für die Texterkennung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1596"/>
         <source>Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.</source>
-        <translation>Verbinden Sie Sprachen mit „+“, z. B. „pol+eng“; für jede muss das Tesseract-Sprachpaket installiert sein. OCR liest auch QR- und Barcodes: ein Code im Bereich kopiert seinen Inhalt statt des umgebenden Textes.</translation>
+        <translation type="vanished">Verbinden Sie Sprachen mit „+“, z. B. „pol+eng“; für jede muss das Tesseract-Sprachpaket installiert sein. OCR liest auch QR- und Barcodes: ein Code im Bereich kopiert seinen Inhalt statt des umgebenden Textes.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1696"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1729"/>
         <source>Closing the window minimizes to tray</source>
         <translation>Fenster schließen blendet in den Systembereich aus</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1697"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1730"/>
         <source>Close button hides to the tray instead of quitting.</source>
         <translation>Der Schließen-Knopf blendet in den Systembereich aus, statt zu beenden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1698"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1731"/>
         <source>The app keeps running in the background: global hotkeys, uploads and recordings stay active. Quit for real from the tray icon&apos;s menu.</source>
         <translation>Die Anwendung läuft im Hintergrund weiter: globale Tastenkürzel, Uploads und Aufnahmen bleiben aktiv. Endgültig beenden können Sie sie über das Menü des Symbols im Systembereich.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1702"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1735"/>
         <source>Start at login (minimized to tray)</source>
         <translation>Beim Anmelden starten (in den Systembereich minimiert)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1703"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1736"/>
         <source>Launches Unisic automatically when you log in.</source>
         <translation>Startet Unisic automatisch, wenn Sie sich anmelden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1704"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1737"/>
         <source>Creates an XDG autostart entry that starts the app hidden in the tray, so hotkeys work right away without a visible window.</source>
         <translation>Legt einen XDG-Autostart-Eintrag an, der die Anwendung versteckt im Systembereich startet, damit die Tastenkürzel sofort ohne sichtbares Fenster funktionieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3307"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3340"/>
         <source>Open file after saving</source>
         <translation>Datei nach dem Speichern öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3308"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3341"/>
         <source>Opens each capture in your image viewer after saving.</source>
         <translation>Öffnet jede Aufnahme nach dem Speichern in Ihrem Bildbetrachter.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3309"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3342"/>
         <source>Uses the system default application for the file type. Independent from the editor; this only opens the saved file.</source>
         <translation>Verwendet die Standardanwendung des Systems für den Dateityp. Unabhängig vom Editor; hier wird nur die gespeicherte Datei geöffnet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2026"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4953"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2059"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4986"/>
         <source>Capture delay</source>
         <translation>Aufnahmeverzögerung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2027"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2060"/>
         <source>Waits this long before taking the capture.</source>
         <translation>Wartet so lange, bevor die Aufnahme erstellt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2028"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2061"/>
         <source>Gives you time to open menus or tooltips that would close when the capture UI appears. Applies to every capture mode, including hotkeys.</source>
         <translation>Gibt Ihnen Zeit, Menüs oder Kurzhinweise zu öffnen, die beim Erscheinen der Aufnahmeoberfläche zugehen würden. Gilt für jeden Aufnahmemodus, auch für Tastenkürzel.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2045"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2078"/>
         <source>Include mouse cursor</source>
         <translation>Mauszeiger einbeziehen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2046"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2079"/>
         <source>Draws the mouse pointer into the capture.</source>
         <translation>Zeichnet den Mauszeiger in die Aufnahme.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3730"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4945"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3763"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4978"/>
         <source>Capture sound</source>
         <translation>Aufnahmeklang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3731"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3764"/>
         <source>Plays a short sound when a screenshot is taken.</source>
         <translation>Spielt einen kurzen Klang, wenn ein Bildschirmfoto erstellt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3732"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3765"/>
         <source>A fullscreen capture has no on-screen feedback, so it can be hard to tell it happened. Pick a bundled cue - Shutter, Click, Beep, Ding or Pop - a custom sound, or Off. Custom sounds are .wav/.ogg files in ~/.config/unisic/sounds (add them there or with the + button). The sound plays through the system audio (pw-play/paplay/aplay).</source>
         <translation>Eine Vollbildaufnahme hat keine sichtbare Rückmeldung, deshalb ist schwer zu erkennen, ob sie stattgefunden hat. Wählen Sie einen mitgelieferten Hinweis - Auslöser, Klick, Piepton, Ding oder Plopp - einen eigenen Klang oder Aus. Eigene Klänge sind .wav/.ogg-Dateien in ~/.config/unisic/sounds (dort ablegen oder über den Knopf + hinzufügen). Der Klang läuft über die Systemaudioausgabe (pw-play/paplay/aplay).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3741"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3774"/>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3742"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3775"/>
         <source>Shutter</source>
         <translation>Auslöser</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3743"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3776"/>
         <source>Click</source>
         <translation>Klick</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3744"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3777"/>
         <source>Beep</source>
         <translation>Piepton</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3745"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3778"/>
         <source>Ding</source>
         <translation>Ding</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3746"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3779"/>
         <source>Pop</source>
         <translation>Plopp</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3761"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3800"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3839"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3794"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3833"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3872"/>
         <source>Preview</source>
         <translation>Anhören</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3769"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3808"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3847"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3802"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3841"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3880"/>
         <source>Add custom sound</source>
         <translation>Eigenen Klang hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3167"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3200"/>
         <source>Storage &amp; file naming</source>
         <translation>Speicherung und Dateinamen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3193"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3214"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3226"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3247"/>
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3220"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3253"/>
         <source>Image format</source>
         <translation>Bildformat</translation>
     </message>
@@ -6495,7 +6555,7 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <translation type="vanished">Qualität (JPEG/WebP): %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3232"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3265"/>
         <source>Compression quality for lossy formats.</source>
         <translation>Kompressionsqualität für verlustbehaftete Formate.</translation>
     </message>
@@ -6504,132 +6564,131 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <translation type="vanished">Höher bedeutet bessere Wiedergabe und größere Dateien. PNG ignoriert diese Einstellung, weil es immer verlustfrei ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3299"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3332"/>
         <source>Preview: %1</source>
         <translation>Vorschau: %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2024"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2057"/>
         <source>Capture behavior</source>
         <translation>Aufnahmeverhalten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1694"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1727"/>
         <source>Application</source>
         <translation>Anwendung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2106"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2139"/>
         <source>After capture</source>
         <translation>Nach der Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2110"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2143"/>
         <source>Each enabled action runs immediately when the region is dropped. The editor opens alongside the others without blocking them.</source>
         <translation>Jede eingeschaltete Aktion läuft sofort, sobald der Bereich losgelassen wird. Der Editor öffnet sich neben den anderen, ohne sie zu blockieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2115"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2148"/>
         <source>Copy image to clipboard</source>
         <translation>Bild in die Zwischenablage kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2116"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2149"/>
         <source>Puts every capture on the clipboard automatically.</source>
         <translation>Legt jede Aufnahme automatisch in die Zwischenablage.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2117"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2150"/>
         <source>On Wayland the copy is mirrored through wl-copy (when installed), which keeps the clipboard content alive reliably even when no Unisic window has focus.</source>
         <translation>Unter Wayland wird die Kopie über wl-copy gespiegelt (sofern installiert), was den Inhalt der Zwischenablage auch dann zuverlässig erhält, wenn kein Unisic-Fenster den Fokus hat.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2154"/>
         <source>Save to disk automatically</source>
         <translation>Automatisch auf die Festplatte speichern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2122"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2155"/>
         <source>Saves every capture into your save folder without asking.</source>
         <translation>Speichert jede Aufnahme ohne Nachfrage in Ihrem Speicherordner.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2123"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2156"/>
         <source>Files are named from the filename template. When off, a capture exists only in the notification/editor until you save it explicitly.</source>
         <translation>Dateien werden nach der Namensvorlage benannt. Ist dies aus, existiert eine Aufnahme nur in der Benachrichtigung bzw. im Editor, bis Sie sie ausdrücklich speichern.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2128"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2161"/>
         <source>Uploads every capture immediately after taking it.</source>
         <translation>Lädt jede Aufnahme sofort nach dem Erstellen hoch.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2127"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2160"/>
         <source>Upload to the active server</source>
         <translation>Zum aktiven Server hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1349"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1341"/>
         <source>Donate on Ko-fi</source>
         <translation>Auf Ko-fi spenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1715"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1748"/>
         <source>Updates</source>
         <translation>Aktualisierungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1717"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1750"/>
         <source>Current version</source>
         <translation>Aktuelle Version</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1765"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1798"/>
         <source>Automatic checks are disabled in dev builds.</source>
         <translation>In Entwicklerversionen sind automatische Prüfungen abgeschaltet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1766"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1799"/>
         <source>Automatic updates</source>
         <translation>Automatische Aktualisierungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1767"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1800"/>
         <source>Checks for a new release shortly after startup and once a day, then installs it in the background.</source>
         <translation>Sucht kurz nach dem Start und einmal täglich nach einer neuen Fassung und installiert sie dann im Hintergrund.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1768"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1801"/>
         <source>Only the latest release version is fetched from the GitHub API - nothing about you or your system is sent. AppImage installs are downloaded and swapped in place automatically; the new version starts on the next launch (or via the tray&apos;s Restart entry). Package installs are updated by the system package manager instead.</source>
         <translation>Von der GitHub-API wird nur die neueste Versionsnummer geholt - nichts über Sie oder Ihr System wird gesendet. AppImage-Installationen werden automatisch heruntergeladen und an Ort und Stelle ausgetauscht; die neue Fassung startet beim nächsten Start (oder über den Eintrag „Neu starten“ im Systembereich). Paketinstallationen aktualisiert stattdessen die Paketverwaltung des Systems.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1795"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1801"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1828"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1834"/>
         <source>Check now</source>
         <translation>Jetzt prüfen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1796"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1829"/>
         <source>Ask GitHub for the latest release immediately.</source>
         <translation>GitHub sofort nach der neuesten Fassung fragen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1801"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1834"/>
         <source>Checking…</source>
         <translation>Wird geprüft…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1854"/>
         <source>Version %1 is available</source>
         <translation>Version %1 ist verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1482"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1564"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1833"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2643"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3032"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1474"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1866"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2676"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3065"/>
         <source>Downloading… %1%</source>
         <translation>Wird heruntergeladen… %1 %</translation>
     </message>
@@ -6638,235 +6697,235 @@ Mit Stern markierte (favorisierte) Aufnahmen in der Auswahl bleiben erhalten - e
         <translation type="vanished">Tiny ist in Unisic enthalten, PaddleOCR funktioniert also ohne Modell-Download; es liest Chinesisch und lateinischen Text, aber kein Japanisch, und ist die ungenaueste Stufe. Small ist der empfohlene Download: liest ebenfalls Japanisch und braucht auf einer 4-Kern-CPU etwa eine Sekunde pro Seite. Medium ist am genauesten und am größten und belegt im geladenen Zustand etwa 1 GB Arbeitsspeicher. Heruntergeladene Stufen werden gegen ihre festgelegte SHA-256 geprüft und laufen offline. Solange keine heruntergeladene Stufe vorhanden ist, arbeitet Tiny (enthalten), und diese Liste zeigt, welche Stufe verwendet wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1834"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1867"/>
         <source>Update now</source>
         <translation>Jetzt aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1847"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1880"/>
         <source>Restart now</source>
         <translation>Jetzt neu starten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1865"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1898"/>
         <source>The AppImage location is read-only - it can&apos;t update itself from here.</source>
         <translation>Der Ort des AppImage ist schreibgeschützt - es kann sich von hier aus nicht selbst aktualisieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3320"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3353"/>
         <source>Organises saved screenshots and recordings into per-month subfolders (yyyy-MM).</source>
         <translation>Ordnet gespeicherte Bildschirmfotos und Aufnahmen in Unterordner je Monat (yyyy-MM).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3321"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3354"/>
         <source>Keeps busy capture folders tidy. The subfolder is created under both the screenshots and the recordings folder above.</source>
         <translation>Hält viel genutzte Aufnahmeordner übersichtlich. Der Unterordner wird sowohl im Bildschirmfoto- als auch im Aufnahmeordner oben angelegt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3405"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3438"/>
         <source>Adds a text or logo stamp to the captured image before it is saved, copied, uploaded, shown in history or opened in the editor.</source>
         <translation>Fügt dem aufgenommenen Bild einen Text- oder Logostempel hinzu, bevor es gespeichert, kopiert, hochgeladen, im Verlauf gezeigt oder im Editor geöffnet wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3411"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3444"/>
         <source>Applies the selected stamp to every new screenshot.</source>
         <translation>Wendet den gewählten Stempel auf jedes neue Bildschirmfoto an.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3524"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3557"/>
         <source>Corner, centre edge, or middle of the image for the watermark.</source>
         <translation>Ecke, Kantenmitte oder Bildmitte für das Wasserzeichen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3627"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3660"/>
         <source>No notification support was detected on this desktop: there is no notification server and the compositor has no layer-shell, so Unisic cannot show any notification.</source>
         <translation>Auf dieser Arbeitsumgebung wurde keine Unterstützung für Benachrichtigungen gefunden: es gibt keinen Benachrichtigungsserver und der Compositor hat kein Layer-Shell, deshalb kann Unisic keine Benachrichtigung anzeigen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3629"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3662"/>
         <source>Covers toasts and capture notifications alike. When off, Unisic stays completely silent: captures, uploads and errors produce no visual feedback outside the main window.</source>
         <translation>Betrifft Kurzmeldungen und Aufnahmebenachrichtigungen gleichermaßen. Ist dies aus, bleibt Unisic völlig still: Aufnahmen, Uploads und Fehler geben außerhalb des Hauptfensters keine sichtbare Rückmeldung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3633"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3666"/>
         <source>Show app notifications (stylized)</source>
         <translation>Anwendungsbenachrichtigungen anzeigen (gestaltet)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3638"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3671"/>
         <source>This compositor has no layer-shell support, so Unisic cannot draw its own stylized card. Native desktop notifications are used instead.</source>
         <translation>Dieser Compositor unterstützt kein Layer-Shell, deshalb kann Unisic seine eigene gestaltete Karte nicht zeichnen. Stattdessen werden Benachrichtigungen der Arbeitsumgebung verwendet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3639"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3672"/>
         <source>Draws capture notifications as Unisic&apos;s own themed card.</source>
         <translation>Zeichnet Aufnahmebenachrichtigungen als Unisics eigene gestaltete Karte.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3640"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3673"/>
         <source>On: the capture notification is Unisic&apos;s stylized always-on-top card (layer-shell), with the position, style and auto-hide options below.
 Off or unsupported: a native desktop notification is shown instead - the capture feedback itself never disappears; use the master switch above to silence everything.</source>
         <translation>An: die Aufnahmebenachrichtigung ist Unisics gestaltete Karte immer im Vordergrund (Layer-Shell), mit den Optionen für Position, Stil und automatisches Ausblenden unten.
 Aus oder nicht unterstützt: es wird stattdessen eine Benachrichtigung der Arbeitsumgebung angezeigt - die Rückmeldung zur Aufnahme selbst verschwindet nie; nutzen Sie den Hauptschalter oben, um alles stumm zu schalten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3671"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3704"/>
         <source>The system notification server decides the position here, because this compositor has no card for Unisic to place.</source>
         <translation>Die Position bestimmt hier der Benachrichtigungsserver des Systems, denn dieser Compositor hat keine Karte, die Unisic platzieren könnte.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3674"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3707"/>
         <source>Applies to the card Unisic draws itself (the layer-shell card or the GNOME XWayland card). Native desktop notifications are placed by the system notification server and ignore this.</source>
         <translation>Gilt für die Karte, die Unisic selbst zeichnet (die Layer-Shell-Karte oder die GNOME-XWayland-Karte). Benachrichtigungen der Arbeitsumgebung platziert der Benachrichtigungsserver des Systems und ignoriert dies.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3700"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3733"/>
         <source>Notification auto-hide</source>
         <translation>Benachrichtigung automatisch ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3701"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3734"/>
         <source>How long the capture card stays on screen. 0 keeps it open.</source>
         <translation>Wie lange die Aufnahmekarte auf dem Bildschirm bleibt. 0 hält sie offen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3708"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3741"/>
         <source>0 = keep open</source>
         <translation>0 = offen lassen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3782"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4946"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3815"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4979"/>
         <source>Recording sound</source>
         <translation>Aufzeichnungsklang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3783"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3816"/>
         <source>Plays a short sound when a recording or GIF is finished.</source>
         <translation>Spielt einen kurzen Klang, wenn eine Aufnahme oder ein GIF fertig ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3784"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3817"/>
         <source>Encoding can take a while after you stop a recording, so this cue tells you the file is actually ready. It is separate from the screenshot sound: pick a bundled cue - Shutter, Click, Beep, Ding or Pop - a custom sound, or Off. Custom sounds are .wav/.ogg files in ~/.config/unisic/sounds (shared with the capture sound).</source>
         <translation>Das Kodieren kann nach dem Stoppen einer Aufnahme dauern, deshalb sagt Ihnen dieser Hinweis, dass die Datei wirklich fertig ist. Er ist vom Klang für Bildschirmfotos getrennt: wählen Sie einen mitgelieferten Hinweis - Auslöser, Klick, Piepton, Ding oder Plopp - einen eigenen Klang oder Aus. Eigene Klänge sind .wav/.ogg-Dateien in ~/.config/unisic/sounds (gemeinsam mit dem Aufnahmeklang).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2927"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2960"/>
         <source>Always start with the default colors</source>
         <translation>Immer mit den Standardfarben beginnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2928"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2961"/>
         <source>Color picks made while annotating last for that session only.</source>
         <translation>Beim Beschriften gewählte Farben gelten nur für diese Sitzung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2929"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2962"/>
         <source>With this on, changing the stroke, fill, text outline or text background color in the editor or on the capture overlay does not overwrite your saved defaults - the next session starts again from the colors configured in Settings → Editor.</source>
         <translation>Ist dies an, überschreibt das Ändern der Linien-, Füll-, Textumriss- oder Texthintergrundfarbe im Editor oder auf der Aufnahmeebene Ihre gespeicherten Standardwerte nicht - die nächste Sitzung beginnt wieder mit den unter Einstellungen → Editor eingestellten Farben.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2933"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2966"/>
         <source>Always start with the default tool options</source>
         <translation>Immer mit den Standardwerten der Werkzeuge beginnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2934"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2967"/>
         <source>Stroke width, text style and fill toggles last for that session only.</source>
         <translation>Linienbreite, Textstil und Füllschalter gelten nur für diese Sitzung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2935"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2968"/>
         <source>Covers everything except colors: stroke width, font family and size, bold/italic/underline, the text outline and background toggles, and shape fill. With this on the next session starts again from the defaults configured in Settings → Editor.</source>
         <translation>Betrifft alles außer den Farben: Linienbreite, Schriftart und -größe, fett/kursiv/unterstrichen, die Schalter für Textumriss und -hintergrund sowie die Formfüllung. Ist dies an, beginnt die nächste Sitzung wieder mit den unter Einstellungen → Editor eingestellten Standardwerten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2129"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2162"/>
         <source>Uses the server selected on the Servers page. The result link can be auto-copied or opened via the options below.</source>
         <translation>Verwendet den auf der Seite Server gewählten Server. Der zurückgegebene Link kann über die Optionen unten automatisch kopiert oder geöffnet werden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2133"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2166"/>
         <source>Open the editor</source>
         <translation>Editor öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2134"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2167"/>
         <source>Opens every capture in the annotation editor.</source>
         <translation>Öffnet jede Aufnahme im Beschriftungseditor.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2135"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2168"/>
         <source>The editor never blocks other after-capture actions: saving, copying and uploading run independently at the same time.</source>
         <translation>Der Editor blockiert die anderen Aktionen nach der Aufnahme nie: Speichern, Kopieren und Hochladen laufen unabhängig und gleichzeitig.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2146"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2179"/>
         <source>After upload</source>
         <translation>Nach dem Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2148"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2181"/>
         <source>Copy link to clipboard</source>
         <translation>Link in die Zwischenablage kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2149"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2182"/>
         <source>Copies the upload URL once the upload finishes.</source>
         <translation>Kopiert die Upload-URL, sobald der Upload fertig ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2150"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2183"/>
         <source>Ready to paste anywhere. Combine with auto-upload for a seamless capture-to-link flow.</source>
         <translation>Bereit zum Einfügen an beliebiger Stelle. Zusammen mit dem automatischen Hochladen führt der Weg von der Aufnahme zum Link ohne Umwege.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2154"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2187"/>
         <source>Open link in browser</source>
         <translation>Link im Browser öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2155"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2188"/>
         <source>Opens the uploaded file&apos;s URL in your browser.</source>
         <translation>Öffnet die URL der hochgeladenen Datei in Ihrem Browser.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2156"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2189"/>
         <source>Runs after every successful upload, using the system default browser.</source>
         <translation>Läuft nach jedem erfolgreichen Upload, im Standardbrowser des Systems.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3651"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3684"/>
         <source>The style only applies to the card Unisic draws itself; a native notification is drawn by the system server.</source>
         <translation>Der Stil gilt nur für die Karte, die Unisic selbst zeichnet; eine Benachrichtigung der Arbeitsumgebung zeichnet der Server des Systems.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3908"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3941"/>
         <source>Theme</source>
         <translation>Farbschema</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3909"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3942"/>
         <source>Color theme for the whole app.</source>
         <translation>Farbschema für die gesamte Anwendung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3910"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3943"/>
         <source>“System” follows your desktop&apos;s light/dark scheme live; the other entries are fixed palettes. Windows, cards and the editor all re-theme instantly.</source>
         <translation>„System“ folgt live dem hellen bzw. dunklen Schema Ihrer Arbeitsumgebung; die übrigen Einträge sind feste Paletten. Fenster, Karten und der Editor wechseln sofort das Aussehen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3652"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3685"/>
         <source>Notification style</source>
         <translation>Stil der Benachrichtigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2816"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2849"/>
         <source>Automatic times NVENC, QSV, AMF, Media Foundation and VAAPI on a piece of the recording being saved, and skips a hardware encoder that is listed but broken or merely slower than software. MP4 uses H.264 or H.265 as chosen on the Record page; WebM uses VP9, or AV1 on NVIDIA GPUs with an AV1 encoder (RTX 40 series and newer).</source>
         <translation>Automatisch misst NVENC, QSV, AMF, Media Foundation und VAAPI an einem Stück der gerade gespeicherten Aufnahme und überspringt einen Hardware-Encoder, der nur gelistet, defekt oder schlicht langsamer als Software ist. MP4 nutzt H.264 oder H.265 wie auf der Seite Aufzeichnung gewählt; WebM nutzt VP9 oder AV1 auf NVIDIA-GPUs mit AV1-Encoder (RTX 40 und neuer).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3653"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3686"/>
         <source>How the capture card looks, from full card to tiny pill.</source>
         <translation>Wie die Aufnahmekarte aussieht, von der vollen Karte bis zur kleinen Pille.</translation>
     </message>
@@ -6887,32 +6946,32 @@ Vorschaubild: Bild zuerst, die Aufnahme füllt die Karte und die Aktionen ersche
 Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3691"/>
         <source>Casual</source>
         <translation>Gewöhnlich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3691"/>
         <source>Compact</source>
         <translation>Kompakt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3691"/>
         <source>Small</source>
         <translation>Klein</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3691"/>
         <source>Minimal</source>
         <translation>Minimal</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3691"/>
         <source>Thumbnail</source>
         <translation>Vorschaubild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3921"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3954"/>
         <source>The System theme follows your desktop&apos;s light/dark mode and accent color.</source>
         <translation>Das Farbschema „System“ folgt dem hellen bzw. dunklen Modus und der Akzentfarbe Ihrer Arbeitsumgebung.</translation>
     </message>
@@ -6921,189 +6980,189 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Symbolgröße der Werkzeugleiste: %1 px</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4010"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4043"/>
         <source>The icons are drawn for 24 px, where their lines are cleanest. At other sizes thin diagonal lines can look a little softer or jagged.</source>
         <translation>Die Symbole sind für 24 px gezeichnet, dort sind ihre Linien am saubersten. Bei anderen Größen können dünne schräge Linien etwas weicher oder gezackt wirken.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4061"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4094"/>
         <source>Window decoration</source>
         <translation>Fensterdekoration</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4063"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4096"/>
         <source>Use system window decoration</source>
         <translation>Fensterdekoration des Systems verwenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4064"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4097"/>
         <source>Uses the desktop&apos;s normal title bar and borders.</source>
         <translation>Verwendet die übliche Titelleiste und die Ränder der Arbeitsumgebung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4065"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4098"/>
         <source>When off, Unisic draws its own frameless chrome. Turn this on if window dragging/snapping misbehaves on your compositor.</source>
         <translation>Ist dies aus, zeichnet Unisic seinen eigenen rahmenlosen Fensterrahmen. Schalten Sie es an, wenn das Ziehen oder Einrasten von Fenstern auf Ihrem Compositor Probleme macht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4071"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4104"/>
         <source>Off = Unisic draws its own title bar with themed minimize/maximize/close buttons.</source>
         <translation>Aus = Unisic zeichnet seine eigene Titelleiste mit gestalteten Knöpfen zum Minimieren, Maximieren und Schließen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4083"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4116"/>
         <source>System tray icon</source>
         <translation>Symbol im Systembereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4087"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4120"/>
         <source>Click an icon to use it in the system tray. Drop your own .png/.svg files into the icons folder and they appear here automatically.</source>
         <translation>Klicken Sie ein Symbol an, um es im Systembereich zu verwenden. Legen Sie eigene .png/.svg-Dateien in den Symbolordner, dann erscheinen sie hier automatisch.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4134"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4167"/>
         <source>Tray icon %1</source>
         <translation>Symbol im Systembereich %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4163"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4196"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4225"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4258"/>
         <source>Add an icon</source>
         <translation>Ein Symbol hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4231"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4264"/>
         <source>Add an icon (copies it here)</source>
         <translation>Ein Symbol hinzufügen (kopiert es hierher)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4239"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4272"/>
         <source>Open folder with icons</source>
         <translation>Ordner mit den Symbolen öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4241"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4274"/>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3060"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3093"/>
         <source>Editor tool icons</source>
         <translation>Symbole der Editorwerkzeuge</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3064"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3097"/>
         <source>Choose the icon set for the drawing tools only; the main app icons stay fixed.</source>
         <translation>Wählen Sie den Symbolsatz nur für die Zeichenwerkzeuge; die Symbole der Anwendung selbst bleiben unverändert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3069"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3102"/>
         <source>Icon style</source>
         <translation>Symbolstil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3070"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3103"/>
         <source>Icon set used by the editor toolbars.</source>
         <translation>Symbolsatz für die Werkzeugleisten des Editors.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3071"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3104"/>
         <source>“System” takes icons from your desktop icon theme (with Breeze as fallback); “custom” uses the bundled monochrome set that follows the app theme.</source>
         <translation>„System“ nimmt die Symbole aus dem Symbolthema Ihrer Arbeitsumgebung (mit Breeze als Rückfallebene); „eigen“ verwendet den mitgelieferten einfarbigen Satz, der dem Farbschema der Anwendung folgt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3074"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3107"/>
         <source>Custom (bundled)</source>
         <translation>Eigen (mitgeliefert)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3074"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3107"/>
         <source>System (desktop theme)</source>
         <translation>System (Desktop-Thema)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3083"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3116"/>
         <source>Optional: override individual tools with a freedesktop icon name.</source>
         <translation>Optional: einzelne Werkzeuge mit einem freedesktop-Symbolnamen überschreiben.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4642"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4675"/>
         <source>This desktop offers neither KGlobalAccel nor a working GlobalShortcuts portal, so Unisic cannot register global shortcuts itself. Instead each capture action can be bound to a command in your desktop&apos;s own shortcut settings; a running Unisic instance then picks it up.</source>
         <translation>Diese Arbeitsumgebung bietet weder KGlobalAccel noch ein funktionierendes GlobalShortcuts-Portal, deshalb kann Unisic globale Tastenkürzel nicht selbst registrieren. Stattdessen lässt sich jede Aufnahmeaktion in den Tastenkürzel-Einstellungen der Arbeitsumgebung an einen Befehl binden; eine laufende Unisic-Instanz greift ihn dann auf.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4510"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4662"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4543"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4695"/>
         <source>Add shortcuts to %1</source>
         <translation>Tastenkürzel zu %1 hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4666"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4699"/>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4692"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4725"/>
         <source>Bind these commands in your desktop:</source>
         <translation>Binden Sie diese Befehle in Ihrer Arbeitsumgebung:</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4416"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4449"/>
         <source>Record the key you want for each action, then use “Add shortcuts to %1” below - Unisic binds each one as a command in %1&apos;s keyboard settings.</source>
         <translation>Nehmen Sie für jede Aktion die gewünschte Taste auf und verwenden Sie dann unten „Tastenkürzel zu %1 hinzufügen“ - Unisic bindet jedes als Befehl in den Tastatureinstellungen von %1.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4008"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4017"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4041"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4050"/>
         <source>Toolbar icon size</source>
         <translation>Symbolgröße der Werkzeugleiste</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4009"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4042"/>
         <source>How big the tool icons on the selection overlay are.</source>
         <translation>Wie groß die Werkzeugsymbole auf dem Auswahl-Overlay sind.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4032"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4065"/>
         <source>“Badge at the top” names the mode in a pill above the screen, which is unmissable but is a strip of chrome over the desktop you are about to capture. “Icon in the middle” draws that mode&apos;s icon large and faded in the centre of the screen instead, with your selection cut out of it: the part you are framing over is not drawn, and the rest keeps naming the capture. The coloured screen frame and selection handles stay in both.</source>
         <translation>„Badge oben“ benennt den Modus in einer Pille über dem Bildschirm - nicht zu übersehen, aber ein Streifen Bedienoberfläche über der Arbeitsfläche, die Sie gleich aufnehmen. „Symbol in der Mitte“ zeichnet stattdessen das Symbol dieses Modus groß und abgeblendet in der Bildschirmmitte, mit Ihrer Auswahl darin ausgeschnitten: der Teil über dem eingerahmten Bereich wird nicht gezeichnet, der Rest benennt die Aufnahme weiter. Der farbige Bildschirmrahmen und die Auswahlgriffe bleiben in beiden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4254"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4287"/>
         <source>System tray menu</source>
         <translation>Menü im Systembereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4258"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4291"/>
         <source>Choose which entries the tray menu shows. Open Unisic and Quit always stay.</source>
         <translation>Wählen Sie, welche Einträge das Menü im Systembereich zeigt. „Unisic öffnen“ und „Beenden“ bleiben immer erhalten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4430"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4463"/>
         <source>Grabs the entire workspace silently (KWin path) or via the portal elsewhere, then runs the normal after-capture pipeline. The “Full screen captures” preference in Capture can narrow it to the screen under the cursor.</source>
         <translation>Nimmt die gesamte Arbeitsfläche still auf (KWin-Weg) oder sonst über das Portal und lässt danach den normalen Ablauf nach der Aufnahme laufen. Die Einstellung „Vollbildaufnahmen“ unter Aufnahme kann das auf den Bildschirm unter dem Mauszeiger einschränken.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4442"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4475"/>
         <source>Scrolling region</source>
         <translation>Scrollender Bereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4443"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4476"/>
         <source>Hotkey: capture a scrolling region (long screenshot).</source>
         <translation>Hotkey: einen scrollenden Bereich aufnehmen (langer Screenshot).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4444"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4477"/>
         <source>Select a region, then scroll content in the window beneath it. Unisic continuously stitches the frames together.</source>
         <translation>Wählen Sie einen Bereich aus und scrollen Sie den Inhalt im darunter liegenden Fenster. Unisic fügt die Bilder nahtlos zusammen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4765"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4798"/>
         <source>Drawn as a click-through overlay surface just outside the recorded area, so the frame never appears inside the recording itself. Hosted on layer-shell (KWin, wlroots, COSMIC), a KWin fullscreen fallback, or an XWayland helper on GNOME.</source>
         <translation>Wird als klickdurchlässige Fläche direkt außerhalb des aufgenommenen Bereichs gezeichnet, damit der Rahmen nie in der Aufnahme selbst auftaucht. Läuft über Layer-Shell (KWin, wlroots, COSMIC), eine KWin-Vollbild-Rückfallebene oder einen XWayland-Helfer unter GNOME.</translation>
     </message>
@@ -7120,12 +7179,12 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Benötigt eine X11-Sitzung (xcb-Plattform). Unter X11 kommen die Bilder von XShm statt vom ScreenCast-Portal, deshalb funktioniert die Aufnahme auch auf Arbeitsumgebungen ganz ohne Portal-Backend - Cinnamon, MATE und XFCE unter Xorg. Ein einzelnes Fenster braucht weiterhin die Fensterauswahl des Portals und bleibt dort nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4893"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4926"/>
         <source>KWin native record probe</source>
         <translation>Test der nativen KWin-Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4894"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4927"/>
         <source>X11 record grab</source>
         <translation>X11-Aufnahmezugriff</translation>
     </message>
@@ -7134,152 +7193,152 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Test der X11-Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4982"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5015"/>
         <source>Measure</source>
         <translation>Messen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4990"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5023"/>
         <source>Trim cut (exact + lossless)</source>
         <translation>Zuschnitt (exakt und verlustfrei)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4991"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5024"/>
         <source>Recording pause excise</source>
         <translation>Pausen aus der Aufnahme schneiden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4999"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5032"/>
         <source>Magnifier</source>
         <translation>Lupe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5004"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5037"/>
         <source>Eyedropper</source>
         <translation>Pipette</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5005"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5038"/>
         <source>Pixel loupe</source>
         <translation>Pixellupe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5031"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5072"/>
         <source>Auto-redact pattern</source>
         <translation>Muster zum Schwärzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5032"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5073"/>
         <source>Style presets</source>
         <translation>Stilvorlagen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5033"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5074"/>
         <source>Cursor overlay</source>
         <translation>Zeigerüberlagerung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5034"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5075"/>
         <source>OCR auto language</source>
         <translation>Automatische OCR-Sprache</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5036"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5077"/>
         <source>Update check</source>
         <translation>Aktualisierungsprüfung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5037"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5078"/>
         <source>Simulate update</source>
         <translation>Aktualisierung simulieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2882"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2915"/>
         <source>Editor defaults</source>
         <translation>Editor-Standardwerte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2917"/>
         <source>Stroke color</source>
         <translation>Linienfarbe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2885"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2918"/>
         <source>Default color for new annotations.</source>
         <translation>Standardfarbe für neue Beschriftungen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2886"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2919"/>
         <source>Used by pen, shapes, arrows and text until you pick another color in the editor. Recent colors are remembered.</source>
         <translation>Wird von Stift, Formen, Pfeilen und Text verwendet, bis Sie im Editor eine andere Farbe wählen. Zuletzt genutzte Farben werden gemerkt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2901"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2934"/>
         <source>Stroke width</source>
         <translation>Linienbreite</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2902"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2935"/>
         <source>Default line thickness for annotations.</source>
         <translation>Standardstärke der Linien für Beschriftungen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2903"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2936"/>
         <source>Also scales arrow heads and the pixelate block size. Adjustable per-annotation in the editor toolbar.</source>
         <translation>Skaliert auch die Pfeilspitzen und die Blockgröße beim Verpixeln. In der Editorleiste je Beschriftung einstellbar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2914"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2947"/>
         <source>Text size</source>
         <translation>Textgröße</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2915"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2948"/>
         <source>Default font size for the text tool.</source>
         <translation>Standardschriftgröße für das Textwerkzeug.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2916"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2949"/>
         <source>Measured in image pixels, so it stays consistent regardless of display scaling.</source>
         <translation>In Bildpunkten gemessen, deshalb bleibt sie unabhängig von der Bildschirmskalierung gleich.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3951"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3984"/>
         <source>Capture overlay</source>
         <translation>Aufnahmeebene</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1718"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1751"/>
         <source>The Unisic version you are running. Click it to see what&apos;s new.</source>
         <translation>Die Unisic-Fassung, die Sie verwenden. Klicken Sie darauf, um die Neuigkeiten zu sehen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3997"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4030"/>
         <source>Toolbar position</source>
         <translation>Position der Werkzeugleiste</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3998"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4031"/>
         <source>Where the annotation toolbar sits on the selection overlay.</source>
         <translation>Wo die Beschriftungsleiste auf der Auswahlebene sitzt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3999"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4032"/>
         <source>“Follow selection” keeps it glued to the selected region; the fixed positions pin it to a screen edge, which helps when it keeps covering what you select.</source>
         <translation>„Der Auswahl folgen“ hält sie am ausgewählten Bereich; die festen Positionen heften sie an einen Bildschirmrand, was hilft, wenn sie immer wieder verdeckt, was Sie auswählen wollen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4042"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4075"/>
         <source>Show alignment guides while selecting</source>
         <translation>Ausrichtungslinien beim Auswählen anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4043"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4076"/>
         <source>Crosshair lines from the cursor to the screen edges.</source>
         <translation>Fadenkreuzlinien vom Mauszeiger zu den Bildschirmrändern.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4044"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4077"/>
         <source>Shown while picking a region (screenshots and recordings alike) to help align the selection with on-screen elements. Purely visual and never captured into the image.</source>
         <translation>Werden beim Auswählen eines Bereichs angezeigt (bei Bildschirmfotos wie bei Aufnahmen), um die Auswahl an Elementen auf dem Bildschirm auszurichten. Rein sichtbar und nie im Bild.</translation>
     </message>
@@ -7292,154 +7351,159 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Blenden Sie Werkzeuge aus, die Sie nicht nutzen; sie verschwinden aus dem Editor und von der Aufnahmeebene.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2316"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2349"/>
         <source>GIF frame rate</source>
         <translation>GIF-Bildrate</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2317"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2350"/>
         <source>Frames per second sampled into the GIF.</source>
         <translation>Bilder je Sekunde, die ins GIF übernommen werden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2318"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2351"/>
         <source>Higher is smoother but grows the file quickly. 10-15 fps is usually plenty for UI demos.</source>
         <translation>Höher wirkt flüssiger, lässt die Datei aber schnell wachsen. Für Oberflächen-Vorführungen reichen meist 10-15 fps.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3179"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3212"/>
         <source>Screenshots folder</source>
         <translation>Ordner für Bildschirmfotos</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3200"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3233"/>
         <source>Recordings folder (GIF and video)</source>
         <translation>Ordner für Aufnahmen (GIF und Video)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2063"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="5006"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2096"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5039"/>
         <source>Capture on release</source>
         <translation>Beim Loslassen aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2064"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2097"/>
         <source>Takes the screenshot the moment you release the selection.</source>
         <translation>Erstellt das Bildschirmfoto in dem Moment, in dem Sie die Auswahl loslassen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2065"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2098"/>
         <source>Region screenshots only: releasing the mouse button after drawing the selection captures immediately - no Enter, double-click or toolbar button. This skips the on-overlay annotation stage (you can still annotate afterwards in the editor). Picking a GIF recording region is unaffected and keeps its Start button.</source>
         <translation>Nur Bereichsaufnahmen: das Loslassen der Maustaste nach dem Aufziehen der Auswahl nimmt sofort auf - ohne Eingabetaste, Doppelklick oder Knopf in der Leiste. Damit entfällt das Beschriften auf der Ebene (im Editor geht es danach weiterhin). Das Auswählen eines Bereichs für eine GIF-Aufnahme bleibt unberührt und behält seinen Start-Knopf.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2322"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2355"/>
         <source>GIF max duration</source>
         <translation>GIF-Höchstdauer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="483"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="475"/>
         <source>Capture</source>
         <translation>Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="474"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="466"/>
         <source>Default input</source>
         <translation>Standardeingang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="468"/>
         <source>Use active destination</source>
         <translation>Aktiver Server</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
         <source>Saving</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="531"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
         <source>Center</source>
         <translation>Mitte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="808"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="800"/>
         <source>Copy the command</source>
         <translation>Befehl kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="811"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="803"/>
         <source>Copied “%1”. Run it in a terminal, then log out and back in.</source>
         <translation>„%1“ kopiert. Führe ihn in einem Terminal aus, dann ab- und wieder anmelden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1587"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1604"/>
         <source>Detect languages automatically</source>
         <translation>Sprachen automatisch erkennen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1777"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1684"/>
+        <source>Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.</source>
+        <translation>Gilt für das Transkriptfenster und für eingebrannte Untertitel. Überschreibt weder die Übersetzungsdatei noch die zweisprachigen SRT/WebVTT-Dateien, die ihre Schreibreihenfolge behalten.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1810"/>
         <source>Update channel</source>
         <translation>Aktualisierungskanal</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1778"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1811"/>
         <source>Which releases to offer: stable only, or the newest including pre-releases.</source>
         <translation>Welche Fassungen angeboten werden: nur stabile oder die neuesten einschließlich Vorabversionen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1779"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1812"/>
         <source>Beta fetches the most recent GitHub release even when it is marked a pre-release, so you get new features earlier at the cost of stability.</source>
         <translation>Beta holt die neueste GitHub-Veröffentlichung auch dann, wenn sie als Vorabversion markiert ist, damit Sie neue Funktionen früher bekommen - auf Kosten der Stabilität.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1782"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1815"/>
         <source>Stable</source>
         <translation>Stabil</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1782"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1815"/>
         <source>Beta</source>
         <translation>Beta</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1841"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1874"/>
         <source>Install now</source>
         <translation>Jetzt installieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1859"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1892"/>
         <source>Self-update is disabled in dev builds.</source>
         <translation>In Entwicklerversionen ist die Selbstaktualisierung abgeschaltet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1861"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1894"/>
         <source>Flatpak keeps this install up to date - run &quot;flatpak update&quot; or let your software centre do it.</source>
         <translation>Flatpak hält diese Installation aktuell - führen Sie &quot;flatpak update&quot; aus oder überlassen Sie es Ihrer Softwareverwaltung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1863"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1896"/>
         <source>Your AUR helper keeps this install up to date - run &quot;paru -Syu&quot;, &quot;yay -Syu&quot; or whichever helper you use.</source>
         <translation>Ihr AUR-Helfer hält diese Installation aktuell - führen Sie &quot;paru -Syu&quot;, &quot;yay -Syu&quot; oder den Helfer aus, den Sie nutzen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1867"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1900"/>
         <source>&quot;Install now&quot; opens a terminal and asks for your password to install the new package. Your package manager will also update it in time.</source>
         <translation>„Jetzt installieren“ öffnet ein Terminal und fragt nach Ihrem Passwort, um das neue Paket zu installieren. Ihre Paketverwaltung aktualisiert es mit der Zeit ebenfalls.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1868"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1901"/>
         <source>This install updates natively through your package manager (the package set up its repository).</source>
         <translation>Diese Installation aktualisiert sich regulär über Ihre Paketverwaltung (das Paket hat sein Repository eingerichtet).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1921"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1945"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1954"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1978"/>
         <source>Diagnostics</source>
         <translation>Diagnose</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1923"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1956"/>
         <source>System check</source>
         <translation>Systemprüfung</translation>
     </message>
@@ -7452,54 +7516,54 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Unisic läuft allein mit den eingebauten Wayland-APIs; diese externen Werkzeuge sind optional und ermöglichen Aufnahmen, das zuverlässigste Kopieren in die Zwischenablage und die Texterkennung. Die Prüfung listet auf, was vorhanden ist und wie Sie den Rest installieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1929"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1962"/>
         <source>Run system check</source>
         <translation>Systemprüfung ausführen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1934"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4879"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1967"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4912"/>
         <source>Welcome screen</source>
         <translation>Willkommensbildschirm</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1935"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1968"/>
         <source>Reopen the short setup card shown on the first launch.</source>
         <translation>Die kurze Einrichtungskarte vom ersten Start erneut öffnen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1936"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1969"/>
         <source>Lists the shortcuts that are bound, where captures are saved and what happens after each one, and lets you change the theme, language and after-capture actions. Opening it from here never changes anything on its own - leave it with Skip and nothing is touched.</source>
         <translation>Listet die belegten Tastenkürzel auf, wo Aufnahmen gespeichert werden und was nach jeder passiert, und lässt Sie Farbschema, Sprache und die Aktionen nach der Aufnahme ändern. Von hier geöffnet ändert sie von sich aus nie etwas - verlassen Sie sie mit Überspringen und nichts wird angerührt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1940"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1973"/>
         <source>Show welcome screen</source>
         <translation>Willkommensbildschirm anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1946"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1979"/>
         <source>Copy a text summary of your setup for a bug report.</source>
         <translation>Eine Textzusammenfassung Ihrer Einrichtung für einen Fehlerbericht kopieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1947"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1980"/>
         <source>Copies your Unisic and Qt versions, desktop and session, compiled-in features and detected tools to the clipboard. Nothing is sent anywhere - you paste it into an issue yourself.</source>
         <translation>Kopiert Ihre Unisic- und Qt-Fassung, Arbeitsumgebung und Sitzung, einkompilierte Funktionen und gefundene Werkzeuge in die Zwischenablage. Es wird nichts irgendwohin gesendet - Sie fügen es selbst in einen Bericht ein.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1952"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4968"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1985"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5001"/>
         <source>Copy diagnostics</source>
         <translation>Diagnose kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1953"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1986"/>
         <source>Diagnostics copied</source>
         <translation>Diagnose kopiert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1957"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1990"/>
         <source>Activity log</source>
         <translation>Aktivitätsprotokoll</translation>
     </message>
@@ -7508,143 +7572,143 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Dieselbe Zusammenfassung kopieren, dazu was Unisic in diesem Lauf getan hat.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1959"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1992"/>
         <source>Unisic keeps the last few hundred log lines and writes them to a file, so a crash still leaves something to attach. Passwords, upload tokens and your home folder are removed before anything is stored, and nothing is ever sent anywhere - you paste it into an issue yourself. The file is kept for this run and the one before it.</source>
         <translation>Unisic behält die letzten paar hundert Protokollzeilen und schreibt sie in eine Datei, damit auch nach einem Absturz etwas zum Anhängen bleibt. Passwörter, Upload-Token und Ihr persönlicher Ordner werden vor dem Speichern entfernt, und es wird nie etwas irgendwohin gesendet - Sie fügen es selbst in einen Bericht ein. Die Datei wird für diesen Lauf und den davor aufbewahrt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1976"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2009"/>
         <source>Copy with log</source>
         <translation>Mit Protokoll kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1977"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2010"/>
         <source>Diagnostics and log copied</source>
         <translation>Diagnose und Protokoll kopiert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1982"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2015"/>
         <source>Show log file</source>
         <translation>Protokolldatei anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2039"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2072"/>
         <source>Hide Unisic while capturing</source>
         <translation>Unisic während der Aufnahme ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2040"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2073"/>
         <source>Takes the Unisic window off screen so it never lands in the shot.</source>
         <translation>Nimmt das Unisic-Fenster vom Bildschirm, damit es nie im Bild landet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2046"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2079"/>
         <source>The plain Screenshot portal cannot include the cursor on this desktop.</source>
         <translation>Das einfache Screenshot-Portal kann den Mauszeiger auf dieser Arbeitsumgebung nicht mit aufnehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2047"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2080"/>
         <source>KWin ScreenShot2, grim and recording ScreenCast streams support cursor embedding. The plain portal Screenshot API does not expose a cursor mode.</source>
         <translation>KWin ScreenShot2, grim und die ScreenCast-Ströme der Aufzeichnung können den Zeiger einbetten. Die einfache Portal-API Screenshot bietet keinen Zeigermodus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2051"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2084"/>
         <source>Do not disturb while capturing</source>
         <translation>Während der Aufnahme nicht stören</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2053"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2086"/>
         <source>Temporarily pauses desktop notifications during captures and recordings.</source>
         <translation>Pausiert Benachrichtigungen der Arbeitsumgebung während Aufnahmen vorübergehend.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2054"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2087"/>
         <source>Available on KDE Plasma; this desktop does not expose the compatible notification inhibitor.</source>
         <translation>Auf KDE Plasma verfügbar; diese Arbeitsumgebung bietet die passende Benachrichtigungssperre nicht an.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2055"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
         <source>The previous notification state is restored as soon as capture stops, fails, or is cancelled. Encoding and uploads do not keep notifications paused.</source>
         <translation>Der vorherige Zustand der Benachrichtigungen wird wiederhergestellt, sobald die Aufnahme endet, fehlschlägt oder abgebrochen wird. Kodieren und Uploads halten die Benachrichtigungen nicht weiter pausiert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2069"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2102"/>
         <source>Keep region between captures</source>
         <translation>Bereich zwischen Aufnahmen behalten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2070"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2103"/>
         <source>The selection overlay opens with your last region already selected.</source>
         <translation>Die Auswahlebene öffnet sich mit Ihrem letzten Bereich bereits ausgewählt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2071"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2104"/>
         <source>Region screenshots only: the rectangle of your most recent region capture is pre-selected on its screen, so repeating a shot is just Enter (or a drag to adjust). The rectangle survives an app restart. The tray menu and `unisic --recapture` still repeat it without opening the overlay at all.</source>
         <translation>Nur Bereichsaufnahmen: das Rechteck Ihrer letzten Bereichsaufnahme ist auf seinem Bildschirm vorausgewählt, sodass eine Wiederholung nur die Eingabetaste braucht (oder ein Ziehen zum Anpassen). Das Rechteck übersteht einen Neustart der Anwendung. Der Eintrag im Systembereich und `unisic --recapture` wiederholen sie weiterhin, ohne die Ebene überhaupt zu öffnen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2075"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2108"/>
         <source>Full screen captures</source>
         <translation>Vollbildaufnahmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2076"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2109"/>
         <source>What the full-screen capture takes: every monitor, or the one under the cursor.</source>
         <translation>Was die Vollbildaufnahme nimmt: jeden Bildschirm oder den unter dem Mauszeiger.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2077"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2110"/>
         <source>“All monitors” grabs the whole workspace stitched together. “Screen under cursor” grabs only the monitor the pointer is on - handy on multi-monitor setups. Applies to the hotkey, the tray entry and `unisic --fullscreen` alike; the tray&apos;s dedicated screen-under-cursor entry and `unisic --monitor` always take a single screen.</source>
         <translation>„Alle Bildschirme“ nimmt die gesamte zusammengesetzte Arbeitsfläche. „Bildschirm unter dem Mauszeiger“ nimmt nur den Bildschirm, auf dem der Zeiger ist - praktisch bei mehreren Bildschirmen. Gilt für das Tastenkürzel, den Eintrag im Systembereich und `unisic --fullscreen` gleichermaßen; der eigene Eintrag für den Bildschirm unter dem Mauszeiger im Systembereich und `unisic --monitor` nehmen immer einen einzelnen Bildschirm.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2080"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2113"/>
         <source>All monitors</source>
         <translation>Alle Bildschirme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3975"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3985"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4008"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4018"/>
         <source>Preview mode</source>
         <translation>Vorschaumodus</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3991"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4024"/>
         <source>A mock screen, not a capture: every setting in this card is drawn here as you change it. Switch the mode to see what the overlay looks like when a hotkey starts a measurement or a recording instead of a screenshot.</source>
         <translation>Ein simulierter Bildschirm, keine Aufnahme: Jede Einstellung dieser Karte wird hier beim Ändern gezeichnet. Wechseln Sie den Modus, um zu sehen, wie die Ebene aussieht, wenn ein Kürzel eine Messung oder eine Aufnahme statt eines Bildschirmfotos startet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2087"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2120"/>
         <source>Measurement copy format</source>
         <translation>Format beim Kopieren der Maße</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2088"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2121"/>
         <source>How the ruler&apos;s sizes are written when you press Ctrl+C.</source>
         <translation>Wie die Maße des Lineals geschrieben werden, wenn Sie Ctrl+C drücken.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2089"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2122"/>
         <source>The Measure tool copies its measurements as text. Readable: “842 × 317” / “412 px”. Plain: “842x317” / “412”. CSS: “width: 842px; height: 317px”.</source>
         <translation>Das Messwerkzeug kopiert seine Maße als Text. Lesbar: „842 × 317“ / „412 px“. Schlicht: „842x317“ / „412“. CSS: „width: 842px; height: 317px“.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2092"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2125"/>
         <source>Readable (842 × 317)</source>
         <translation>Lesbar (842 × 317)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2092"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2125"/>
         <source>Plain (842x317)</source>
         <translation>Schlicht (842x317)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2092"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2125"/>
         <source>CSS</source>
         <translation>CSS</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4023"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4056"/>
         <source>Show which capture mode is running</source>
         <translation>Anzeigen, welcher Aufnahmemodus läuft</translation>
     </message>
@@ -7657,53 +7721,53 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Das Overlay sieht gleich aus, ob Sie ein Bildschirmfoto machen, messen, Text lesen oder eine Aufnahme starten, deshalb zeigt sich ein falsch getroffenes Tastenkürzel erst, wenn das Bild schon aufgenommen ist - oder die Aufnahme bereits läuft. Ist dies aktiv, wird der Modus oben am Bildschirm benannt, der Bildschirmrand und die Auswahlgriffe nehmen die Farbe dieses Modus an, und die Farben des Overlays kommen aus dem Thema (ein eigenes Thema kann modeShot, modeMeasure, modeOcr, modeGif und modeVideo setzen). Die Bestätigungsschaltfläche und der Hinweis benennen immer die richtige Aktion, egal ob dies aktiv ist oder nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4048"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4081"/>
         <source>Show a pixel loupe while selecting</source>
         <translation>Beim Auswählen eine Pixellupe anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4049"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4082"/>
         <source>A magnifier by the cursor shows the exact pixel you are on.</source>
         <translation>Eine Lupe am Mauszeiger zeigt genau den Bildpunkt, auf dem Sie sind.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2231"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4976"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2264"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5009"/>
         <source>External action</source>
         <translation>Externe Aktion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2499"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2532"/>
         <source>Uses the input device selected below. Mixed with system audio when both are enabled. GIFs have no audio.</source>
         <translation>Verwendet das unten ausgewählte Eingabegerät. Wird mit dem Systemton gemischt, wenn beides an ist. GIFs haben keinen Ton.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2503"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2536"/>
         <source>Microphone input</source>
         <translation>Mikrofoneingang</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2505"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2538"/>
         <source>Which input device the microphone track records from.</source>
         <translation>Von welchem Eingabegerät die Mikrofonspur aufnimmt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2506"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2539"/>
         <source>Requires the pw-dump helper to list input devices.</source>
         <translation>Benötigt das Hilfsprogramm pw-dump, um Eingabegeräte aufzulisten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2509"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2542"/>
         <source>Default input follows the system&apos;s default source. Pick a specific device to pin the microphone to it - including virtual sources such as a processed EasyEffects microphone. Press Refresh after plugging a device in.</source>
         <translation>Der Standardeingang folgt der Standardquelle des Systems. Wähle ein bestimmtes Gerät, um das Mikrofon daran zu binden - auch virtuelle Quellen wie ein von EasyEffects verarbeitetes Mikrofon. Drücke nach dem Anschließen eines Geräts auf Aktualisieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2535"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2568"/>
         <source>For editing: the microphone stays separate from system audio, so you can duck one against the other later. Needs at least two sources - with one there is nothing to separate and the recording keeps its single track. The first track is a ready-made mix of everything, so the file still plays with full sound everywhere; the separate source tracks follow it.</source>
         <translation>Für den Schnitt: Das Mikrofon bleibt vom Systemton getrennt, sodass sich später eines gegen das andere absenken lässt. Benötigt mindestens zwei Quellen - mit einer gibt es nichts zu trennen und die Aufnahme behält ihre einzelne Spur. Die erste Spur ist ein fertiger Mix von allem, daher spielt die Datei überall mit vollem Ton; die getrennten Quellspuren folgen dahinter.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3654"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3687"/>
         <source>Casual: the full card with a large thumbnail, title and a row of action buttons.
 Compact: a tighter card with a medium thumbnail, filename and the same actions.
 Small: one slim row with tiny inline action icons.
@@ -7720,167 +7784,167 @@ Vorschaubild: Bild zuerst, die Aufnahme füllt die Karte und die Aktionen bleibe
 Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4940"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4973"/>
         <source>Template variables</source>
         <translation>Vorlagenvariablen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4977"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5010"/>
         <source>External action timeout</source>
         <translation>Zeitlimit der externen Aktion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2235"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2268"/>
         <source>Run one program after each capture. Use $input for the capture file and $output for an optional result file. Commands are launched directly, without a shell.</source>
         <translation>Führen Sie nach jeder Aufnahme ein Programm aus. Verwenden Sie $input für die Aufnahmedatei und $output für eine optionale Ergebnisdatei. Befehle werden direkt gestartet, ohne Shell.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2240"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2273"/>
         <source>Command</source>
         <translation>Befehl</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2241"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2274"/>
         <source>Example: oxipng -o 4 $input --out $output</source>
         <translation>Beispiel: oxipng -o 4 $input --out $output</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2242"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2275"/>
         <source>If the program is missing or exits with an error, the other save/copy/upload/editor actions still continue.</source>
         <translation>Fehlt das Programm oder endet es mit einem Fehler, laufen die anderen Aktionen (Speichern, Kopieren, Hochladen, Editor) trotzdem weiter.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2249"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2282"/>
         <source>program $input $output</source>
         <translation>Programm $input $output</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2271"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2304"/>
         <source>Run after capture</source>
         <translation>Nach der Aufnahme ausführen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2254"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2287"/>
         <source>Give up after</source>
         <translation>Aufgeben nach</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2255"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2288"/>
         <source>How long the program may run before Unisic stops it.</source>
         <translation>Wie lange das Programm laufen darf, bevor Unisic es stoppt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2256"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2289"/>
         <source>A program that never finishes would otherwise hold the capture&apos;s temporary file for the rest of the session. Raise this if your command does real work, such as uploading a large file.</source>
         <translation>Ein Programm, das nie fertig wird, würde sonst die temporäre Datei der Aufnahme für den Rest der Sitzung festhalten. Erhöhen Sie dies, wenn Ihr Befehl echte Arbeit leistet, etwa eine große Datei hochlädt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2323"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2356"/>
         <source>Auto-stops GIF recording after this many seconds. 0 = unlimited.</source>
         <translation>Stoppt die GIF-Aufnahme nach so vielen Sekunden automatisch. 0 = unbegrenzt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2324"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2357"/>
         <source>A safety cap, since GIFs get huge fast. 0 disables the cap and recording runs until you stop it.</source>
         <translation>Eine Sicherung, denn GIFs werden schnell riesig. 0 hebt die Grenze auf und die Aufnahme läuft, bis Sie sie stoppen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2330"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2363"/>
         <source>0 = unlimited</source>
         <translation>0 = unbegrenzt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2336"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2369"/>
         <source>GIF quality</source>
         <translation>GIF-Qualität</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2337"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2370"/>
         <source>Color fidelity of the generated GIF.</source>
         <translation>Farbtreue des erzeugten GIF.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2338"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2371"/>
         <source>Higher quality uses a richer palette (two-pass palettegen) at the cost of file size and conversion time.</source>
         <translation>Höhere Qualität nutzt eine reichere Palette (palettegen in zwei Durchgängen), auf Kosten von Dateigröße und Umwandlungsdauer.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2341"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2374"/>
         <source>Fast / small</source>
         <translation>Schnell / klein</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2341"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2374"/>
         <source>Balanced</source>
         <translation>Ausgewogen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2341"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2374"/>
         <source>Best</source>
         <translation>Beste</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2347"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2380"/>
         <source>MP4 frame rate</source>
         <translation>MP4-Bildrate</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2348"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2381"/>
         <source>Frames per second for video recordings.</source>
         <translation>Bilder je Sekunde für Videoaufnahmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2349"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2382"/>
         <source>30 fps suits most screen content; 60 fps doubles smoothness and file size.</source>
         <translation>30 fps passen zu den meisten Bildschirminhalten; 60 fps verdoppeln Flüssigkeit und Dateigröße.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2398"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2431"/>
         <source>Highlight the cursor</source>
         <translation>Mauszeiger hervorheben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2401"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2434"/>
         <source>This desktop&apos;s screen-cast portal cannot deliver the cursor separately, which this needs.</source>
         <translation>Das ScreenCast-Portal dieser Arbeitsumgebung kann den Mauszeiger nicht getrennt liefern, was hierfür nötig ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2420"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2453"/>
         <source>Halo colour</source>
         <translation>Farbe des Scheins</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2421"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2454"/>
         <source>Colour of the glow drawn under the pointer.</source>
         <translation>Farbe des Scheins, der unter dem Zeiger gezeichnet wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2447"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2480"/>
         <source>Show a ripple on click</source>
         <translation>Beim Klicken eine Welle zeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2457"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2490"/>
         <source>Draws an expanding ring wherever you click.</source>
         <translation>Zeichnet einen sich ausbreitenden Ring dort, wo Sie klicken.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2366"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2399"/>
         <source>Countdown before recording</source>
         <translation>Countdown vor der Aufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="723"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="715"/>
         <source>More about %1</source>
         <translation>Mehr über %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="916"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="908"/>
         <source>Settings pane</source>
         <translation>Einstellungsbereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1588"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1605"/>
         <source>Detects the script and recognizes with the matching language pack.</source>
         <translation>Erkennt die Schrift und liest mit dem passenden Sprachpaket.</translation>
     </message>
@@ -7889,12 +7953,12 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Sie müssen keine Tesseract-Sprachcodes kennen. Mit installierten OSD-Daten (dem Tesseract-Paket „osd“) erkennt Unisic die Schrift jeder Aufnahme - lateinisch, arabisch, hebräisch, chinesisch, japanisch, koreanisch, Devanagari und so weiter - und liest nur mit den installierten Paketen dieser Schrift, was schneller und genauer ist, als alle zu laden. Ohne das OSD-Paket werden ersatzweise alle installierten Pakete geladen. Installieren Sie die Pakete für die Schriften, die Sie nutzen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1611"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1632"/>
         <source>No Tesseract language pack is installed, so OCR can&apos;t recognize anything yet. Install one, e.g. “tesseract-langpack-eng”.</source>
         <translation>Es ist kein Tesseract-Sprachpaket installiert, deshalb kann OCR noch nichts erkennen. Installieren Sie eines, z. B. „tesseract-langpack-eng“.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1752"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1785"/>
         <source>Open the release notes</source>
         <translation>Die Versionshinweise öffnen</translation>
     </message>
@@ -7909,77 +7973,77 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation>Diese Kopie kam aus dem AUR - Ihr AUR-Helfer aktualisiert sie, deshalb prüft Unisic nicht von sich aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4050"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4083"/>
         <source>A zoomed pixel grid follows the cursor with the hovered pixel highlighted, plus its position and colour - so a selection edge lands on exactly the pixel you mean. Scroll on the overlay to zoom it in and out; scroll all the way out to hide the loupe. Purely visual and never captured into the image.</source>
         <translation>Ein vergrößertes Pixelraster folgt dem Mauszeiger, hebt den Bildpunkt darunter hervor und zeigt seine Position und Farbe - damit eine Auswahlkante genau auf dem Bildpunkt landet, den Sie meinen. Scrollen auf der Ebene zoomt sie hinein und heraus; ganz herausscrollen blendet die Lupe aus. Rein sichtbar und nie im Bild.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2367"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2400"/>
         <source>Waits this many seconds before recording starts, showing a 3-2-1 cue.</source>
         <translation>Wartet so viele Sekunden vor dem Start der Aufnahme und zeigt einen 3-2-1-Hinweis.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2368"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2401"/>
         <source>Gives you a moment to switch windows or get ready. 0 starts immediately. Applies to GIF and video, region and full screen.</source>
         <translation>Gibt Ihnen einen Moment, um Fenster zu wechseln oder sich bereitzumachen. 0 startet sofort. Gilt für GIF und Video, Bereich und Vollbild.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2374"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2407"/>
         <source>0 = start immediately</source>
         <translation>0 = sofort starten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2380"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2413"/>
         <source>Instant replay length</source>
         <translation>Länge der Sofortwiedergabe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2381"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2414"/>
         <source>Keeps only the most recent encoded seconds while replay is active.</source>
         <translation>Behält nur die zuletzt kodierten Sekunden, solange die Wiedergabe aktiv ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2382"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2415"/>
         <source>The ring uses fixed-count two-second segments in the disk cache, not raw frames in RAM. Saving snapshots completed segments without stopping the ring.</source>
         <translation>Der Ring verwendet eine feste Zahl von Zwei-Sekunden-Abschnitten im Zwischenspeicher auf der Festplatte, keine rohen Bilder im Arbeitsspeicher. Das Speichern sichert die fertigen Abschnitte, ohne den Ring zu stoppen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2396"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2429"/>
         <source>Overlays in recordings</source>
         <translation>Überlagerungen in Aufnahmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2402"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2435"/>
         <source>Needs “Include mouse cursor”. Unisic asks the portal for the cursor as data instead of burnt into the picture, then draws the pointer itself, sharp and with a halo. The pointer is hidden whenever the desktop hides it - a game that hides the cursor stays cursor-less.</source>
         <translation>Benötigt „Mauszeiger einbeziehen“. Unisic fordert den Zeiger beim Portal als Daten an statt ins Bild eingebrannt und zeichnet ihn dann selbst, scharf und mit einem Schein. Der Zeiger bleibt verborgen, wann immer die Arbeitsumgebung ihn verbirgt: ein Spiel, das den Zeiger versteckt, bleibt ohne Zeiger.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2487"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2520"/>
         <source>Audio</source>
         <translation>Ton</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2489"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2522"/>
         <source>Record system audio</source>
         <translation>Systemton aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2490"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2523"/>
         <source>Captures what you hear (system output) into video recordings.</source>
         <translation>Nimmt in Videoaufnahmen auf, was Sie hören (die Systemausgabe).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2493"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2526"/>
         <source>Taken from the default output monitor via PipeWire/Pulse. Mixed with the microphone when both are enabled. GIFs have no audio.</source>
         <translation>Wird vom Monitor der Standardausgabe über PipeWire/Pulse geholt. Wird mit dem Mikrofon gemischt, wenn beides an ist. GIFs haben keinen Ton.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2497"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2530"/>
         <source>Record microphone</source>
         <translation>Mikrofon aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2498"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2531"/>
         <source>Captures your microphone into video recordings.</source>
         <translation>Nimmt Ihr Mikrofon in Videoaufnahmen auf.</translation>
     </message>
@@ -7988,7 +8052,7 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Verwendet das Standard-Eingabegerät. Wird mit dem Systemton gemischt, wenn beides an ist. GIFs haben keinen Ton.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2523"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2556"/>
         <source>Application audio only</source>
         <translation>Nur Anwendungston</translation>
     </message>
@@ -7997,7 +8061,7 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Den PipeWire-Tonstrom einer ausgewählten Anwendung aufnehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2528"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2561"/>
         <source>Requires the pw-dump and pw-record helpers.</source>
         <translation>Benötigt die Helfer pw-dump und pw-record.</translation>
     </message>
@@ -8006,12 +8070,12 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Starten Sie die Tonwiedergabe in der Anwendung, drücken Sie Aktualisieren und wählen Sie sie dann aus. Das lässt sich mit dem Mikrofon oder dem Systemton mischen. Ein FIFO des Kernels hält die PCM-Pufferung begrenzt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2519"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2552"/>
         <source>Refresh</source>
         <translation>Aktualisieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1924"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1957"/>
         <source>Check that every packaged runtime tool is present.</source>
         <translation>Prüfen Sie, ob alle mitgelieferten Laufzeitwerkzeuge vorhanden sind.</translation>
     </message>
@@ -8026,27 +8090,27 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation>Nur die ausgewählte Modellstufe wird entfernt. ONNX Runtime wird auch zum Entfernen des Hintergrunds verwendet und bleibt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1307"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1299"/>
         <source>Support Unisic</source>
         <translation>Unisic unterstützen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1308"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1300"/>
         <source>Unisic is free and open source. A donation helps fund its development.</source>
         <translation>Unisic ist kostenlos und quelloffen. Eine Spende hilft, die Entwicklung zu finanzieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1374"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1366"/>
         <source>Text recognition (OCR)</source>
         <translation>Texterkennung (OCR)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1377"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1369"/>
         <source>OCR engine</source>
         <translation>OCR-Engine</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1378"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1370"/>
         <source>Which engine reads text from a capture.</source>
         <translation>Welche Engine den Text einer Aufnahme liest.</translation>
     </message>
@@ -8055,27 +8119,28 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Automatisch verwendet PaddleOCR, wenn die Modelle heruntergeladen sind, sonst das eingebaute Tesseract. PaddleOCR liest chinesischen, japanischen und lateinischen Text genauer; Tesseract deckt weiterhin die anderen Schriften ab. Beide laufen auf diesem Computer, nichts wird hochgeladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1383"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1375"/>
         <source>Auto (PaddleOCR)</source>
         <translation>Automatisch (PaddleOCR)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1383"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1375"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1597"/>
         <source>Tesseract (built in)</source>
         <translation>Tesseract (eingebaut)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1383"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1375"/>
         <source>PaddleOCR v6</source>
         <translation>PaddleOCR v6</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1390"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1382"/>
         <source>PaddleOCR model</source>
         <translation>PaddleOCR-Modell</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1391"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1383"/>
         <source>Model size and accuracy trade-off.</source>
         <translation>Abwägung zwischen Modellgröße und Genauigkeit.</translation>
     </message>
@@ -8090,18 +8155,18 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="382"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1396"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1388"/>
         <source>Small (31 MB)</source>
         <translation>Small (31 MB)</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="383"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1396"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1388"/>
         <source>Medium (139 MB)</source>
         <translation>Medium (139 MB)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1413"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1405"/>
         <source>ONNX Runtime: not installed, it is downloaded with the models</source>
         <translation>ONNX Runtime: nicht installiert, wird mit den Modellen heruntergeladen</translation>
     </message>
@@ -8114,94 +8179,93 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">PaddleOCR-Modell: nicht heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1615"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="5023"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1637"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5064"/>
         <source>Translation</source>
         <translation>Übersetzung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1617"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1639"/>
         <source>Translation endpoint</source>
         <translation>Übersetzungs-Endpunkt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1618"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1640"/>
         <source>OpenAI-compatible API base URL.</source>
         <translation>Basis-URL einer OpenAI-kompatiblen API.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1619"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1641"/>
         <source>For example https://api.openai.com/v1, https://api.deepseek.com, or http://localhost:11434/v1 for a local Ollama. You can also paste the full chat-completions URL. Nothing is sent until Translate is pressed in the OCR result window.</source>
         <translation>Zum Beispiel https://api.openai.com/v1, https://api.deepseek.com oder http://localhost:11434/v1 für ein lokales Ollama. Sie können auch die vollständige chat-completions-URL einfügen. Nichts wird gesendet, bis Sie im OCR-Ergebnisfenster auf Übersetzen klicken.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1628"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2775"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1650"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2808"/>
         <source>API key</source>
         <translation>API-Schlüssel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1629"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1651"/>
         <source>Sent as a Bearer token. Leave empty for a local service.</source>
         <translation>Wird als Bearer-Token gesendet. Für einen lokalen Dienst leer lassen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1639"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2765"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1661"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2798"/>
         <source>Model</source>
         <translation>Modell</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1640"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2766"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1662"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2799"/>
         <source>Model name the endpoint expects.</source>
         <translation>Modellname, den der Endpunkt erwartet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1649"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1671"/>
         <source>Target language</source>
         <translation>Zielsprache</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1650"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1672"/>
         <source>Language name written in the prompt.</source>
         <translation>Sprachname, der in die Anweisung geschrieben wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1651"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1673"/>
         <source>Use the full name, for example English, Simplified Chinese or Japanese. The OCR text is sent to the endpoint only when you press Translate in the result window; the key is stored in your Unisic config file.</source>
         <translation>Verwenden Sie den vollständigen Namen, zum Beispiel English, Simplified Chinese oder Japanese. Der OCR-Text wird nur dann an den Endpunkt gesendet, wenn Sie im Ergebnisfenster auf Übersetzen klicken; der Schlüssel liegt in Ihrer Unisic-Konfigurationsdatei.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1660"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1693"/>
         <source>Test the connection</source>
         <translation>Verbindung testen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1661"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1694"/>
         <source>Sends one small request with these settings.</source>
         <translation>Sendet eine kleine Anfrage mit diesen Einstellungen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1662"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1695"/>
         <source>The same request path as Translate: the configured endpoint, key, model and target, with a 10 second timeout. A working service answers with the round-trip time and the model&apos;s reply; otherwise the service&apos;s own error is shown unchanged.</source>
         <translation>Derselbe Anfrageweg wie bei Übersetzen: der eingestellte Endpunkt, Schlüssel, Modell und Zielsprache, mit einer 10-Sekunden-Grenze. Ein funktionierender Dienst antwortet mit der Umlaufzeit und der Antwort des Modells; andernfalls wird der Fehler des Dienstes unverändert angezeigt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1669"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1702"/>
         <source>Testing…</source>
         <translation>Wird getestet…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1669"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="5026"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1702"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5067"/>
         <source>Test connection</source>
         <translation>Verbindung testen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1585"/>
         <source>Tesseract</source>
-        <translation>Tesseract</translation>
+        <translation type="vanished">Tesseract</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="244"/>
@@ -8224,124 +8288,122 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation>Das Modell und ein eventueller Teil-Download werden entfernt. Zum Transkribieren einer Aufnahme muss es erneut heruntergeladen werden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="406"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="443"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="435"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1546"/>
         <source>Interrupted</source>
         <translation>Unterbrochen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1379"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1371"/>
         <source>Auto uses PaddleOCR when it can run and falls back to the built-in Tesseract otherwise. Tiny is included with Unisic, so Auto starts on PaddleOCR for Chinese and Latin text without a download; Japanese stays on Tesseract until Small or Medium is downloaded. PaddleOCR reads Chinese, Japanese and Latin-script text with PP-OCRv6, and Korean, Arabic, Cyrillic, Thai, Devanagari, Tamil, Telugu and Greek with the PP-OCRv5 script models once downloaded; Tesseract covers everything else. Both run on this computer and nothing is uploaded.</source>
         <translation>Automatisch verwendet PaddleOCR, wenn es laufen kann, sonst das eingebaute Tesseract. Tiny ist in Unisic enthalten, daher startet Automatisch ohne Download mit PaddleOCR für Chinesisch und lateinischen Text; Japanisch bleibt auf Tesseract, bis Small oder Medium heruntergeladen ist. PaddleOCR liest Chinesisch, Japanisch und lateinischen Text mit PP-OCRv6 und Koreanisch, Arabisch, Kyrillisch, Thailändisch, Devanagari, Tamil, Telugu und Griechisch mit den PP-OCRv5-Schriftmodellen, sobald sie heruntergeladen sind; Tesseract deckt den Rest ab. Beide laufen auf diesem Rechner, nichts wird hochgeladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1392"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1384"/>
         <source>Tiny is included with Unisic, so PaddleOCR works without a model download; it reads Chinese and Latin text but not Japanese, and it is the least accurate. Small is the recommended download: it also reads Japanese, and it takes about a second per page on a 4-core CPU. Medium is the most accurate and the largest, and holds about 1 GB of memory while it is loaded. The script models below are separate downloads and only change recognition; detection always uses the PP-OCRv6 model selected here. Downloaded files are checked against their pinned SHA-256 and run offline. Until a downloaded tier is present, Tiny (included) does the work and this list says which one is in use.</source>
         <translation>Tiny ist in Unisic enthalten, daher funktioniert PaddleOCR ohne Modelldownload; es liest Chinesisch und lateinischen Text, aber kein Japanisch, und ist am ungenauesten. Small ist der empfohlene Download: es liest auch Japanisch und braucht auf einer 4-Kern-CPU etwa eine Sekunde pro Seite. Medium ist am genauesten und am größten und belegt während des Ladens etwa 1 GB Arbeitsspeicher. Die Schriftmodelle unten sind separate Downloads und ändern nur die Erkennung; die Texterkennung nutzt immer das hier gewählte PP-OCRv6-Modell. Heruntergeladene Dateien werden gegen ihr festgelegtes SHA-256 geprüft und laufen offline. Solange kein heruntergeladener Tarif vorhanden ist, arbeitet Tiny (enthalten) und diese Liste zeigt, welcher verwendet wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1508"/>
         <source>Other scripts (PP-OCRv5)</source>
-        <translation>Andere Schriften (PP-OCRv5)</translation>
+        <translation type="vanished">Andere Schriften (PP-OCRv5)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1514"/>
         <source>Detection still uses the PP-OCRv6 model selected above. Each PP-OCRv5 model adds recognition for one script plus English; a script whose model is not downloaded stays on Tesseract. Auto detects the script of each capture with the OSD data first.</source>
-        <translation>Die Texterkennung nutzt weiterhin das oben gewählte PP-OCRv6-Modell. Jedes PP-OCRv5-Modell ergänzt die Erkennung einer Schrift plus Englisch; eine Schrift ohne heruntergeladenes Modell bleibt auf Tesseract. Automatisch erkennt zuerst die Schrift jeder Aufnahme mit den OSD-Daten.</translation>
+        <translation type="vanished">Die Texterkennung nutzt weiterhin das oben gewählte PP-OCRv6-Modell. Jedes PP-OCRv5-Modell ergänzt die Erkennung einer Schrift plus Englisch; eine Schrift ohne heruntergeladenes Modell bleibt auf Tesseract. Automatisch erkennt zuerst die Schrift jeder Aufnahme mit den OSD-Daten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1589"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1606"/>
         <source>No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script&apos;s installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.</source>
         <translation>Tesseract-Sprachcodes sind nicht nötig. Mit installierten OSD-Daten (dem Tesseract-Paket „osd“) erkennt Unisic die Schrift jeder Aufnahme - lateinisch, arabisch, hebräisch, chinesisch/japanisch/koreanisch, Devanagari und so weiter - und erkennt nur mit den installierten Paketen dieser Schrift, was schneller und genauer ist, als alle zu laden. Ein heruntergeladenes PP-OCRv5-Schriftmodell hat für seine Schrift Vorrang. Ohne das OSD-Paket werden alle installierten Pakete geladen. Installieren Sie die Pakete für die Schriften, die Sie nutzen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1888"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1921"/>
         <source>Statistics</source>
         <translation>Statistik</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1890"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1923"/>
         <source>Screenshots taken</source>
         <translation>Aufgenommene Screenshots</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1892"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1925"/>
         <source>%1 today, %2 this month, %3 this year, %4 in all.</source>
         <translation>%1 heute, %2 diesen Monat, %3 dieses Jahr, %4 insgesamt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1895"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1928"/>
         <source>The statistics file could not be read. The next screenshot starts a new count and keeps the old file beside it.</source>
         <translation>Die Statistikdatei konnte nicht gelesen werden. Der nächste Screenshot beginnt eine neue Zählung und behält die alte Datei daneben.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1896"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1929"/>
         <source>Unisic counts your screenshots per day in a file named unisic.stats: dates and numbers only, no file names or images. Drop that file on unisic.app/stats to see an activity chart and a review of your year. The page reads the file in your browser and nothing is uploaded.</source>
         <translation>Unisic zählt Ihre Screenshots pro Tag in einer Datei namens unisic.stats: nur Daten und Zahlen, keine Dateinamen und keine Bilder. Ziehen Sie diese Datei auf unisic.app/stats, um ein Aktivitätsdiagramm und einen Rückblick auf Ihr Jahr zu sehen. Die Seite liest die Datei in Ihrem Browser, hochgeladen wird nichts.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1902"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1935"/>
         <source>Show statistics file</source>
         <translation>Statistikdatei anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1908"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1941"/>
         <source>Open unisic.app/stats</source>
         <translation>unisic.app/stats öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1925"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1958"/>
         <source>Unisic packages include or require FFmpeg, wl-clipboard and the OCR data packs. If one is missing, the installation is incomplete; the check names what must be repaired.</source>
         <translation>Unisic-Pakete enthalten oder erfordern FFmpeg, wl-clipboard und die OCR-Datenpakete. Fehlt eines davon, ist die Installation unvollständig; die Prüfung nennt, was repariert werden muss.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1958"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1991"/>
         <source>See, filter or copy what Unisic has been doing this run.</source>
         <translation>Ansehen, filtern oder kopieren, was Unisic in diesem Lauf getan hat.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1970"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2003"/>
         <source>View log</source>
         <translation>Protokoll ansehen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2041"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2074"/>
         <source>Applies to every capture started while the window is open, and to recordings. The window comes back as soon as the capture ends. Turn this off only when Unisic itself is the subject, for example when taking documentation screenshots.</source>
         <translation>Gilt für jede Aufnahme, die bei geöffnetem Fenster gestartet wird, und für Aufzeichnungen. Das Fenster kommt zurück, sobald die Aufnahme endet. Schalten Sie dies nur aus, wenn Unisic selbst das Motiv ist, etwa für Bildschirmfotos für die Dokumentation.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2492"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2525"/>
         <source>Taken from the default playback device through Windows loopback capture. Mixed with the microphone when both are enabled. GIFs have no audio.</source>
         <translation>Wird über die Loopback-Aufnahme von Windows vom Standard-Wiedergabegerät geholt. Wird mit dem Mikrofon gemischt, wenn beides an ist. GIFs haben keinen Ton.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2508"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2541"/>
         <source>Default input follows the system&apos;s default recording device. Pick a specific device to pin the microphone to it - including virtual devices such as a noise-suppressed microphone. Press Refresh after plugging a device in.</source>
         <translation>Der Standardeingang folgt dem Standard-Aufnahmegerät des Systems. Wähle ein bestimmtes Gerät, um das Mikrofon daran zu binden - auch virtuelle Geräte wie ein Mikrofon mit Rauschunterdrückung. Drücke nach dem Anschließen eines Geräts auf Aktualisieren.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2525"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2558"/>
         <source>Record only the applications you tick, one or several.</source>
         <translation>Nur die angehakten Anwendungen aufnehmen, eine oder mehrere.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2527"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2560"/>
         <source>Requires Windows 10 version 2004 or later.</source>
         <translation>Benötigt Windows 10 Version 2004 oder neuer.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2529"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2562"/>
         <source>Applications appear here while they play audio and the list updates by itself. A ticked application is remembered by name, so it stays ticked after it restarts, and every stream it has open is recorded. This can be mixed with the microphone or system audio.</source>
         <translation>Anwendungen erscheinen hier, solange sie Ton abspielen, und die Liste aktualisiert sich selbst. Eine angehakte Anwendung wird über ihren Namen gemerkt, bleibt also nach einem Neustart angehakt, und jeder offene Strom von ihr wird aufgenommen. Lässt sich mit dem Mikrofon oder dem Systemton mischen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2541"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2574"/>
         <source>Applies to video recordings (MP4/WebM); GIFs have no audio.</source>
         <translation>Gilt für Videoaufnahmen (MP4/WebM); GIFs haben keinen Ton.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2553"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="5016"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2586"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5049"/>
         <source>Transcription</source>
         <translation>Transkription</translation>
     </message>
@@ -8350,8 +8412,8 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Macht die Sprache in einer Aufnahme zu SRT-, WebVTT- und reinen Textdateien daneben. Transkribieren steht bei jeder Aufnahme im Verlauf. Whisper läuft auf diesem Computer, nichts wird hochgeladen; das Modell wird einmalig in den Datenordner heruntergeladen und gegen seine festgelegte Prüfsumme geprüft.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2597"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2604"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2630"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2637"/>
         <source>Whisper model</source>
         <translation>Whisper-Modell</translation>
     </message>
@@ -8360,7 +8422,7 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Abwägung von Modellgröße und Genauigkeit für die lokale Transkription.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2599"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2632"/>
         <source>Base is the default: about 141 MB, fast on a 4-core CPU, and good for clear speech. Small is about 465 MB and noticeably more accurate on Chinese and on noisy audio, at roughly three times the decode time. Both run offline, both are MIT Whisper weights, and either can be deleted and downloaded again here or from the transcript window when a model is missing.</source>
         <translation>Base ist die Vorgabe: rund 141 MB, schnell auf einer 4-Kern-CPU und gut für klare Sprache. Small ist rund 465 MB groß und bei Chinesisch und verrauschtem Audio deutlich genauer, bei etwa dreifacher Dekodierzeit. Beide laufen offline, beide sind Whisper-Gewichte unter MIT-Lizenz, und beide lassen sich hier oder im Transkriptfenster löschen und erneut herunterladen, wenn ein Modell fehlt.</translation>
     </message>
@@ -8369,278 +8431,278 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Es ist noch kein Modell heruntergeladen, daher bietet die Transkription den Download (%1) in ihrem Fenster an, bevor sie startet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2814"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2847"/>
         <source>MP4 encoder</source>
         <translation>MP4-Encoder</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2854"/>
         <source>Software (portable)</source>
         <translation>Software (portabel)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2822"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2855"/>
         <source>VAAPI</source>
         <translation>VAAPI</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2822"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2855"/>
         <source>VAAPI (unavailable)</source>
         <translation>VAAPI (nicht verfügbar)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2823"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2856"/>
         <source>NVENC</source>
         <translation>NVENC</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2823"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2856"/>
         <source>NVENC (unavailable)</source>
         <translation>NVENC (nicht verfügbar)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2946"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2979"/>
         <source>Tools</source>
         <translation>Werkzeuge</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2950"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2983"/>
         <source>Hide the tools you never use: they disappear from the toolbar that shows them. Set up the OCR engine and the translation service under Settings &gt; General.</source>
         <translation>Blenden Sie Werkzeuge aus, die Sie nie benutzen: Sie verschwinden aus der Leiste, die sie zeigt. OCR-Engine und Übersetzungsdienst richten Sie unter Einstellungen &gt; Allgemein ein.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2995"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3028"/>
         <source>&quot;Remove background&quot; in the editor&apos;s More menu cuts the subject out with the BiRefNet lite model. It runs on this computer and nothing is uploaded. One run takes a few seconds and about 2 GB of memory.</source>
         <translation>„Hintergrund entfernen“ im Mehr-Menü des Editors schneidet das Motiv mit dem Modell BiRefNet lite aus. Es läuft auf diesem Computer, nichts wird hochgeladen. Ein Durchlauf dauert einige Sekunden und belegt etwa 2 GB Speicher.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3154"/>
         <source>Icon name for %1</source>
         <translation>Symbolname für %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3247"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3280"/>
         <source>Filename template. Available tokens: %date%, %time%, %datetime%, %unix%, %rand%, %i% (counter)</source>
         <translation>Vorlage für den Dateinamen. Verfügbare Platzhalter: %date%, %time%, %datetime%, %unix%, %rand%, %i% (Zähler)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3263"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3296"/>
         <source>Filename template</source>
         <translation>Vorlage für den Dateinamen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3313"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3346"/>
         <source>Ask where to save</source>
         <translation>Nach dem Speicherort fragen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3314"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3347"/>
         <source>Prompts for a location for each capture instead of saving straight to the folder.</source>
         <translation>Fragt bei jeder Aufnahme nach einem Ort, statt direkt in den Ordner zu speichern.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3315"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3348"/>
         <source>Requires saving to be enabled. Cancelling the dialog skips the save - the capture still lands in history and on the clipboard. The screenshots folder above is the starting location.</source>
         <translation>Setzt voraus, dass das Speichern eingeschaltet ist. Ein Abbruch des Dialogs überspringt das Speichern - die Aufnahme landet trotzdem im Verlauf und in der Zwischenablage. Der Ordner für Bildschirmfotos oben ist der Startort.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3319"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3352"/>
         <source>Date subfolders</source>
         <translation>Unterordner nach Datum</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3325"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3358"/>
         <source>Strip image metadata</source>
         <translation>Bild-Metadaten entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3326"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3359"/>
         <source>Removes text, DPI and description metadata from saved files.</source>
         <translation>Entfernt Text, DPI und Beschreibungen aus den gespeicherten Dateien.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3327"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3360"/>
         <source>Captures normally carry no metadata; this guarantees a clean PNG/JPEG/WebP even when the editor or a loaded source added some.</source>
         <translation>Aufnahmen tragen normalerweise keine Metadaten; dies garantiert eine saubere PNG-, JPEG- oder WebP-Datei auch dann, wenn der Editor oder eine geladene Quelle welche hinzugefügt hat.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3410"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3443"/>
         <source>Apply watermark</source>
         <translation>Wasserzeichen anwenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3412"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3445"/>
         <source>The stamp is baked into the final capture once, before the independent save, clipboard, upload, history and editor actions. It does not alter recordings or existing files.</source>
         <translation>Der Stempel wird einmal in die fertige Aufnahme eingebrannt, vor den unabhängigen Aktionen Speichern, Zwischenablage, Hochladen, Verlauf und Editor. Aufzeichnungen und vorhandene Dateien ändert er nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3469"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3502"/>
         <source>Watermark type</source>
         <translation>Art des Wasserzeichens</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3470"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3503"/>
         <source>Use a text label or an image logo.</source>
         <translation>Eine Textmarke oder ein Bildlogo verwenden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3473"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3506"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3473"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3490"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3506"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3523"/>
         <source>Logo image</source>
         <translation>Logobild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3480"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3513"/>
         <source>Watermark text</source>
         <translation>Text des Wasserzeichens</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3481"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3514"/>
         <source>The label stamped onto the screenshot.</source>
         <translation>Die Marke, die auf das Bildschirmfoto gestempelt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3493"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3526"/>
         <source>Choose a PNG, SVG, JPEG or WebP image.</source>
         <translation>Wählen Sie ein PNG-, SVG-, JPEG- oder WebP-Bild.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3498"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3531"/>
         <source>Change image…</source>
         <translation>Bild wechseln…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3498"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3531"/>
         <source>Choose image…</source>
         <translation>Bild wählen…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3523"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3556"/>
         <source>Position</source>
         <translation>Position</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3550"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3583"/>
         <source>Opacity: %1%</source>
         <translation>Deckkraft: %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3551"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3584"/>
         <source>How strongly the watermark appears over the capture.</source>
         <translation>Wie stark das Wasserzeichen über der Aufnahme erscheint.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3685"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3718"/>
         <source>Distance from the screen edge</source>
         <translation>Abstand zum Bildschirmrand</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3686"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3719"/>
         <source>Gap between the capture card and the edge of the screen.</source>
         <translation>Abstand zwischen der Aufnahmekarte und dem Rand des Bildschirms.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3687"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3720"/>
         <source>Unisic already keeps the card clear of panels that reserve space for themselves. Raise this when a dock or panel still sits in the way - Wayland gives an app no way to see where those are, so this is the manual knob.</source>
         <translation>Unisic hält die Karte bereits von Leisten frei, die sich selbst Platz reservieren. Erhöhen Sie dies, wenn ein Dock oder eine Leiste trotzdem im Weg sitzt: Wayland gibt einer Anwendung keine Möglichkeit zu sehen, wo diese liegen, deshalb bleibt hier der Regler von Hand.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3616"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3649"/>
         <source>Hide the buttons you never press; the rest spread out over the freed room. A button still only appears when the capture can back it - an upload link, OCR support, a saved file.</source>
         <translation>Blenden Sie die Knöpfe aus, die Sie nie drücken; die übrigen verteilen sich über den frei gewordenen Platz. Ein Knopf erscheint weiterhin nur, wenn die Aufnahme ihn tragen kann: ein Upload-Link, OCR-Unterstützung, eine gespeicherte Datei.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3728"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3761"/>
         <source>Sounds</source>
         <translation>Klänge</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3747"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3780"/>
         <source>Chime</source>
         <translation>Glockenton</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3748"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3781"/>
         <source>Blip</source>
         <translation>Blip</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3749"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3782"/>
         <source>Snap</source>
         <translation>Schnipp</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3750"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3783"/>
         <source>Knock</source>
         <translation>Klopfen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3854"/>
         <source>Recording start sound</source>
         <translation>Klang beim Start der Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3822"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3855"/>
         <source>Plays a short sound the moment recording begins (after the countdown).</source>
         <translation>Spielt einen kurzen Klang in dem Moment, in dem die Aufzeichnung beginnt (nach dem Countdown).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3823"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3856"/>
         <source>Separate from the finished-recording cue: this fires when capture actually starts. Pick a bundled cue - Shutter, Click, Beep, Ding or Pop - a custom sound, or Off.</source>
         <translation>Getrennt vom Hinweis auf die fertige Aufzeichnung: dieser ertönt, wenn die Aufnahme wirklich startet. Wählen Sie einen mitgelieferten Hinweis - Auslöser, Klick, Piepton, Ding oder Plopp - einen eigenen Klang oder Aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3861"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3894"/>
         <source>Sound volume: %1 %</source>
         <translation>Lautstärke: %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3862"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3895"/>
         <source>Playback volume for the capture and recording sound cues.</source>
         <translation>Wiedergabelautstärke für die Klänge bei Aufnahme und Aufzeichnung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3863"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3896"/>
         <source>0 is muted. Applied via the player (pw-play/paplay); aplay has no volume flag and plays at the sample level.</source>
         <translation>0 ist stumm. Wird über den Abspieler gesetzt (pw-play/paplay); aplay hat keinen Lautstärkeschalter und spielt in der Lautstärke der Datei.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4420"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4453"/>
         <source>Registered directly with the X server (XGrabKey) for this X11 session. Each action can hold several bindings: record one, then use the small chip to add alternatives (up to 4). Remove a binding with its ×.</source>
         <translation>Direkt beim X-Server registriert (XGrabKey) für diese X11-Sitzung. Jede Aktion kann mehrere Belegungen halten: nehmen Sie eine auf und fügen Sie über die kleine Marke Alternativen hinzu (bis zu 4). Eine Belegung entfernen Sie über ihr ×.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4422"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4455"/>
         <source>Registered directly with Windows (RegisterHotKey). Each action can hold several bindings: record one, then use the small chip to add alternatives (up to 4). Remove a binding with its ×.</source>
         <translation>Direkt bei Windows registriert (RegisterHotKey). Jede Aktion kann mehrere Belegungen halten: nehmen Sie eine auf und fügen Sie über die kleine Marke Alternativen hinzu (bis zu 4). Eine Belegung entfernen Sie über ihr ×.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4459"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4492"/>
         <source>First press opens the recording setup for a region; pressing again while recording stops and finalizes the file. Ctrl+Alt+Esc is the always-on emergency stop (Windows keeps Ctrl+Esc for the Start menu).</source>
         <translation>Der erste Druck öffnet die Einrichtung der Aufzeichnung für einen Bereich; ein erneuter Druck während der Aufzeichnung stoppt sie und schließt die Datei ab. Ctrl+Alt+Esc ist der immer verfügbare Nothalt (Windows behält Ctrl+Esc dem Startmenü vor).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4633"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4666"/>
         <source>Global hotkeys unavailable on this desktop</source>
         <translation>Globale Tastenkürzel sind auf dieser Arbeitsumgebung nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4684"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4717"/>
         <source>Hide commands</source>
         <translation>Befehle ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4684"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4717"/>
         <source>Show commands</source>
         <translation>Befehle anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4411"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4444"/>
         <source>Global hotkeys</source>
         <translation>Globale Tastenkürzel</translation>
     </message>
@@ -8678,27 +8740,26 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="387"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="405"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="442"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="434"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1544"/>
         <source>Downloaded</source>
         <translation>Heruntergeladen</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="388"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="407"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="444"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="436"/>
         <source>Not downloaded</source>
         <translation>Nicht heruntergeladen</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="398"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="446"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="438"/>
         <source>%1: %2, in use</source>
         <translation>%1: %2, in Verwendung</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="399"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="447"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="439"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -8707,354 +8768,418 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Automatisch verwendet PaddleOCR, wenn es laufen kann, sonst das eingebaute Tesseract. Tiny ist in Unisic enthalten, also startet Automatisch ohne Download mit PaddleOCR für Chinesisch und lateinischen Text; Japanisch bleibt bei Tesseract, bis Small oder Medium heruntergeladen ist. PaddleOCR liest Chinesisch, Japanisch und lateinischen Text genauer; Tesseract deckt weiterhin die anderen Schriften ab. Beide laufen auf diesem Rechner, nichts wird hochgeladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1396"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1388"/>
         <source>Tiny (6 MB, included)</source>
         <translation>Tiny (6 MB, enthalten)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1443"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1435"/>
         <source>The selected model is not downloaded yet, so Tiny (included) is in use for now.</source>
         <translation>Die ausgewählte Modellstufe ist noch nicht heruntergeladen, daher arbeitet vorerst Tiny (enthalten).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1452"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1444"/>
         <source>Tiny is included, so no model download is needed. It reads Chinese and Latin text; Small reads Japanese too and is more accurate.</source>
         <translation>Tiny ist enthalten, ein Modell-Download ist also nicht nötig. Es liest Chinesisch und lateinischen Text; Small liest auch Japanisch und ist genauer.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2557"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1500"/>
+        <source>Runtime dependencies (PP-OCRv5)</source>
+        <translation>Laufzeitabhängigkeiten (PP-OCRv5)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1506"/>
+        <source>Detection always uses the PP-OCRv6 model selected above; each pack only adds recognition for one script plus English. Download a pack when you read that script, because without it the script is left to the built-in Tesseract, which needs its own language pack. Each pack is checked against its pinned SHA-256 and runs offline.</source>
+        <translation>Die Erkennung nutzt immer das oben gewählte PP-OCRv6-Modell; jedes Paket ergänzt nur die Erkennung einer Schrift (plus Englisch). Lade ein Paket, wenn du diese Schrift liest, denn ohne es geht sie an das eingebaute Tesseract, das sein eigenes Sprachpaket braucht. Jedes Paket wird gegen sein festes SHA-256 geprüft und läuft offline.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1542"/>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1560"/>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1562"/>
+        <source>Cancel the download of %1</source>
+        <translation>Download von %1 abbrechen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1563"/>
+        <source>Download %1</source>
+        <translation>%1 herunterladen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1577"/>
+        <source>Delete %1</source>
+        <translation>%1 löschen</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1613"/>
+        <source>Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. Leave the field empty to follow the interface language (%1). OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.</source>
+        <translation>Kombiniere Sprachen mit „+”, z. B. „pol+eng”; jede braucht ihr Tesseract-Sprachpaket. Ein leeres Feld folgt der Oberflächensprache (%1). OCR liest auch QR- und Barcodes: ein gefundener Code kopiert seinen Inhalt statt des umgebenden Textes.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1682"/>
+        <source>Subtitle line order</source>
+        <translation>Zeilenreihenfolge der Untertitel</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1683"/>
+        <source>Which line comes first when the original and its translation are shown together.</source>
+        <translation>Welche Zeile zuerst kommt, wenn Original und Übersetzung zusammen angezeigt werden.</translation>
+    </message>
+    <message>
+        <source>Applies to the transcript window, and later to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.</source>
+        <translation type="vanished">Gilt für das Transkriptionsfenster und später für eingebrannte Untertitel. Schreibt weder die Übersetzungsdatei noch die zweisprachigen SRT/WebVTT-Dateien um; sie behalten die Reihenfolge, in der sie geschrieben wurden.</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1687"/>
+        <source>Original first</source>
+        <translation>Original zuerst</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="1687"/>
+        <source>Translation first</source>
+        <translation>Übersetzung zuerst</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="2590"/>
         <source>Turns the speech in a recording into SRT, WebVTT and plain-text files next to it. Transcribe is on each recording in History. Local uses whisper.cpp on this computer after one model download; Remote sends the audio of the selected tracks to an OpenAI-compatible service, which can also be a FunASR/SenseVoice server on this machine. Nothing is sent until you press Transcribe.</source>
         <translation>Macht die Sprache in einer Aufnahme zu SRT-, WebVTT- und reinen Textdateien daneben. Transkribieren steht bei jeder Aufnahme im Verlauf. Lokal nutzt whisper.cpp auf diesem Computer nach einem einmaligen Modell-Download; Remote sendet das Audio der ausgewählten Tonspuren an einen OpenAI-kompatiblen Dienst, der auch ein FunASR/SenseVoice-Server auf diesem Rechner sein kann. Nichts wird gesendet, bis Transkribieren gedrückt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2562"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2595"/>
         <source>Transcription engine</source>
         <translation>Transkriptions-Engine</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2563"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2596"/>
         <source>Where the speech is recognized.</source>
         <translation>Wo die Sprache erkannt wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2564"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2597"/>
         <source>Local runs whisper.cpp offline. Remote uploads the selected audio tracks to the configured OpenAI-compatible endpoint, one timed chunk at a time. Auto uses Local when its model is downloaded, otherwise Remote when it is configured, otherwise it offers the local model download. Localhost endpoints are treated as this machine and never ask for upload permission.</source>
         <translation>Lokal führt whisper.cpp offline aus. Remote lädt die ausgewählten Tonspuren zum eingerichteten OpenAI-kompatiblen Endpunkt hoch, abschnittsweise und jeweils mit Zeitangabe. Auto nutzt Lokal, wenn dessen Modell heruntergeladen ist, sonst Remote, wenn es eingerichtet ist, sonst wird der Download des lokalen Modells angeboten. Localhost-Endpunkte gelten als dieser Rechner und fragen nie nach einer Zustimmung zum Hochladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2568"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2601"/>
         <source>Local (Whisper)</source>
         <translation>Lokal (Whisper)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2568"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2601"/>
         <source>Remote (OpenAI-compatible)</source>
         <translation>Remote (OpenAI-kompatibel)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2569"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2602"/>
         <source>Auto (local first)</source>
         <translation>Auto (zuerst lokal)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2575"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2608"/>
         <source>Spoken language</source>
         <translation>Gesprochene Sprache</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2576"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2609"/>
         <source>A hint for the recognizer, or Auto-detect.</source>
         <translation>Ein Hinweis für die Erkennung oder Automatisch erkennen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2577"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2610"/>
         <source>Auto-detect works for both engines. Pinning a language is more reliable for short clips and code-switching; SenseVoice supports Chinese, English, Cantonese, Japanese and Korean, while Whisper accepts the same codes and its own full language set through this list.</source>
         <translation>Automatisch erkennen funktioniert für beide Engines. Eine feste Sprache ist bei kurzen Clips und Sprachwechsel zuverlässiger; SenseVoice unterstützt Chinesisch, Englisch, Kantonesisch, Japanisch und Koreanisch, während Whisper dieselben Codes und über diese Liste seinen eigenen vollständigen Sprachsatz akzeptiert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2581"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2614"/>
         <source>Auto-detect</source>
         <translation>Automatisch erkennen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2581"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2614"/>
         <source>Chinese</source>
         <translation>Chinesisch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2581"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2614"/>
         <source>English</source>
         <translation>Englisch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2582"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2615"/>
         <source>Cantonese</source>
         <translation>Kantonesisch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2582"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2615"/>
         <source>Japanese</source>
         <translation>Japanisch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2582"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2615"/>
         <source>Korean</source>
         <translation>Koreanisch</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2588"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2621"/>
         <source>Transcribe after recording</source>
         <translation>Nach der Aufnahme transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2589"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2622"/>
         <source>Runs the selected engine on every saved video, in the background.</source>
         <translation>Führt die gewählte Engine für jedes gespeicherte Video im Hintergrund aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2590"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2623"/>
         <source>The transcript lands next to the recording and a notification says when it is ready; the transcript window stays closed unless the engine needs a model download, an API key or an upload permission. GIF recordings have no audio and are skipped. Off by default because it adds CPU or upload work to every recording.</source>
         <translation>Das Transkript landet neben der Aufnahme, und eine Benachrichtigung meldet, wenn es fertig ist; das Transkriptfenster bleibt geschlossen, außer die Engine braucht einen Modell-Download, einen API-Schlüssel oder eine Upload-Zustimmung. GIF-Aufnahmen haben keinen Ton und werden übersprungen. Standardmäßig aus, weil es jede Aufnahme zusätzliche CPU- oder Upload-Arbeit kostet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2598"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2631"/>
         <source>Model size and accuracy trade-off; used when the engine is Local or Auto.</source>
         <translation>Abwägung zwischen Modellgröße und Genauigkeit; gilt für die Engine Local oder Auto.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2682"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2715"/>
         <source>%1 is not downloaded yet. Download it above, or save the file yourself and put it in the model folder below.</source>
         <translation>%1 ist noch nicht heruntergeladen. Laden Sie es oben herunter oder speichern Sie die Datei selbst und legen Sie sie im Modellordner unten ab.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2694"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2727"/>
         <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
         <translation>Wenn der Download hier nicht funktioniert, speichern Sie %1 selbst und legen Sie es im Modellordner ab.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2706"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2739"/>
         <source>Open the download page</source>
         <translation>Downloadseite öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2713"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2746"/>
         <source>Open the mirror page</source>
         <translation>Mirror-Seite öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2720"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2753"/>
         <source>Open the model folder</source>
         <translation>Modellordner öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2738"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2771"/>
         <source>Provider</source>
         <translation>Anbieter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2739"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2772"/>
         <source>A preset for the endpoint, model and key rules.</source>
         <translation>Eine Voreinstellung für Endpunkt, Modell und Schlüsselregeln.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2740"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2773"/>
         <source>SiliconFlow offers SenseVoiceSmall and TeleSpeechASR online. Local FunASR is the same OpenAI-compatible server (`funasr-server`) running on this machine, usually http://127.0.0.1:8000/v1, and needs no key. OpenAI and Groq run Whisper in their cloud. Changing the provider fills the endpoint and model with that provider&apos;s defaults; both fields stay editable.</source>
         <translation>SiliconFlow bietet SenseVoiceSmall und TeleSpeechASR online an. Lokales FunASR ist derselbe OpenAI-kompatible Server (`funasr-server`) auf diesem Rechner, üblicherweise http://127.0.0.1:8000/v1, und braucht keinen Schlüssel. OpenAI und Groq betreiben Whisper in ihrer Cloud. Ein Wechsel des Anbieters füllt Endpunkt und Modell mit den Vorgaben dieses Anbieters; beide Felder bleiben bearbeitbar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2750"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2783"/>
         <source>Transcription provider</source>
         <translation>Transkriptions-Anbieter</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2755"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2788"/>
         <source>Endpoint</source>
         <translation>Endpunkt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2756"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2789"/>
         <source>Base URL including /v1, or the full transcription URL.</source>
         <translation>Basis-URL einschließlich /v1 oder die vollständige Transkriptions-URL.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2776"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2809"/>
         <source>Sent as a Bearer token; empty for a local service.</source>
         <translation>Wird als Bearer-Token gesendet; für einen lokalen Dienst leer lassen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2777"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2810"/>
         <source>Stored in the Unisic config file like an upload password, and left out of a settings export unless you explicitly include secrets. The key is only sent to the endpoint above.</source>
         <translation>Wird wie ein Upload-Passwort in der Unisic-Konfigurationsdatei gespeichert und beim Export der Einstellungen ausgelassen, sofern Geheimnisse nicht ausdrücklich eingeschlossen werden. Der Schlüssel wird nur an den obigen Endpunkt gesendet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2798"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2831"/>
         <source>This endpoint is on this machine, so the audio never leaves the computer. The transcript is saved next to the recording.</source>
         <translation>Dieser Endpunkt liegt auf diesem Rechner, das Audio verlässt den Computer also nie. Das Transkript wird neben der Aufnahme gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2799"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2832"/>
         <source>The selected tracks are uploaded to this endpoint, one timed chunk at a time. The first upload asks once and remembers the host; the transcript is saved next to the recording.</source>
         <translation>Die ausgewählten Tonspuren werden an diesen Endpunkt hochgeladen, abschnittsweise und jeweils mit Zeitangabe. Der erste Upload fragt einmal nach und merkt sich den Host; das Transkript wird neben der Aufnahme gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3221"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3254"/>
         <source>File format for saved captures: PNG, JPEG, WebP or GIF.</source>
         <translation>Dateiformat für gespeicherte Aufnahmen: PNG, JPEG, WebP oder GIF.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3222"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3255"/>
         <source>PNG is lossless and largest; JPEG and WebP are smaller with adjustable quality. GIF makes every capture a single-frame GIF, needs ffmpeg, and is limited to 256 colours - pick it for a site that takes nothing else. The format also applies to uploads and to the clipboard-encoded image where relevant.</source>
         <translation>PNG ist verlustfrei und am größten; JPEG und WebP sind kleiner mit einstellbarer Qualität. GIF macht aus jeder Aufnahme ein GIF mit einem einzigen Bild, braucht ffmpeg und ist auf 256 Farben begrenzt - wähle es für eine Seite, die nichts anderes annimmt. Das Format gilt auch für Uploads und für das in die Zwischenablage kodierte Bild, wo es zutrifft.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3231"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3264"/>
         <source>Quality (JPEG/WebP/GIF): %1</source>
         <translation>Qualität (JPEG/WebP/GIF): %1</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3233"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3266"/>
         <source>Higher means better fidelity and larger files. PNG ignores this setting because it is always lossless. For GIF it buys palette entries instead: 64 colours below 40, 128 below 75, the full 256 above.</source>
         <translation>Höher bedeutet bessere Wiedergabe und größere Dateien. PNG ignoriert diese Einstellung, weil es immer verlustfrei ist. Für GIF kauft sie stattdessen Paletteneinträge: 64 Farben unter 40, 128 unter 75, die vollen 256 darüber.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3337"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4942"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3370"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4975"/>
         <source>Image conversion</source>
         <translation>Bildkonvertierung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3341"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3374"/>
         <source>Re-encodes pictures into another format on the way in, on the way out, or when one turns out too big. The quality slider above applies to every conversion.</source>
         <translation>Kodiert Bilder beim Hereinkommen, beim Hinausgehen oder wenn eines zu groß gerät in ein anderes Format um. Der Qualitätsregler oben gilt für jede Konvertierung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3346"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3379"/>
         <source>Convert files I bring in</source>
         <translation>Hereingebrachte Dateien konvertieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3347"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3380"/>
         <source>A picture dropped, pasted or opened here is saved in the format above instead of the one it arrived in.</source>
         <translation>Ein hier abgelegtes, eingefügtes oder geöffnetes Bild wird im Format oben gespeichert, nicht in dem, in dem es ankam.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3348"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3381"/>
         <source>The converted picture is a new file beside the original, which stays untouched: an in-place rewrite would leave the name disagreeing with the bytes, and a lossy re-encode over someone&apos;s only copy is not something a Save button should do quietly. Files already in the chosen format are saved normally.</source>
         <translation>Das konvertierte Bild ist eine neue Datei neben dem Original, das unangetastet bleibt: ein Überschreiben an Ort und Stelle ließe den Namen im Widerspruch zum Inhalt, und eine verlustbehaftete Neukodierung über die einzige Kopie von jemandem ist nichts, was ein Speichern-Knopf stillschweigend tun sollte. Dateien, die bereits im gewählten Format vorliegen, werden normal gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3352"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3385"/>
         <source>Convert files over a size</source>
         <translation>Dateien ab einer Größe konvertieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3353"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3386"/>
         <source>A saved capture larger than the limit below is re-encoded into a lighter format.</source>
         <translation>Eine gespeicherte Aufnahme über dem Limit unten wird in ein leichteres Format umkodiert.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3354"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3387"/>
         <source>Runs right after the save, so history, the notification and the clipboard all point at the converted file. If the re-encode does not actually come out smaller, the original is kept and nothing is said - the rule can never make a file worse. It leaves manual choices alone: Save as GIF and the history Convert to entries are never overridden.</source>
         <translation>Läuft direkt nach dem Speichern, damit Verlauf, Benachrichtigung und Zwischenablage alle auf die konvertierte Datei zeigen. Wird die Neukodierung nicht wirklich kleiner, bleibt das Original und es wird nichts gesagt - die Regel kann eine Datei nie verschlechtern. Manuelle Entscheidungen lässt sie in Ruhe: Als GIF speichern und die Einträge Nach ... konvertieren im Verlauf werden nie übergangen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3359"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3392"/>
         <source>Convert over: %1 MB</source>
         <translation>Konvertieren ab: %1 MB</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3360"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3393"/>
         <source>Size at which a saved capture is converted.</source>
         <translation>Größe, ab der eine gespeicherte Aufnahme konvertiert wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3370"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3403"/>
         <source>Convert into</source>
         <translation>Konvertieren nach</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3371"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3404"/>
         <source>Format for the over-size conversion.</source>
         <translation>Format der Größen-Konvertierung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3372"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3405"/>
         <source>WebP is the usual answer: it keeps transparency and is far smaller than PNG. JPEG is smaller still but drops transparency, so a capture with any goes to PNG instead and says so.</source>
         <translation>WebP ist meist die Antwort: es behält die Transparenz und ist weit kleiner als PNG. JPEG ist noch kleiner, verliert aber die Transparenz, deshalb geht eine Aufnahme mit Transparenz stattdessen nach PNG und sagt es.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3381"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3414"/>
         <source>Upload format</source>
         <translation>Upload-Format</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3382"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3415"/>
         <source>Format for uploaded pictures, independent of what lands on disk.</source>
         <translation>Format hochgeladener Bilder, unabhängig davon, was auf der Platte landet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3383"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3416"/>
         <source>Lets you keep lossless PNG files locally while sending something lighter, or the other way round. The file on disk and the one in history are never touched - the conversion happens on the bytes being sent. Recordings and animated GIFs upload as they are.</source>
         <translation>Damit lassen sich lokal verlustfreie PNG-Dateien behalten und etwas Leichteres verschicken, oder umgekehrt. Die Datei auf der Platte und die im Verlauf bleiben unberührt - konvertiert werden die gesendeten Bytes. Aufnahmen und animierte GIFs werden unverändert hochgeladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3389"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3422"/>
         <source>Same as the saved file</source>
         <translation>Wie die gespeicherte Datei</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3455"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4956"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3488"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4989"/>
         <source>Watermark preview</source>
         <translation>Wasserzeichen-Vorschau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3456"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3489"/>
         <source>A sample capture with the current watermark settings applied.</source>
         <translation>Eine Beispielaufnahme mit den aktuellen Wasserzeichen-Einstellungen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3462"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3495"/>
         <source>A sample capture, stamped by the same code your screenshots go through.</source>
         <translation>Eine Beispielaufnahme, gestempelt von demselben Code, den Ihre Screenshots durchlaufen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3504"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3537"/>
         <source>Pattern</source>
         <translation>Muster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3505"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3538"/>
         <source>One stamp, or a ready-made layout that covers the whole capture.</source>
         <translation>Ein einzelner Stempel oder ein fertiges Layout, das die ganze Aufnahme abdeckt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3506"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3539"/>
         <source>One stamp sits where Position says. Tiled and Diagonal repeat a small stamp across the picture, staggered row by row, which is what makes a screenshot awkward to crop the mark out of. Four corners puts one in each corner. Diagonal band is a single large stamp running across the middle. Everything except One stamp covers the whole capture and ignores Position.</source>
         <translation>Ein einzelner Stempel sitzt dort, wo Position es angibt. Gekachelt und Diagonal gekachelt wiederholen einen kleinen Stempel über das ganze Bild, Reihe für Reihe versetzt, und genau das macht es schwer, die Markierung aus einem Screenshot herauszuschneiden. Vier Ecken setzt in jede Ecke einen. Diagonales Band ist ein einzelner großer Stempel quer durch die Mitte. Alles außer Ein Stempel deckt die ganze Aufnahme ab und ignoriert Position.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3545"/>
         <source>One stamp</source>
         <translation>Ein Stempel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3545"/>
         <source>Tiled</source>
         <translation>Gekachelt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3512"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3545"/>
         <source>Diagonal tiled</source>
         <translation>Diagonal gekachelt</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3513"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3546"/>
         <source>Four corners</source>
         <translation>Vier Ecken</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3513"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3546"/>
         <source>Diagonal band</source>
         <translation>Diagonales Band</translation>
     </message>
@@ -9063,12 +9188,12 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Größe: %1%</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3535"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3568"/>
         <source>How big the stamp is, against the size the pattern picks itself.</source>
         <translation>Wie groß der Stempel gegenüber der Größe ist, die das Muster selbst wählt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3536"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3569"/>
         <source>100% is the pattern&apos;s own size, which is a fraction of the capture&apos;s shorter side - so one setting looks the same on a 720p window and a 4K screen. Below 100% the stamp shrinks and a tiled pattern packs tighter; above it the stamp grows and the tiles spread out. A logo is scaled from the file you chose, so pushing a small logo far past 100% will look soft.</source>
         <translation>100% ist die eigene Größe des Musters, ein Bruchteil der kürzeren Seite der Aufnahme - dieselbe Einstellung sieht damit in einem 720p-Fenster genauso aus wie auf einem 4K-Bildschirm. Unter 100% schrumpft der Stempel und die Kachelung wird dichter; darüber wächst der Stempel und die Kacheln rücken auseinander. Ein Logo wird aus der von Ihnen gewählten Datei skaliert, ein kleines Logo weit über 100% wirkt daher unscharf.</translation>
     </message>
@@ -9077,67 +9202,67 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Auf 100% zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4418"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4451"/>
         <source>Registered through the system GlobalShortcuts portal. Your desktop may show a one-time confirmation dialog; the binding it decides on is final (on Hyprland bind the ids in hyprland.conf).</source>
         <translation>Über das GlobalShortcuts-Portal des Systems registriert. Ihre Arbeitsumgebung zeigt eventuell einmalig einen Bestätigungsdialog; die Belegung, für die sie sich entscheidet, ist endgültig (unter Hyprland binden Sie die Kennungen in hyprland.conf).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4423"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4456"/>
         <source>Registered through KDE global shortcuts (KGlobalAccel). Each action can hold several bindings: record one, then use the small chip to add alternatives (up to 4). Remove a binding with its ×.</source>
         <translation>Über die globalen Kurzbefehle von KDE registriert (KGlobalAccel). Jede Aktion kann mehrere Belegungen halten: nehmen Sie eine auf und fügen Sie über die kleine Marke Alternativen hinzu (bis zu 4). Eine Belegung entfernen Sie über ihr ×.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4428"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4461"/>
         <source>Full screen</source>
         <translation>Vollbild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4429"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4462"/>
         <source>Hotkey: capture all monitors at once.</source>
         <translation>Tastenkürzel: alle Bildschirme auf einmal aufnehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4435"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4468"/>
         <source>Region</source>
         <translation>Bereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4436"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4469"/>
         <source>Hotkey: capture a selected region.</source>
         <translation>Tastenkürzel: einen ausgewählten Bereich aufnehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4437"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4470"/>
         <source>Opens the selection overlay with annotation tools, so you can draw on the frozen screen before the capture is finalized.</source>
         <translation>Öffnet die Auswahlebene mit den Beschriftungswerkzeugen, sodass Sie auf dem eingefrorenen Bildschirm zeichnen können, bevor die Aufnahme endgültig ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4449"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4482"/>
         <source>Window</source>
         <translation>Fenster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4450"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4483"/>
         <source>Hotkey: capture a single window.</source>
         <translation>Tastenkürzel: ein einzelnes Fenster aufnehmen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4451"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4484"/>
         <source>Uses the desktop&apos;s window picker where available, so you get exactly one window without manual cropping.</source>
         <translation>Verwendet die Fensterauswahl der Arbeitsumgebung, wo es sie gibt, sodass Sie genau ein Fenster ohne Zuschneiden von Hand bekommen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4456"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4489"/>
         <source>Video start/stop</source>
         <translation>Video starten/stoppen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4457"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4490"/>
         <source>Hotkey: toggle video recording.</source>
         <translation>Tastenkürzel: die Videoaufzeichnung umschalten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4460"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4493"/>
         <source>First press opens the recording setup for a region; pressing again while recording stops and finalizes the file. Ctrl+Esc is the always-on emergency stop.</source>
         <translation>Der erste Druck öffnet die Einrichtung der Aufzeichnung für einen Bereich; ein erneuter Druck während der Aufzeichnung stoppt sie und schließt die Datei ab. Ctrl+Esc ist der immer verfügbare Nothalt.</translation>
     </message>
@@ -9158,281 +9283,281 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Fragt KWin nach dem Rechteck des aktiven Fensters und nimmt genau diesen Bereich als Region auf - ohne Auswahl, ohne Portal-Dialog. Die Aufnahme behält das Rechteck vom Start, ein späteres Verschieben des Fensters bewegt es also aus dem Bild.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4465"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4498"/>
         <source>GIF start/stop</source>
         <translation>GIF starten/stoppen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4466"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4499"/>
         <source>Hotkey: toggle GIF recording.</source>
         <translation>Tastenkürzel: die GIF-Aufzeichnung umschalten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4467"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4500"/>
         <source>Same flow as video recording, but the result is converted into an optimized GIF (two-pass palette) when you stop.</source>
         <translation>Derselbe Ablauf wie bei der Videoaufzeichnung, aber das Ergebnis wird beim Stoppen in ein optimiertes GIF umgewandelt (Palette in zwei Durchgängen).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4478"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4511"/>
         <source>OCR region, Copy last capture, Instant replay</source>
         <translation>Bereich per OCR lesen, Letzte Aufnahme kopieren, Sofortwiedergabe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4483"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4516"/>
         <source>OCR region (copy text)</source>
         <translation>Bereich per OCR lesen (Text kopieren)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4484"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4517"/>
         <source>Hotkey: select a region, its text lands in the clipboard.</source>
         <translation>Tastenkürzel: einen Bereich auswählen, sein Text landet in der Zwischenablage.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4485"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4518"/>
         <source>Opens the region selector and runs OCR on the crop. Nothing is saved and no notification is shown; the recognized text is simply copied. QR and bar codes are read too: a code in the region copies its content instead.</source>
         <translation>Öffnet die Bereichsauswahl und lässt OCR über den Ausschnitt laufen. Es wird nichts gespeichert und keine Benachrichtigung gezeigt; der erkannte Text wird einfach kopiert. QR- und Barcodes werden ebenfalls gelesen: ein Code im Bereich kopiert stattdessen seinen Inhalt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4492"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4921"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4525"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4954"/>
         <source>Copy last capture</source>
         <translation>Letzte Aufnahme kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4493"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4526"/>
         <source>Hotkey: puts the most recent screenshot back on the clipboard.</source>
         <translation>Tastenkürzel: legt das jüngste Bildschirmfoto wieder in die Zwischenablage.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4494"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4527"/>
         <source>Copies the last screenshot taken in this session, whenever you press it. A dedicated shortcut never collides with the normal Ctrl+C - this replaces the old 2-second Ctrl+C grab, which could steal an ordinary copy right after a capture.</source>
         <translation>Kopiert das letzte in dieser Sitzung erstellte Bildschirmfoto, wann immer Sie es drücken. Ein eigenes Tastenkürzel kollidiert nie mit dem normalen Ctrl+C - dies ersetzt den früheren Zwei-Sekunden-Zugriff auf Ctrl+C, der direkt nach einer Aufnahme ein gewöhnliches Kopieren stehlen konnte.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4501"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4988"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4534"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5021"/>
         <source>Instant replay</source>
         <translation>Sofortwiedergabe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4502"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4535"/>
         <source>Starts the rolling replay ring; later presses save the recent segment window.</source>
         <translation>Startet den laufenden Ring der Wiedergabe; spätere Tastendrücke sichern das Fenster der letzten Abschnitte.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4503"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4536"/>
         <source>The first press opens the screen-sharing portal and starts the bounded encoded ring. While it is active, each press saves the latest configured duration without stopping capture.</source>
         <translation>Der erste Druck öffnet das Portal zur Bildschirmfreigabe und startet den begrenzten kodierten Ring. Solange er aktiv ist, sichert jeder Druck die zuletzt eingestellte Dauer, ohne die Aufnahme zu stoppen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4509"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
         <source>Apply hotkeys</source>
         <translation>Tastenkürzel anwenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4513"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4546"/>
         <source>Hotkeys re-registered</source>
         <translation>Tastenkürzel neu registriert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4521"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4554"/>
         <source>Changing a key here updates the stored shortcut; press “Add shortcuts to %1” to write it into the desktop.</source>
         <translation>Eine Tastenänderung hier aktualisiert das gespeicherte Kürzel; drücken Sie „Tastenkürzel zu %1 hinzufügen“, um es in die Arbeitsumgebung zu schreiben.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4523"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4556"/>
         <source>Keys recorded here are suggestions passed to the portal; the system dialog confirms or adjusts them.</source>
         <translation>Hier aufgenommene Tasten sind Vorschläge an das Portal; der Systemdialog bestätigt oder ändert sie.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4525"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4558"/>
         <source>Shortcuts apply immediately on this X11 session (grabbed straight from the X server).</source>
         <translation>Die Kürzel gelten in dieser X11-Sitzung sofort (direkt beim X-Server gegriffen).</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4527"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4560"/>
         <source>Shortcuts apply immediately. A key another app already registered is reported as taken.</source>
         <translation>Die Kürzel gelten sofort. Eine Taste, die eine andere App bereits registriert hat, wird als belegt gemeldet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4528"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4561"/>
         <source>Shortcuts apply immediately and stay in sync with KDE System Settings; an edit made there shows up here too.</source>
         <translation>Die Kürzel gelten sofort und bleiben mit den KDE-Systemeinstellungen synchron; eine dort vorgenommene Änderung erscheint auch hier.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4575"/>
         <source>Use global actions</source>
         <translation>Globale Aktionen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4575"/>
         <source>Copy only</source>
         <translation>Nur kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4575"/>
         <source>Edit only</source>
         <translation>Nur bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4575"/>
         <source>Save only</source>
         <translation>Nur speichern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4542"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4575"/>
         <source>Upload only</source>
         <translation>Nur hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4543"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4576"/>
         <source>Copy + save</source>
         <translation>Kopieren + speichern</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4543"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4576"/>
         <source>Copy + edit</source>
         <translation>Kopieren + bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4543"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4576"/>
         <source>Copy + upload</source>
         <translation>Kopieren + hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4543"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4576"/>
         <source>Save + upload</source>
         <translation>Speichern + hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4544"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4577"/>
         <source>Copy + save + upload</source>
         <translation>Kopieren + speichern + hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4544"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4577"/>
         <source>All actions</source>
         <translation>Alle Aktionen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4549"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4582"/>
         <source>Per-hotkey task presets</source>
         <translation>Aufgabenvorlagen je Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4553"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4586"/>
         <source>Each screenshot hotkey can run its own action profile without changing the global After capture switches.</source>
         <translation>Jedes Tastenkürzel für Bildschirmfotos kann sein eigenes Aktionsprofil ausführen, ohne die allgemeinen Schalter unter „Nach der Aufnahme“ zu ändern.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4558"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4591"/>
         <source>Full screen hotkey</source>
         <translation>Tastenkürzel für Vollbild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4574"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4592"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4610"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4607"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4625"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4643"/>
         <source>Upload destination</source>
         <translation>Upload-Ziel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4583"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4616"/>
         <source>Region hotkey</source>
         <translation>Tastenkürzel für Bereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4601"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4634"/>
         <source>Window hotkey</source>
         <translation>Tastenkürzel für Fenster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4655"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4688"/>
         <source>Unisic can add these to %1 for you, using the keys above - they stay editable in %1&apos;s own keyboard settings.</source>
         <translation>Unisic kann sie mit den Tasten von oben für Sie zu %1 hinzufügen - sie bleiben in den eigenen Tastatureinstellungen von %1 änderbar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4744"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4777"/>
         <source>Dev build. Compositor capabilities detected on this system. F8 (or the button) runs the full smoke test.</source>
         <translation>Entwicklerversion. Auf diesem System erkannte Fähigkeiten des Compositors. F8 (oder der Knopf) führt den vollständigen Testlauf aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4749"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4782"/>
         <source>Native notifications</source>
         <translation>Systemeigene Benachrichtigungen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4750"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4783"/>
         <source>Whether a desktop notification server is available.</source>
         <translation>Ob ein Benachrichtigungsserver der Arbeitsumgebung verfügbar ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4751"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4784"/>
         <source>Detected from org.freedesktop.Notifications on the session bus. Without it (e.g. bare Sway) capture cards need the layer-shell path instead.</source>
         <translation>Über org.freedesktop.Notifications auf dem Sitzungsbus erkannt. Ohne ihn (etwa bei blankem Sway) brauchen die Aufnahmekarten stattdessen den Layer-Shell-Weg.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4756"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4789"/>
         <source>Custom card (layer-shell)</source>
         <translation>Eigene Karte (Layer-Shell)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4757"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4790"/>
         <source>Whether the compositor supports wlr-layer-shell surfaces.</source>
         <translation>Ob der Compositor wlr-layer-shell-Flächen unterstützt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4758"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4791"/>
         <source>Layer-shell powers the always-on-top capture card, the selection overlay above fullscreen apps and the pinned preview. KWin, wlroots and COSMIC have it; GNOME does not.</source>
         <translation>Layer-Shell trägt die Aufnahmekarte im Vordergrund, die Auswahlebene über Vollbildanwendungen und die angeheftete Vorschau. KWin, wlroots und COSMIC haben es; GNOME nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4763"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4796"/>
         <source>Recording border</source>
         <translation>Rahmen der Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4764"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4797"/>
         <source>Whether a border can be drawn around the recorded region.</source>
         <translation>Ob ein Rahmen um den aufgezeichneten Bereich gezeichnet werden kann.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4770"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4803"/>
         <source>KWin native recording</source>
         <translation>Native KWin-Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4771"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4804"/>
         <source>Whether recordings can start without the portal share dialog.</source>
         <translation>Ob Aufzeichnungen ohne den Freigabedialog des Portals starten können.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4772"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4805"/>
         <source>KWin&apos;s zkde_screencast protocol (the Spectacle path): the app names the screen, region or window itself, so no system dialog and no restore tokens are involved. Needs the X-KDE-Wayland-Interfaces grant in the installed desktop file; elsewhere recording falls back to the portal.</source>
         <translation>Das Protokoll zkde_screencast von KWin (der Spectacle-Weg): die Anwendung benennt Bildschirm, Bereich oder Fenster selbst, deshalb ist weder ein Systemdialog noch ein Wiederherstellungs-Token beteiligt. Benötigt die Freigabe X-KDE-Wayland-Interfaces in der installierten Desktop-Datei; sonst weicht die Aufzeichnung auf das Portal aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4777"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4810"/>
         <source>ScreenCast portal</source>
         <translation>ScreenCast-Portal</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4778"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4811"/>
         <source>Whether this desktop has a ScreenCast portal backend.</source>
         <translation>Ob diese Arbeitsumgebung ein ScreenCast-Portal-Backend hat.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4779"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4812"/>
         <source>Probed at startup by reading the version property of org.freedesktop.portal.ScreenCast. The backend is what asks for permission and opens the PipeWire stream; a running pipewire daemon does not imply one. KDE, GNOME, wlroots and COSMIC have it - the -xapp backend (Cinnamon, MATE, XFCE) and -lxqt do not.</source>
         <translation>Beim Start durch Lesen der Eigenschaft version von org.freedesktop.portal.ScreenCast geprüft. Das Backend ist es, das um Erlaubnis fragt und den PipeWire-Strom öffnet; ein laufender pipewire-Dienst bedeutet noch keines. KDE, GNOME, wlroots und COSMIC haben eines - das Backend -xapp (Cinnamon, MATE, XFCE) und -lxqt nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4784"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4817"/>
         <source>Direct screen capture</source>
         <translation>Direkte Bildschirmaufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4785"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4818"/>
         <source>Whether recording can grab frames straight from the screen, without the ScreenCast portal.</source>
         <translation>Ob die Aufnahme Bilder direkt vom Bildschirm holen kann, ohne das ScreenCast-Portal.</translation>
     </message>
@@ -9441,67 +9566,67 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">In einer X11-Sitzung (xcb-Plattform) kommen die Bilder aus XShm, unter Windows aus DXGI Desktop Duplication, daher funktioniert die Aufnahme ohne jedes ScreenCast-Portal-Backend - so nehmen auch Cinnamon, MATE und XFCE unter Xorg auf. Das Aufzeichnen eines einzelnen Fensters braucht weiterhin die Fensterauswahl des Portals und bleibt dort nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4791"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4824"/>
         <source>Video preview</source>
         <translation>Videovorschau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4792"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4825"/>
         <source>Whether the trim editor can show a live video preview.</source>
         <translation>Ob das Zuschneidefenster eine Videovorschau in Echtzeit zeigen kann.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4793"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4826"/>
         <source>Needs the QtMultimedia QML module (qt6-qtmultimedia). Without it the trim editor falls back to a slider-only range picker.</source>
         <translation>Benötigt das QML-Modul QtMultimedia (qt6-qtmultimedia). Ohne es weicht das Zuschneidefenster auf eine Bereichsauswahl nur mit Schiebereglern aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4808"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4841"/>
         <source>Copy log</source>
         <translation>Protokoll kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4810"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4843"/>
         <source>Smoke test log copied</source>
         <translation>Protokoll des Testlaufs kopiert</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4895"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4928"/>
         <source>Record targets</source>
         <translation>Aufnahmeziele</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4896"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4929"/>
         <source>Grab window</source>
         <translation>Fenster aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4899"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4932"/>
         <source>Card preview (3 s)</source>
         <translation>Kartenvorschau (3 s)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4917"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4950"/>
         <source>Settings secrets</source>
         <translation>Einstellungsgeheimnisse</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4927"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4960"/>
         <source>Move preview to the next screen</source>
         <translation>Vorschau auf den nächsten Bildschirm verschieben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4930"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4963"/>
         <source>History drag payload</source>
         <translation>Ziehdaten aus dem Verlauf</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4938"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4971"/>
         <source>Failure Chain</source>
         <translation>Fehlerkette</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4939"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4972"/>
         <source>curl destination</source>
         <translation>curl-Ziel</translation>
     </message>
@@ -9510,219 +9635,219 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Upload-Variablen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4941"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4974"/>
         <source>Still GIF</source>
         <translation>Statisches GIF</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4943"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4976"/>
         <source>Notification drag payload</source>
         <translation>Ziehdaten aus der Benachrichtigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4952"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4985"/>
         <source>Paste clipboard</source>
         <translation>Aus der Zwischenablage einfügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4954"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4987"/>
         <source>Copy as</source>
         <translation>Kopieren als</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3401"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4955"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3434"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4988"/>
         <source>Watermark</source>
         <translation>Wasserzeichen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4957"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4990"/>
         <source>Callout</source>
         <translation>Sprechblase</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4958"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4991"/>
         <source>Shift snap</source>
         <translation>Einrasten mit Shift</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4960"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4993"/>
         <source>QR preview</source>
         <translation>QR-Vorschau</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5030"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5071"/>
         <source>OCR highlight + redact</source>
         <translation>OCR hervorheben und schwärzen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5039"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5080"/>
         <source>Installer update (dry-run)</source>
         <translation>Aktualisierung des Installationsprogramms (Trockenlauf)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5040"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5081"/>
         <source>Staged update (dry-run)</source>
         <translation>Vorbereitete Aktualisierung (Trockenlauf)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5041"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5082"/>
         <source>Filename + save routing</source>
         <translation>Dateiname und Speicherziel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5042"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5083"/>
         <source>Save-as dialog</source>
         <translation>Dialog „Speichern unter“</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5043"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5084"/>
         <source>Active window geometry</source>
         <translation>Geometrie des aktiven Fensters</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5044"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5085"/>
         <source>Record countdown</source>
         <translation>Countdown der Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5045"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5086"/>
         <source>Full-screen countdown</source>
         <translation>Countdown für das Vollbild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5046"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5087"/>
         <source>Toggle autostart</source>
         <translation>Autostart umschalten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4802"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4835"/>
         <source>Running…</source>
         <translation>Läuft…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2400"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2433"/>
         <source>Unisic draws the pointer itself, so it can be styled, enlarged and highlighted.</source>
         <translation>Unisic zeichnet den Zeiger selbst, deshalb lässt er sich gestalten, vergrößern und hervorheben.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2411"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2444"/>
         <source>Halo</source>
         <translation>Schein</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2412"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2445"/>
         <source>The glow drawn under the pointer. Turn it off to keep only the pointer and clicks.</source>
         <translation>Der Schein, der unter dem Zeiger gezeichnet wird. Schalten Sie ihn aus, um nur Zeiger und Klicks zu behalten.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2439"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2472"/>
         <source>More colors</source>
         <translation>Mehr Farben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2465"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2498"/>
         <source>Show pressed keys</source>
         <translation>Gedrückte Tasten anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2471"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2504"/>
         <source>Draws a badge with each key press (“Ctrl+Shift+T”) into recordings.</source>
         <translation>Zeichnet zu jedem Tastendruck eine Marke („Ctrl+Shift+T“) in die Aufzeichnung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2472"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2505"/>
         <source>A screenkey-style pill at the bottom of the recording shows shortcuts and typed keys, with held modifiers and a ×N repeat counter. Works in GIF and video recordings. Key labels use the physical (US) key legend.</source>
         <translation>Eine Pille im Stil von screenkey am unteren Rand der Aufzeichnung zeigt Kurzbefehle und getippte Tasten, mit gehaltenen Sondertasten und einem Wiederholungszähler ×N. Funktioniert in GIF- und Videoaufzeichnungen. Die Tastenbeschriftungen folgen der physischen (US-)Tastenbelegung.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2812"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2845"/>
         <source>Video acceleration</source>
         <translation>Videobeschleunigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2815"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2848"/>
         <source>Automatic measures the hardware encoders that work here and keeps one only when it is faster than software.</source>
         <translation>Automatisch misst die hier funktionierenden Hardware-Encoder und behält einen nur, wenn er schneller als Software ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2820"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2853"/>
         <source>Automatic (recommended)</source>
         <translation>Automatisch (empfohlen)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2843"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2876"/>
         <source>WebM is slow to save</source>
         <translation>WebM speichert langsam</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2844"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2877"/>
         <source>VP9 (WebM) has no hardware encoder here and takes several times longer than MP4. Switch the format to MP4 above for fast, hardware-accelerated saves.</source>
         <translation>VP9 (WebM) hat hier keinen Hardware-Encoder und braucht ein Vielfaches der Zeit von MP4. Stellen Sie das Format oben auf MP4 um, damit das Speichern schnell und hardwarebeschleunigt läuft.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3926"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3959"/>
         <source>Custom themes</source>
         <translation>Eigene Farbschemata</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3927"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3960"/>
         <source>Drop .json theme files into the themes folder - they appear in the list above and reload live while you edit them.</source>
         <translation>Legen Sie .json-Dateien mit Farbschemata in den Ordner für Farbschemata - sie erscheinen in der Liste oben und werden beim Bearbeiten live neu geladen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3928"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3961"/>
         <source>Opening the folder for the first time creates a commented example theme (8 colors are enough; everything else is derived, and any derived color can be overridden). Share the file to share the theme. A broken file is skipped and its reason is listed here.</source>
         <translation>Beim ersten Öffnen des Ordners wird ein kommentiertes Beispielschema angelegt (8 Farben genügen; alles andere wird daraus abgeleitet, und jede abgeleitete Farbe lässt sich überschreiben). Geben Sie die Datei weiter, um das Schema weiterzugeben. Eine fehlerhafte Datei wird übersprungen und ihr Grund hier aufgeführt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3931"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3964"/>
         <source>Open themes folder</source>
         <translation>Farbschema-Ordner öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3932"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3965"/>
         <source>Reload</source>
         <translation>Neu laden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2080"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2113"/>
         <source>Screen under cursor</source>
         <translation>Bildschirm mit Zeiger</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4885"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4918"/>
         <source>Re-capture last region</source>
         <translation>Letzten Bereich erneut aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4802"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4835"/>
         <source>Run full smoke test (F8)</source>
         <translation>Vollständigen Testlauf ausführen (F8)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2353"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2386"/>
         <source>Video quality</source>
         <translation>Videoqualität</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2354"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2387"/>
         <source>How much detail the encoder keeps, from 0% to 100%.</source>
         <translation>Wie viele Details der Encoder behält, von 0 % bis 100 %.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2355"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2388"/>
         <source>100% is mathematically lossless and very large, 50% is the balanced default, and below 25% small text starts to smear. The percent is turned into an encoder CRF, so the same number means the same picture on every codec here.</source>
         <translation>100 % ist mathematisch verlustfrei und sehr groß, 50 % ist die ausgewogene Voreinstellung, und unter 25 % beginnt kleiner Text zu verschmieren. Der Prozentwert wird in einen Encoder-CRF umgerechnet, dieselbe Zahl bedeutet also bei jedem Codec hier dasselbe Bild.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2533"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4993"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2566"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5026"/>
         <source>Separate audio tracks</source>
         <translation>Getrennte Audiospuren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2534"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2567"/>
         <source>Writes every source as its own named track instead of mixing them together.</source>
         <translation>Schreibt jede Quelle als eigene benannte Spur, statt sie zusammenzumischen.</translation>
     </message>
@@ -9731,27 +9856,27 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Für den Schnitt: Das Mikrofon bleibt vom Systemton getrennt, sodass sich das eine später gegen das andere absenken lässt. Braucht mindestens zwei Quellen - bei einer gibt es nichts zu trennen und die Aufnahme behält ihre einzelne Spur. Manche Player zeigen nur die erste Spur, für einen Clip zum direkten Anschauen also besser aus lassen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3534"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3567"/>
         <source>Size</source>
         <translation>Größe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4024"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4057"/>
         <source>A mode indicator and a coloured screen frame on the selection overlay.</source>
         <translation>Eine Modusanzeige und ein farbiger Bildschirmrahmen auf dem Auswahl-Overlay.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4025"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4058"/>
         <source>The overlay looks the same whether you are taking a screenshot, measuring, reading text or starting a recording, so a mis-fired hotkey only shows itself once the shot is taken - or the recording has already started. With this on, the mode is drawn on the overlay (as a badge or a faded icon, whichever style is picked below), the screen edge and the selection handles take that mode&apos;s colour, and the overlay&apos;s own colours come from the theme (a custom theme can set modeShot, modeMeasure, modeOcr, modeGif and modeVideo). The confirm button and the hint always name the right action, with this on or off.</source>
         <translation>Das Overlay sieht gleich aus, ob Sie ein Bildschirmfoto machen, messen, Text lesen oder eine Aufnahme starten, deshalb zeigt sich ein falsch getroffenes Tastenkürzel erst, wenn das Bild schon aufgenommen ist - oder die Aufnahme bereits läuft. Ist dies aktiv, wird der Modus auf dem Overlay gezeichnet (als Badge oder als abgeblendetes Symbol, je nach dem unten gewählten Stil), der Bildschirmrand und die Auswahlgriffe nehmen die Farbe dieses Modus an, und die Farben des Overlays kommen aus dem Thema (ein eigenes Thema kann modeShot, modeMeasure, modeOcr, modeGif und modeVideo setzen). Die Bestätigungsschaltfläche und der Hinweis benennen immer die richtige Aktion, egal ob dies aktiv ist oder nicht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4029"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4062"/>
         <source>Mode indicator style</source>
         <translation>Stil der Modusanzeige</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4031"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4064"/>
         <source>Name the mode in a badge at the top, or draw its icon faded in the middle.</source>
         <translation>Den Modus oben mit einem Badge benennen oder sein Symbol abgeblendet in der Mitte zeichnen.</translation>
     </message>
@@ -9760,22 +9885,22 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">„Badge oben“ benennt den Modus in einer Pille über dem Bildschirm - nicht zu übersehen, aber ein Streifen Bedienoberfläche über der Arbeitsfläche, die Sie gleich aufnehmen. „Symbol in der Mitte“ zeichnet stattdessen das Symbol dieses Modus groß und abgeblendet in der Bildschirmmitte und nimmt es weg, sobald die Auswahl es erreicht, so liegt es nie über dem Bereich, den Sie einrahmen. Der farbige Bildschirmrahmen und die Auswahlgriffe bleiben in beiden.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4035"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4068"/>
         <source>Badge at the top</source>
         <translation>Badge oben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4035"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4068"/>
         <source>Icon in the middle</source>
         <translation>Symbol in der Mitte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4476"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4509"/>
         <source>Hide advanced shortcuts</source>
         <translation>Erweiterte Tastenkürzel ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4477"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4510"/>
         <source>Show advanced shortcuts</source>
         <translation>Erweiterte Tastenkürzel anzeigen</translation>
     </message>
@@ -9788,232 +9913,232 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Fragt KWin nach dem Rechteck des aktiven Fensters und nimmt genau diesen Bereich als Region auf - ohne Auswahl, ohne Portal-Dialog. Die Aufnahme behält das Rechteck vom Start, ein späteres Verschieben des Fensters bewegt es also aus dem Bild. Dasselbe Rechteck ist in der Bereichsauswahl ein W entfernt.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4868"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4901"/>
         <source>Run a single action</source>
         <translation>Eine einzelne Aktion ausführen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4872"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4905"/>
         <source>Trigger each path on its own to verify it by hand. Every new feature must add its trigger here and to the smoke test.</source>
         <translation>Lösen Sie jeden Weg einzeln aus, um ihn von Hand zu prüfen. Jede neue Funktion muss ihren Auslöser hier und im Testlauf ergänzen.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4880"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4913"/>
         <source>Capture fullscreen</source>
         <translation>Vollbild aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4881"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4914"/>
         <source>Capture region</source>
         <translation>Bereich aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4882"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4915"/>
         <source>Capture window</source>
         <translation>Fenster aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4883"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4916"/>
         <source>Capture screen at cursor</source>
         <translation>Bildschirm am Mauszeiger aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4886"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4919"/>
         <source>Rec GIF (screen)</source>
         <translation>GIF aufzeichnen (Bildschirm)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4887"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4920"/>
         <source>Rec GIF (region)</source>
         <translation>GIF aufzeichnen (Bereich)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4888"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4921"/>
         <source>Rec MP4 (screen)</source>
         <translation>MP4 aufzeichnen (Bildschirm)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4889"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4922"/>
         <source>Rec MP4 (region)</source>
         <translation>MP4 aufzeichnen (Bereich)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4890"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4923"/>
         <source>Rec MP4 (window)</source>
         <translation>MP4 aufzeichnen (Fenster)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4891"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4924"/>
         <source>Stop recording</source>
         <translation>Aufnahme stoppen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4892"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4925"/>
         <source>Record border (4 s)</source>
         <translation>Rahmen der Aufzeichnung (4 s)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4897"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4930"/>
         <source>Native hotkeys probe</source>
         <translation>Test der nativen Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4898"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4931"/>
         <source>Test notification</source>
         <translation>Testbenachrichtigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4900"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4933"/>
         <source>Notification action order</source>
         <translation>Reihenfolge der Aktionen in der Benachrichtigung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4901"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4934"/>
         <source>Open editor</source>
         <translation>Editor öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4902"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4935"/>
         <source>Editor zoom</source>
         <translation>Editor-Zoom</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4903"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4936"/>
         <source>Leave filename field</source>
         <translation>Dateinamenfeld verlassen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4904"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4937"/>
         <source>Tool shortcuts (editor)</source>
         <translation>Werkzeugkürzel (Editor)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4905"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4938"/>
         <source>Tool shortcuts (overlay)</source>
         <translation>Werkzeugkürzel (Ebene)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4906"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4939"/>
         <source>Edit from history</source>
         <translation>Bearbeiten aus dem Verlauf</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4907"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4940"/>
         <source>Open a file…</source>
         <translation>Eine Datei öffnen…</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4908"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4941"/>
         <source>Drop import routing</source>
         <translation>Import per Ablegen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4909"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4942"/>
         <source>Paste import (Ctrl+V)</source>
         <translation>Import per Einfügen (Ctrl+V)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4910"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4943"/>
         <source>Verify hotkey binds</source>
         <translation>Belegung der Tastenkürzel prüfen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4911"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4944"/>
         <source>Alternate hotkeys</source>
         <translation>Alternative Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4912"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4945"/>
         <source>Desktop shortcuts (bind commands)</source>
         <translation>Kurzbefehle der Arbeitsumgebung (Befehle binden)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4913"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4946"/>
         <source>Upload test image</source>
         <translation>Testbild hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4914"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4947"/>
         <source>Server test upload</source>
         <translation>Testupload zum Server</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4916"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4949"/>
         <source>Settings round-trip</source>
         <translation>Einstellungen schreiben und lesen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4918"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4951"/>
         <source>Install channel</source>
         <translation>Installationskanal</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4919"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4952"/>
         <source>Record page mode</source>
         <translation>Modus der Aufzeichnungsseite</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4920"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4953"/>
         <source>Tray menu entries</source>
         <translation>Einträge des Menüs im Systembereich</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4922"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4955"/>
         <source>Copy recording file</source>
         <translation>Aufnahmedatei kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4923"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4956"/>
         <source>Klipper clipboard history</source>
         <translation>Klipper-Zwischenablageverlauf</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4924"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4957"/>
         <source>Show capture in folder</source>
         <translation>Aufnahme im Ordner anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4925"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4958"/>
         <source>Open preview window</source>
         <translation>Vorschaufenster öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4926"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4959"/>
         <source>Pin preview from history</source>
         <translation>Vorschau aus dem Verlauf anheften</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4928"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4961"/>
         <source>Add history entry</source>
         <translation>Verlaufseintrag hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4929"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4962"/>
         <source>Add starred history entry</source>
         <translation>Markierten Verlaufseintrag hinzufügen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4931"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4964"/>
         <source>History search + filters</source>
         <translation>Suche und Filter im Verlauf</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4932"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4965"/>
         <source>Screenshot statistics</source>
         <translation>Screenshot-Statistik</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4933"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4966"/>
         <source>Export ZIP</source>
         <translation>ZIP exportieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4934"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4967"/>
         <source>Imgur Client-ID guard</source>
         <translation>Schutz vor der Imgur-Client-ID</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4935"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4968"/>
         <source>vgy.me support</source>
         <translation>vgy.me-Unterstützung</translation>
     </message>
@@ -10022,297 +10147,337 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">GitHub-Pages-Unterstützung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4944"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4977"/>
         <source>OCR region</source>
         <translation>OCR eines Bereichs</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4947"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4980"/>
         <source>Record start sound</source>
         <translation>Klang beim Start der Aufzeichnung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4948"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4981"/>
         <source>Trash sound</source>
         <translation>Klang für den Papierkorb</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4949"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4982"/>
         <source>Text render</source>
         <translation>Textdarstellung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4950"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4983"/>
         <source>Keystroke badge</source>
         <translation>Marke für Tastendrücke</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4951"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4984"/>
         <source>Custom theme</source>
         <translation>Eigenes Farbschema</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4959"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4992"/>
         <source>Pen line click</source>
         <translation>Stiftlinie per Klick</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4969"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5002"/>
         <source>Diagnostic log</source>
         <translation>Diagnoseprotokoll</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4970"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5003"/>
         <source>Log viewer</source>
         <translation>Protokollansicht</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4971"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5004"/>
         <source>Crash report</source>
         <translation>Absturzbericht</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4972"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5005"/>
         <source>Dependency report</source>
         <translation>Bericht zu den Abhängigkeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4973"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5006"/>
         <source>System check dialog</source>
         <translation>Dialog der Systemprüfung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4974"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5007"/>
         <source>Do not disturb</source>
         <translation>Nicht stören</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4975"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5008"/>
         <source>Hide while capturing</source>
         <translation>Während der Aufnahme ausblenden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4978"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5011"/>
         <source>Task preset</source>
         <translation>Aufgabenvorlage</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4979"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5012"/>
         <source>CLI output</source>
         <translation>CLI-Ausgabe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4980"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5013"/>
         <source>Scrolling stitch</source>
         <translation>Scroll-Zusammenfügung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4981"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5014"/>
         <source>Scrolling hand-off</source>
         <translation>Bildlauf-Übergabe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4983"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5016"/>
         <source>Hardware encoder</source>
         <translation>Hardware-Encoder</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4986"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5019"/>
         <source>Freeze recorder (watchdog)</source>
         <translation>Hängende Aufzeichnung (Watchdog)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4987"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5020"/>
         <source>Per-app audio</source>
         <translation>Ton je Anwendung</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4989"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5022"/>
         <source>Trim recording</source>
         <translation>Aufnahme zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4992"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5025"/>
         <source>Video quality scale</source>
         <translation>Videoqualitätsskala</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4994"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5027"/>
         <source>Audio input devices</source>
         <translation>Audio-Eingabegeräte</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4995"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5028"/>
         <source>Live audio capture</source>
         <translation>Live-Tonaufnahme</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4996"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5029"/>
         <source>Trim audio edit</source>
         <translation>Audiobearbeitung beim Zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4997"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5030"/>
         <source>Screenshot cursor</source>
         <translation>Mauszeiger im Bildschirmfoto</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4998"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5031"/>
         <source>Shape edit</source>
         <translation>Form bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5007"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5040"/>
         <source>Overlay mode badge</source>
         <translation>Modus-Badge im Overlay</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5008"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5041"/>
         <source>Overlay preview</source>
         <translation>Vorschau der Ebene</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5009"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5042"/>
         <source>OCR boxes</source>
         <translation>OCR-Rahmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5010"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5043"/>
         <source>PaddleOCR</source>
         <translation>PaddleOCR</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5011"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5044"/>
         <source>OCR scripts</source>
         <translation>OCR-Schriften</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5012"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5045"/>
         <source>OCR result</source>
         <translation>OCR-Ergebnis</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5013"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5046"/>
         <source>OCR result image</source>
         <translation>OCR-Ergebnisbild</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5014"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5047"/>
         <source>OCR result window</source>
         <translation>OCR-Ergebnisfenster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5015"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5048"/>
         <source>OCR action</source>
         <translation>OCR-Aktion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5017"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5050"/>
         <source>Transcription (remote mock)</source>
         <translation>Transkription (Remote, simuliert)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5018"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5051"/>
         <source>Transcribe last recording</source>
         <translation>Letzte Aufnahme transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5019"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5052"/>
         <source>Transcription edge states</source>
         <translation>Grenzfälle der Transkription</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5020"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5053"/>
         <source>Burn subtitles (last transcript)</source>
         <translation>Untertitel einbrennen (letztes Transkript)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5021"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5054"/>
+        <source>Open SRT file (last transcript)</source>
+        <translation>SRT-Datei öffnen (letzte Transkription)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5055"/>
+        <source>Translate last transcript (mock)</source>
+        <translation>Letzte Transkription übersetzen (Mock)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5056"/>
+        <source>Open bilingual SRT (last transcript)</source>
+        <translation>Zweisprachige SRT öffnen (letzte Transkription)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5057"/>
+        <source>Open translated SRT (last transcript)</source>
+        <translation>Übersetzte SRT öffnen (letztes Transkript)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5058"/>
+        <source>Open bilingual viewer (last transcript)</source>
+        <translation>Zweisprachige Ansicht öffnen (letzte Transkription)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5059"/>
+        <source>Burn bilingual subtitles (last transcript)</source>
+        <translation>Zweisprachige Untertitel einbrennen (letztes Transkript)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5060"/>
+        <source>Burn two-track pairing (last transcript)</source>
+        <translation>Zweispurige Paarung einbrennen (letztes Transkript)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5061"/>
+        <source>Burn the translation only (last transcript)</source>
+        <translation>Nur die Übersetzung einbrennen (letztes Transkript)</translation>
+    </message>
+    <message>
+        <location filename="../qml/pages/SettingsPage.qml" line="5062"/>
         <source>Transcript viewer</source>
         <translation>Transkriptfenster</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5022"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5063"/>
         <source>Translate action</source>
         <translation>Übersetzungsaktion</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5024"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5065"/>
         <source>Translation overlay</source>
         <translation>Übersetzungsebene</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5025"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5066"/>
         <source>Translation stream</source>
         <translation>Übersetzungsstream</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5027"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5068"/>
         <source>Translation privacy</source>
         <translation>Übersetzungs-Privatsphäre</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5028"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5069"/>
         <source>Translation selection</source>
         <translation>Übersetzungsauswahl</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5029"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5070"/>
         <source>Translation partial overlay</source>
         <translation>Partielle Übersetzungsebene</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5038"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5079"/>
         <source>Auto-restart gate</source>
         <translation>Sperre für den Neustart</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2161"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2194"/>
         <source>Swaps the link for a short one before it is copied or opened.</source>
         <translation>Ersetzt den Link durch einen kurzen, bevor er kopiert oder geöffnet wird.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2162"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2195"/>
         <source>Off by default because the shortener, a free public service, gets every link you upload. When it fails or takes longer than 15 seconds, the full link is used.</source>
         <translation>Standardmäßig aus, weil der Linkkürzer, ein kostenloser öffentlicher Dienst, jeden Link Ihrer Uploads erhält. Schlägt er fehl oder dauert länger als 15 Sekunden, wird der vollständige Link verwendet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2167"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2200"/>
         <source>Shortener</source>
         <translation>Linkkürzer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2172"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2205"/>
         <source>TinyURL also shortens Catbox links.</source>
         <translation>TinyURL kürzt auch Catbox-Links.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2173"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2206"/>
         <source>is.gd refuses links to catbox.moe, so Catbox and Litterbox links stay long.</source>
         <translation>is.gd lehnt Links zu catbox.moe ab, daher bleiben Catbox- und Litterbox-Links lang.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2174"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2207"/>
         <source>is.gd also refuses links to other shorteners and to addresses on its blacklist. A refused link is used in full, and a message says why.</source>
         <translation>is.gd lehnt auch Links zu anderen Linkkürzern und zu Adressen auf seiner Sperrliste ab. Ein abgelehnter Link wird vollständig verwendet, und eine Meldung nennt den Grund.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2184"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2217"/>
         <source>Move the file to the trash</source>
         <translation>Datei in den Papierkorb verschieben</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2185"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2218"/>
         <source>After a capture or recording uploads on its own, its local file goes to the trash.</source>
         <translation>Nachdem eine Aufnahme oder Bildschirmaufzeichnung automatisch hochgeladen wurde, kommt ihre lokale Datei in den Papierkorb.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2186"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2219"/>
         <source>History keeps the entry and its link. Uploads you start by hand keep their file, and so does every capture while an after-capture program is set, because that program may still be reading it.</source>
         <translation>Der Verlauf behält den Eintrag und seinen Link. Von Hand gestartete Uploads behalten ihre Datei, ebenso jede Aufnahme, solange ein Programm nach der Aufnahme eingestellt ist, weil dieses Programm sie vielleicht noch liest.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2160"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2193"/>
         <source>Shorten the link</source>
         <translation>Link kürzen</translation>
     </message>
@@ -10325,93 +10490,93 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Standardmäßig aus, weil is.gd, ein kostenloser öffentlicher Linkkürzer, jeden Link Ihrer Uploads erhält. Schlägt er fehl oder dauert länger als 15 Sekunden, wird der vollständige Link verwendet.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2197"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2230"/>
         <source>Upload from a folder</source>
         <translation>Aus einem Ordner hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2200"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4967"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2233"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5000"/>
         <source>Watched folder</source>
         <translation>Überwachter Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2201"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2234"/>
         <source>Uploads every new file that lands in this folder. Empty is off.</source>
         <translation>Lädt jede neue Datei hoch, die in diesem Ordner landet. Leer schaltet es aus.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2202"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2235"/>
         <source>Each file goes to the active server once it has stopped changing for a second, then the after-upload actions run. Files already in the folder, hidden files and partial downloads are left alone, and captures Unisic saves there follow &quot;Upload to the active server&quot; instead.</source>
         <translation>Jede Datei geht an den aktiven Server, sobald sie sich eine Sekunde lang nicht mehr ändert, danach laufen die Aktionen nach dem Hochladen. Dateien, die schon im Ordner liegen, versteckte Dateien und unfertige Downloads bleiben unberührt, und Aufnahmen, die Unisic dort speichert, folgen stattdessen „Zum aktiven Server hochladen“.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2205"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2238"/>
         <source>No folder</source>
         <translation>Kein Ordner</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2219"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2252"/>
         <source>This is not a folder, so nothing is watched.</source>
         <translation>Das ist kein Ordner, also wird nichts überwacht.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4786"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4819"/>
         <source>On an X11 session (xcb platform) the frames come from XShm, on Windows from DXGI Desktop Duplication, so recording works without any ScreenCast portal backend - which is also how Cinnamon, MATE and XFCE on Xorg record. A single window is captured locally on X11 and Windows; Wayland still uses the compositor or portal picker.</source>
         <translation>In einer X11-Sitzung (xcb-Plattform) kommen die Bilder von XShm, unter Windows von DXGI Desktop Duplication, daher funktioniert die Aufnahme ohne ein ScreenCast-Portal-Backend - so nehmen auch Cinnamon, MATE und XFCE unter Xorg auf. Ein einzelnes Fenster wird unter X11 und Windows lokal erfasst; Wayland nutzt weiterhin den Compositor oder die Portalauswahl.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4917"/>
         <source>Capture first monitor by name</source>
         <translation>Ersten Monitor nach Namen aufnehmen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4915"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4948"/>
         <source>S3 signing</source>
         <translation>S3-Signatur</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4961"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4994"/>
         <source>QR of text</source>
         <translation>QR aus Text</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4962"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4995"/>
         <source>Share sources</source>
         <translation>Freigabequellen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4963"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4996"/>
         <source>Link shortener</source>
         <translation>Linkkürzer</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4964"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4997"/>
         <source>Print</source>
         <translation>Drucken</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4965"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4998"/>
         <source>Trash after upload</source>
         <translation>Papierkorb nach Upload</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5000"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5033"/>
         <source>Spotlight</source>
         <translation>Spotlight</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5001"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5034"/>
         <source>Rotate and resize</source>
         <translation>Drehen und Größe</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5002"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5035"/>
         <source>Cut out a strip</source>
         <translation>Streifen ausschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="5003"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5036"/>
         <source>Stickers</source>
         <translation>Sticker</translation>
     </message>
@@ -10430,82 +10595,80 @@ Gilt ab der nächsten Aufnahme.</translation>
         <location filename="../qml/pages/SettingsPage.qml" line="236"/>
         <location filename="../qml/pages/SettingsPage.qml" line="246"/>
         <location filename="../qml/pages/SettingsPage.qml" line="256"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1574"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2660"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2693"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2991"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="4966"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3024"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="4999"/>
         <source>Background removal</source>
         <translation>Hintergrund entfernen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3005"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3038"/>
         <source>ONNX Runtime: not installed, it is downloaded with the model</source>
         <translation>ONNX Runtime: nicht installiert, wird mit dem Modell heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3008"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3041"/>
         <source>ONNX Runtime: not installed - install the onnxruntime package from your distribution</source>
         <translation>ONNX Runtime: nicht installiert - installiere das Paket onnxruntime deiner Distribution</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3010"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3043"/>
         <source>Model: downloaded</source>
         <translation>Modell: heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="3010"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3043"/>
         <source>Model: not downloaded</source>
         <translation>Modell: nicht heruntergeladen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1483"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1565"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2644"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3033"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1475"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2677"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3066"/>
         <source>Download (%1)</source>
         <translation>Herunterladen (%1)</translation>
     </message>
     <message>
         <location filename="../qml/pages/SettingsPage.qml" line="338"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1490"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="1524"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="2651"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3040"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1482"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1560"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2684"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3073"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="1501"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="3048"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1493"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="3081"/>
         <source>Delete downloaded files</source>
         <translation>Heruntergeladene Dateien löschen</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4984"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5017"/>
         <source>H.265 encode</source>
         <translation>H.265 kodieren</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2833"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2866"/>
         <source>Fast hardware save (experimental)</source>
         <translation>Schnelles Hardware-Speichern (experimentell)</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2834"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2867"/>
         <source>Writes the final MP4 while recording, so Stop finishes at once.</source>
         <translation>Schreibt die fertige MP4 während der Aufnahme, sodass Stopp sofort fertig ist.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="2835"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="2868"/>
         <source>Needs NVENC, QSV, AMF or Media Foundation; software, WebM, GIF and VAAPI recordings keep the lossless save. If a recording is paused, the paused span is cut out afterwards with one re-encode, which costs a little quality and time. Off by default because it depends on the graphics driver and is new: if a recording ever fails to start, turn it off and use the normal save.</source>
         <translation>Braucht NVENC, QSV, AMF oder Media Foundation; Software-, WebM-, GIF- und VAAPI-Aufnahmen behalten das verlustfreie Speichern. Wird eine Aufnahme pausiert, wird die Pause danach mit einer Neukodierung herausgeschnitten, was etwas Qualität und Zeit kostet. Standardmäßig aus, weil es vom Grafiktreiber abhängt und neu ist: startet eine Aufnahme nicht, ausschalten und normal speichern.</translation>
     </message>
     <message>
-        <location filename="../qml/pages/SettingsPage.qml" line="4985"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="5018"/>
         <source>Fast save</source>
         <translation>Schnelles Speichern</translation>
     </message>
@@ -10513,71 +10676,150 @@ Gilt ab der nächsten Aufnahme.</translation>
 <context>
     <name>SubtitleBurner</name>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="109"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="115"/>
         <source>The ffmpeg on this computer was built without libass, so subtitles cannot be burned into the video. Export the SRT instead - any player shows it beside the recording.</source>
         <translation>Das ffmpeg auf diesem Rechner wurde ohne libass gebaut, daher können Untertitel nicht ins Video eingebrannt werden. Exportieren Sie stattdessen die SRT - jeder Player zeigt sie neben der Aufnahme an.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="175"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="188"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="749"/>
         <source>The recording is no longer on disk.</source>
         <translation>Die Aufnahme ist nicht mehr auf der Festplatte.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="179"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="192"/>
         <source>A GIF recording has no audio, so it has no transcript to burn.</source>
         <translation>Eine GIF-Aufnahme hat keinen Ton, also gibt es kein Transkript zum Einbrennen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="184"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="197"/>
         <source>Could not create a temporary folder for the subtitle file.</source>
         <translation>Für die Untertiteldatei konnte kein temporärer Ordner angelegt werden.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="206"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="213"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="474"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="479"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="607"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="653"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="663"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="791"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>Für diese Aufnahme gibt es noch kein Transkript.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="216"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="225"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="799"/>
         <source>Could not write the subtitle file.</source>
         <translation>Die Untertiteldatei konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="226"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="237"/>
         <source>Burning the subtitles into a copy of the video...</source>
         <translation>Untertitel werden in eine Kopie des Videos eingebrannt...</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="272"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="283"/>
         <source>ffmpeg is not available.</source>
         <translation>ffmpeg ist nicht verfügbar.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="348"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="400"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="370"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="880"/>
         <source>Burning cancelled.</source>
         <translation>Einbrennen abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="354"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="383"/>
+        <source>Hardware encoding was refused, burning with the CPU instead...</source>
+        <translation>Hardware-Encoding abgelehnt, nutze die CPU...</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="387"/>
         <source>Burning the subtitles failed: %1</source>
         <translation>Einbrennen der Untertitel fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="355"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="388"/>
         <source>ffmpeg stopped without a message</source>
         <translation>ffmpeg wurde ohne Meldung beendet</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="361"/>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="363"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="394"/>
         <source>Subtitles burned into %1</source>
         <translation>Untertitel in %1 eingebrannt</translation>
     </message>
     <message>
-        <location filename="../src/asr/SubtitleBurner.cpp" line="371"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="398"/>
+        <source>Lines without a translation stay in the original.</source>
+        <translation>Zeilen ohne Übersetzung bleiben im Original.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="401"/>
+        <source>Cues without a counterpart stay on one line.</source>
+        <translation>Untertitel ohne Gegenstück bleiben in einer Zeile.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="411"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="850"/>
         <source>ffmpeg could not be started.</source>
         <translation>ffmpeg konnte nicht gestartet werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="494"/>
+        <source>Choose a translation language in the transcript first.</source>
+        <translation>Wähle zuerst eine Übersetzungssprache im Transkript.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="501"/>
+        <source>The selected translation is no longer on disk. Pick another language.</source>
+        <translation>Die ausgewählte Übersetzung ist nicht mehr auf dem Datenträger. Wähle eine andere Sprache.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="508"/>
+        <source>The selected translation could not be read: %1</source>
+        <translation>Die ausgewählte Übersetzung konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="509"/>
+        <source>unknown error</source>
+        <translation>unbekannter Fehler</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="547"/>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="664"/>
+        <source>No subtitles were found on the selected audio track.</source>
+        <translation>Auf der ausgewählten Audiospur wurden keine Untertitel gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="560"/>
+        <source>The selected translation does not match this recording&apos;s subtitles. Pick another language.</source>
+        <translation>Die ausgewählte Übersetzung passt nicht zu den Untertiteln dieser Aufnahme. Wähle eine andere Sprache.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="570"/>
+        <source>This recording does not have two tracks with subtitles to pair.</source>
+        <translation>Diese Aufnahme hat nicht zwei untertitelte Spuren zum Paaren.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="575"/>
+        <source>Choose two different tracks to pair.</source>
+        <translation>Wähle zwei verschiedene Spuren zum Paaren.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="588"/>
+        <source>No subtitles were found on the selected audio track: %1</source>
+        <translation>Auf der ausgewählten Tonspur wurden keine Untertitel gefunden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="781"/>
+        <source>Could not create a temporary folder for the preview.</source>
+        <translation>Temporärer Ordner für die Vorschau konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/SubtitleBurner.cpp" line="840"/>
+        <source>The preview could not be rendered.</source>
+        <translation>Die Vorschau konnte nicht gerendert werden.</translation>
     </message>
 </context>
 <context>
@@ -10909,10 +11151,125 @@ Gilt ab der nächsten Aufnahme.</translation>
     </message>
 </context>
 <context>
+    <name>TranscriptTranslator</name>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="192"/>
+        <source>Waiting for permission to send the transcript to %1</source>
+        <translation>Warten auf die Erlaubnis, die Transkription an %1 zu senden</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="205"/>
+        <source>A subtitle translation is already waiting for permission</source>
+        <translation>Eine Untertitelübersetzung wartet bereits auf die Erlaubnis</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="211"/>
+        <source>A subtitle translation is already running</source>
+        <translation>Eine Untertitelübersetzung läuft bereits</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="218"/>
+        <source>Choose a target language</source>
+        <translation>Wähle eine Zielsprache</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="223"/>
+        <source>There is no recording to translate</source>
+        <translation>Keine Aufnahme zum Übersetzen</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="229"/>
+        <source>Set the translation endpoint and model in Settings &gt; General</source>
+        <translation>Lege Endpunkt und Modell für die Übersetzung unter Einstellungen &gt; Allgemein fest</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="241"/>
+        <source>There is no transcript for this recording yet.</source>
+        <translation>Für diese Aufnahme gibt es noch keine Transkription.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="249"/>
+        <source>The transcript could not be read: %1</source>
+        <translation>Die Transkription konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="272"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="288"/>
+        <source>There is no transcript text to translate.</source>
+        <translation>Kein Transkriptionstext zum Übersetzen.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="273"/>
+        <source>No subtitles were found on the selected audio track.</source>
+        <translation>Auf der ausgewählten Audiospur wurden keine Untertitel gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="322"/>
+        <source>Translating subtitles...</source>
+        <translation>Untertitel werden übersetzt...</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="340"/>
+        <source>Translating batch %1 of %2...</source>
+        <translation>Stapel %1 von %2 wird übersetzt...</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="353"/>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="373"/>
+        <source>Retrying batch %1 of %2...</source>
+        <translation>Stapel %1 von %2 wird wiederholt...</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="382"/>
+        <source>The translation service did not keep the line numbering</source>
+        <translation>Der Übersetzungsdienst hat die Zeilennummerierung nicht beibehalten</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="457"/>
+        <source>No line was translated. %1</source>
+        <translation>Keine Zeile wurde übersetzt. %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="491"/>
+        <source>Could not build the translation file names</source>
+        <translation>Die Dateinamen der Übersetzung konnten nicht erstellt werden</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="523"/>
+        <source>Could not save the translation: %1</source>
+        <translation>Die Übersetzung konnte nicht gespeichert werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="535"/>
+        <source>Lines %1 did not translate: %2</source>
+        <translation>Zeilen %1 wurden nicht übersetzt: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="540"/>
+        <source>Saved %1 and %2</source>
+        <translation>%1 und %2 gespeichert</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="552"/>
+        <source>the translation service returned the source text</source>
+        <translation>der Übersetzungsdienst hat den Quelltext zurückgegeben</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="553"/>
+        <source>the translation service did not answer</source>
+        <translation>der Übersetzungsdienst hat nicht geantwortet</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptTranslator.cpp" line="612"/>
+        <source>Translation cancelled.</source>
+        <translation>Übersetzung abgebrochen.</translation>
+    </message>
+</context>
+<context>
     <name>TranscriptWindow</name>
     <message>
         <location filename="../qml/TranscriptWindow.qml" line="23"/>
-        <location filename="../qml/TranscriptWindow.qml" line="180"/>
+        <location filename="../qml/TranscriptWindow.qml" line="227"/>
         <source>Transcript</source>
         <translation>Transkript</translation>
     </message>
@@ -10921,537 +11278,884 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">%1, %2, %3 Segmente</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="39"/>
+        <location filename="../qml/TranscriptWindow.qml" line="86"/>
         <source>%1 segments</source>
         <translation>%1 Segmente</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="43"/>
+        <location filename="../qml/TranscriptWindow.qml" line="90"/>
         <source>Waiting for upload permission</source>
         <translation>Warten auf Zustimmung zum Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="45"/>
+        <location filename="../qml/TranscriptWindow.qml" line="92"/>
         <source>Remote transcription is not configured</source>
         <translation>Remote-Transkription ist nicht eingerichtet</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="49"/>
+        <location filename="../qml/TranscriptWindow.qml" line="96"/>
         <source>Reading the audio tracks</source>
         <translation>Tonspuren werden gelesen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="51"/>
+        <location filename="../qml/TranscriptWindow.qml" line="98"/>
         <source>%1 audio tracks</source>
         <translation>%1 Tonspuren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="53"/>
+        <location filename="../qml/TranscriptWindow.qml" line="100"/>
         <source>Model download needed</source>
         <translation>Modell-Download erforderlich</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="55"/>
+        <location filename="../qml/TranscriptWindow.qml" line="102"/>
         <source>No audio</source>
         <translation>Kein Ton</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="57"/>
+        <location filename="../qml/TranscriptWindow.qml" line="104"/>
         <source>No speech detected</source>
         <translation>Keine Sprache erkannt</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="59"/>
+        <location filename="../qml/TranscriptWindow.qml" line="106"/>
         <source>Cancelled</source>
         <translation>Abgebrochen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="61"/>
+        <location filename="../qml/TranscriptWindow.qml" line="108"/>
         <source>Failed</source>
         <translation>Fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="62"/>
+        <location filename="../qml/TranscriptWindow.qml" line="109"/>
         <source>Choose a recording in History and press Transcribe</source>
         <translation>Im Verlauf eine Aufnahme wählen und auf Transkribieren drücken</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="139"/>
+        <location filename="../qml/TranscriptWindow.qml" line="186"/>
         <source>Minimize</source>
         <translation>Minimieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="147"/>
+        <location filename="../qml/TranscriptWindow.qml" line="194"/>
         <source>Maximize</source>
         <translation>Maximieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="155"/>
+        <location filename="../qml/TranscriptWindow.qml" line="202"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1711"/>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="198"/>
+        <location filename="../qml/TranscriptWindow.qml" line="245"/>
         <source>Copy</source>
         <translation>Kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="200"/>
         <source>Copy the whole transcript as text</source>
-        <translation>Das ganze Transkript als Text kopieren</translation>
+        <translation type="vanished">Das ganze Transkript als Text kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="207"/>
+        <location filename="../qml/TranscriptWindow.qml" line="247"/>
+        <source>Copy the transcript as shown, including the translation when one is visible</source>
+        <translation>Kopiert die Transkription wie angezeigt, samt Übersetzung, wenn sie sichtbar ist</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="254"/>
         <source>Burn in</source>
         <translation>Einbrennen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="210"/>
+        <location filename="../qml/TranscriptWindow.qml" line="257"/>
         <source>Save a copy of the video with the subtitles drawn into the picture</source>
         <translation>Eine Kopie des Videos speichern, in die die Untertitel eingezeichnet sind</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="215"/>
+        <location filename="../qml/TranscriptWindow.qml" line="264"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1701"/>
+        <source>Translate</source>
+        <translation>Übersetzen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="268"/>
+        <source>Translate the transcript into another language and save bilingual subtitles</source>
+        <translation>Übersetze die Transkription in eine andere Sprache und speichere zweisprachige Untertitel</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="273"/>
         <source>Export</source>
         <translation>Exportieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="219"/>
+        <location filename="../qml/TranscriptWindow.qml" line="277"/>
         <source>SRT subtitles</source>
         <translation>SRT-Untertitel</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="226"/>
+        <location filename="../qml/TranscriptWindow.qml" line="284"/>
         <source>WebVTT subtitles</source>
         <translation>WebVTT-Untertitel</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="233"/>
+        <location filename="../qml/TranscriptWindow.qml" line="291"/>
         <source>Plain text</source>
         <translation>Reiner Text</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="240"/>
+        <location filename="../qml/TranscriptWindow.qml" line="303"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1662"/>
+        <source>Open the translated SRT</source>
+        <translation>Übersetzte SRT öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="313"/>
+        <source>Open the translated WebVTT</source>
+        <translation>Übersetzte WebVTT öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="331"/>
+        <source>Open the bilingual WebVTT</source>
+        <translation>Zweisprachige WebVTT öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="339"/>
         <source>Open the SRT file</source>
         <translation>SRT-Datei öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="316"/>
-        <location filename="../qml/TranscriptWindow.qml" line="366"/>
-        <location filename="../qml/TranscriptWindow.qml" line="420"/>
-        <location filename="../qml/TranscriptWindow.qml" line="479"/>
+        <location filename="../qml/TranscriptWindow.qml" line="415"/>
+        <location filename="../qml/TranscriptWindow.qml" line="465"/>
+        <location filename="../qml/TranscriptWindow.qml" line="519"/>
+        <location filename="../qml/TranscriptWindow.qml" line="578"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1422"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1682"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="323"/>
+        <location filename="../qml/TranscriptWindow.qml" line="422"/>
         <source>The original recording is not modified; the copy is saved beside it.</source>
         <translation>Die Originalaufnahme wird nicht verändert; die Kopie wird daneben gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="373"/>
+        <location filename="../qml/TranscriptWindow.qml" line="472"/>
         <source>You can close this window; the transcription keeps running in the background.</source>
         <translation>Das Fenster kann geschlossen werden; die Transkription läuft im Hintergrund weiter.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="396"/>
+        <location filename="../qml/TranscriptWindow.qml" line="495"/>
         <source>Send the audio of the selected tracks to %1?</source>
         <translation>Das Audio der ausgewählten Tonspuren an %1 senden?</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="405"/>
+        <location filename="../qml/TranscriptWindow.qml" line="504"/>
         <source>Only the extracted audio is uploaded, never the recording file or its name. The permission is remembered for this host; change the endpoint to be asked again.</source>
         <translation>Nur das extrahierte Audio wird hochgeladen, nie die Aufnahmedatei oder ihr Name. Die Zustimmung wird für diesen Host gemerkt; ein anderer Endpunkt fragt erneut.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="414"/>
+        <location filename="../qml/TranscriptWindow.qml" line="513"/>
         <source>Upload and transcribe</source>
         <translation>Hochladen und transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="433"/>
+        <location filename="../qml/TranscriptWindow.qml" line="532"/>
         <source>This recording has several audio tracks. Choose which ones to transcribe: separate tracks are transcribed on their own and labelled, and the mix is never included because it repeats them.</source>
         <translation>Diese Aufnahme hat mehrere Tonspuren. Auswählen, welche transkribiert werden: einzelne Tonspuren werden getrennt transkribiert und gekennzeichnet, die Mischspur ist nie dabei, weil sie die einzelnen Spuren nur wiederholt.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="461"/>
+        <location filename="../qml/TranscriptWindow.qml" line="560"/>
         <source>Transcribe %1</source>
         <translation>%1 transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="470"/>
+        <location filename="../qml/TranscriptWindow.qml" line="569"/>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="500"/>
+        <location filename="../qml/TranscriptWindow.qml" line="599"/>
         <source>Transcription runs on this computer and nothing is uploaded. The model is a one-time download (%1) into your data folder; the recording itself is not touched.</source>
         <translation>Die Transkription läuft auf diesem Computer, nichts wird hochgeladen. Das Modell wird einmalig (%1) in den Datenordner heruntergeladen; die Aufnahme selbst wird nicht verändert.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="513"/>
+        <location filename="../qml/TranscriptWindow.qml" line="612"/>
         <source>Downloading… %1%</source>
         <translation>Wird heruntergeladen… %1%</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="513"/>
+        <location filename="../qml/TranscriptWindow.qml" line="612"/>
         <source>Download the model (%1)</source>
         <translation>Modell herunterladen (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="519"/>
+        <location filename="../qml/TranscriptWindow.qml" line="618"/>
         <source>Cancel download</source>
         <translation>Download abbrechen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="526"/>
+        <location filename="../qml/TranscriptWindow.qml" line="625"/>
         <source>Try again</source>
         <translation>Erneut versuchen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="536"/>
+        <location filename="../qml/TranscriptWindow.qml" line="635"/>
         <source>If the download does not work here, save %1 yourself and put it in the model folder.</source>
         <translation>Wenn der Download hier nicht funktioniert, speichern Sie %1 selbst und legen Sie es im Modellordner ab.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="549"/>
+        <location filename="../qml/TranscriptWindow.qml" line="648"/>
         <source>Open the download page</source>
         <translation>Downloadseite öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="556"/>
+        <location filename="../qml/TranscriptWindow.qml" line="655"/>
         <source>Open the mirror page</source>
         <translation>Mirror-Seite öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="563"/>
+        <location filename="../qml/TranscriptWindow.qml" line="662"/>
         <source>Open the model folder</source>
         <translation>Modellordner öffnen</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="581"/>
+        <location filename="../qml/TranscriptWindow.qml" line="680"/>
         <source>Open History and press Transcribe on a recording to turn its speech into text. The result is saved next to the recording as SRT, WebVTT and plain text.</source>
         <translation>Im Verlauf eine Aufnahme öffnen und auf Transkribieren drücken, um ihre Sprache in Text umzuwandeln. Das Ergebnis wird neben der Aufnahme als SRT-, WebVTT- und reine Textdatei gespeichert.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="594"/>
+        <location filename="../qml/TranscriptWindow.qml" line="693"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1204"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1526"/>
         <source>All tracks</source>
         <translation>Alle Tonspuren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="602"/>
+        <location filename="../qml/TranscriptWindow.qml" line="701"/>
         <source>%1 (no speech)</source>
         <extracomment>Filter chip for one recording track; appended note when it produced no text.</extracomment>
         <translation>%1 (keine Sprache)</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="624"/>
+        <location filename="../qml/TranscriptWindow.qml" line="727"/>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="737"/>
+        <source>Original</source>
+        <translation>Original</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="740"/>
+        <source>Show only the original transcript</source>
+        <translation>Nur die Originaltranskription anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="749"/>
+        <source>Translation</source>
+        <translation>Übersetzung</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="753"/>
+        <source>Show only the translation; a line without one stays in the original</source>
+        <translation>Nur die Übersetzung anzeigen; eine Zeile ohne Übersetzung bleibt im Original</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="762"/>
+        <source>Both</source>
+        <translation>Beide</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="766"/>
+        <source>Show the original and the translation together</source>
+        <translation>Original und Übersetzung zusammen anzeigen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="775"/>
+        <source>Translation language</source>
+        <translation>Übersetzungssprache</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="778"/>
+        <source>Original only</source>
+        <translation>Nur Original</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="839"/>
         <source>Transcript segments</source>
         <translation>Transkriptsegmente</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="625"/>
-        <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
-        <translation>Pfeiltasten bewegen, Strg+C kopiert das ganze Transkript, Esc schließt</translation>
+        <location filename="../qml/TranscriptWindow.qml" line="840"/>
+        <source>Arrow keys move, Ctrl+C copies the current view, Escape closes</source>
+        <translation>Pfeiltasten bewegen, Ctrl+C kopiert die aktuelle Ansicht, Escape schließt</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="687"/>
-        <location filename="../qml/TranscriptWindow.qml" line="688"/>
+        <source>Arrow keys move, Ctrl+C copies the whole transcript, Escape closes</source>
+        <translation type="vanished">Pfeiltasten bewegen, Strg+C kopiert das ganze Transkript, Esc schließt</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="909"/>
+        <location filename="../qml/TranscriptWindow.qml" line="910"/>
         <source>Copy this line</source>
         <translation>Diese Zeile kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="699"/>
+        <location filename="../qml/TranscriptWindow.qml" line="921"/>
         <source>No speech was detected on this track.</source>
         <translation>Auf dieser Tonspur wurde keine Sprache erkannt.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="699"/>
+        <location filename="../qml/TranscriptWindow.qml" line="921"/>
         <source>No speech was detected.</source>
         <translation>Es wurde keine Sprache erkannt.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="715"/>
+        <location filename="../qml/TranscriptWindow.qml" line="937"/>
         <source>Saved next to the recording: %1, %2 and %3</source>
         <translation>Neben der Aufnahme gespeichert: %1, %2 und %3</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptWindow.qml" line="722"/>
+        <location filename="../qml/TranscriptWindow.qml" line="944"/>
         <source>Uploaded %1 of audio</source>
         <translation>%1 Audio hochgeladen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1011"/>
+        <source>translation</source>
+        <translation>Übersetzung</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1099"/>
+        <source>Translation only: %1. The original recording is not changed.</source>
+        <translation>Nur die Übersetzung: %1. Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1102"/>
+        <source>Translation only: %1 on %2. The original recording is not changed.</source>
+        <translation>Nur die Übersetzung: %1 (Spur %2). Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1107"/>
+        <source>Original + %1. The original recording is not changed.</source>
+        <translation>Original + %1. Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1110"/>
+        <source>Original + %1 on %2. The original recording is not changed.</source>
+        <translation>Original + %1 (Spur %2). Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1114"/>
+        <source>%1 + %2, paired by time. The original recording is not changed.</source>
+        <translation>%1 + %2, nach Zeit gepaart. Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1118"/>
+        <source>All tracks. The original recording is not changed.</source>
+        <translation>Alle Spuren. Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1120"/>
+        <source>Track: %1. The original recording is not changed.</source>
+        <translation>Spur: %1. Die Originalaufnahme wird nicht verändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1128"/>
+        <source>This recording has no translation yet. Translate the transcript first.</source>
+        <translation>Diese Aufnahme hat noch keine Übersetzung. Übersetzen Sie zuerst das Transkript.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1131"/>
+        <source>This translation was made for the %1 track. Show that track, or all tracks, first.</source>
+        <translation>Diese Übersetzung wurde für die Spur %1 erstellt. Zeigen Sie zuerst diese Spur oder alle Spuren.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1164"/>
+        <source>Burn subtitles</source>
+        <translation>Untertitel einbrennen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1188"/>
+        <source>Subtitles</source>
+        <translation>Untertitel</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1193"/>
+        <source>This track</source>
+        <translation>Diese Spur</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1197"/>
+        <source>Burn only the track selected in the transcript.</source>
+        <translation>Nur die im Transkript gewählte Spur einbrennen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1206"/>
+        <source>Burn every track, labelling each line with its track.</source>
+        <translation>Alle Spuren einbrennen und jede Zeile mit ihrer Spur beschriften.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1213"/>
+        <source>Translation only</source>
+        <translation>Nur Übersetzung</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1218"/>
+        <source>Burn only the translation, in one line.</source>
+        <translation>Nur die Übersetzung einbrennen, in einer Zeile.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1226"/>
+        <source>Original + translation</source>
+        <translation>Original + Übersetzung</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1231"/>
+        <source>Burn the original and the selected translation on two lines.</source>
+        <translation>Original und ausgewählte Übersetzung in zwei Zeilen einbrennen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1130"/>
+        <source>Pick a translation language in the transcript first.</source>
+        <translation>Wähle zuerst eine Übersetzungssprache im Transkript.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1239"/>
+        <source>Two tracks</source>
+        <translation>Zwei Spuren</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1244"/>
+        <source>Pair two tracks by time and burn the pairs on two lines.</source>
+        <translation>Zwei Spuren nach Zeit paaren und die Paare in zwei Zeilen einbrennen.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1245"/>
+        <source>This recording needs at least two tracks with subtitles.</source>
+        <translation>Diese Aufnahme braucht mindestens zwei untertitelte Spuren.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1262"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1272"/>
+        <source>Track A</source>
+        <translation>Spur A</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1283"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1293"/>
+        <source>Track B</source>
+        <translation>Spur B</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1524"/>
+        <source>Track: %1</source>
+        <translation>Spur: %1</translation>
+    </message>
+    <message>
+        <source>All tracks. Pick a track in the transcript to burn only that track.</source>
+        <translation type="vanished">Alle Spuren. Wähle im Transkript eine Spur, um nur diese einzubrennen.</translation>
+    </message>
+    <message>
+        <source>The subtitles are drawn into a copy; the recording itself is not changed.</source>
+        <translation type="vanished">Die Untertitel werden in eine Kopie gezeichnet; die Aufnahme bleibt unverändert.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1335"/>
+        <source>Rendering the preview…</source>
+        <translation>Vorschau wird gerendert…</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1336"/>
+        <source>Open the dialog to render a preview.</source>
+        <translation>Öffne den Dialog, um eine Vorschau zu rendern.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1350"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1360"/>
+        <source>Subtitle size</source>
+        <translation>Untertitelgröße</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1381"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1391"/>
+        <source>Distance from the bottom</source>
+        <translation>Abstand zum unteren Rand</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1411"/>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1428"/>
+        <source>Burn</source>
+        <translation>Einbrennen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1507"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1511"/>
+        <source>Translate subtitles</source>
+        <translation>Untertitel übersetzen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1522"/>
+        <source>Source: %1</source>
+        <translation>Ausgangssprache: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1535"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1544"/>
+        <source>Target language</source>
+        <translation>Zielsprache</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1543"/>
+        <source>For example Simplified Chinese</source>
+        <translation>Zum Beispiel Simplified Chinese</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1567"/>
+        <source>This choice is used for this translation only. Only the transcript text is sent, never the recording.</source>
+        <translation>Diese Auswahl gilt nur für diese Übersetzung. Es wird nur der Transkriptionstext gesendet, nie die Aufnahme.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1575"/>
+        <source>Set the translation endpoint and model in Settings &gt; General, then try again.</source>
+        <translation>Lege Endpunkt und Modell für die Übersetzung unter Einstellungen &gt; Allgemein fest und versuche es erneut.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1586"/>
+        <source>Send the transcript to %1?</source>
+        <translation>Transkription an %1 senden?</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1594"/>
+        <source>Only the transcript text is sent, never the recording. This is asked once for this host.</source>
+        <translation>Es wird nur der Transkriptionstext gesendet, nie die Aufnahme. Die Frage wird einmal pro Host gestellt.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="321"/>
+        <location filename="../qml/TranscriptWindow.qml" line="1670"/>
+        <source>Open the bilingual SRT</source>
+        <translation>Zweisprachige SRT öffnen</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptWindow.qml" line="1694"/>
+        <source>Send</source>
+        <translation>Senden</translation>
     </message>
 </context>
 <context>
     <name>TranscriptionController</name>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="99"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="82"/>
         <source>ffprobe did not answer, so the audio tracks could not be read</source>
         <translation>ffprobe hat nicht geantwortet, daher konnten die Tonspuren nicht gelesen werden</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="180"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="992"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="163"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1377"/>
         <source>Upload cancelled.</source>
         <translation>Upload abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="289"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="279"/>
         <source>Transcription settings are unavailable</source>
         <translation>Die Transkriptions-Einstellungen sind nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="293"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="283"/>
         <source>Add the transcription endpoint in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Fügen Sie den Transkriptions-Endpunkt unter Einstellungen &gt; Aufnahme &gt; Transkription hinzu.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="295"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="285"/>
         <source>Add the transcription model name in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Fügen Sie den Modellnamen für die Transkription unter Einstellungen &gt; Aufnahme &gt; Transkription hinzu.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="297"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="287"/>
         <source>Add the %1 API key in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Fügen Sie den API-Schlüssel für %1 unter Einstellungen &gt; Aufnahme &gt; Transkription hinzu.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="499"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="398"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="405"/>
+        <source>The translation could not be read: %1</source>
+        <translation>Die Übersetzung konnte nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="649"/>
+        <source>This translation has no translated lines.</source>
+        <translation>Diese Übersetzung enthält keine übersetzten Zeilen.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="662"/>
+        <source>This translation does not match the transcript. Translate the recording again.</source>
+        <translation>Diese Übersetzung passt nicht zur Transkription. Übersetze die Aufnahme erneut.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="654"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="666"/>
+        <source>This translation was made from the %1 audio track; %2 of %3 lines are shown in the original.</source>
+        <translation>Diese Übersetzung wurde aus der Audiospur %1 erstellt; %2 von %3 Zeilen werden im Original angezeigt.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="672"/>
+        <source>%1 of %2 lines have no translation and are shown in the original.</source>
+        <translation>%1 von %2 Zeilen haben keine Übersetzung und werden im Original angezeigt.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="679"/>
+        <source>A translation file beside this recording could not be read.</source>
+        <translation>Eine Übersetzungsdatei neben dieser Aufnahme konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="685"/>
+        <source>%1 translation files beside this recording could not be read.</source>
+        <translation>%1 Übersetzungsdateien neben dieser Aufnahme konnten nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../src/asr/TranscriptionController.cpp" line="884"/>
         <source>This recording is already being transcribed</source>
         <translation>Diese Aufnahme wird bereits transkribiert</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="501"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1146"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="886"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1531"/>
         <source>A transcription is already running. Finish or cancel it first.</source>
         <translation>Es läuft bereits eine Transkription. Zuerst abschließen oder abbrechen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="510"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="895"/>
         <source>Reading the recording&apos;s audio tracks...</source>
         <translation>Die Tonspuren der Aufnahme werden gelesen…</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="518"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="555"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="903"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="940"/>
         <source>Reading the recording&apos;s audio tracks requires ffprobe from the ffmpeg package</source>
         <translation>Das Lesen der Tonspuren der Aufnahme erfordert ffprobe aus dem ffmpeg-Paket</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="540"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="925"/>
         <source>Could not read the recording&apos;s audio tracks: %1</source>
         <translation>Die Tonspuren der Aufnahme konnten nicht gelesen werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="541"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="926"/>
         <source>ffprobe failed</source>
         <translation>ffprobe ist fehlgeschlagen</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="587"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="972"/>
         <source>GIF recordings carry no audio, so there is nothing to transcribe.</source>
         <translation>GIF-Aufnahmen enthalten keinen Ton, daher gibt es nichts zu transkribieren.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="588"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="973"/>
         <source>This recording has no audio track, so there is nothing to transcribe.</source>
         <translation>Diese Aufnahme hat keine Tonspur, daher gibt es nichts zu transkribieren.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="598"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="983"/>
         <source>%1 audio tracks found. Choose which to transcribe.</source>
         <translation>%1 Tonspuren gefunden. Auswählen, welche transkribiert werden.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="633"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="753"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1018"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1138"/>
         <source>Select at least one audio track to transcribe</source>
         <translation>Mindestens eine Tonspur zum Transkribieren auswählen</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="668"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="687"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1053"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1072"/>
         <source>No Whisper model is selected</source>
         <translation>Kein Whisper-Modell ausgewählt</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="672"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="693"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1057"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1078"/>
         <source>The Whisper %1 model is not downloaded (%2). Download it here, or in Settings &gt; Recording &gt; Transcription.</source>
         <translation>Das Whisper-Modell %1 ist nicht heruntergeladen (%2). Hier herunterladen oder unter Einstellungen &gt; Aufzeichnung &gt; Transkription.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="707"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1092"/>
         <source>Starting the transcription...</source>
         <translation>Die Transkription wird gestartet…</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="765"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1150"/>
         <source>The Whisper %1 model could not be loaded: %2</source>
         <translation>Das Whisper-Modell %1 konnte nicht geladen werden: %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="783"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1168"/>
         <source>Reading track %1 of %2 (%3)...</source>
         <translation>Tonspur %1 von %2 (%3) wird gelesen…</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="794"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1179"/>
         <source>Could not decode the &quot;%1&quot; audio track: %2</source>
         <translation>Die Tonspur „%1“ konnte nicht dekodiert werden: %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="807"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1192"/>
         <source>Track %1 of %2 (%3) is silent, skipped</source>
         <translation>Tonspur %1 von %2 (%3) ist still und wird übersprungen</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="817"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1202"/>
         <source>Transcribing track %1 of %2 (%3), %4%</source>
         <translation>Tonspur %1 von %2 (%3) wird transkribiert, %4%</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="827"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1212"/>
         <source>Transcribing the &quot;%1&quot; audio track failed: %2</source>
         <translation>Das Transkribieren der Tonspur „%1“ ist fehlgeschlagen: %2</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="849"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1234"/>
         <source>Finished track %1 of %2 (%3)</source>
         <translation>Tonspur %1 von %2 (%3) fertig</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="863"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1038"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1248"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1423"/>
         <source>The transcript could not be written: %1</source>
         <translation>Das Transkript konnte nicht geschrieben werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="874"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1005"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1095"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1107"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1259"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1390"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1480"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1492"/>
         <source>Transcription cancelled.</source>
         <translation>Transkription abgebrochen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="877"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1008"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1262"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1393"/>
         <source>Transcription cancelled</source>
         <translation>Transkription abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="896"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1062"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1173"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1281"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1447"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1558"/>
         <source>No speech was detected in the selected audio tracks.</source>
         <translation>In den ausgewählten Tonspuren wurde keine Sprache erkannt.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="898"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1064"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1283"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1449"/>
         <source>No speech was detected</source>
         <translation>Keine Sprache erkannt</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="901"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1067"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1177"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1286"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1452"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1562"/>
         <source>Transcription finished.</source>
         <translation>Transkription abgeschlossen.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="906"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1070"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1255"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1256"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1291"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1455"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1652"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1653"/>
         <source>Saved %1</source>
         <translation>%1 gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="909"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1073"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1294"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1458"/>
         <source>Transcript saved next to the recording as %1</source>
         <translation>Transkript neben der Aufnahme als %1 gespeichert</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="927"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1312"/>
         <source>The transcription endpoint is not a valid URL</source>
         <translation>Der Transkriptions-Endpunkt ist keine gültige URL</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="934"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1319"/>
         <source>Waiting for permission to upload the audio...</source>
         <translation>Warten auf Zustimmung zum Hochladen des Audios...</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="954"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1339"/>
         <source>Starting the remote transcription...</source>
         <translation>Remote-Transkription wird gestartet...</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="995"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1380"/>
         <source>Upload cancelled</source>
         <translation>Upload abgebrochen</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1156"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1541"/>
         <source>There is no transcript for this recording yet.</source>
         <translation>Für diese Aufnahme gibt es noch kein Transkript.</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1163"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1548"/>
         <source>The transcript could not be read: %1</source>
         <translation>Das Transkript konnte nicht gelesen werden: %1</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1188"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1573"/>
         <source>There is no transcript to copy</source>
         <translation>Kein Transkript zum Kopieren vorhanden</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1193"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1194"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1578"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1579"/>
         <source>Transcript copied</source>
         <translation>Transkript kopiert</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1207"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1604"/>
         <source>Line copied</source>
         <translation>Zeile kopiert</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1213"/>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1237"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1610"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1634"/>
         <source>There is no transcript to export</source>
         <translation>Kein Transkript zum Exportieren vorhanden</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1218"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1615"/>
         <source>SubRip subtitles (*.srt)</source>
         <translation>SubRip-Untertitel (*.srt)</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1220"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1617"/>
         <source>WebVTT subtitles (*.vtt)</source>
         <translation>WebVTT-Untertitel (*.vtt)</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1222"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1619"/>
         <source>Plain text (*.txt)</source>
         <translation>Reiner Text (*.txt)</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1225"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1622"/>
         <source>Export transcript</source>
         <translation>Transkript exportieren</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1251"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1648"/>
         <source>Could not save %1</source>
         <translation>%1 konnte nicht gespeichert werden</translation>
     </message>
     <message>
-        <location filename="../src/asr/TranscriptionController.cpp" line="1252"/>
+        <location filename="../src/asr/TranscriptionController.cpp" line="1649"/>
         <source>Could not save the transcript</source>
         <translation>Das Transkript konnte nicht gespeichert werden</translation>
     </message>
@@ -11888,72 +12592,72 @@ Gilt ab der nächsten Aufnahme.</translation>
 <context>
     <name>UNotifPreview</name>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="37"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="39"/>
         <source>Edit</source>
         <translation>Bearbeiten</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="38"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="40"/>
         <source>Copy image</source>
         <translation>Bild kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="39"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="41"/>
         <source>Copy link</source>
         <translation>Link kopieren</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="40"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="42"/>
         <source>Show QR code</source>
         <translation>QR-Code anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="41"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="43"/>
         <source>Show in folder</source>
         <translation>Im Ordner anzeigen</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="42"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="44"/>
         <source>Upload</source>
         <translation>Hochladen</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="43"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="45"/>
         <source>Copy text (OCR)</source>
         <translation>Text kopieren (OCR)</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="44"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="46"/>
         <source>Trim recording</source>
         <translation>Aufnahme zuschneiden</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="45"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="47"/>
         <source>Transcribe</source>
         <translation>Transkribieren</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="46"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="48"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="312"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="314"/>
         <source>Hidden from the card</source>
         <translation>Von der Karte ausgeblendet</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="313"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="315"/>
         <source>Shown on the card. Drag to reorder.</source>
         <translation>Auf der Karte gezeigt. Ziehen ändert die Reihenfolge.</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="314"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="316"/>
         <source>Shown on the card</source>
         <translation>Auf der Karte gezeigt</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="376"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="378"/>
         <source>Screenshot ready</source>
         <translation>Screenshot fertig</translation>
     </message>
@@ -11962,7 +12666,7 @@ Gilt ab der nächsten Aufnahme.</translation>
         <translation type="vanished">Aufnahme fertig</translation>
     </message>
     <message>
-        <location filename="../qml/components/UNotifPreview.qml" line="140"/>
+        <location filename="../qml/components/UNotifPreview.qml" line="142"/>
         <source>Preview</source>
         <translation>Anhören</translation>
     </message>

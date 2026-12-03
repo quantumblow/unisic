@@ -120,7 +120,7 @@ done
 
 # OCR language data. Missing data is a hard error: a bundle without it ships
 # an OCR button that reads nothing.
-for lang in eng pol osd; do
+for lang in eng pol chi_sim osd; do
     data="$prefix/share/tessdata/$lang.traineddata"
     [ -s "$data" ] || { echo "error: $data missing (pacman -S ${MINGW_PACKAGE_PREFIX:-mingw-w64-ucrt-x86_64}-tesseract-data-$lang)" >&2; exit 1; }
     cp "$data" "$out_dir/share/tessdata/"
@@ -134,7 +134,8 @@ for f in bin/platforms/qwindows.dll bin/qml/QtQuick/Controls bin/tls bin/ffmpeg.
          bin/onnxruntime.dll bin/libabsl_hash-2605.0.0.dll \
          share/licenses/onnxruntime/LICENSE \
          share/licenses/onnxruntime/ThirdPartyNotices.txt \
-         share/licenses/abseil-cpp/LICENSE share/tessdata/eng.traineddata; do
+         share/licenses/abseil-cpp/LICENSE share/tessdata/eng.traineddata\
+         share/tessdata/chi_sim.traineddata; do
     [ -e "$out_dir/$f" ] || { echo "error: $f went missing from the bundle" >&2; exit 1; }
 done
 

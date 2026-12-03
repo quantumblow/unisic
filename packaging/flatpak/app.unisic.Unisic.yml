@@ -229,6 +229,7 @@ modules:
     build-commands:
       - install -Dm644 eng.traineddata /app/share/tessdata/eng.traineddata
       - install -Dm644 pol.traineddata /app/share/tessdata/pol.traineddata
+      - install -Dm644 chi_sim.traineddata /app/share/tessdata/chi_sim.traineddata
       - install -Dm644 osd.traineddata /app/share/tessdata/osd.traineddata
     sources:
       - type: file
@@ -237,6 +238,9 @@ modules:
       - type: file
         url: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/pol.traineddata
         sha256: c4476cdbc0e33d898d32345122b7be1cbf85ace15f920f06c7714756e1ef79b2
+      - type: file
+        url: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/chi_sim.traineddata
+        sha256: a5fcb6f0db1e1d6d8522f39db4e848f05984669172e584e8d76b6b3141e1f730
       - type: file
         url: https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/osd.traineddata
         sha256: 9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff
@@ -490,8 +494,11 @@ modules:
     sources:
       - type: git
         url: https://github.com/unisic/unisic.git
-        tag: v0.8.4
-        commit: a805afa1bca0e44e4019b7e0015689418b6a0e71
+        tag: v0.9.3
+        commit: 3842c6b7a03e0d17d494e4262522060fddf4ed25
+        # Both add_subdirectory()'d submodules (unisic-kit, whisper.cpp) must be
+        # fetched; a plain git source leaves them empty and configure stops.
+        submodules: true
         x-checker-data:
           type: git
           tag-pattern: ^v([\d.]+)$

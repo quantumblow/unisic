@@ -165,8 +165,18 @@ class Settings : public QObject
     Q_PROPERTY(QString hiddenNotifActions READ hiddenNotifActions WRITE setHiddenNotifActions NOTIFY hiddenNotifActionsChanged)
     Q_PROPERTY(QString notificationActionOrder READ notificationActionOrder WRITE setNotificationActionOrder NOTIFY notificationActionOrderChanged)
     Q_PROPERTY(bool muteOnFullscreen READ muteOnFullscreen WRITE setMuteOnFullscreen NOTIFY muteOnFullscreenChanged)
+    // Burn-in look, edited live in the transcript window's burn dialog.
+    Q_PROPERTY(int burnFontSize READ burnFontSize WRITE setBurnFontSize NOTIFY burnFontSizeChanged)
+    Q_PROPERTY(int burnMarginV READ burnMarginV WRITE setBurnMarginV NOTIFY burnMarginVChanged)
+    // Which line comes first when the viewer and the bilingual burn draw the source
+    // and its translation together. False = the original above the translation.
+    // It changes only what is drawn, never a sidecar or a bilingual file.
+    Q_PROPERTY(bool subtitleTranslationFirst READ subtitleTranslationFirst WRITE setSubtitleTranslationFirst NOTIFY subtitleTranslationFirstChanged)
     Q_PROPERTY(bool ocrAutoLanguage READ ocrAutoLanguage WRITE setOcrAutoLanguage NOTIFY ocrAutoLanguageChanged)
     Q_PROPERTY(QString ocrLanguages READ ocrLanguages WRITE setOcrLanguages NOTIFY ocrLanguagesChanged)
+    // False (the default) means "follow the interface language"; true means the
+    // user typed a spec and it must not follow.
+    Q_PROPERTY(bool ocrLanguagesCustom READ ocrLanguagesCustom WRITE setOcrLanguagesCustom NOTIFY ocrLanguagesCustomChanged)
     // "auto" | "tesseract" | "paddle" - see OcrEngine::setBackend.
     Q_PROPERTY(QString ocrEngine READ ocrEngine WRITE setOcrEngine NOTIFY ocrEngineChanged)
     // PP-OCRv6 model tier: "tiny" | "small" | "medium".
@@ -472,6 +482,36 @@ public:
         return QStringLiteral("English");
     }
 
+    // The Tesseract language pack matching the interface language. Used as the
+    // OCR language default when the stored spec is empty, so a Chinese UI reads
+    // Chinese out of the box instead of showing "eng" to a user who never
+    // touched the field. The codes are Tesseract's, not Qt's.
+    static QString tesseractLanguageForUi(const QString &uiLanguagePref = QStringLiteral("system"))
+    {
+        const QString code = resolveUiLanguage(uiLanguagePref);
+        if (code == QLatin1String("pl")) return QStringLiteral("pol");
+        if (code == QLatin1String("es")) return QStringLiteral("spa");
+        if (code == QLatin1String("it")) return QStringLiteral("ita");
+        if (code == QLatin1String("fr")) return QStringLiteral("fra");
+        if (code == QLatin1String("ru")) return QStringLiteral("rus");
+        if (code == QLatin1String("de")) return QStringLiteral("deu");
+        if (code == QLatin1String("zh_CN")) return QStringLiteral("chi_sim");
+        return QStringLiteral("eng");
+    }
+
+    // One-time migration for configs written before ocr/languagesCustom
+    // existed: the old fixed default was "eng", so an "eng" value means the
+    // field was never touched and may follow the interface language; anything
+    // else is a choice the user made and must stay.
+    void migrateOcrLanguageDefault()
+    {
+        if (m_s.contains(QStringLiteral("ocr/languagesCustom")))
+            return;
+        const QString stored = m_s.value(QStringLiteral("ocr/languages")).toString();
+        const bool custom = !(stored.isEmpty() || stored == QStringLiteral("eng"));
+        m_s.setValue(QStringLiteral("ocr/languagesCustom"), custom);
+    }
+
     U_SETTING(QString, saveDirectory, setSaveDirectory, "saveDirectory", defaultSaveDir())
     // Recordings (GIF/MP4/WebM) land here; screenshots keep saveDirectory.
     U_SETTING(QString, videoSaveDirectory, setVideoSaveDirectory, "videoSaveDirectory", defaultVideoSaveDir())
@@ -770,8 +810,20 @@ public:
     // langpack (osd/equ dropped) instead of the fixed `ocrLanguages` spec. ON by
     // default so OCR works without the user knowing Tesseract language codes;
     // turn it off to pin a specific, faster spec.
+    // libass script units for the subtitles filter (see SubtitleBurn.h).
+    U_SETTING(int, burnFontSize, setBurnFontSize, "subtitle/burnFontSize", 18)
+    U_SETTING(int, burnMarginV, setBurnMarginV, "subtitle/burnMarginV", 30)
+    // The viewer's two-line order, and the bilingual burn order. A display
+    // preference, not a file format: changing it never rewrites a sidecar or a
+    // bilingual SRT/VTT, which stay in the source-first order they were
+    // written with.
+    U_SETTING(bool, subtitleTranslationFirst, setSubtitleTranslationFirst,
+              "subtitle/translationFirst", false)
     U_SETTING(bool, ocrAutoLanguage, setOcrAutoLanguage, "ocr/autoLanguage", true)
-    U_SETTING(QString, ocrLanguages, setOcrLanguages, "ocr/languages", QStringLiteral("eng"))
+    // Empty means "the language pack of the interface language" (see
+    // tesseractLanguageForUi); ocrLanguagesCustom records an explicit spec.
+    U_SETTING(QString, ocrLanguages, setOcrLanguages, "ocr/languages", QString())
+    U_SETTING(bool, ocrLanguagesCustom, setOcrLanguagesCustom, "ocr/languagesCustom", false)
     // Which OCR engine runs: Auto prefers PaddleOCR when its models are
     // installed and the language is one PP-OCRv6 reads, Tesseract forces the
     // built-in engine, PaddleOCR forces v6 once downloaded. Never a QSettings
@@ -943,6 +995,7 @@ public:
         emit capturePopupDurationSecChanged(); emit capturePopupStyleChanged(); emit capturePopupMarginChanged();
         emit hiddenNotifActionsChanged(); emit notificationActionOrderChanged();
         emit muteOnFullscreenChanged(); emit ocrLanguagesChanged();
+        emit subtitleTranslationFirstChanged();
         emit ocrEngineChanged(); emit paddleTierChanged();
         emit translationEndpointChanged(); emit translationApiKeyChanged();
         emit translationModelChanged(); emit translationTargetChanged();
@@ -1085,7 +1138,11 @@ signals:
     void notificationActionOrderChanged();
     void muteOnFullscreenChanged();
     void ocrAutoLanguageChanged();
+    void burnFontSizeChanged();
+    void burnMarginVChanged();
+    void subtitleTranslationFirstChanged();
     void ocrLanguagesChanged();
+    void ocrLanguagesCustomChanged();
     void ocrEngineChanged();
     void paddleTierChanged();
     void transcriptionTierChanged();

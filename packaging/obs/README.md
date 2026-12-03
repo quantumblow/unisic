@@ -1,5 +1,9 @@
 # OBS distribution channel
 
+> Upstream channel. This fork's release workflow does not trigger OBS:
+> the project is `home:unisic` (upstream), and the fork has no token or
+> access for it.
+
 Auto-updating signed repos for **Debian 13, Ubuntu 25.10/26.04, Arch, openSUSE
 Tumbleweed + Leap 16.0**, built on the [openSUSE Build Service](https://build.opensuse.org)
 project `home:unisic`. Fedora is NOT built here - it stays on COPR

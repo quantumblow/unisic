@@ -18,7 +18,7 @@
 
 > **本仓库不是官方仓库。** 它是 [unisic/unisic](https://github.com/unisic/unisic) 的社区 fork，与上游项目没有隶属关系。官方项目由 [@DeBondor](https://github.com/DeBondor) 和 [@D3anDark](https://github.com/D3anDark) 创建和维护。上游是这一切的基础；通用问题请优先参考上游文档和 issue，只有本分支特有的问题才在这里反馈。
 
-> 当前最新发布：**v0.9.3**（2026-12-02）。
+> 当前最新发布：**v0.9.4**（2026-12-03）。
 
 ## 来源与致谢
 
@@ -90,6 +90,7 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - **后台保存**：停止录制后立即返回，保存进入队列，可以马上开始下一次录制；录制胶囊显示编码进度和预计剩余时间。
 - **实验性“录完即存”**：在设置 > 录制 > 视频加速中开启后，录制过程中就用实时硬件编码器直接编码，停止时只需要收尾。该功能默认关闭，依赖显卡驱动；暂停过的录制会在结束时重编码一次，以剪掉暂停段。
 - **音频**：系统声音、麦克风；Windows 10 2004 及以上还支持单个应用的声音。
+- **转写与字幕**：录像可以转写成文字（本机 whisper.cpp 或任意 OpenAI 兼容服务，多音轨可分别转写），结果写成录像旁的 SRT、WebVTT 和纯文本；字幕能翻译成另一种语言，并以原文、译文或双语两行显示，同时写出只含译文的文件和原文加译文的双语文件；字幕可以烧进画面副本，支持本音轨、全部音轨、原文 + 译文、仅译文和双音轨配对，预览与成品共用同一份 ASS。
 - **稳定性**：源在启动后一直没有出帧会立即失败并说明原因；保存或录制进行中退出应用会被拒绝，避免丢失临时文件和半成品。
 
 ### 5. 平台验证与稳定性
@@ -97,13 +98,13 @@ Unisic 本身已经是一个完成度很高的工具：Wayland 优先，同时�
 - **Linux**：Wayland（KDE Plasma/KWin 原生路径，GNOME 和 wlroots 走 portal）与 X11 都保留完整功能。Ubuntu 24.04 使用 AppImage 验证了中文界面、语言切换、125% 与 150% 缩放，以及缺少 CJK 字体时的表现。Debian 13 使用 `.deb`，Fedora、Arch、Flatpak、Nix 各有对应包。
 - **Windows 11**：截图、区域截图、窗口截图、编辑器、剪贴板、OCR、翻译、托盘、全局快捷键、全屏/区域/单窗口录制、系统声音和安装器都已实际验证。窗口录制通过 Windows Graphics Capture，标题栏包含在画面里，其他窗口挡在前面时不会进入录制。
 - **X11 细节**：主屏下方的显示器在小数缩放下保留完整高度；单窗口录制包含窗口管理器绘制的标题栏。
-- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证。
+- **发布前检查**：Linux 与 Windows CI 构建、单元测试、F8 自检和主要手工路径都会在发布前过一遍。0.9.1 修复了 Windows 录制 `-22`、ONNX Runtime/abseil 加载失败和 X11 副屏高度；0.9.2 进一步修复了冷启动编码器探测失败；0.9.3 加入本地/远端转写、字幕烧录和模型下载回退，并在 Linux 和 Windows 11 上验证；0.9.4 加入双语字幕、只含译文与双语文件、仅译文烧录和句子级翻译。
 
 ## 下载与安装
 
 > 请只从 **[本仓库 Releases](https://github.com/quantumblow/unisic/releases)** 下载。官方 `install.sh` 安装的是上游版本，不包含本分支的 OCR、翻译和录屏增强。
 
-最新发布是 **v0.9.3**。文件名中的 `<version>` 替换为实际版本号。
+最新发布是 **v0.9.4**。文件名中的 `<version>` 替换为实际版本号。
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
@@ -166,6 +167,21 @@ Windows 会占用大部分 `Win+Shift` 组合，因此默认快捷键落在 Prin
 除固定的应急停止键外，所有快捷键都可以在 **设置 > 快捷键** 中重新绑定。命令行参数和上游一致，例如 `unisic --region`、`--fullscreen`、`--window`、`--scroll`、`--gif`，见 `unisic --help`。
 
 ## 版本历史
+
+### 0.9.4（2026-12-03）
+
+重点是让字幕带上译文。
+
+- **双语字幕**：转写窗口新增“翻译”，目标语言默认取“设置 > 通用 > 文本翻译”的 Target language，也可以在对话框里换一种，只对本次生效；译文和原文一起写成 `talk.<语言>.bilingual.srt` / `.vtt`，源 `talk.transcript.json` 和 `talk.srt` 不被改写。
+- **原文 / 译文 / 双语查看**：转写窗口可以在三种视图之间切换，双语模式一条字幕显示原文和译文两行，顺序由新增的“字幕行顺序”决定（默认原文在上）；查看和切换顺序不会改写侧车或已有的双语文件。
+- **只含译文与双语文件**：翻译会写三种可移植字幕，原文 `talk.srt`、只含译文的 `talk.<语言>.translated.srt` / `.vtt`，以及原文加译文两行的 `talk.<语言>.bilingual.srt` / `.vtt`。“两者”是一个文件里的两行，不是一个文件一套；没翻译成功的行在只含译文文件里回退成原文。
+- **仅译文烧录与双音轨配对**：烧录对话框新增“仅译文”来源；双语烧录可以把两条有字幕的音轨按时间重叠或 500 ms 内相邻配对，缺失一侧保留单行。预览和成品共用同一份 ASS，可以只烧选中音轨，并优先 NVENC / VAAPI / QSV，被驱动拒绝时退回 libx264。
+- **句子级翻译**：请求单位从 cue 改成句子，本地 Ollama 把断句 cue 并成一段时不再整批失败，译文按各 cue 原文所占比例切回原时间戳，只在标点或词边界处切。
+- **烧录失败提示更准确**：失败时显示 ffmpeg 给出的真实原因（例如缺少解码器），而不是笼统的 `Invalid argument`。
+- **Tesseract 支持中文并跟随界面语言**：简体中文语言包随 AppImage、Flatpak 和 Windows 包发布，OCR 语言默认跟随界面语言；Tesseract 设置并入 OCR 分区，PP-OCRv5 下载区更紧凑。
+- 顺带修复：AppImage 构建会安装缺失的 OCR 数据包。
+
+相关 commit：[`59ba84a`](https://github.com/quantumblow/unisic/commit/59ba84a)（双语字幕翻译）、[`aa32714`](https://github.com/quantumblow/unisic/commit/aa32714)（原文 / 译文 / 双语查看）、[`28554da`](https://github.com/quantumblow/unisic/commit/28554da)（双语 ASS 烧录）、[`5fd9a1a`](https://github.com/quantumblow/unisic/commit/5fd9a1a)（只含译文文件与仅译文烧录）、[`d848f2b`](https://github.com/quantumblow/unisic/commit/d848f2b)（句子级翻译）、[`118224f`](https://github.com/quantumblow/unisic/commit/118224f)（烧录预览、单音轨与硬件加速）、[`ad30430`](https://github.com/quantumblow/unisic/commit/ad30430)（Tesseract 跟随界面语言）、[`ce71e7f`](https://github.com/quantumblow/unisic/commit/ce71e7f)（AppImage OCR 数据包）、[`6c07b3e`](https://github.com/quantumblow/unisic/commit/6c07b3e)（烧录失败原因）。对比：[`v0.9.3...v0.9.4`](https://github.com/quantumblow/unisic/compare/v0.9.3...v0.9.4)。版本标签：[`v0.9.4`](https://github.com/quantumblow/unisic/releases/tag/v0.9.4)。
 
 ### 0.9.3（2026-12-02）
 

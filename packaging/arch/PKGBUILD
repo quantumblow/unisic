@@ -6,7 +6,7 @@ pkgname=unisic
 # makepkg by hand in this directory - which is exactly why it must track
 # CMakeLists.txt's project(VERSION): left stale it builds 0.8.x sources into a
 # package named after a release from a year ago. Bump it with the project.
-pkgver=0.9.3
+pkgver=0.9.4
 pkgrel=1
 pkgdesc='Capture, annotate, record and share your screen on Linux Wayland'
 arch=('x86_64')
@@ -50,7 +50,7 @@ license=('GPL-3.0-or-later')
 # packages are required.
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'qt6-multimedia'
          'qt6-multimedia-ffmpeg' 'pipewire' 'pipewire-audio' 'ffmpeg' 'grim' 'wl-clipboard' 'curl' 'zip'
-         'xdg-desktop-portal' 'tesseract' 'leptonica' 'tesseract-data-eng' 'tesseract-data-pol'
+         'xdg-desktop-portal' 'tesseract' 'leptonica' 'tesseract-data-eng' 'tesseract-data-pol' 'tesseract-data-chi_sim'
          'tesseract-data-osd' 'layer-shell-qt' 'zxing-cpp' 'kguiaddons' 'libinput'
          'hicolor-icon-theme' 'libx11' 'libxext' 'libxfixes' 'libxcomposite' 'libxcb')
 # plasma-wayland-protocols carries zkde-screencast-unstable-v1.xml, which

@@ -3,6 +3,8 @@
 #include "Settings.h"
 #include "Translator.h"
 
+#include "translate/TextGuards.h"
+
 #include <QDir>
 #include <algorithm>
 #include <QFont>
@@ -1459,17 +1461,7 @@ OcrResultController::LineColors OcrResultController::sampleLineColors(const QIma
 bool OcrResultController::translationLooksUnchanged(const QString &source,
                                                     const QString &translation)
 {
-    const auto squash = [](const QString &text) {
-        QString out;
-        out.reserve(text.size());
-        for (const QChar c : text) {
-            if (!c.isSpace())
-                out.append(c);
-        }
-        return out;
-    };
-    const QString from = squash(source);
-    return !from.isEmpty() && from == squash(translation);
+    return TextGuards::looksUnchanged(source, translation);
 }
 
 QVector<QStringList> OcrResultController::chunkLines(const QStringList &lines, int perRequest)

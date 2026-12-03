@@ -70,7 +70,7 @@ jobs:
             cmake:p ninja:p gcc:p pkgconf:p
             qt6-base:p qt6-declarative:p qt6-svg:p qt6-imageformats:p
             qt6-tools:p qt6-translations:p cppwinrt:p
-            tesseract-ocr:p tesseract-data-eng:p tesseract-data-pol:p
+            tesseract-ocr:p tesseract-data-eng:p tesseract-data-pol:p tesseract-data-chi_sim:p
             leptonica:p zxing-cpp:p ffmpeg:p libarchive:p onnxruntime:p
 
       - name: Configure

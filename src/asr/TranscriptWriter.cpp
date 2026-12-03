@@ -1,5 +1,6 @@
 #include "TranscriptWriter.h"
 
+#include <QLocale>
 #include <QStringList>
 
 namespace Transcript {
@@ -165,6 +166,23 @@ QVector<Segment> splitIntoCues(const QString &text, qint64 startMs, qint64 endMs
     if (!cues.isEmpty())
         cues.last().endMs = endMs;
     return cues;
+}
+
+
+QString languageDisplayName(const QString &code)
+{
+    if (code.isEmpty())
+        return {};
+    const QLocale::Language language = QLocale::codeToLanguage(code);
+    const QString name = QLocale::languageToString(language);
+    if (language == QLocale::C || name.isEmpty() || name == QLatin1String("Unknown")
+        || name == QLatin1String("Default")) {
+        // Remote services may answer with a full language name ("English")
+        // instead of an ISO code. Keep it as sent; only a short unknown code
+        // is upper-cased for a status line.
+        return (code.size() <= 3 && code == code.toLower()) ? code.toUpper() : code;
+    }
+    return name;
 }
 
 } // namespace Transcript

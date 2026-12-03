@@ -86,7 +86,7 @@ if ! command -v patchelf >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1 \
         libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxkbcommon-x11-0 \
         libwayland-client0 libwayland-cursor0 libwayland-egl1 \
         libtesseract-dev libleptonica-dev libzxing-dev \
-        tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-osd \
+        tesseract-ocr-eng tesseract-ocr-pol tesseract-ocr-chi-sim tesseract-ocr-osd \
         libinput-dev libudev-dev \
         libwayland-dev wayland-protocols
 fi
@@ -212,19 +212,28 @@ else
     exit 1
 fi
 
-# OCR language data (eng + pol + osd, matching the Flatpak and the release
-# AppImage). The libraries were always bundled and the data never was, so OCR
-# came up empty on any host without a matching langpack. TESSDATA_PREFIX is
+# OCR language data (eng + pol + chi_sim + osd, matching the Flatpak and the
+# release AppImage). The libraries were always bundled and the data never was,
+# so OCR came up empty on any host without a matching langpack; chi_sim is
+# what the Chinese interface defaults to (see Settings::tesseractLanguageForUi). TESSDATA_PREFIX is
 # deliberately NOT exported anywhere: it is exclusive, and setting it would
 # hide the user's own language packs; OcrEngine probes $APPDIR/usr/share/tessdata
 # alongside the host paths instead.
 mkdir -p "$APPDIR/usr/share/tessdata"
-for lang in eng pol osd; do
+for lang in eng pol chi_sim osd; do
     data="$(find /usr/share/tesseract-ocr -name "$lang.traineddata" -print -quit 2>/dev/null || true)"
     if [ -z "$data" ]; then
-        echo "ERROR: $lang.traineddata is not installed on this host - the bundle would ship OCR that reads nothing" >&2
-        exit 1
+        # The engine libs can be present while a data pack is not: a
+        # provisioned image built before chi_sim was added is exactly that.
+        # Ubuntu spells the Chinese package with hyphens.
+        pkg="tesseract-ocr-${lang}"
+        [ "$lang" = chi_sim ] && pkg=tesseract-ocr-chi-sim
+        echo "ocr data: installing $pkg"
+        DEBIAN_FRONTEND=noninteractive apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$pkg"
+        data="$(find /usr/share/tesseract-ocr -name "$lang.traineddata" -print -quit 2>/dev/null || true)"
     fi
+    [ -n "$data" ] || { echo "ERROR: $lang.traineddata is not installed on this host - the bundle would ship OCR that reads nothing" >&2; exit 1; }
     cp "$data" "$APPDIR/usr/share/tessdata/"
 done
 
@@ -362,6 +371,8 @@ if find "$APPDIR/usr" -name 'libwayland-*' -print -quit | grep -q .; then
 fi
 test -s "$APPDIR/usr/share/tessdata/eng.traineddata" \
     || { echo "ERROR: tessdata went missing from the AppDir" >&2; exit 1; }
+test -s "$APPDIR/usr/share/tessdata/chi_sim.traineddata" \
+    || { echo "ERROR: the Chinese tessdata went missing from the AppDir" >&2; exit 1; }
 test -f "$APPDIR/usr/qml/QtMultimedia/libquickmultimediaplugin.so" \
     || { echo "ERROR: QtMultimedia QML plugin was not deployed" >&2; exit 1; }
 test -f "$APPDIR/usr/plugins/multimedia/libffmpegmediaplugin.so" \

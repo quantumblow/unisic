@@ -24,6 +24,7 @@
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
 #include "asr/SubtitleBurner.h"
+#include "asr/TranscriptTranslator.h"
 #include "hotkeys/ShortcutBinder.h"
 #include "hotkeys/PrintKeyRelay.h"
 
@@ -84,6 +85,9 @@ class AppContext : public QObject
     // only when the running ffmpeg has libass; the viewer shows the reason
     // otherwise.
     Q_PROPERTY(SubtitleBurner *subtitleBurner READ subtitleBurner CONSTANT)
+    // BL1: translate the open transcript into a chosen language and write the
+    // sidecar plus the bilingual SRT/VTT beside the recording.
+    Q_PROPERTY(TranscriptTranslator *transcriptTranslator READ transcriptTranslator CONSTANT)
     // The last OCR result shown in the result window (image + selectable text).
     Q_PROPERTY(OcrResultController *ocrResult READ ocrResult CONSTANT)
     // Settings > General > Translation's Test connection probe: one small
@@ -206,6 +210,9 @@ class AppContext : public QObject
     // RUNTIME install: with no traineddata OCR can't recognize anything yet -
     // the OCR settings surface an install hint on this.
     Q_PROPERTY(bool ocrHasLanguages READ ocrHasLanguages CONSTANT)
+    // The Tesseract pack that matches the interface language; the OCR language
+    // field shows this when the user has not typed a spec.
+    Q_PROPERTY(QString ocrLanguageDefault READ ocrLanguageDefault NOTIFY ocrLanguageDefaultChanged)
     // ffmpeg is in PATH. Recording already reports its own absence when it
     // fails; this exists so the GIF actions can grey out with a reason BEFORE
     // the user picks one, rather than failing afterwards.
@@ -266,6 +273,7 @@ public:
     WhisperModels *whisperModels() const { return m_whisperModels; }
     TranscriptionController *transcription() const { return m_transcription; }
     SubtitleBurner *subtitleBurner() const { return m_subtitleBurner; }
+    TranscriptTranslator *transcriptTranslator() const { return m_transcriptTranslator; }
     OcrResultController *ocrResult() const { return m_ocrResult; }
     QString translationTestStatus() const { return m_translationTestStatus; }
     bool translationTestRunning() const { return m_translationTestRunning; }
@@ -484,6 +492,20 @@ public:
     // the burn-in action on the newest recording that has a transcript.
     Q_INVOKABLE void devTestTranscriptionEdges();
     Q_INVOKABLE void devTestBurnSubtitles();
+    Q_INVOKABLE void devOpenSrtFile();
+    // BL1: translate the newest transcript against a local mock endpoint, and
+    // open the newest bilingual SRT on disk.
+    Q_INVOKABLE void devTestBilingualSubtitles();
+    Q_INVOKABLE void devOpenBilingualSrt();
+    Q_INVOKABLE void devOpenTranslatedSrt();
+    // BL2: open the newest recording that has a translation with its sidecar
+    // selected and the bilingual view showing.
+    Q_INVOKABLE void devTestBilingualViewer();
+    // BL3: burn the newest bilingual recording, and the newest recording with
+    // two tracks that both have subtitles.
+    Q_INVOKABLE void devTestBurnBilingual();
+    Q_INVOKABLE void devTestBurnTrackPair();
+    Q_INVOKABLE void devTestBurnTranslationOnly();
     // The two one-shot capture entries (the overlay's OCR and Translate chips,
     // and the editor's Translate button behind them) on the synthetic fixture:
     // no overlay, no save, no upload. The Translate one opens the window on the
@@ -580,6 +602,7 @@ public:
     int editorWindowsOpen() const { return m_editorWindows; }
     bool watchFolderActive() const;
     bool ocrHasLanguages() const;
+    QString ocrLanguageDefault() const;
     bool ffmpegAvailable() const;
     QString watermarkPreviewSource() const;
     bool vaapiAvailable() const { return m_vaapiAvailable; }
@@ -959,6 +982,7 @@ public:
     QString captureErrorGuidance(const QString &err);
 
 signals:
+    void ocrLanguageDefaultChanged();
     void audioApplicationNodesReady(const QVariantList &nodes);
     void audioInputDevicesReady(const QVariantList &devices);
     void recordingChanged();
@@ -1423,6 +1447,7 @@ private:
     WhisperModels *m_whisperModels = nullptr;
     TranscriptionController *m_transcription = nullptr;
     SubtitleBurner *m_subtitleBurner = nullptr;
+    TranscriptTranslator *m_transcriptTranslator = nullptr;
     // Which presentation the M4.6 Developer preview opens next: false = cover,
     // true = callout. Toggled on each press so one button shows both.
     bool m_partialPreviewLong = false;

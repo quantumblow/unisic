@@ -399,14 +399,6 @@ Item {
                 : qsTr("%1: %2").arg(label).arg(state)
     }
 
-    // PP-OCRv5 script models. The state tokens are stable C++ values; the
-    // wording lives here so every catalog translates it like any other string.
-    function scriptStateLabel(state) {
-        if (state === "downloaded") return qsTr("Downloaded")
-        if (state === "partial") return qsTr("Interrupted")
-        return qsTr("Not downloaded")
-    }
-
     // Whisper transcription models. The tiers and their sizes come from the
     // pinned store, so a pin change cannot leave the picker claiming an old
     // size; only the state wording lives here.
@@ -1505,73 +1497,84 @@ Item {
                     }
                     SectionTitle {
                         visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
-                        text: qsTr("Other scripts (PP-OCRv5)")
+                        text: qsTr("Runtime dependencies (PP-OCRv5)")
                     }
                     Text {
                         width: parent.width
                         wrapMode: Text.WordWrap
                         visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
-                        text: qsTr("Detection still uses the PP-OCRv6 model selected above. Each PP-OCRv5 model adds recognition for one script plus English; a script whose model is not downloaded stays on Tesseract. Auto detects the script of each capture with the OSD data first.")
+                        text: qsTr("Detection always uses the PP-OCRv6 model selected above; each pack only adds recognition for one script plus English. Download a pack when you read that script, because without it the script is left to the built-in Tesseract, which needs its own language pack. Each pack is checked against its pinned SHA-256 and runs offline.")
                         color: Theme.textSecondary
                         font.pixelSize: Theme.fontS
                     }
-                    UButton {
-                        compact: true
-                        variant: "tonal"
-                        visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
-                                 && App.paddleOcr.downloading
-                                 && App.paddleOcr.downloadingScript !== ""
-                        text: qsTr("Cancel")
-                        onClicked: App.paddleOcr.cancelDownload()
-                    }
-                    Column {
+                    // Compact 2-column grid: eight scripts used to be eight
+                    // two-line rows with their own buttons, which pushed the
+                    // whole OCR section a screen down.
+                    Grid {
                         width: parent.width
-                        spacing: Theme.spacingS
+                        columns: 2
+                        columnSpacing: Theme.spacingL
+                        rowSpacing: Theme.spacingS
                         visible: App.paddleOcr.available && App.settings.ocrEngine !== "tesseract"
                         Repeater {
                             model: App.paddleOcr.scriptStates
-                            delegate: Row {
-                                width: parent.width
-                                spacing: Theme.spacingM
-                                Column {
-                                    width: Math.max(120, parent.width - 190)
-                                    spacing: 1
+                            delegate: Item {
+                                required property var modelData
+                                width: (parent.width - Theme.spacingL) / 2
+                                height: 36
+                                Row {
+                                    anchors.fill: parent
+                                    spacing: Theme.spacingS
                                     Text {
-                                        width: parent.width
+                                        width: Math.max(80, parent.width - 200)
+                                        height: parent.height
+                                        verticalAlignment: Text.AlignVCenter
                                         text: modelData.name
                                         color: Theme.textPrimary
                                         font.pixelSize: Theme.fontS
+                                        elide: Text.ElideRight
                                     }
                                     Text {
-                                        width: parent.width
-                                        text: page.scriptStateLabel(modelData.state)
+                                        width: 72
+                                        height: parent.height
+                                        verticalAlignment: Text.AlignVCenter
+                                        text: App.paddleOcr.downloadingScript === modelData.id
+                                              ? qsTr("%1%").arg(Math.round(App.paddleOcr.progress * 100))
+                                              : modelData.state === "downloaded"
+                                                ? qsTr("Downloaded")
+                                                : modelData.state === "partial"
+                                                  ? qsTr("Interrupted")
+                                                  : App.paddleOcr.scriptDownloadSizeText(modelData.id)
                                         color: modelData.state === "downloaded"
-                                               ? Theme.textPrimary : Theme.textSecondary
+                                               ? Theme.textPrimary : Theme.textTertiary
                                         font.pixelSize: Theme.fontS
-                                        wrapMode: Text.WordWrap
+                                        elide: Text.ElideRight
                                     }
-                                }
-                                Row {
-                                    spacing: Theme.spacingS
                                     UButton {
                                         compact: true
                                         variant: "tonal"
-                                        iconName: "folder-cloud"
                                         visible: modelData.state !== "downloaded"
                                         enabled: !App.paddleOcr.downloading
                                                  && (App.paddleOcr.runtimeFound || App.paddleOcr.canDownloadRuntime)
                                         text: App.paddleOcr.downloadingScript === modelData.id
-                                              ? qsTr("Downloading… %1%").arg(Math.round(App.paddleOcr.progress * 100))
-                                              : qsTr("Download (%1)").arg(App.paddleOcr.scriptDownloadSizeText(modelData.id))
-                                        onClicked: App.paddleOcr.downloadScript(modelData.id)
+                                              ? qsTr("Cancel") : qsTr("Download")
+                                        accessibleName: App.paddleOcr.downloadingScript === modelData.id
+                                                        ? qsTr("Cancel the download of %1").arg(modelData.name)
+                                                        : qsTr("Download %1").arg(modelData.name)
+                                        onClicked: {
+                                            if (App.paddleOcr.downloadingScript === modelData.id)
+                                                App.paddleOcr.cancelDownload()
+                                            else
+                                                App.paddleOcr.downloadScript(modelData.id)
+                                        }
                                     }
                                     UButton {
                                         compact: true
                                         variant: "tonal"
                                         iconName: "edit-delete"
-                                        visible: modelData.state !== "missing"
+                                        visible: modelData.state === "downloaded"
                                         enabled: !App.paddleOcr.downloading
-                                        text: qsTr("Delete")
+                                        accessibleName: qsTr("Delete %1").arg(modelData.name)
                                         onClicked: {
                                             scriptDeleteConfirm.scriptId = modelData.id
                                             scriptDeleteConfirm.scriptName = modelData.name
@@ -1582,35 +1585,54 @@ Item {
                             }
                         }
                     }
-                    SectionTitle { text: qsTr("Tesseract") }
-                    SettingRow {
-                        label: qsTr("Detect languages automatically")
-                        help: qsTr("Detects the script and recognizes with the matching language pack.")
-                        helpDetail: qsTr("No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script's installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.")
-                        USwitch { checked: App.settings.ocrAutoLanguage; onToggled: (c) => App.settings.ocrAutoLanguage = c }
-                    }
-                    SettingRow {
-                        available: !App.settings.ocrAutoLanguage
-                        label: qsTr("OCR languages")
-                        help: qsTr("Tesseract language spec used when recognizing text.")
-                        helpDetail: qsTr("Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.")
-                        UTextField {
-                            width: 150
-                            text: App.settings.ocrLanguages
-                            placeholder: "eng"
-                            onEdited: (t) => App.settings.ocrLanguages = t
-                        }
-                    }
-                    // Built in (always), but nothing to recognize with yet -
-                    // the real "OCR does nothing" trap. The language data is a
-                    // separate install that no build flag can supply.
-                    Text {
-                        visible: !App.ocrHasLanguages
+                    Column {
                         width: parent.width
-                        wrapMode: Text.WordWrap
-                        text: qsTr("No Tesseract language pack is installed, so OCR can't recognize anything yet. Install one, e.g. “tesseract-langpack-eng”.")
-                        color: Theme.danger
-                        font.pixelSize: Theme.fontS
+                        spacing: Theme.spacingS
+                        // Same level as the PaddleOCR engine above: a sub-block
+                        // of Text recognition, not a top-level section. Hidden
+                        // when the engine cannot fall back to Tesseract.
+                        visible: App.settings.ocrEngine !== "paddle"
+                        Text {
+                            width: parent.width
+                            text: qsTr("Tesseract (built in)")
+                            color: Theme.textSecondary
+                            font.pixelSize: Theme.fontS
+                            font.weight: Font.DemiBold
+                            topPadding: Theme.spacingS
+                        }
+                        SettingRow {
+                            label: qsTr("Detect languages automatically")
+                            help: qsTr("Detects the script and recognizes with the matching language pack.")
+                            helpDetail: qsTr("No need to know Tesseract language codes. With the OSD data installed (the “osd” Tesseract pack), Unisic detects the script of each capture - Latin, Arabic, Hebrew, Chinese/Japanese/Korean, Devanagari, and so on - and recognizes with just that script's installed packs, which is faster and more accurate than loading them all. A downloaded PP-OCRv5 script model takes that script first. Without the OSD pack it falls back to loading every installed pack. Install the packs for the scripts you use.")
+                            USwitch { checked: App.settings.ocrAutoLanguage; onToggled: (c) => App.settings.ocrAutoLanguage = c }
+                        }
+                        SettingRow {
+                            available: !App.settings.ocrAutoLanguage
+                            label: qsTr("OCR languages")
+                            help: qsTr("Tesseract language spec used when recognizing text.")
+                            helpDetail: qsTr("Combine languages with “+”, e.g. “pol+eng”; each needs its Tesseract langpack installed. Leave the field empty to follow the interface language (%1). OCR also scans QR and bar codes: a code found in the region copies its content instead of the surrounding text.").arg(App.ocrLanguageDefault)
+                            UTextField {
+                                width: 150
+                                text: App.settings.ocrLanguagesCustom ? App.settings.ocrLanguages
+                                                                      : App.ocrLanguageDefault
+                                placeholder: App.ocrLanguageDefault
+                                onEdited: (t) => {
+                                    App.settings.ocrLanguagesCustom = t !== ""
+                                    App.settings.ocrLanguages = t
+                                }
+                            }
+                        }
+                        // Built in (always), but nothing to recognize with yet -
+                        // the real "OCR does nothing" trap. The language data is a
+                        // separate install that no build flag can supply.
+                        Text {
+                            visible: !App.ocrHasLanguages
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: qsTr("No Tesseract language pack is installed, so OCR can't recognize anything yet. Install one, e.g. “tesseract-langpack-eng”.")
+                            color: Theme.danger
+                            font.pixelSize: Theme.fontS
+                        }
                     }
                     SectionTitle { text: qsTr("Translation") }
                     SettingRow {
@@ -1654,6 +1676,17 @@ Item {
                             text: App.settings.translationTarget
                             placeholder: "English"
                             onEdited: (t) => App.settings.translationTarget = t
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Subtitle line order")
+                        help: qsTr("Which line comes first when the original and its translation are shown together.")
+                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Original first"), qsTr("Translation first")]
+                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
+                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
                         }
                     }
                     SettingRow {
@@ -5018,6 +5051,14 @@ Item {
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcribe last recording"); onClicked: App.devTestTranscribeLast() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcription edge states"); onClicked: App.devTestTranscriptionEdges() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Burn subtitles (last transcript)"); onClicked: App.devTestBurnSubtitles() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open SRT file (last transcript)"); onClicked: App.devOpenSrtFile() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Translate last transcript (mock)"); onClicked: App.devTestBilingualSubtitles() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual SRT (last transcript)"); onClicked: App.devOpenBilingualSrt() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open translated SRT (last transcript)"); onClicked: App.devOpenTranslatedSrt() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Open bilingual viewer (last transcript)"); onClicked: App.devTestBilingualViewer() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn bilingual subtitles (last transcript)"); onClicked: App.devTestBurnBilingual() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn two-track pairing (last transcript)"); onClicked: App.devTestBurnTrackPair() }
+                        UButton { compact: true; variant: "tonal"; text: qsTr("Burn the translation only (last transcript)"); onClicked: App.devTestBurnTranslationOnly() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Transcript viewer"); onClicked: App.transcription.openViewer() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translate action"); onClicked: App.devTestTranslationAction() }
                         UButton { compact: true; variant: "tonal"; text: qsTr("Translation"); onClicked: App.devTestTranslation() }

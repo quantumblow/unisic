@@ -83,4 +83,19 @@ bool looksDegenerate(const QString &source, const QString &translated)
     return repeatedChar.match(t).hasMatch();
 }
 
+bool looksUnchanged(const QString &source, const QString &translation)
+{
+    const auto squash = [](const QString &text) {
+        QString out;
+        out.reserve(text.size());
+        for (const QChar c : text) {
+            if (!c.isSpace())
+                out.append(c);
+        }
+        return out;
+    };
+    const QString from = squash(source);
+    return !from.isEmpty() && from == squash(translation);
+}
+
 } // namespace TextGuards

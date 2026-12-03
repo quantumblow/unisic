@@ -19,6 +19,7 @@ private slots:
     void splitsChineseAtFullWidthPunctuation();
     void hardSplitsALongSentence();
     void keepsAShortTextInOneCue();
+    void namesTheLanguage();
 };
 
 void TranscriptWriterTest::formatsTimestamps()
@@ -123,6 +124,21 @@ void TranscriptWriterTest::keepsAShortTextInOneCue()
     QCOMPARE(cues[0].text, QStringLiteral("A short line"));
     QCOMPARE(cues[0].startMs, 500);
     QCOMPARE(cues[0].endMs, 2500);
+}
+
+void TranscriptWriterTest::namesTheLanguage()
+{
+    QCOMPARE(Transcript::languageDisplayName(QStringLiteral("en")),
+             QStringLiteral("English"));
+    QCOMPARE(Transcript::languageDisplayName(QStringLiteral("pl")),
+             QStringLiteral("Polish"));
+    QCOMPARE(Transcript::languageDisplayName(QStringLiteral("zh")),
+             QStringLiteral("Chinese"));
+    // An unknown short code is still readable, and a full name stays as sent.
+    QCOMPARE(Transcript::languageDisplayName(QStringLiteral("xx")), QStringLiteral("XX"));
+    QCOMPARE(Transcript::languageDisplayName(QStringLiteral("English")),
+             QStringLiteral("English"));
+    QCOMPARE(Transcript::languageDisplayName(QString()), QString());
 }
 
 QTEST_APPLESS_MAIN(TranscriptWriterTest)

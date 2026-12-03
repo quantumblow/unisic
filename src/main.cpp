@@ -1117,7 +1117,9 @@ int main(int argc, char *argv[])
             QTextStream out(stdout);
             out << log;
             out.flush();
-            app.exit(log.contains(QStringLiteral("FAIL")) ? 1 : 0);
+            // The summary line always contains the word "FAIL" ("0 FAIL"), so
+            // the marker appended only when something failed is the test.
+            app.exit(log.contains(QStringLiteral("FAILURES PRESENT")) ? 1 : 0);
         });
         QTimer::singleShot(1500, &context, [&context] { context.runSmokeTest(); });
     }

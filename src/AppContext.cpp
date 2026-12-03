@@ -71,6 +71,7 @@
 #include "ocr/OcrResultController.h"
 #include "asr/WhisperModels.h"
 #include "asr/TranscriptionController.h"
+#include "asr/BilingualSubtitles.h"
 #include "ocr/PaddleOcr.h"
 #include "ocr/Translator.h"
 // zxing-cpp 3 removed MultiFormatWriter/BitMatrix in favour of CreateBarcode.
@@ -171,6 +172,7 @@ AppContext::AppContext(QObject *parent)
     , m_hotkeys(new GlobalHotkeys(this))
     , m_recorder(new GifRecorder(m_settings, this))
 {
+    m_settings->migrateOcrLanguageDefault();
     m_notifier = new DesktopNotifier(this, this);
     m_dnd = new NotificationInhibitor(this);
     m_actionRunner = new ExternalActionRunner(this);
@@ -420,6 +422,21 @@ AppContext::AppContext(QObject *parent)
     // makes is a finished recording like a trim - one History tile, its own
     // thumbnail - but its audio is the source's, so it is marked derived.
     m_subtitleBurner = new SubtitleBurner(m_settings, this);
+    m_transcriptTranslator = new TranscriptTranslator(m_settings, this);
+    // BL2: a translation finished for the recording the transcript window is
+    // showing should be visible without hunting for the language. The guard
+    // keeps a background translation for another file from hijacking the view.
+    connect(m_transcriptTranslator, &TranscriptTranslator::finished, this,
+            [this](const QString &sidecar, bool ok, const QString &) {
+                if (!ok || sidecar.isEmpty() || m_transcription->filePath().isEmpty())
+                    return;
+                if (m_transcriptTranslator->recordingPath().isEmpty()
+                    || QFileInfo(m_transcriptTranslator->recordingPath()).absoluteFilePath()
+                           != QFileInfo(m_transcription->filePath()).absoluteFilePath())
+                    return;
+                m_transcription->refreshTranslations();
+                m_transcription->selectTranslation(QFileInfo(sidecar).absoluteFilePath());
+            });
     connect(m_subtitleBurner, &SubtitleBurner::finished, this,
             [this](const QString &output, bool ok, const QString &message) {
         if (ok && !output.isEmpty()) {
@@ -436,10 +453,13 @@ AppContext::AppContext(QObject *parent)
     // The burned-in copy is deliberately not listed: it is its own History
     // entry and a separate asset.
     m_history->setCompanionResolver([](const QString &filePath) {
-        return QStringList{TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
-                           TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
-                           TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
-                           TranscriptionController::transcriptPath(filePath)};
+        QStringList companions{
+            TranscriptionController::exportPath(filePath, QStringLiteral("srt")),
+            TranscriptionController::exportPath(filePath, QStringLiteral("vtt")),
+            TranscriptionController::exportPath(filePath, QStringLiteral("txt")),
+            TranscriptionController::transcriptPath(filePath)};
+        companions += Bilingual::companionPaths(filePath);
+        return companions;
     });
 }
 
@@ -885,6 +905,13 @@ bool AppContext::capScreenCastPortal() const
     return m_screenCastPortalPresent;
 }
 
+QString AppContext::ocrLanguageDefault() const
+{
+    return Settings::tesseractLanguageForUi(m_uiLanguage.isEmpty()
+                                                ? m_settings->uiLanguage()
+                                                : m_uiLanguage);
+}
+
 bool AppContext::ocrHasLanguages() const
 {
     // Tesseract is always linked in, but the traineddata files are a separate
@@ -1115,7 +1142,11 @@ QString AppContext::effectiveOcrLanguages() const
         if (!detected.isEmpty())
             return detected;
     }
-    return m_settings->ocrLanguages();
+    // The field is empty unless the user typed a spec: follow the interface
+    // language (a Chinese UI should read Chinese without visiting Settings).
+    if (m_settings->ocrLanguagesCustom() && !m_settings->ocrLanguages().isEmpty())
+        return m_settings->ocrLanguages();
+    return ocrLanguageDefault();
 }
 
 // The result window and the clipboard must agree character for character; both
@@ -1211,6 +1242,7 @@ void AppContext::applyLanguage()
 {
     const QString code = Settings::resolveUiLanguage(m_settings->uiLanguage());
     m_uiLanguage = code;
+    emit ocrLanguageDefaultChanged();
     if (m_engine)
         m_engine->setUiLanguage(code);
 

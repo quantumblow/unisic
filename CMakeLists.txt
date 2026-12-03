@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(unisic VERSION 0.9.3 LANGUAGES CXX)
+project(unisic VERSION 0.9.4 LANGUAGES CXX)
 # Human-facing version. project(VERSION) only takes numeric tuples, so
 # pre-release suffixes live here (a letter suffix like "0.3b" -> the
 # workflow marks the GitHub release pre-release); this string
 # drives the binary footer, package versions and the GitHub release tag.
-set(UNISIC_VERSION_STRING "0.9.3")
+set(UNISIC_VERSION_STRING "0.9.4")
 
 include(GNUInstallDirs)
 
@@ -329,6 +329,10 @@ target_sources(unisic PRIVATE src/asr/AudioTracks.h src/asr/AudioTracks.cpp
                               src/asr/TranscriptionController.h
                               src/asr/TranscriptionController.cpp
                               src/asr/SubtitleBurn.h
+                              src/asr/BilingualSubtitles.h
+                              src/asr/BilingualSubtitles.cpp
+                              src/asr/TranscriptTranslator.h
+                              src/asr/TranscriptTranslator.cpp
                               src/asr/SubtitleBurner.h src/asr/SubtitleBurner.cpp)
 target_link_libraries(unisic PRIVATE whisper)
 target_include_directories(unisic PRIVATE external/whisper.cpp/include
@@ -702,6 +706,7 @@ set(UNISIC_DEBIAN_RUNTIME_DEPENDS
     qt6-svg-plugins
     qt6-wayland
     qt6-xdgdesktopportal-platformtheme
+    tesseract-ocr-chi-sim
     tesseract-ocr-eng
     tesseract-ocr-osd
     tesseract-ocr-pol
@@ -753,7 +758,7 @@ set(CPACK_RPM_PACKAGE_DESCRIPTION "${CPACK_PACKAGE_DESCRIPTION}")
 #   and autodeps can see none of it.
 #   Boolean per distro again, since the langpack names differ (Fedora
 #   tesseract-langpack-*, and its OSD data is plain "tesseract-osd").
-set(CPACK_RPM_PACKAGE_REQUIRES "/usr/bin/ffmpeg, pipewire, (pipewire-utils or pipewire-tools), wl-clipboard, xdg-desktop-portal, curl, grim, zip, (qt6-qtdeclarative or qt6-declarative-imports), (qt6-qtwayland or qt6-wayland), (qt6-qtmultimedia or qt6-multimedia-imports), (tesseract-langpack-eng or tesseract-ocr-traineddata-eng), (tesseract-langpack-pol or tesseract-ocr-traineddata-pol), (tesseract-osd or tesseract-ocr-traineddata-osd)")
+set(CPACK_RPM_PACKAGE_REQUIRES "/usr/bin/ffmpeg, pipewire, (pipewire-utils or pipewire-tools), wl-clipboard, xdg-desktop-portal, curl, grim, zip, (qt6-qtdeclarative or qt6-declarative-imports), (qt6-qtwayland or qt6-wayland), (qt6-qtmultimedia or qt6-multimedia-imports), (tesseract-langpack-eng or tesseract-ocr-traineddata-eng), (tesseract-langpack-pol or tesseract-ocr-traineddata-pol), (tesseract-langpack-chi_sim or tesseract-ocr-traineddata-chi_sim), (tesseract-osd or tesseract-ocr-traineddata-osd)")
 set(CPACK_RPM_PACKAGE_SUGGESTS "onnxruntime")
 # Direct-download rpms self-register the COPR repo (%post - dnf repo on
 # Fedora, zypp repo on openSUSE) so later versions arrive natively;
@@ -812,6 +817,35 @@ if(BUILD_TESTING)
     target_link_libraries(unisic_transcript_document_test PRIVATE Qt6::Core Qt6::Test)
     add_test(NAME unisic_transcript_document_test COMMAND unisic_transcript_document_test)
 
+    # BL1's pure half: the bilingual SRT/VTT writers, the language tag that
+    # names a sidecar, its JSON format and the files a translation owns.
+    qt_add_executable(unisic_bilingual_subtitles_test
+        tests/BilingualSubtitlesTest.cpp
+        src/asr/BilingualSubtitles.cpp src/asr/BilingualSubtitles.h
+        src/asr/TranscriptDocument.cpp src/asr/TranscriptDocument.h
+        src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h)
+    target_include_directories(unisic_bilingual_subtitles_test PRIVATE src)
+    target_link_libraries(unisic_bilingual_subtitles_test PRIVATE Qt6::Core Qt6::Test)
+    add_test(NAME unisic_bilingual_subtitles_test COMMAND unisic_bilingual_subtitles_test)
+
+    # The BL1 job: numbered batches, retry, partial failure, cancel and the
+    # first-send consent gate, all against the local mock endpoint.
+    qt_add_executable(unisic_transcript_translator_test
+        tests/TranscriptTranslatorTest.cpp
+        src/asr/TranscriptTranslator.cpp src/asr/TranscriptTranslator.h
+        src/asr/BilingualSubtitles.cpp src/asr/BilingualSubtitles.h
+        src/asr/TranscriptDocument.cpp src/asr/TranscriptDocument.h
+        src/asr/TranscriptWriter.cpp src/asr/TranscriptWriter.h
+        src/ocr/Translator.cpp src/ocr/Translator.h
+        src/translate/TextGuards.cpp src/translate/TextGuards.h
+        src/Settings.cpp src/Settings.h)
+    target_include_directories(unisic_transcript_translator_test PRIVATE
+        src external/unisic-kit/src)
+    target_compile_definitions(unisic_transcript_translator_test PRIVATE UNISIC_VERSION="test")
+    target_link_libraries(unisic_transcript_translator_test PRIVATE
+        Qt6::Core Qt6::Qml Qt6::Network Qt6::Test)
+    add_test(NAME unisic_transcript_translator_test COMMAND unisic_transcript_translator_test)
+
     # The whisper model download host list: official first, mirror second,
     # and the operator override. Pins are checked in the file itself.
     qt_add_executable(unisic_whisper_models_test
@@ -845,6 +879,7 @@ if(BUILD_TESTING)
         tests/OcrResultTest.cpp
         src/ocr/OcrResultController.cpp src/ocr/OcrResultController.h
         src/ocr/Translator.cpp src/ocr/Translator.h
+        src/translate/TextGuards.cpp src/translate/TextGuards.h
         src/Settings.cpp src/Settings.h)
     target_include_directories(unisic_ocr_result_test PRIVATE src external/unisic-kit/src)
     target_compile_definitions(unisic_ocr_result_test PRIVATE UNISIC_VERSION="test")
