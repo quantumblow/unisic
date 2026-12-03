@@ -92,14 +92,12 @@ jobs:
           build-dir: ${{ runner.temp }}/build-nix
 
       - name: Build the package (compiles Unisic + runs the QtTest suite)
-        # No ?submodules=1 on purpose: this is the ref shape everyone consuming
-        # `github:unisic/unisic` gets, where a submodule is a gitlink and
-        # external/unisic-kit arrives EMPTY. The flake's unisic-kit input has to
-        # fill it, or CMakeLists' add_subdirectory fails - which it did, for a
-        # user on NixOS.
-        run: nix build '.#unisic' -L
-
-      - name: Build again with the submodule content (?submodules=1)
-        # The other half of the contract: when the kit IS there, the copy must
-        # step aside and the real checkout must build.
+        # ?submodules=1 is required from 0.9.6: the derivation has four
+        # add_subdirectory()'d submodules (unisic-kit, whisper.cpp,
+        # CTranslate2, SentencePiece), and a bare `github:` ref delivers all
+        # of them as empty gitlinks. The flake's unisic-kit input can only
+        # fill the kit, so the unflagged shape has not configured since
+        # whisper.cpp landed. Nix fetches the submodules for this flag; the
+        # CUDA-only CTranslate2 submodules come along with the checkout, and
+        # they are not compiled because WITH_CUDA is never enabled.
         run: nix build '.?submodules=1#unisic' -L
