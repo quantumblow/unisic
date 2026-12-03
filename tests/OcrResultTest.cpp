@@ -212,6 +212,7 @@ private slots:
     void rtlTranslationAlignsRight();
     void missingModelBannerHoldsTheRequest();
     void missingModelDownloadsAndRetries();
+    void localTranslationMapsEveryLine();
 };
 
 void OcrResultTest::initTestCase()
@@ -1616,6 +1617,60 @@ void OcrResultTest::missingModelDownloadsAndRetries()
     QVERIFY2(controller.translation().contains(QStringLiteral("语言")),
              qPrintable(controller.translation()));
     QVERIFY(TranslationModels::installed(QStringLiteral("en-zh")));
+}
+
+void OcrResultTest::localTranslationMapsEveryLine()
+{
+    const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
+    if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", packs.toLocal8Bit());
+    const auto restore = qScopeGuard([previous] {
+        if (previous.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previous);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    settings.setTranslationTarget(QStringLiteral("Simplified Chinese"));
+    TranslationModels models;
+    OcrResultController controller(&settings);
+    controller.setTranslationModels(&models);
+
+    const QStringList lines{QStringLiteral("Language."), QStringLiteral("Export as PNG."),
+                            QStringLiteral("Settings.")};
+    QVector<OcrWord> words;
+    for (int i = 0; i < lines.size(); ++i) {
+        OcrWord word;
+        word.line = i;
+        word.text = lines.at(i);
+        word.rect = QRect(4, 4 + i * 30, 160, 22);
+        words.append(word);
+    }
+    controller.setResult(QImage(200, 120, QImage::Format_RGB32), words, QString());
+    controller.translate();
+    QTRY_VERIFY_WITH_TIMEOUT(!controller.translating() && !controller.translation().isEmpty(),
+                             30000);
+    QVERIFY2(controller.translationError().isEmpty(), qPrintable(controller.translationError()));
+
+    const QVariantList covers = controller.translatedLines();
+    QCOMPARE(covers.size(), 3);
+    const QString joined = controller.translation();
+    for (int i = 0; i < covers.size(); ++i) {
+        const QVariantMap cover = covers.at(i).toMap();
+        const int start = cover.value(QStringLiteral("start")).toInt();
+        const int length = cover.value(QStringLiteral("length")).toInt();
+        QVERIFY(start >= 0);
+        QVERIFY(length > 0);
+        QCOMPARE(joined.mid(start, length), cover.value(QStringLiteral("text")).toString());
+        QVERIFY(!cover.value(QStringLiteral("text")).toString().isEmpty());
+    }
 }
 
 QTEST_MAIN(OcrResultTest)

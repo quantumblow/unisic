@@ -45,6 +45,7 @@ private slots:
     void trackFilterAndSourceLanguage();
     void missingTranscriptFails();
     void builtInEngineKeepsSubtitlesLocal();
+    void builtInFragmentsSplitAcrossCues();
 };
 
 namespace {
@@ -695,6 +696,76 @@ void TranscriptTranslatorTest::builtInEngineKeepsSubtitlesLocal()
                                         [](QChar c) { return c.script() == QChar::Script_Han; });
         QVERIFY2(hasHan, qPrintable(segment.translation));
     }
+}
+
+void TranscriptTranslatorTest::builtInFragmentsSplitAcrossCues()
+{
+    const QString packs = qEnvironmentVariable("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR");
+    if (packs.isEmpty() || !QFileInfo::exists(packs + QStringLiteral("/en-zh/model.bin")))
+        QSKIP("UNISIC_TRANSLATION_DOWNLOAD_TEST_DIR does not name the packs");
+    const QByteArray previous = qgetenv("UNISIC_TRANSLATION_MODEL_DIR");
+    qputenv("UNISIC_TRANSLATION_MODEL_DIR", packs.toLocal8Bit());
+    const auto restore = qScopeGuard([previous] {
+        if (previous.isEmpty())
+            qunsetenv("UNISIC_TRANSLATION_MODEL_DIR");
+        else
+            qputenv("UNISIC_TRANSLATION_MODEL_DIR", previous);
+    });
+    Q_UNUSED(restore);
+
+    Settings settings;
+    settings.setTranslationEngine(QStringLiteral("local"));
+    settings.setTranslationEndpoint(QString());
+    settings.setTranslationModel(QString());
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString recording =
+        makeRecording(dir, QStringLiteral("fragments.mp4"),
+                      makeTextSegments({QStringLiteral("Welcome to the city, the future of"),
+                                        QStringLiteral("transport. Robotaxis are everywhere."),
+                                        QStringLiteral("The food is delivered by drone, which is"),
+                                        QStringLiteral("honestly hard to believe, and the coffee"),
+                                        QStringLiteral("is equally good."),
+                                        QStringLiteral("Would you live here?")}));
+    TranscriptTranslator translator(&settings);
+    QSignalSpy finished(&translator, &TranscriptTranslator::finished);
+    QVERIFY(translator.translate(recording, QStringLiteral("Simplified Chinese")));
+    QVERIFY2(finished.wait(60000), qPrintable(translator.error()));
+    QCOMPARE(translator.state(), QStringLiteral("done"));
+    QVERIFY2(translator.error().isEmpty(), qPrintable(translator.error()));
+
+    const QString sidecar = Bilingual::sidecarPath(recording, QStringLiteral("Simplified Chinese"));
+    QFile file(sidecar);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    Bilingual::Document document;
+    QString parseError;
+    QVERIFY2(Bilingual::fromJson(file.readAll(), &document, &parseError), qPrintable(parseError));
+    QCOMPARE(document.segments.size(), 6);
+    for (int i = 0; i < document.segments.size(); ++i) {
+        const Bilingual::Segment &segment = document.segments.at(i);
+        // The cue keeps its own time and gets its own translation: the local
+        // engine returns one line per input line, so nothing is redistributed
+        // at character ratios.
+        QCOMPARE(segment.startMs, i * 1000);
+        QCOMPARE(segment.endMs, (i + 1) * 1000);
+        QVERIFY(segment.translated);
+        QVERIFY(!segment.translation.isEmpty());
+    }
+
+    QFile srt(translator.bilingualSrtPath());
+    QVERIFY(srt.open(QIODevice::ReadOnly));
+    const QString srtText = QString::fromUtf8(srt.readAll());
+    QCOMPARE(srtText.count(QStringLiteral(" --> ")), 6);
+    for (const Bilingual::Segment &segment : document.segments) {
+        QVERIFY(srtText.contains(segment.source));
+        QVERIFY(srtText.contains(segment.translation));
+    }
+    QFile translated(translator.translatedSrtPath());
+    QVERIFY(translated.open(QIODevice::ReadOnly));
+    const QString translatedText = QString::fromUtf8(translated.readAll());
+    QCOMPARE(translatedText.count(QStringLiteral(" --> ")), 6);
+    for (const Bilingual::Segment &segment : document.segments)
+        QVERIFY(translatedText.contains(segment.translation));
 }
 
 QTEST_GUILESS_MAIN(TranscriptTranslatorTest)
