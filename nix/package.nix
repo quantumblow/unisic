@@ -84,6 +84,19 @@ stdenv.mkDerivation (finalAttrs: {
   # and CMakeLists.txt add_subdirectory()s it. Drop the kit input in when the
   # submodule did not come along, so `nix build github:unisic/unisic` works
   # unflagged; a real submodule checkout is left untouched.
+  # Name the real problem instead of CMake's "does not contain a
+  # CMakeLists.txt" when someone builds a bare git ref: the kit input above is
+  # the only submodule the flake can supply, and whisper.cpp, CTranslate2 and
+  # SentencePiece have no input. The supported shape is ?submodules=1.
+  preConfigure = ''
+    for sub in external/unisic-kit external/whisper.cpp external/CTranslate2 external/sentencepiece; do
+      if [ ! -e "$sub/CMakeLists.txt" ]; then
+        echo "unisic: $sub is empty in this source. Build with '?submodules=1':" >&2
+        echo "  nix build '.?submodules=1#unisic'" >&2
+        exit 1
+      fi
+    done
+  '';
   postUnpack = lib.optionalString (unisicKitSrc != null) ''
     kit="$sourceRoot/external/unisic-kit"
     if [ ! -e "$kit/CMakeLists.txt" ]; then
