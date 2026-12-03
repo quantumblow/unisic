@@ -18,7 +18,7 @@
 
 > **This is not the official repository.** It is a community fork of [unisic/unisic](https://github.com/unisic/unisic), with no affiliation to the upstream project. The official project is created and maintained by [@DeBondor](https://github.com/DeBondor) and [@D3anDark](https://github.com/D3anDark). Upstream is the foundation of everything here; for general issues, please use the upstream docs and issue tracker first, and report only this fork's own issues here.
 
-> Latest release: **v0.9.5** (2026-12-03).
+> Latest release: **v0.9.6** (2026-12-03).
 
 ## Origin and thanks
 
@@ -73,6 +73,7 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 
 ### 3. Translation
 
+- **Built-in offline translation:** Chinese and English translate entirely on the machine with no endpoint configured; download the model for each direction once from Settings (about 79 MB), with resume and verification. An OpenAI-compatible endpoint or a local Ollama / llama.cpp server remains available for higher quality.
 - Works with any OpenAI-style `/chat/completions` endpoint, including OpenAI, DeepSeek, and a local Ollama.
 - Base URL, optional API key, model, and target language are configured in Settings; the target language can be changed in the result window.
 - The translation can be laid over the picture line by line, with the colour sampled from each line. Long text wraps and shrinks to fit its box. When the service does not answer line by line, the text stays in the text pane and the window says so.
@@ -98,13 +99,13 @@ This fork keeps every upstream feature: full-screen, monitor, region, window, an
 - **Linux:** Wayland (the native KDE Plasma/KWin path, with GNOME and wlroots through portals) and X11 both keep the full feature set. Ubuntu 24.04 was verified with the AppImage, including the Chinese interface, live language switching, 125% and 150% scaling, and the behaviour when CJK fonts are missing. Debian 13 uses the `.deb`; Fedora, Arch, Flatpak, and Nix each have their package.
 - **Windows 11:** Screenshots, region and window capture, the editor, the clipboard, OCR, translation, the tray, global hotkeys, full-screen, region and single-window recording, system sound, and the installer were all checked on real hardware. Window recording uses Windows Graphics Capture, includes the title bar, and leaves other windows in front out of the recording.
 - **X11 details:** A monitor below the primary screen keeps its full height under fractional scaling, and single-window recording includes the window manager's title bar.
-- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11; 0.9.4 adds bilingual subtitles, translation-only and bilingual files, translation-only burn-in and sentence-level translation; 0.9.5 aligns the language order, the OCR runtime dependencies and the transcription choices.
+- **Before a release:** Linux and Windows CI builds, unit tests, the F8 self-check, and the main manual paths are run before publishing. 0.9.1 fixed Windows recording `-22`, ONNX Runtime/abseil loading, and the X11 secondary-monitor height; 0.9.2 further fixed the cold-start encoder probe, and 0.9.3 adds local and remote transcription, subtitle burn-in and the model-download fallback, checked on Linux and Windows 11; 0.9.4 adds bilingual subtitles, translation-only and bilingual files, translation-only burn-in and sentence-level translation; 0.9.5 aligns the language order, the OCR runtime dependencies and the transcription choices, and 0.9.6 adds built-in offline translation, the Chinese-English model downloads and local server presets.
 
 ## Download and install
 
 > Download only from **[this fork's Releases](https://github.com/quantumblow/unisic/releases)**. The official `install.sh` installs the upstream build, without this fork's OCR, translation, or recording enhancements.
 
-The latest release is **v0.9.5**. Replace `<version>` in the file names with the actual version.
+The latest release is **v0.9.6**. Replace `<version>` in the file names with the actual version.
 
 | Platform | File | Notes |
 | --- | --- | --- |
@@ -167,6 +168,18 @@ Windows keeps most `Win+Shift` chords for itself, so its defaults sit on Print S
 Every hotkey except the fixed emergency stop can be rebound in **Settings > Hotkeys**. The command line matches upstream, for example `unisic --region`, `--fullscreen`, `--window`, `--scroll`, and `--gif`; see `unisic --help`.
 
 ## Version history
+
+### 0.9.6 (2026-12-03)
+
+The focus is translation that works without a network.
+
+- **Built-in offline translation:** Settings > General > Translation gains an Engine choice: Automatic, Built-in (offline), or an OpenAI-compatible endpoint. The built-in engine runs Opus-MT on CTranslate2 for Chinese and English, and the text never leaves the machine; Automatic prefers an installed pack and falls back to the endpoint when there is none.
+- **Models downloaded on demand:** one zip of about 79 MB per direction, with Download, Cancel, Delete and resume in Settings; the zip's SHA-256 is checked, then every file, and only a fully verified pack replaces the old one.
+- **A missing model has a way forward:** the OCR result window names the missing direction and its size and offers the download; the held translation starts again by itself when the download finishes.
+- **Subtitle translation follows the engine:** the built-in engine translates sentence units and spreads them over the cues they cover without touching the timestamps, recorded as `built-in` in the sidecar.
+- **Local server presets:** Ollama and llama.cpp presets for the endpoint, and a localhost endpoint does not trigger the first-send notice.
+
+Related commits: [`0a663a9`](https://github.com/quantumblow/unisic/commit/0a663a9) (engine seam and local backend), [`c3662fe`](https://github.com/quantumblow/unisic/commit/c3662fe) (model downloads), [`9d1b8d7`](https://github.com/quantumblow/unisic/commit/9d1b8d7) (one zip per direction), [`7cd763b`](https://github.com/quantumblow/unisic/commit/7cd763b) (every cue covered), [`96c02ce`](https://github.com/quantumblow/unisic/commit/96c02ce) (model language ids). Compare: [`v0.9.5...v0.9.6`](https://github.com/quantumblow/unisic/compare/v0.9.5...v0.9.6). Tag: [`v0.9.6`](https://github.com/quantumblow/unisic/releases/tag/v0.9.6).
 
 ### 0.9.5 (2026-12-03)
 
@@ -286,7 +299,7 @@ ctest --test-dir build
 - **Ubuntu 24.04 should use the AppImage.** The `.deb` is built for Debian 13 / Qt 6.8 and is not compatible with Ubuntu 24.04's Qt 6.4 private ABI.
 - **0.9.1 and older still check upstream for updates.** Install 0.9.2 by hand once; from 0.9.2 on, later versions update in place.
 - **The native package "Install now" still uses the upstream installer.** The in-app check now points at this fork's Releases, and AppImage and Windows builds update from it; deb, rpm, and Arch package installs still call the upstream `install.sh`, so update those by hand from [this fork's Releases](https://github.com/quantumblow/unisic/releases).
-- **OCR models and translation need a one-time setup.** Tiny is embedded; Small, Medium, and the PP-OCRv5 models need one download. Translation needs a reachable OpenAI-compatible endpoint.
+- **OCR models and translation need a one-time setup.** Tiny is embedded; Small, Medium, and the PP-OCRv5 models need one download. Built-in offline translation needs a one-time Chinese-English model download per direction (about 79 MB); other language pairs need a reachable OpenAI-compatible endpoint.
 
 ## Contributing
 

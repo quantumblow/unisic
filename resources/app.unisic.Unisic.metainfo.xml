@@ -72,6 +72,11 @@
     <binary>unisic</binary>
   </provides>
   <releases>
+    <release version="0.9.6" date="2026-12-03">
+      <description>
+        <p>Translation can now run on the machine. Settings &gt; General &gt; Translation gains an Engine choice: Automatic, Built-in (offline), or an OpenAI-compatible endpoint. The built-in engine runs Opus-MT on CTranslate2 and translates Chinese to English and English to Chinese without a network; the model data is a separate one-time download per direction (about 79 MB) with resume, a zip check and a per-file SHA-256 check, and the OCR result window names a missing pack in a banner and starts the held translation once it is downloaded. A localhost endpoint no longer triggers the first-send notice, and the endpoint fields are hidden while the built-in engine is selected.</p>
+      </description>
+    </release>
     <release version="0.9.5" date="2026-12-03">
       <description>
         <p>Settings now speaks one language. The Language picker leads with System, English and Simplified Chinese, the PP-OCRv5 runtime dependencies follow a live language switch instead of keeping the labels they were first drawn with, and the transcription choices read Whisper (built in), OpenAI-compatible (local/remote) and Auto (built in first), with FunASR/SenseVoice (local) leading the provider list. History's More menu no longer repeats Open transcript. The transcript and OCR windows share one translation target list, now 19 languages, and the burn dialog gains original and translation colours, the line gap and the line order with a live preview.</p>

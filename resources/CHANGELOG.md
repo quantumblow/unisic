@@ -9,13 +9,45 @@ Polish (the app falls back to English when Chinese is chosen). Keep the newest
 version at the top; each version is translated as a whole per release (not per
 individual change).
 
+## 0.9.6
+
+### 简体中文
+**新增**
+- **内置离线翻译（中英互译）**: 设置 > 通用 > 文本翻译 新增“引擎”，可选自动、内置（离线）和 OpenAI 兼容端点，默认自动。内置引擎用 Helsinki-NLP 的 Opus-MT 模型跑在 CTranslate2 上，中文到英文、英文到中文都不需要端点或网络，文本不离开本机；自动优先使用已安装的内置模型，没有模型时回落到端点。
+- **按需下载的翻译模型**: 引擎随每个安装包发布，模型数据不随包发布。设置 > 通用 > 文本翻译 每个方向一行（名称、大小、已下载/未下载/下载中/中断），提供下载、取消、删除、打开文件夹和打开下载页。每个方向是一个约 79 MB 的 zip，写入 `.part` 并支持断点续传；完成后先校验 zip 的 SHA-256，再逐个文件校验，全部通过才替换旧模型，失败保留原来可用的模型。
+- **缺模型时不再只报错**: OCR 结果窗口需要内置模型但尚未安装时，横幅点名缺少的方向和大小，并直接提供下载；下载完成后，之前挂起的翻译会自动重新开始。取消或失败的原因留在同一横幅里。
+- **字幕翻译跟随引擎**: 转写窗口的翻译也走这个引擎设置。内置引擎和端点一样按句子发送，再把整句译文分配到这条句子覆盖的每条字幕，时间戳不动；侧车里把内置翻译记为 `built-in`，端点留空。
+
+**改进**
+- **本地服务预设**: 翻译设置新增 Ollama 和 llama.cpp 两个预设，自动填好 localhost 端点；本机端点不会触发首次发送的隐私提示。
+- **内置模式的设置更干净**: 选择“内置（离线）”后，预设、端点、API 密钥、模型和连接测试都会隐藏，不会再让人误以为这些设置仍会生效。
+
+### English
+**New**
+- **Built-in offline translation (Chinese and English):** Settings > General > Translation gains an Engine choice: Automatic, Built-in (offline), or OpenAI-compatible endpoint, Automatic by default. The built-in engine runs the Helsinki-NLP Opus-MT model on CTranslate2 and translates Chinese to English and English to Chinese without an endpoint or a network connection; the text never leaves the machine. Automatic prefers an installed built-in pack and falls back to the endpoint when there is none.
+- **Translation models, downloaded on demand:** the engine ships in every package, the model data does not. Settings > General > Translation shows one row per direction with its name, size and state (downloaded, not downloaded, downloading, interrupted), and offers Download, Cancel, Delete, Open folder and Open the download page. Each direction is one zip of about 79 MB, written to a `.part` and resumed where it stopped; the zip's SHA-256 is checked first, then every file, and only a fully verified pack replaces the old one, so a failure keeps the working model.
+- **A missing model no longer just fails:** when the OCR result window needs a built-in pack that is not installed, a banner names the missing direction and its size and offers the download. The translation that was held back starts again by itself when the download finishes; a cancel or failure reason stays in the same banner.
+- **Subtitle translation follows the engine:** Translate in the transcript window uses the same engine setting. The built-in engine translates sentence units like the endpoint, then spreads each translated sentence over the cues it covers without touching their timestamps; the sidecar records a built-in translation as `built-in` and leaves the endpoint empty.
+
+**Improved**
+- **Local server presets:** the translation settings gain Ollama and llama.cpp presets that fill in the localhost endpoint; a localhost endpoint does not trigger the first-send privacy notice.
+- **A cleaner built-in mode:** with Built-in (offline) selected, the preset, endpoint, API key, model and connection test are hidden, so they cannot look like they still apply.
+
+### Polski
+**Nowe**
+- **Wbudowane tłumaczenie offline (chiński i angielski):** Ustawienia > Ogólne > Tłumaczenie mają teraz wybór Engine: Automatyczny, Wbudowany (offline) lub endpoint zgodny z OpenAI, domyślnie Automatyczny. Wbudowany silnik uruchamia model Helsinki-NLP Opus-MT na CTranslate2 i tłumaczy chiński na angielski oraz angielski na chiński bez endpointu i bez sieci; tekst nie opuszcza komputera. Automatyczny preferuje zainstalowany pakiet wbudowany i wraca do endpointu, gdy go nie ma.
+- **Modele tłumaczenia pobierane na żądanie:** silnik jest w każdym pakiecie, dane modelu nie. Ustawienia > Ogólne > Tłumaczenie pokazują jeden wiersz na kierunek z nazwą, rozmiarem i stanem (pobrany, niepobrany, pobieranie, przerwany) oraz przyciskami Pobierz, Anuluj, Usuń, Otwórz folder i Otwórz stronę pobierania. Każdy kierunek to jeden zip około 79 MB, zapisywany w `.part` i wznawiany od miejsca przerwania; najpierw sprawdzany jest SHA-256 zipa, potem każdy plik, a dopiero w pełni zweryfikowany pakiet zastępuje stary, więc błąd zachowuje działający model.
+- **Brak modelu nie kończy się samym błędem:** gdy okno wyniku OCR potrzebuje niezainstalowanego pakietu wbudowanego, pasek podaje brakujący kierunek i jego rozmiar oraz przycisk pobierania. Odłożone tłumaczenie startuje samo po zakończeniu pobierania; powód anulowania lub błędu zostaje w tym samym pasku.
+- **Tłumaczenie napisów idzie za silnikiem:** Tłumaczenie w oknie transkrypcji korzysta z tego samego ustawienia silnika. Wbudowany silnik tłumaczy całe zdania tak jak endpoint, a potem rozkłada każde zdanie na napisy, które obejmuje, bez zmiany znaczników czasu; sidecar zapisuje tłumaczenie wbudowane jako `built-in`, a endpoint pozostaje pusty.
+
+**Ulepszone**
+- **Presety lokalnego serwera:** ustawienia tłumaczenia mają teraz presety Ollama i llama.cpp, które wpisują lokalny endpoint; endpoint localhost nie wywołuje ostrzeżenia o pierwszym wysłaniu.
+- **Czystszy tryb wbudowany:** po wybraniu Wbudowany (offline) preset, endpoint, klucz API, model i test połączenia są ukryte, żeby nie wyglądały na nadal używane.
+
 ## 0.9.5
 
 ### 简体中文
 **新增**
-- **离线翻译模型下载（A2）**: 内置翻译引擎现在可以直接从独立的 `quantumblow/unisic-models` release 下载 Opus-MT 中英模型，每个方向一个约 79 MB 的 zip，内含 5 个模型文件、`LICENSE` 和 `NOTICE`。设置 > 通用 > 文本翻译 每个方向一行，显示 zip 大小和已安装/未安装/下载中/解包中状态，并提供下载、取消、删除、打开文件夹和打开下载页。zip 写入 `.part` 并用 HTTP Range 续传，完成后校验 zip 的大小和 SHA-256，再解包并逐个文件校验；失败会保留原来的可用模型，取消不会丢掉已下载的部分。模型放在独立 release，不会和应用更新器读取的最新 release 混在一起；`UNISIC_TRANSLATION_MODEL_BASE` 可以整体换成镜像，校验值不变。
-- **字幕翻译跟随引擎选择**: 转写窗口的“翻译”现在也走同一个引擎设置：内置（离线）和远端一样按句子翻译，再把整句译文分配到这条句子覆盖的每条字幕，时间戳不动；译文不再只落在第一条字幕上、后面几条空白。自动优先内置、没有模型时用端点，OpenAI 兼容端点保持原来的句子分组和流式逐批契约。选择内置（离线）时，预设、翻译端点、API 密钥、模型和连接测试会隐藏，避免误以为还在用 Ollama；侧车把内置翻译记为 `built-in`，endpoint 留空。内置模型缺失时，对话框会点名缺少哪个方向，而不是让你去填端点。
-- **缺模型时的离线翻译提示**: OCR 结果窗口在需要本地模型但尚未安装时，会显示横幅点名模型和大小，并直接提供下载。下载完成后，之前挂起的翻译会自动重新开始；取消或失败的原因显示在同一横幅里。模型装好并断网时翻译照常工作，文本不离开本机。
 - **翻译目标语言两个窗口共用一份列表**: 转写窗口和 OCR 结果窗口现在从同一份列表生成目标语言，预设从 9 种扩展到 19 种，新增繁体中文、韩语、葡萄牙语、乌克兰语、土耳其语、越南语、泰语、印尼语、阿拉伯语和印地语。芯片仍然只是快捷方式，输入框可以继续手输其他语言名，设置里的 Target language 仍排在最前。每个预设都在 BilingualSubtitles.cpp 的标签表里有对应项，产物后缀不会跑偏。
 - **烧录样式可调**: 烧录对话框新增原文/译文颜色（取色器，另有一键琥珀色预设）、两行间距（下行字号的 100-250%，默认 135%）和行顺序切换。原文颜色也用于只烧原始字幕的 SRT 路径。预览和成品共用同一份 ASS，改完立刻生效；颜色写入设置并在下次沿用，重置按钮恢复整套默认。F8 的像素检查改为读取当前设置的颜色，不再写死白色和强调色。
 
@@ -25,9 +57,6 @@ individual change).
 
 ### English
 **New**
-- **Offline translation model download (A2):** the built-in translation engine now downloads the Opus-MT Chinese-English packs directly from the separate `quantumblow/unisic-models` release, one zip of about 79 MB per direction holding the five model files plus `LICENSE` and `NOTICE`. Settings > General > Translation shows one row per direction with the zip size and its installed, downloading or installing state, and offers Download, Cancel, Delete, Open folder and Open the download page. The zip is fetched into a `.part` and resumed with an HTTP Range request; on arrival its size and SHA-256 are checked, then it is unpacked and every file is verified against its own pin. A failure keeps the previous working model, and an interruption keeps what already arrived. The packs live in their own release, so the app updater never reads them as a new version, and `UNISIC_TRANSLATION_MODEL_BASE` can replace the host with a mirror without changing the pins.
-- **Subtitle translation follows the engine choice:** Translate in the transcript window now uses the same engine setting. Built-in and the endpoint both translate sentence units, then spread the sentence's translation over the cues it covers without touching their timestamps; a translation no longer lands on the first cue only and leaves the rest blank. Auto prefers the built-in pack and falls back to the endpoint, and the OpenAI-compatible option keeps the existing sentence grouping and streamed batch contract. With Built-in selected, the preset, endpoint, API key, model and connection-test rows are hidden, so an old Ollama endpoint cannot look like it is still in use; a built-in translation records `built-in` in the sidecar and leaves the endpoint empty. When a pack is missing, the dialog names the direction instead of asking for an endpoint.
-- **A missing model no longer just fails:** the OCR result window shows a banner that names the missing model and its size and offers the download. When it finishes, the translation that was held back starts again by itself; a cancel or failure reason stays in the same banner. With the pack installed and the network off, translation still works and the text never leaves the machine.
 - **One shared translation target list:** the transcript window and the OCR result window now build their presets from one list, expanded from 9 to 19 languages with Traditional Chinese, Korean, Portuguese, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Arabic and Hindi. The chips are still shortcuts, the field still accepts any other language name by hand, and the Settings target still comes first. Every entry has a tag in BilingualSubtitles.cpp's alias table, so the subtitle files land on the expected code.
 - **Burn style controls:** the burn dialog now has original and translation colors (a picker plus a one-click amber preset), the gap between the two lines (100-250% of the lower line's size, 135% by default) and the line order. The original color also applies to the source-only SRT path. The preview and the finished file share one ASS, so a change shows up at once; the colors persist, and Reset restores the whole style. F8's pixel checks read the configured colors instead of pinning white and the accent.
 
@@ -37,9 +66,6 @@ individual change).
 
 ### Polski
 **Nowe**
-- **Pobieranie modeli tłumaczenia offline (A2):** wbudowany silnik tłumaczenia pobiera teraz pakiety Opus-MT chińsko-angielskie bezpośrednio z osobnego wydania `quantumblow/unisic-models`, jeden zip około 79 MB na kierunek, zawierający pięć plików modelu oraz `LICENSE` i `NOTICE`. Ustawienia > Ogólne > Tłumaczenie pokazują jeden wiersz na kierunek z rozmiarem zipa i stanem (zainstalowany, brak, pobieranie, rozpakowywanie) oraz przyciskami pobierania, anulowania, usuwania, otwierania folderu i otwierania strony pobierania. Zip jest zapisywany w `.part` i wznawiany przez HTTP Range; po pobraniu sprawdzany jest jego rozmiar i SHA-256, potem jest rozpakowywany, a każdy plik jest weryfikowany według własnego pinu. Błąd zachowuje poprzedni działający model, a przerwanie zachowuje to, co już dotarło. Pakiety leżą w osobnym wydaniu, więc aktualizator aplikacji nigdy nie odczyta ich jako nowej wersji, a `UNISIC_TRANSLATION_MODEL_BASE` może zastąpić host mirroru bez zmiany sum kontrolnych.
-- **Tłumaczenie napisów idzie za wyborem silnika:** tłumaczenie w oknie transkrypcji korzysta teraz z tego samego ustawienia silnika. Wbudowany i endpoint tłumaczą całe zdania, a potem rozkładają przekład na napisy, które to zdanie obejmuje, bez zmiany znaczników czasu; tłumaczenie nie trafia już tylko do pierwszego napisu, zostawiając resztę pustą. Automatyczny preferuje wbudowany pakiet i wraca do endpointu, a opcja zgodna z OpenAI zachowuje dotychczasowe grupowanie zdań i kontrakt strumieniowych partii. Po wybraniu Wbudowanego pola presetu, endpointu, klucza API, modelu i testu połączenia są ukryte, żeby stary endpoint Ollama nie wyglądał na używany; tłumaczenie wbudowane zapisuje w sidecarze `built-in`, a endpoint pozostaje pusty. Gdy brakuje pakietu, okno podaje brakujący kierunek zamiast prosić o endpoint.
-- **Brak modelu nie kończy się samym błędem:** okno wyniku OCR pokazuje pasek z nazwą brakującego modelu, jego rozmiarem i przyciskiem pobierania. Po zakończeniu odłożone tłumaczenie startuje samo; powód anulowania lub błędu zostaje w tym samym pasku. Z zainstalowanym pakietem i wyłączoną siecią tłumaczenie nadal działa, a tekst nie opuszcza komputera.
 - **Wspólna lista języków docelowych tłumaczenia:** okno transkrypcji i okno wyniku OCR korzystają teraz z jednej listy, rozszerzonej z 9 do 19 języków o chiński tradycyjny, koreański, portugalski, ukraiński, turecki, wietnamski, tajski, indonezyjski, arabski i hindi. Lista nadal jest tylko skrótem, pole tekstowe przyjmuje dowolną inną nazwę języka wpisaną ręcznie, a język docelowy z Ustawień nadal jest pierwszy. Każda pozycja ma wpis w tabeli tagów w BilingualSubtitles.cpp, więc pliki napisów trafiają na oczekiwany kod.
 - **Regulacja stylu wypalania:** okno wypalania ma teraz kolory oryginału i tłumaczenia (próbnik oraz jednym kliknięciem preset bursztynowy), odstęp między wierszami (100-250% rozmiaru dolnego wiersza, domyślnie 135%) i kolejność wierszy. Kolor oryginału działa też w ścieżce SRT, która wypala tylko napisy źródłowe. Podgląd i gotowy plik używają tego samego ASS, więc zmiana jest widoczna od razu; kolory są zapisywane, a Reset przywraca cały styl. Sprawdzenia pikseli w F8 czytają teraz kolory z ustawień zamiast zaszytej bieli i akcentu.
 
