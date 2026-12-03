@@ -1674,7 +1674,10 @@ Item {
                         label: qsTr("Built-in models")
                         help: qsTr("The offline Chinese-English packs, one per direction.")
                         helpDetail: qsTr("Unisic ships the translation engine but not the model data. Download the direction you translate into once, and that direction works without an endpoint or a network connection. Each pack is five files, about 79 MB in total. A download resumes where it stopped, and every file is checked against its pinned size and SHA-256 before it is used. The OCR text never leaves this machine on the built-in engine.")
-                        Column {
+                        // footer, not the control slot: the pack rows are wide
+                        // and must sit under the label, never squeezed to the
+                        // right of it.
+                        footer: Column {
                             width: parent.width
                             spacing: Theme.spacingM
                             Repeater {
@@ -1836,17 +1839,6 @@ Item {
                             text: App.settings.translationTarget
                             placeholder: "English"
                             onEdited: (t) => App.settings.translationTarget = t
-                        }
-                    }
-                    SettingRow {
-                        label: qsTr("Subtitle line order")
-                        help: qsTr("Which line comes first when the original and its translation are shown together.")
-                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
-                        UComboBox {
-                            width: 220
-                            model: [qsTr("Original first"), qsTr("Translation first")]
-                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
-                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
                         }
                     }
                     SettingRow {
@@ -2787,6 +2779,17 @@ Item {
                         USwitch {
                             checked: App.settings.transcribeAfterRecording
                             onToggled: (c) => App.settings.transcribeAfterRecording = c
+                        }
+                    }
+                    SettingRow {
+                        label: qsTr("Subtitle line order")
+                        help: qsTr("Which line comes first when the original and its translation are shown together.")
+                        helpDetail: qsTr("Applies to the transcript window and to burned-in subtitles. It never rewrites the translation sidecar or the bilingual SRT/WebVTT files, which keep the order they were written with.")
+                        UComboBox {
+                            width: 220
+                            model: [qsTr("Original first"), qsTr("Translation first")]
+                            currentIndex: App.settings.subtitleTranslationFirst ? 1 : 0
+                            onActivated: (i) => App.settings.subtitleTranslationFirst = (i === 1)
                         }
                     }
                     SettingRow {
