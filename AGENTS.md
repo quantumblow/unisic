@@ -31,7 +31,7 @@ Core workflow it owns end-to-end: press hotkey → annotate *on the selection ov
   - Accent `#C8ACD6` (action buttons, attention)
   - All UI colors flow from the `Theme.qml` singleton's tokens (in the kit, see §4) - never hardcode a hex in a component.
 - **Works without KDE.** KDE gets the fully silent native path; everything must degrade gracefully to portals on GNOME/wlroots/niri. Never assume KWin, `kglobalacceld`, or Breeze is present.
-- **Zero telemetry, no network calls except user-configured uploads and translations.** No analytics, no auto-update phone-home, no crash reporters that transmit. Translation sends the OCR text only when the user presses Translate, to the endpoint they configured in Settings.
+- **Zero telemetry, no network calls except user-configured uploads and translations.** No analytics, no auto-update phone-home, no crash reporters that transmit. Translation sends the OCR text only when the user presses Translate, and only when the engine uses the endpoint they configured in Settings; the built-in engine keeps the text on the machine.
 
 ---
 
